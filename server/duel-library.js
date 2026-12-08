@@ -1,7 +1,7 @@
 import {enamRequest,getOwnerEmail} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
-import extraEnam from './duel-enam-aspefam-2025.json' with {type:'json'};
+import extraEnam from './duel-enam-aspefam-2025.js';
 import {ENAM_CATEGORIES} from './enam-categories.js';
 
 // The catalog exposes only labels and counts; the selected questions stay scoped to a duel.

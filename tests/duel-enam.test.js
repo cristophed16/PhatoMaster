@@ -37,8 +37,7 @@ test('official ENAM chapters widen the pool without mixing other banks or disput
 });
 
 test('the 2025 ASPEFAM supplements project as distinct ENAM questions with four explanations and exact exam links',async()=>{
- const {readFile}=await import('node:fs/promises');
- const supplemental=JSON.parse(await readFile(new URL('../server/duel-enam-aspefam-2025.json',import.meta.url),'utf8'));
+ const {default:supplemental}=await import('../server/duel-enam-aspefam-2025.js');
  const base=item(15,24,'Neumología');
  const all=projectDuelLibrary({format:'pathomaster-enam',questions:[base,...supplemental]},'enam');
  assert.equal(supplemental.length,11);

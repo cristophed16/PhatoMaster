@@ -1,4 +1,5 @@
-[
+// Adaptaciones con sustento independiente; solo se sirven dentro de Duelos.
+export default [
   {
     "id": "enam-e361b6745a63d4b935d787b807741329",
     "chapter": "9",
@@ -593,4 +594,4 @@
       }
     }
   }
-]
+];
