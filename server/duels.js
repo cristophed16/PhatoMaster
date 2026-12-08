@@ -153,9 +153,10 @@ function view(row,uid,now,detail=false,library=null){
  const winner=state==='finished'?matchWinner(players,newRules):null;
  if(winner)out.result=winner==='none'||winner==='tie'?winner:winner===role?'victory':'defeat';
  if(state==='finished'){
-  const {coins,bonus}=gardenDuelReward(out.self.correct,Number(answers.host.length>0)+Number(answers.guest.length>0),out.result==='victory',deck.gardenGold,role==='host'?g1:g2);
+  const {coins,bonus,scoreBonus}=gardenDuelReward(out.self.correct,Number(answers.host.length>0)+Number(answers.guest.length>0),out.result==='victory',deck.gardenGold,role==='host'?g1:g2,out.self.points??0);
   out.gardenCoins=coins;
   if(bonus)out.gardenCoinBonus=bonus;
+  if(scoreBonus)out.gardenCoinScoreBonus=scoreBonus;
  }
  if(!detail)return out;
  out.opponentUid=row[other];

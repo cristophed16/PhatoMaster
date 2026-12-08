@@ -161,7 +161,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(el.querySelector('.duel-feedback-chip').textContent,'Perdiste una vida');
   assert.match(el.textContent,/0\/3 vidas/);
   assert.equal(el.querySelectorAll('.duel-answer').length,0);
-  state={...base,state:'finished',serverNow:190000,version:7,gardenCoins:9,gardenCoinBonus:2,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
+  state={...base,state:'finished',serverNow:190000,version:7,gardenCoins:12,gardenCoinBonus:2,gardenCoinScoreBonus:3,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
   await refresh();
   assert.match(el.querySelector('.duel-result-mast').textContent,/Alex ganó/);
   assert.doesNotMatch(el.textContent,/Continuar la prueba/);
@@ -205,7 +205,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(dialog(),null);
   button('Terminar duelo').focus();
   await click('Terminar duelo');
-  assert.match(dialog().textContent,/¡Felicidades!.*\+9.*2 de racha/);
+  assert.match(dialog().textContent,/¡Felicidades!.*\+12.*2 de racha.*3 por puntaje/);
   assert.match(document.activeElement.textContent,/¡Felicidades!/);
   await act(async()=>dialog().dispatchEvent(new window.Event('cancel',{cancelable:true})));
   assert.equal(document.activeElement,button('Terminar duelo'));
@@ -217,7 +217,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   await click('Alex');
   await click('Pedir la revancha');
   assert.equal(rematchRequests,0);
-  assert.match(dialog().textContent,/\+9/);
+  assert.match(dialog().textContent,/\+12/);
   await click('Ver resultado');
   assert.equal(rematchRequests,0);
   await click('Pedir la revancha');

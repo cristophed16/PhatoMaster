@@ -545,8 +545,8 @@ test('garden coins count only official completed matches with play on both sides
  const get=async(uid,t,tail='')=>(await gardenRewardsRequest(new Request(url+tail),{DB},uid,t)).json();
  assert.deepEqual(await get('a',65000),{rewards:[],next:null});
  assert.deepEqual(await get('c',67000),{rewards:[],next:null});
- assert.deepEqual(await get('a',67000),{rewards:[{id:'solo:'+id,at:1000,coins:2,v:2}],next:null});
- assert.deepEqual(await get('b',67000),{rewards:[{id:'solo:'+id,at:1000,coins:1,v:2}],next:null});
+ assert.deepEqual(await get('a',67000),{rewards:[{id:'solo:'+id,at:1000,coins:2,v:3}],next:null});
+ assert.deepEqual(await get('b',67000),{rewards:[{id:'solo:'+id,at:1000,coins:1,v:3}],next:null});
  const finished=await (await call('a',67000,null,'?id='+id)).json();
  assert.equal(finished.gardenCoins,2);
  assert.equal(finished.gardenCoinBonus,undefined);
@@ -565,18 +565,25 @@ test('garden coins count only official completed matches with play on both sides
 });
 
 test('settled duels count every correct answer and a coin for each complete block of 3 consecutive correct answers',async()=>{
- const {DB,play,correct,call}=setup(),id=await play();
+ const {db,DB,correct,call}=setup();
+ const {id}=await (await call('a',1000,{action:'create',friend:'b',duration:60,wildcards:true})).json();
+ assert.equal((await call('b',1000,{action:'accept',id,wildcards:true})).status,200);
  const {gardenRewardsRequest}=await import('../server/garden-rewards.js');
  const hit=async(uid,token,right=true)=>{
   const correctPick=correct(id,token),choice=right?correctPick:(correctPick+1)%4;
   assert.equal((await call(uid,6100+token,{action:'answer',id,token,choice})).status,200);
  };
- for(let n=0;n<8;n++)await hit('a',n,n!==3);
+ for(let n=0;n<8;n++){
+  if(n===4)assert.equal((await call('a',6104,{action:'wildcard',id,token:n,kind:'discard'})).status,200);
+  await hit('a',n,n!==3);
+ }
  await hit('b',0);
  const live=await (await call('a',65000,null,'?id='+id)).json();
  assert.equal(live.gardenCoins,undefined);assert.equal(live.gardenCoinBonus,undefined);
  const result=await (await call('a',67000,null,'?id='+id)).json();
- assert.equal(result.result,'victory');assert.equal(result.self.correct,7);assert.equal(result.gardenCoinBonus,2);assert.equal(result.gardenCoins,9);
+ assert.equal(result.result,'victory');assert.equal(result.self.correct,7);assert.equal(result.gardenCoinBonus,2);assert.equal(result.self.points,650);assert.equal(result.gardenCoinScoreBonus,1);assert.equal(result.gardenCoins,10);
  const req=new Request('https://example.org/api/garden-rewards?mode=solo');
+ assert.deepEqual(await (await gardenRewardsRequest(req,{DB},'a',67000)).json(),{rewards:[{id:'solo:'+id,at:1000,coins:10,v:3}],next:null});
+ db.prepare("UPDATE duels SET round=json_set(round,'$.gardenGold',2) WHERE id=?").run(id);
  assert.deepEqual(await (await gardenRewardsRequest(req,{DB},'a',67000)).json(),{rewards:[{id:'solo:'+id,at:1000,coins:9,v:2}],next:null});
 });

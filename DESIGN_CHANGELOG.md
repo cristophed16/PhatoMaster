@@ -57,3 +57,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - «Terminar duelo» y «Pedir la revancha» abren una felicitación con las monedas verificadas del duelo y, cuando aplica, el bono de racha. El cuadro no vuelve a conceder monedas ni cambia el marcador.
 - El jugador puede volver al marcador o confirmar la salida o el envío de la revancha. La salida de salas grupales terminadas usa el mismo cuadro.
+
+## Bono de oro por puntaje
+
+- Cada 500 puntos oficiales da una moneda extra al cerrar un duelo nuevo. Se suma a aciertos y racha. El resultado y la felicitación separan los bonos sin alterar el marcador.
+- Las reglas se asignan al crear el duelo. Las partidas previas y sus monedas conservan las reglas originales; no hay migración de datos.

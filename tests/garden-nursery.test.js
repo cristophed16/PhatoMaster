@@ -108,3 +108,19 @@ test('versioned streak rewards expand the allowed receipts without rewriting the
  assert.equal(gardenWallet(buy(next,'sunflower')).balance,59);
  assert.deepEqual(mergeGardenNursery(legacy.settings.garden,next.settings.garden),mergeGardenNursery(next.settings.garden,legacy.settings.garden));
 });
+
+test('score bonuses use each completed 500 points and keep balances versioned',async()=>{
+ const {gardenDuelReward}=await import('../server/garden-reward-rules.js');
+ const {addGardenDuelRewards}=await import('../src/core/gardenNursery.js');
+ assert.deepEqual(gardenDuelReward(5,2,true,3,1,450),{coins:6,bonus:1,scoreBonus:0});
+ assert.deepEqual(gardenDuelReward(5,2,true,3,1,500),{coins:7,bonus:1,scoreBonus:1});
+ assert.deepEqual(gardenDuelReward(12,2,false,3,4,1200),{coins:18,bonus:4,scoreBonus:2});
+ assert.equal(gardenDuelReward(12,1,true,3,4,1200).coins,0);
+ assert.equal(gardenDuelReward(12,2,true,2,4,1200).coins,16);
+ const id=i=>'solo:abcd0000-1111-4444-8888-'+String(i).padStart(12,'0');
+ const receipts=[{id:id(1),at:now-10,coins:53,v:2},{id:id(2),at:now-5,coins:61,v:3},{id:id(3),at:now-3,coins:62,v:3}];
+ const saved=addGardenDuelRewards(state(0),receipts);
+ assert.equal(gardenWallet(saved).balance,114);
+ assert.equal(saved.settings.garden.duelEarned[id(2)].v,3);
+ assert.equal(addGardenDuelRewards(saved,receipts),saved);
+});

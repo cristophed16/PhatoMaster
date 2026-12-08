@@ -1,4 +1,4 @@
-import {gardenDuelId,gardenGoldVersion,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
+import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {isMissedAttempt} from './errorReasons.js';
 
 export const GARDEN_SPECIES=Object.freeze([
@@ -51,7 +51,7 @@ const rewardId=id=>/^(solo|group):/.test(id)&&gardenDuelId(id.split(':')[1])&&id
 function duelCoins(records){
  const out={};
  for(const [id,r] of Object.entries(records||{})){
-  if(rewardId(id)&&validTime(r?.at)&&validGardenRewardAmount(r.coins,r.v))out[id]={at:r.at,coins:r.coins,...(r.v===gardenGoldVersion?{v:gardenGoldVersion}:{})};
+  if(rewardId(id)&&validTime(r?.at)&&validGardenRewardAmount(r.coins,r.v))out[id]={at:r.at,coins:r.coins,...(hasGardenStreakRewards(r.v)?{v:r.v}:{})};
  }
  return out;
 }

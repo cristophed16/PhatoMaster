@@ -1,4 +1,4 @@
-import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
+import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt,hasGardenStreakRewards} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
 import {loadDuelLibrary} from './duel-library.js';
 import {progressiveEntries} from './duel-difficulty.js';
@@ -50,9 +50,10 @@ function details(row,uid,now,lookup){
   out.question={token,prompt:source.prompt,options:q.opts.map(o=>source.options[o]),level:q.level};
  }
  if(out.state==='finished'&&me.status==='ready'){
-  const {coins,bonus}=groupGardenCoins(row,uid,now);
+  const {coins,bonus,scoreBonus}=groupGardenCoins(row,uid,now);
   out.gardenCoins=coins;
   if(bonus)out.gardenCoinBonus=bonus;
+  if(scoreBonus)out.gardenCoinScoreBonus=scoreBonus;
   out.ranking=players.map(p=>({uid:p.uid,alias:p.alias,correct:p.correct,errors:p.errors,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
   for(const [i,p] of out.ranking.entries())p.rank=i&&order(out.ranking[i-1],p)===0?out.ranking[i-1].rank:i+1;
   const used=Math.max(0,...players.map(p=>p.answers.length));
@@ -76,7 +77,7 @@ function groupGardenCoins(row,uid,now){
  if(me?.status!=='ready'||state(row,now)!=='finished')return {coins:0,bonus:0};
  const ranked=players.map(p=>({uid:p.uid,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
  const soleWinner=ranked[0]?.uid===uid&&!ranked[0].eliminated&&ranked.length>1&&order(ranked[0],ranked[1])!==0;
- return gardenDuelReward(me.correct,players.filter(p=>p.answers.length>0).length,soleWinner,me.gardenGold?.v,me.gardenGold?.bonus);
+ return gardenDuelReward(me.correct,players.filter(p=>p.answers.length>0).length,soleWinner,me.gardenGold?.v,me.gardenGold?.bonus,me.correct*100);
 }
 
 export async function readGardenGroupPage(env,uid,now,cursor){
@@ -220,7 +221,7 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
    const right=entry.opts[b.choice]===source.answer;
    if(right)me.correct++;
    else me.errors++;
-   if(me.gardenGold?.v===gardenGoldVersion)Object.assign(me.gardenGold,advanceGardenStreak(me.gardenGold.streak,me.gardenGold.bonus,right));
+   if(hasGardenStreakRewards(me.gardenGold?.v))Object.assign(me.gardenGold,advanceGardenStreak(me.gardenGold.streak,me.gardenGold.bonus,right));
   }else return fail('Acción no disponible.');
   const memberCheck=friendship.length?' AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)':'';
   const updated=await sql('UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck,

@@ -244,7 +244,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
       <span className="small muted">{round.bank&&round.bank!=='original'?'La revancha comparte otra selección de la misma biblioteca con esta persona.':timedByCorrespondence(round)?'Mismo tema, 10 minutos por turno y un nuevo plazo de 48 horas.':round.mode==='boss'?'Mismo rival, modo y tiempo.':'Mismo rival, tema y tiempo.'} Tu amigo debe aceptar.</span></>:<span className="small muted">Quien tiene acceso al banco puede pedir la revancha con ese mismo tema.</span>}
       <button type="button" disabled={busy} onClick={()=>setRewardIntent('exit')}>Terminar duelo</button>
      </div>
-     {rewardIntent&&<DuelRewardDialog intent={rewardIntent} won={round.winner===round.role} coins={round.gardenCoins} bonus={round.gardenCoinBonus}
+     {rewardIntent&&<DuelRewardDialog intent={rewardIntent} won={round.winner===round.role} coins={round.gardenCoins} bonus={round.gardenCoinBonus} scoreBonus={round.gardenCoinScoreBonus}
       onBack={()=>setRewardIntent(null)} onContinue={()=>{
        setRewardIntent(null);
        if(rewardIntent==='rematch')void run({action:'rematch',id,shareComparison:true,shareBank:round.bank!=='original',wildcards:true});
@@ -412,7 +412,7 @@ function Arena({round,clock,ownLook,rivalLook}){
  return <section className="duel-arena duel-stage" data-phase={phase} aria-label={done?'Marcador final':waiting?'Cara a cara':postal?'Marcador de tu turno':'Marcador en vivo'}>
   <div className="duel-stage-beam" aria-hidden="true"/>
   {done?<div className="duel-result-mast duel-stage-result" data-won={round.winner===role}>
-    <span>{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins} bonus={round.gardenCoinBonus}/>
+    <span>{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins} bonus={round.gardenCoinBonus} scoreBonus={round.gardenCoinScoreBonus}/>
    </div>:null}
   <div className="duel-stage-grid">
    <ArenaPlayer player={a} maxLives={duelLives(round)} look={ownLook} self compact={live} waiting={waiting||intro} winner={done&&round.winner===role} />
