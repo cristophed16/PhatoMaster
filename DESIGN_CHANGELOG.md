@@ -98,3 +98,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Gotita sin inclinar el girasol
 
 - El aviso de riego no cambia la orientación ni el color del dibujo: solo cambia la gotita. Un riego registrado en una versión anterior tampoco abre los capullos si comenzó antes de 24 horas desde que se completó el banco.
+
+## Plantas siempre rectas
+
+- Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.

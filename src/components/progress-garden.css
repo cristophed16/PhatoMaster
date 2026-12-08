@@ -112,7 +112,7 @@
  .pg-plant[data-grow] .pg-unfold-leaf{animation:pg-leaf-open .34s cubic-bezier(.19,.78,.31,1) both;animation-delay:calc(var(--garden-delay,0ms) + 275ms + var(--pg-order,0) * 40ms)}
  .pg-plant[data-grow] .pg-unfold-crown{animation:pg-crown-open .38s cubic-bezier(.22,.7,.32,1) both;animation-delay:calc(var(--garden-delay,0ms) + 550ms + var(--pg-order,0) * 44ms)}
  @keyframes pg-draw-stem{from{stroke-dashoffset:1.005}to{stroke-dashoffset:0}}
- @keyframes pg-leaf-open{from{transform:rotate(-13deg) scale(.12,.18);opacity:0}to{transform:none;opacity:1}}
+ @keyframes pg-leaf-open{from{transform:scale(.12,.18);opacity:0}to{transform:none;opacity:1}}
  @keyframes pg-crown-open{from{transform:translateY(-2px) scale(.47);opacity:0}to{transform:none;opacity:1}}
 }
 @media(forced-colors:active){

@@ -88,16 +88,16 @@ function Crown({id,fruit}){
   {id==='olive'&&<><path d="M-7-5c-6 3-4 11 2 12 6 0 7-7 4-11-1-2-4-2-6-1Zm9 0c-4 4-2 12 4 13 5 0 6-5 4-9-1-4-5-7-8-4Z"/><path d="M-7 0q-1-3 2-4m9 5-1 2" fill="none" stroke="#ece8bc"/></>}
  </g>;
 }
-export default function GardenPlant({stage=4,wilted=false,id='tomato',animate=true}){
- if(hasBotanicalEdition(id))return <GardenBotanicalEdition id={id} stage={stage} wilted={wilted} animate={animate}/>;
- if(isCollectorTree(id))return <GardenCollectorTree id={id} stage={stage} wilted={wilted} animate={animate}/>;
- return <GardenHerb id={id} stage={stage} wilted={wilted} animate={animate}/>;
+export default function GardenPlant({stage=4,id='tomato',animate=true}){
+ if(hasBotanicalEdition(id))return <GardenBotanicalEdition id={id} stage={stage} animate={animate}/>;
+ if(isCollectorTree(id))return <GardenCollectorTree id={id} stage={stage} animate={animate}/>;
+ return <GardenHerb id={id} stage={stage} animate={animate}/>;
 }
-function GardenHerb({id,stage,wilted,animate}){
+function GardenHerb({id,stage,animate}){
  const uid='pg-pot-'+useId().replace(/[^a-z0-9_-]/gi,'');
  const {palette}=species.get(id)||species.get('tomato');id=shapes[id]?id:'tomato';
  const shape=shapes[id];
- const css={'--pg-leaf-line':wilted?'#728054':'#3c6847','--pg-leaf-light':wilted?'#a39839':palette[1],'--pg-leaf-mid':wilted?'#637d36':palette[0],'--pg-vein':wilted?'#d1c997':'#e2e9ad','--pg-fruit':palette[2]};
+ const css={'--pg-leaf-line':'#3c6847','--pg-leaf-light':palette[1],'--pg-leaf-mid':palette[0],'--pg-vein':'#e2e9ad','--pg-fruit':palette[2]};
  const select=species.get(id)?.tier==='selecta';
  const leaves=stage===1?shape.sprout:shape.leaves.slice(0,stage===2?4:undefined);
  const glaze={tomato:['#f19150','#d56b38','#9d3f2d'],strawberry:['#f68572','#d85458','#9b3b4c'],lavender:['#ba98dc','#9061ba','#634488'],sunflower:['#70c6ab','#358e82','#226070'],blueberry:['#6695ce','#536ba9','#39497a']}[id];
@@ -115,10 +115,10 @@ function GardenHerb({id,stage,wilted,animate}){
   {select&&<path d="M46 88q20 5 40 0m-35 7q14 4 29 0" fill="none" stroke="#ead6a0" strokeWidth=".9"/>}
   <path d="m52 79 3-1m16 4 3-1m8-2 2 1" stroke="#a98358" strokeLinecap="round"/>
   {stage===0?<path d="M62 79q4-4 8 0-4 3-8 0Z" fill="#c69c62" opacity=".82"/>:
-  <g transform={wilted?'matrix(1 .035 -.34 .88 27.2 7.29)':undefined}><g transform={canopy}>
-   {axes.map((curve,i)=><GardenBranch key={i} curve={curve} base={wilted?'#7a793d':stem} shade={id==='blueberry'?'#554a34':'#375d3c'} light={id==='blueberry'?'#ba9c69':'#aacc75'} order={i}/>)}
+  <g transform={canopy}>
+   {axes.map((curve,i)=><GardenBranch key={i} curve={curve} base={stem} shade={id==='blueberry'?'#554a34':'#375d3c'} light={id==='blueberry'?'#ba9c69':'#aacc75'} order={i}/>)}
    {leaves.map(([x,y,angle,size],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+angle+') scale('+size+')'}><g className="pg-unfold-leaf" style={{'--pg-order':i}}><Leaf id={id} light={i%2===0}/></g></g>)}
    {stage>=3&&shape.caps.map(([x,y,size],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+size+')'}><g className="pg-unfold-crown" style={{'--pg-order':i}}><Crown id={id} fruit={stage===4}/></g></g>)}
-  </g></g>}
+  </g>}
  </svg>;
 }

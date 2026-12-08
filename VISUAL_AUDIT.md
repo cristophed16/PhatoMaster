@@ -92,3 +92,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 ## Capullos al recuperar un riego anterior
 
 - Probé Bioética ficticia con 22/22 y un riego guardado antes de tiempo. Aparecen tres capullos en el jardín y en el cierre. Al activar el riego urgente, el SVG de la planta es idéntico y aparece la gotita. Verificado en oscuro y claro a 320/768 px sin desborde y en escritorio.
+
+## Plantas sin inclinación
+
+- La revisión de Chrome en v174 ya mostraba el girasol recto en el jardín y en el cierre cuando aparecía la gota. Esta entrega elimina también las rutas antiguas del arte que podían inclinar cualquier especie y el giro inicial de las hojas.
+- Regresión: mismo SVG con y sin la antigua señal de marchitez en las 23 especies y sus cinco etapas. La animación de hojas conserva solo escala y opacidad.

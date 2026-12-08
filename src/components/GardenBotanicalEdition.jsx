@@ -86,9 +86,9 @@ function Flower({c,mature}){
  }
 }
 
-export default function GardenBotanicalEdition({id,stage,wilted,animate}){
+export default function GardenBotanicalEdition({id,stage,animate}){
  const base=plates[id],uid='pg-vivid-'+useId().replace(/[^a-z0-9_-]/gi,'');
- const c=wilted?{...base,colors:[base.colors[0],'#e9cb73','#b7884d','#895d3a',...base.colors.slice(4)]}:base;
+ const c=base;
  const [ink,light,mid,shade,pot,trim]=c.colors;
  const woody=Boolean(c.tree),singular=['baobab','ceibo','willow','phoenix'].includes(id);
  const factor=stage===1?.50:stage===2?.75:1;
@@ -112,7 +112,7 @@ export default function GardenBotanicalEdition({id,stage,wilted,animate}){
    <path d="M45 84q21-7 42 0" fill="none" stroke={trim} opacity=".8"/>
   </g>
   {stage===0?<path d="M62 84q4-4 8 0-4 3-8 0Z" fill={trim}/>:
-  <g transform={'translate(66 84) '+(wilted?'skewX(-16) scale('+factor+' '+(.89*factor)+')':'scale('+factor+')')+' translate(-66 -84)'}>
+  <g transform={'translate(66 84) '+'scale('+factor+')'+' translate(-66 -84)'}>
    {woody&&<g className="pg-tree-trunk">
     <path d={c.tree} fill={'url(#'+uid+'-wood)'} stroke={ink} strokeWidth=".76"/>
     <path d={id==='baobab'?'M60 84C63 68 61 56 64 42m7 41q-3-15 .4-26m-16 19 2-8':id==='phoenix'?'M65 83q13-21 2-34-8-10-1-17m7 51q9-18 2-27':'M65 83C69 73 66 65 70 55m-1 24q5-9 4-18'} stroke={id==='willow'?'#b5c59a':'#d5aa77'} opacity=".83" fill="none" strokeWidth="1.0" strokeLinecap="round"/>
