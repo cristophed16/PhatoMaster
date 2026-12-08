@@ -23,7 +23,7 @@ export function GoldCoin({size=22}){
  </svg>;
 }
 
-export function DuelCoinReward({coins,bonus=0}){
+export function DuelCoinReward({coins,bonus=0,scoreBonus=0}){
  if(!Number.isSafeInteger(coins)||coins<1)return null;
- return <p className="pm-coin-reward"><GoldCoin size={24}/><span>+{coins} <span className="pm-coin-sr">{coins===1?'moneda de oro':'monedas de oro'}</span></span>{bonus>0&&<small>{bonus} de racha</small>}</p>;
+ return <p className="pm-coin-reward" data-score-bonus={scoreBonus>0||undefined}><span className="pm-coin-total"><GoldCoin size={24}/><span>+{coins} <span className="pm-coin-sr">{coins===1?'moneda de oro':'monedas de oro'}</span></span></span>{(bonus>0||scoreBonus>0)&&<span className="pm-coin-bonuses">{bonus>0&&<small>{bonus} de racha</small>}{scoreBonus>0&&<small>{scoreBonus} por puntaje</small>}</span>}</p>;
 }

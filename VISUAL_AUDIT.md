@@ -49,3 +49,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - Chrome, partidas ficticias, vistas de 320/768/1200 px: el cuadro mostró +9 y 2 de racha sin desbordes; foco en título, Escape y foco de regreso en móvil, envío confirmado en tableta y salida en escritorio. Se revisó la captura móvil.
 - Pruebas de interfaz: 1 contra 1, sin envío al abrir o cancelar; salida grupal sin monedas, regreso al marcador y confirmación. Sin partidas reales. Movimiento de entrada desactivado con preferencia de movimiento reducido mediante CSS.
+
+## Bono de puntaje en el resultado
+
+- Chrome con datos ficticios y tema de producción: 320/768/1200 px nominales. El marcador y la felicitación mostraron el total, la racha y el puntaje sin desborde; revisada la captura móvil.
+- Pruebas locales de servidor, recibos y UI: 450/500/1200 puntos, marcador real con comodín, duelo grupal, historial sin recalcular y recibos sin duplicar. No se usaron cuentas reales.
