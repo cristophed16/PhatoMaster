@@ -1,4 +1,6 @@
 import React,{useId} from 'react';
+import GardenBranch from './GardenBranch.jsx';
+import {woodyAxes} from './garden-woody-plates.js';
 
 // Ink, bright edge, midtone, underside, glaze and inlay. All paths are original.
 const plates={
@@ -29,8 +31,27 @@ const leavesByType={
  coin:'M0 0q3-15 18-17c15-2 19 7 13 14-4 5-16 11-31 3Z',vine:'M0 0Q-3-9 7-12q11-1 23 3C24 4 12 11 0 0Z',
  lobed:scallop,broad:pointed,fan:'M0 0Q11-16 30-15q9 9-2 15-15 10-28 0Z'
 };
-function Leaf({c,index}){
- const color=c.type==='cascade'?'#51bf99':paletteLeaves[index%3];
+// Axes and leaf attachments follow different habits: basal rosettes, upright
+// flowering stems, trailing shrubs, and woody species with secondary forks.
+const herbs={
+ tulip:{axes:[[65,84,62,65,65,43,68,23,4.1],[61,84,62,68,47,59,46,44,2.7],[71,84,78,72,87,64,86,48,2.9]],leaves:[[65,78,-106,1.3],[67,66,-3,1.16],[56,71,-116,.88],[78,70,11,.75]]},
+ iris:{axes:[[65,84,67,64,59,49,65,25,4],[58,84,53,59,39,58,43,43,3.1],[72,84,74,72,96,64,90,48,2.8]],leaves:[[55,81,-107,1.32],[66,82,-84,1.47],[72,81,4,1.41],[66,77,-16,1.22],[58,82,-115,1.07]]},
+ aloe:{axes:[[62,82,65,62,54,54,59,30,3.6],[70,81,71,68,83,63,81,46,2.1]],leaves:[[63,83,-123,1.13],[66,83,-107,1.14],[66,82,-78,1.30],[67,83,-50,1.02],[67,83,-27,1.27],[69,83,-12,1.05],[70,82,9,1.24],[61,81,-145,1.04]]},
+ jade:{axes:[[64,84,62,69,69,44,62,29,7],[64,70,53,65,45,64,39,48,5],[65,61,72,53,87,55,85,37,5],[77,58,86,61,90,60,93,54,3]],leaves:[[49,62,-154,.92],[54,63,7,.66],[61,44,-143,.96],[64,47,27,.73],[86,49,-51,.88],[83,54,52,.8],[91,59,20,.70],[68,66,34,.86],[60,71,-142,.66]]},
+ dahlia:{axes:[[66,84,70,65,59,46,66,24,4.7],[65,70,56,68,47,62,44,47,3.1],[66,57,78,48,86,51,92,44,3.4],[58,66,49,66,42,68,35,59,2]],leaves:[[64,72,-143,.94],[67,62,10,1.0],[53,64,-152,.85],[82,50,-19,.72],[63,51,-125,.81],[67,74,36,.8]]},
+ bougainvillea:{axes:[[66,84,60,74,74,61,61,18,5.5],[66,75,54,67,43,63,32,49,4.1],[51,63,43,54,44,45,42,30,3],[67,60,85,65,91,59,88,54,3.1],[67,47,77,36,80,36,84,23,4],[77,39,86,41,95,47,103,38,3.5],[39,58,30,56,24,65,22,68,1.9],[95,43,105,47,108,52,109,64,2]],leaves:[[60,73,-143,.77],[47,62,-156,.67],[42,45,-129,.77],[66,49,36,.89],[73,37,-49,.72],[88,45,20,.76],[101,47,41,.73],[88,58,18,.68]]},
+ camellia:{axes:[[65,84,69,70,62,50,67,24,6],[66,71,55,64,43,59,39,45,4.3],[67,66,79,56,88,60,95,44,4.8],[68,70,72,64,69,61,73,55,2.8],[51,63,44,59,36,64,31,60,2.0],[78,60,85,63,95,68,100,63,2.3]],leaves:[[64,74,-151,1],[69,67,17,1],[52,62,-151,.94],[39,55,-102,.80],[66,49,-138,.87],[93,53,18,.85],[72,48,-23,.77],[94,67,43,.75]]},
+ hydrangea:{axes:[[64,84,66,65,63,49,66,26,4.8],[62,81,57,68,47,63,40,43,3.8],[69,82,75,72,86,67,92,42,4.2],[59,70,47,64,35,72,31,66,2],[78,71,93,70,103,65,106,58,2.3]],leaves:[[64,76,-144,1.1],[72,76,18,1.01],[51,67,-148,.94],[84,65,12,.95],[62,54,-113,.83],[78,67,-40,.88],[76,78,32,.90]]},
+};
+const treeLeaves={
+ magnolia:['#348047','#579653','#9ac16c'],ginkgo:['#d08924','#e1ab2f','#f0cf5c'],
+ baobab:['#36854a','#61b95b','#a0cb55'],ceibo:['#2f7647','#499750','#83bc62'],
+ willow:['#358683','#5bb499','#9dd5ad'],phoenix:['#a94146','#e6713c','#efb141']
+};
+const leafClusters=[[-8,4,-142,.45],[8,-2,-25,.51],[2,3,25,.40],[-1,-2,-109,.42]];
+function Leaf({c,index,id}){
+ const greens=treeLeaves[id]??(id==='aloe'?['#279967','#53aa78','#90c794']:id==='jade'?['#268955','#4dae69','#8bc959']:paletteLeaves);
+ const color=greens[index%3];
  return <><path d={leavesByType[c.leaf]} fill={color} stroke={c.colors[0]} strokeWidth=".85" strokeLinejoin="round"/><path d={c.leaf==='blade'||c.leaf==='succulent'?'m1-1 29-27':'M2 0q12-5 25-7'} fill="none" stroke="#d0e98d" strokeWidth=".8" opacity=".75"/></>;
 }
 function Flower({c,mature}){
@@ -44,9 +65,19 @@ function Flower({c,mature}){
  case 'rose':return <g>{[16,12,8,4].map((r,i)=><path key={r} d="M0-14q5-5 10 2 9 1 7 8 6 7-1 11-1 9-9 8-7 6-12 2-9 1-9-6-7-3-4-10-3-8 4-11 3-7 14-4Z" transform={'rotate('+i*28+') scale('+r/17+')'} fill={[shade,mid,light,mid][i]} stroke={shade} strokeWidth=".55"/>)}<circle r="2.6" fill="#ffc270"/></g>;
  case 'cluster':return <g><ellipse rx="19" ry="13" fill={shade}/>{[[-13,0],[-8,-7],[0,-8],[9,-7],[14,-1],[-10,6],[-3,1],[4,2],[10,6],[-2,8]].map(([x,y],i)=><g key={i} transform={'translate('+x+' '+y+')'}><path d="M-1-1q-7 0-4-4 3-4 6 1 4-6 7-2 3 4-3 6 5 2 2 5-3 4-6-1-2 6-6 3-3-3 2-6Z" fill={i%3===0?light:mid} stroke={shade} strokeWidth=".65"/><circle r="1.08" fill="#fff0a0"/></g>)}</g>;
  case 'magnolia':case 'ceibo':return <g stroke={shade} strokeWidth=".63">{[-56,-32,-12,14,38,60].map((angle,i)=><path key={angle} d={c.type==='ceibo'?'M0 4C-5-2-8-14-1-19c2 8 8 9 6 15Z':'M0 4C-10-5-7-17 0-19C8-17 9-5 0 4Z'} transform={'rotate('+angle+')'} fill={[light,mid,shade,mid,light,mid][i]}/>)}<path d={disk} transform="scale(.69 .54)" fill={mid}/><ellipse rx="4" ry="2.6" fill="#e4a44a"/></g>;
- case 'fan':return <g>{[-35,17,64].map((ang,i)=><g key={ang} transform={'rotate('+ang+') translate(8 -3)'}><path d={fan} fill={i%2?light:mid} stroke={shade} strokeWidth=".68"/><path d="M0 5-8-6m8 11V-8m0 13L9-5" fill="none" stroke={shade} strokeWidth=".77"/></g>)}</g>;
- case 'plateau':return <g><path d="M-24 6q0-8 9-8 2-7 9-7 5-6 13-2 10-1 14 6 7 4 5 9Z" fill={shade} stroke={ink} strokeWidth=".8"/><path d="M-20 3q4-6 11-5 5-8 14-6 7-2 12 4 3 2 5 6l-15 1-8-1-9 2Z" fill={mid}/><path d="M-10-2q3-5 9-5m3 0 8 1" stroke={light} strokeLinecap="round" fill="none" strokeWidth="1.8"/></g>;
- case 'cascade':return <g fill="none">{[-16,-9,0,9,17].map((x,i)=><path key={x} d={'M0-5q'+x+' 2 '+(x*1.13)+' '+(11+i%3*5)} stroke={i%2?shade:mid} strokeWidth="3.6" strokeLinecap="round"/>)}<path d="M-10-2q8-8 19-2" stroke={light} strokeWidth="2.5" strokeLinecap="round"/><path d="M-15 3l-4 10m18-11-1 12m12-11 6 11" stroke={light} strokeWidth=".75" strokeLinecap="round"/></g>;
+ case 'fan':return <g>{[-35,17,64].map((ang,i)=><g key={ang} transform={'rotate('+ang+') translate(4 -6)'}><path d="M0 9Q4 6 0 4" stroke={shade} strokeWidth=".8" fill="none"/><path d={fan} fill={i%2?light:mid} stroke={shade} strokeWidth=".68"/><path d="M0 5-8-6m8 11V-8m0 13L9-5" fill="none" stroke={shade} strokeWidth=".77"/></g>)}</g>;
+ case 'plateau':return <g>
+  <path d="M-25 4c-2-4 3-7 8-8 2-4 7-8 13-6 4-5 11-5 15-1 6-1 13 4 13 8 6 2 5 6 1 7-4 2-9 0-13 4-4 0-9-3-14-1-6 2-9-2-13-1-5 1-9 1-10-2Z" fill={shade} stroke={ink} strokeWidth=".8"/>
+  {[[-18,-1,.71],[-9,-5,.86],[0,-8,.90],[10,-6,.86],[18,0,.73],[-14,4,.66],[-3,2,1],[9,3,.91]].map(([x,y,k],i)=><path key={i} d="M-7 3q-3-3 3-5 3-5 8-3 6 2 6 5-1 3-7 2-6 4-10 1Z" transform={'translate('+x+' '+y+') scale('+k+')'} fill={i===2||i===3?light:mid} opacity={i>4?.82:1}/>)}
+  <path d="M-12-4q3-2 7-2m6-6 5 1m9 3 2 2" stroke="#d2e775" strokeLinecap="round" fill="none" strokeWidth=".8"/>
+ </g>;
+ case 'cascade':return <g>
+  <path d="M-19 6C-14-5-7-9 1-6 9-9 17-1 20 7" fill="none" stroke={mid} strokeWidth="2.2" strokeLinecap="round"/>
+  {[[-14,0,-7,19],[-9,-3,-5,23],[-4,-4,-5,17],[1,-5,1,27],[6,-5,8,20],[11,-2,10,25],[15,1,9,16]].map(([x,y,w,h],i)=><g key={i} transform={'translate('+x+' '+y+')'}>
+   <path d={'M0 0C'+w+' 6 '+w+' 13 '+(w*.7)+' '+h} fill="none" stroke={i%2?light:shade} strokeWidth=".7"/>
+   {[.30,.49,.68,.84].map((m,j)=><path key={j} d="M0 0C-2 2-3 6-2 10 1 6 2 2 0 0Z" fill={j%2?mid:light} stroke={shade} strokeWidth=".36" transform={'translate('+(w*m)+' '+(h*m)+') rotate('+((i+j)%2?19:-16)+')'}/>)}
+  </g>)}
+ </g>;
  default:return <g stroke={shade} strokeWidth=".68">
   {[-65,-40,-14,10,36,61].map((r,i)=><path key={r} d="M0 4C-7 2-9-10 2-21 0-13 10-9 4-4l1 5Z" transform={'rotate('+r+')'} fill={[shade,mid,light,mid,shade,light][i]}/>)}
   <path d="M-4 2Q-7-4 0-11q-1 5 3 7 6 4 0 8Z" fill={light}/>
@@ -59,36 +90,47 @@ export default function GardenBotanicalEdition({id,stage,wilted,animate}){
  const base=plates[id],uid='pg-vivid-'+useId().replace(/[^a-z0-9_-]/gi,'');
  const c=wilted?{...base,colors:[base.colors[0],'#e9cb73','#b7884d','#895d3a',...base.colors.slice(4)]}:base;
  const [ink,light,mid,shade,pot,trim]=c.colors;
- const conifer=Boolean(c.tree),singular=['baobab','ceibo','willow','phoenix'].includes(id);
+ const woody=Boolean(c.tree),singular=['baobab','ceibo','willow','phoenix'].includes(id);
  const factor=stage===1?.50:stage===2?.75:1;
- const branches=stage===1?c.stems.slice(0,1):stage===2?c.stems.slice(0,Math.min(4,c.stems.length)):c.stems;
- const orders=c.leaf==='succulent'?[-157,-136,-122,-109,-91,-72,-45,-19,2]:[-150,-24,-136,-16,-118,-45];
+ const herb=herbs[id],axes=woody?woodyAxes[id]:herb.axes;
+ const branches=stage===1?c.stems.slice(Math.floor(c.stems.length/2),Math.floor(c.stems.length/2)+1):stage===2?c.stems.filter((_,i)=>i%2===0):c.stems;
+ const sprout=id==='aloe'||id==='iris'?herb.leaves.filter((_,i)=>i%2===0):herb?.leaves.slice(0,3);
+ const visibleAxes=stage===1?(woody?axes.slice(2,3):c.leaf==='succulent'?[]:axes.slice(0,1)):stage===2?axes.slice(0,Math.min(5,axes.length)):axes;
+ const bark=id==='willow'?'#7d9679':id==='phoenix'?'#9e535c':id==='baobab'?'#a88865':'#a97a56';
+ const barkShade=id==='willow'?'#3f5b4c':id==='phoenix'?'#693647':'#634536';
  return <svg className="pg-plant" data-species={id} data-grow={animate&&stage>0||undefined} aria-hidden="true" focusable="false" viewBox="0 0 132 116">
-  <defs><linearGradient id={uid} x1="0%" x2="100%" y1="0%" y2="66%"><stop stopColor={pot}/><stop offset=".31" stopColor={pot}/><stop offset="1" stopColor={shade}/></linearGradient></defs>
+  <defs>
+   <linearGradient id={uid} x1="0%" x2="100%" y1="0%" y2="66%"><stop stopColor={pot}/><stop offset=".31" stopColor={pot}/><stop offset="1" stopColor={shade}/></linearGradient>
+   <linearGradient id={uid+'-wood'} x1="0%" x2="100%"><stop stopColor={barkShade}/><stop offset=".32" stopColor={bark}/><stop offset=".5" stopColor={bark}/><stop offset="1" stopColor={barkShade}/></linearGradient>
+  </defs>
   <ellipse cx="66" cy="105" rx="36" ry="4.2" fill="#242d2a" opacity=".29"/>
   <g stroke={ink} strokeWidth="1" strokeLinejoin="round">
-   <path fill={'url(#'+uid+')'} d={singular?'M33 84h66l-4 10-10 7-3 3H50l-3-3-10-7Z':conifer?'M37 84h58l-5 15q-24 8-48 0Z':'M41 84h50l-7 16q-19 5-36 0Z'}/>
+   <path fill={'url(#'+uid+')'} d={singular?'M33 84h66l-4 10-10 7-3 3H50l-3-3-10-7Z':woody?'M37 84h58l-5 15q-24 8-48 0Z':'M41 84h50l-7 16q-19 5-36 0Z'}/>
    <path d={singular?'M39 92q26 8 54 0m-49 6q21 5 45 0':'M46 90q20 7 40 0m-36 7q15 4 31 0'} fill="none" stroke={trim} strokeWidth="1.1"/>
    {singular&&<path d="m61 94 5-3 5 3-5 3Z" fill={trim} stroke={ink} strokeWidth=".8"/>}
-   <ellipse cx="66" cy="84" rx={singular?33:conifer?30:27} ry="5.8" fill={pot}/><ellipse cx="66" cy="84" rx={singular?26:22} ry="3.2" fill="#49352b"/>
+   <ellipse cx="66" cy="84" rx={singular?33:woody?30:27} ry="5.8" fill={pot}/><ellipse cx="66" cy="84" rx={singular?26:22} ry="3.2" fill="#49352b"/>
    <path d="M45 84q21-7 42 0" fill="none" stroke={trim} opacity=".8"/>
   </g>
   {stage===0?<path d="M62 84q4-4 8 0-4 3-8 0Z" fill={trim}/>:
   <g transform={'translate(66 84) '+(wilted?'skewX(-16) scale('+factor+' '+(.89*factor)+')':'scale('+factor+')')+' translate(-66 -84)'}>
-   {conifer&&<g className="pg-tree-trunk"><path d={c.tree} fill={id==='willow'?'#848e6e':id==='phoenix'?'#8d4552':'#a77346'} stroke={ink} strokeWidth="1.2"/>
-    <path d="M66 84q8-11 4-27" stroke={trim} opacity=".68" fill="none" strokeWidth="1.1"/></g>}
-   <g fill="none" stroke={conifer?'#8a674e':'#3e914b'} strokeWidth={conifer?2.8:2} strokeLinecap="round">
-    {branches.map(([x,y],i)=><path key={i} className={'pg-stem-trace '+(i?'pg-branch-trace':'')} style={{'--pg-order':i}} pathLength="1"
-     d={'M'+(conifer?69:66+i%3-1)+' '+(conifer?Math.min(77,y+34):84)+'Q'+((x+66)/2+6*(i%2?1:-1))+' '+(y+9)+' '+x+' '+y}/>)}
-   </g>
-   {orders.slice(0,stage===1?3:undefined).map((r,i)=>{
-    const point=conifer?branches[i%branches.length]:[65+(i%2===0?-3:6),c.leaf==='succulent'?81:78-Math.floor(i/2)*11];
-    const size=conifer?.55:c.leaf==='succulent'?(i%3===1?.95:1.18):i%3===1?.92:.72;
-    return <g key={i} transform={'translate('+point[0]+' '+(point[1]+(conifer?6:0))+') rotate('+r+') scale('+size+')'}><g className="pg-unfold-leaf" style={{'--pg-order':i}}><Leaf c={c} index={i}/></g></g>;
-   })}
-   {(stage>=3||conifer)&&branches.map(([x,y,s],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+(s*(stage<3?.80:1))+')'}>
+   {woody&&<g className="pg-tree-trunk">
+    <path d={c.tree} fill={'url(#'+uid+'-wood)'} stroke={ink} strokeWidth=".76"/>
+    <path d={id==='baobab'?'M60 84C63 68 61 56 64 42m7 41q-3-15 .4-26m-16 19 2-8':id==='phoenix'?'M65 83q13-21 2-34-8-10-1-17m7 51q9-18 2-27':'M65 83C69 73 66 65 70 55m-1 24q5-9 4-18'} stroke={id==='willow'?'#b5c59a':'#d5aa77'} opacity=".83" fill="none" strokeWidth="1.0" strokeLinecap="round"/>
+    {stage>1&&<path d="M65 81q-7 4-12 3m20-2q5 2 8 1" stroke={bark} fill="none" strokeWidth="1.8" strokeLinecap="round"/>}
+   </g>}
+   {visibleAxes.map((curve,i)=><GardenBranch key={i} curve={curve} base={woody?bark:c.leaf==='coin'?'#68904a':'#438650'} shade={woody?barkShade:ink} light={woody?'#d6a77d':'#a7ce76'} order={i}/>)}
+   {!woody&&(stage===1?sprout:herb.leaves).map(([x,y,r,size],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+r+') scale('+size+')'}>
+    <g className="pg-unfold-leaf" style={{'--pg-order':Math.min(i,6)}}><Leaf c={c} index={i} id={id}/></g>
+   </g>)}
+   {woody&&branches.map(([x,y,s],i)=><g key={i} transform={'translate('+x+' '+(y+3)+') scale('+s+')'}>
+    <g className="pg-unfold-leaf" style={{'--pg-order':Math.min(i,6)}}>
+     {leafClusters.slice(0,id==='willow'||id==='baobab'||id==='ginkgo'?2:4).map(([a,b,r,k],j)=><g key={j} transform={'translate('+a+' '+b+') rotate('+(r+(i%2?12:-8))+') scale('+(k*(stage<3?1.35:.83))+')'}><Leaf c={c} index={i+j} id={id}/></g>)}
+    </g>
+   </g>)}
+   {stage>=3&&branches.map(([x,y,s],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+(s*(stage<3?.80:1))+')'}>
     <g className="pg-unfold-crown" style={{'--pg-order':i}}><Flower c={c} mature={stage===4}/>
-    {stage===4&&!conifer&&seeds.slice(0,1+i%3).map(([u,v],j)=><circle key={j} cx={u} cy={v} r="1.13" fill={trim} stroke={shade} strokeWidth=".45"/>)}</g>
+    {stage===4&&(id==='magnolia'||id==='ceibo')&&i%2===0&&<path d={id==='magnolia'?'M9 4q3 5 1 9-3 2-4-1-1-4 3-8Z':'M7 6q2 6 8 5-4 6-7 2Z'} fill={id==='magnolia'?'#b45047':'#9c6546'} stroke={ink} strokeWidth=".48"/>}
+    {stage===4&&!woody&&seeds.slice(0,1+i%3).map(([u,v],j)=><circle key={j} cx={u} cy={v} r="1.13" fill={trim} stroke={shade} strokeWidth=".45"/>)}</g>
    </g>)}
   </g>}
  </svg>;

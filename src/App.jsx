@@ -1,4 +1,4 @@
-import {gardenWallet,editGardenNursery} from './core/gardenNursery.js';
+import {gardenWallet,editGardenNursery,addGardenDuelRewards} from './core/gardenNursery.js';
 import ProgressGarden from './components/ProgressGarden.jsx';
 import {buildProgressGarden,gardenStudyQueue} from './core/progressGarden.js';
 import {setErrorReason} from './core/errorReasons.js';
@@ -301,6 +301,45 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   }
   setConfig(null);go('study');
  }
+ useEffect(()=>{
+  if(page!=='stats'||!data||!online)return;
+  const controller=new AbortController(),{signal}=controller,profile=profileId.current;
+  async function persist(rewards){
+   if(!rewards.length||signal.aborted||profile!==profileId.current)return;
+   for(let retry=0;retry<3;retry++){
+    const latest=await loadState();
+    if(!latest||signal.aborted||profile!==profileId.current)return;
+    const next=addGardenDuelRewards(latest,rewards);
+    if(next===latest)return;
+    try{
+     const saved=await saveState(next,{preserveSettingsClock:true});
+     if(profile===profileId.current){
+      setData(current=>!current||saved.revision>=current.revision?saved:current);
+      void syncNow();
+     }
+     return;
+    }catch(e){if(!/Los datos cambiaron en otra pestaña/.test(e.message))throw e;}
+   }
+  }
+  async function read(mode,onPage){
+   let after=null;
+   do{
+    const query=new URLSearchParams({mode});
+    if(after){query.set('beforeId',after.id);query.set('beforeAt',String(after.at));}
+    const response=await fetch('/api/garden-rewards?'+query,{signal,cache:'no-store'});
+    if(!response.ok)return;
+    const result=await response.json();
+    if(!Array.isArray(result.rewards)||signal.aborted)return;
+    await onPage(result.rewards);
+    if(result.next?.id&&result.next.id===after?.id&&result.next.at===after?.at)return;
+    after=result.next;
+   }while(after&&!signal.aborted);
+  }
+  let saves=Promise.resolve();
+  const onPage=rewards=>(saves=saves.catch(()=>{}).then(()=>persist(rewards)));
+  void Promise.allSettled(['solo','group'].map(mode=>read(mode,onPage)));
+  return()=>controller.abort();
+ },[page,online,!!data]);
  async function updateGarden(action){
   if(gardenBusy.current)return false;
   gardenBusy.current=true;

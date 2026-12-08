@@ -1,4 +1,5 @@
-import React from 'react';
+import React,{useId} from 'react';
+import GardenBranch from './GardenBranch.jsx';
 import GardenBotanicalEdition,{hasBotanicalEdition} from './GardenBotanicalEdition.jsx';
 import GardenCollectorTree,{isCollectorTree} from './GardenCollectorTree.jsx';
 import {GARDEN_SPECIES} from '../core/gardenNursery.js';
@@ -7,40 +8,34 @@ const species=new Map(GARDEN_SPECIES.map(s=>[s.id,s]));
 // Stem paths start in the soil; leaf coordinates and angles grow from each joint.
 const shapes={
  tomato:{
-  main:'M66 81Q63 61 69 45T77 16',young:'M66 81q-3-16 9-29',
-  branches:['M65 67q-8-10-25-14','M68 54q11-13 27-14','M72 39q-9-10-19-14'],
-  leaves:[[54,60,-145,1],[78,47,-24,1],[69,37,-143,.75],[94,40,4,.67],[76,24,-60,.66]],
-  caps:[[50,47,.80],[87,51,.85],[74,22,.88],[97,47,.64]],
+  axes:[[66,81,59,62,75,47,77,16,4.8],[65,68,65,62,50,58,40,53,3.8],[68,56,80,53,90,43,95,40,3.2],[73,42,64,40,61,28,53,25,2.5],[56,60,58,52,53,51,50,47,1.9],[80,50,81,48,87,48,87,51,1.5],[91,43,94,42,95,45,97,47,1.4]],
+  young:[66,81,62,74,76,67,73,53,3.6],sprout:[[68,66,-147,.54],[72,59,-19,.61]],
+  leaves:[[55,60,-143,1.15],[78,51,-27,.94],[70,41,-130,.9],[94,41,14,.67],[76,28,-17,.69],[65,68,28,.86],[58,58,202,.53]],
+  caps:[[50,47,.77],[87,51,.83],[76,20,.85],[97,47,.59]],
  },
  strawberry:{
-  main:'M66 81Q62 52 57 36',young:'M66 81q-3-11-8-20',
-  branches:['M66 81Q51 63 37 57','M68 81q10-18 26-25','M69 81q-2-15 6-33'],
-  leaves:[[41,59,-145,1],[90,59,-20,1],[58,42,-98,1],[76,54,-60,.72]],
-  caps:[[48,66,.84],[84,69,.83],[70,49,.70]],
+  axes:[[66,81,65,64,60,48,57,36,3.5],[65,81,62,70,46,74,37,57,3.9],[67,81,75,69,91,71,94,56,3.7],[69,81,68,67,67,58,76,48,2.7],[52,69,51,62,45,57,48,66,1.8],[82,69,83,66,86,64,84,69,1.6],[69,76,52,78,40,82,24,78,2.2]],
+  young:[66,81,65,74,53,69,57,59,3],sprout:[[58,64,-147,.64],[58,59,-27,.65]],
+  leaves:[[41,61,-165,1.0],[90,59,-12,1.02],[58,41,-100,1.04],[76,53,-43,.77],[30,78,-171,.60],[71,71,11,.64]],
+  caps:[[48,66,.76],[84,69,.7],[70,49,.55]],
  },
  lavender:{
-  main:'M66 81Q64 56 68 15',young:'M66 81q-3-14 1-31',
-  branches:['M65 81Q52 65 47 33','M67 81Q79 57 91 30','M66 81q8-26 14-55'],
-  leaves:[[59,69,-145,.9],[73,65,-30,.87],[58,60,-145,.80],[79,55,-37,.78],[67,50,-141,.67],[87,48,-33,.58]],
-  caps:[[48,37,.9],[68,21,1],[80,32,.83],[91,36,.92]],
+  axes:[[66,81,65,64,60,38,68,21,3.2],[63,81,59,64,46,53,48,37,3.1],[69,81,74,61,92,53,91,36,3.2],[68,81,63,59,80,51,80,32,2.7],[60,78,46,70,39,61,36,49,2.0],[72,77,86,71,98,63,102,49,2.0]],
+  young:[66,81,63,75,62,62,68,55,2.7],sprout:[[64,68,-148,.57],[65,63,-21,.64]],
+  leaves:[[60,72,-148,.9],[73,69,-21,.87],[51,60,-157,.84],[79,57,-27,.78],[63,51,-145,.67],[87,49,-27,.58],[55,66,210,.72],[91,63,14,.55]],
+  caps:[[48,37,.87],[68,21,1],[80,32,.78],[91,36,.91],[36,49,.66],[102,49,.68]],
  },
  sunflower:{
-  main:'M66 81Q64 53 68 22',young:'M66 81q1-16 3-29',
-  branches:['M66 68q-9-9-21-12','M66 58q10-11 23-13'],
-  leaves:[[53,60,-155,1.02],[78,50,-25,1],[67,42,-155,.62]],
-  caps:[[68,23,1.28]],
+  axes:[[65,81,64,64,70,45,68,23,5.8],[66,69,61,64,51,66,44,54,3.5],[67,56,77,49,84,48,91,43,3.2],[67,40,64,34,60,35,56,30,1.8],[65,74,77,74,87,64,90,61,2.9]],
+  young:[66,81,62,69,70,63,70,53,3.8],sprout:[[67,65,-148,.55],[70,59,-22,.70]],
+  leaves:[[51,61,-154,1.20],[78,50,-23,1.15],[61,37,-147,.74],[84,65,0,.86],[67,69,155,.72]],
+  caps:[[68,23,1.23]],
  },
  blueberry:{
-  main:'M66 81Q64 55 77 23',young:'M66 81q-2-16 6-27',
-  branches:['M66 72Q55 49 34 44','M66 65q14-19 35-23','M71 44Q66 26 54 22'],
-  leaves:[[56,56,-147,.92],[44,48,-153,.8],[80,53,-25,.95],[92,45,-18,.85],[61,31,-140,.83],[74,33,-64,.76],[67,62,-110,.67]],
-  caps:[[43,55,.86],[87,58,1.04],[63,32,.70],[99,46,.71]],
- },
- olive:{
-  main:'M66 81q-7-12-2-26t5-30',young:'M66 81q-5-16 1-29',
-  branches:['M64 69q-3-20-26-29','M65 58q8-13 32-22','M67 43q-7-11-15-15'],
-  leaves:[[48,49,-151,1.04],[54,54,-83,.85],[80,44,-34,1],[87,41,19,.86],[60,33,-148,.85],[69,29,-62,1.02],[72,54,19,.69]],
-  caps:[[49,53,.76],[81,54,.86],[92,45,.88],[64,37,.65]],
+  axes:[[65,81,60,61,75,45,77,23,5.8],[65,74,60,58,48,53,34,44,4.7],[66,65,76,62,89,51,101,42,4.4],[72,44,68,34,62,33,54,22,3.3],[51,55,47,57,42,54,43,55,2.3],[85,55,89,62,83,62,87,58,2.5],[65,35,62,33,61,31,63,32,1.6],[96,46,100,50,99,41,99,46,1.4]],
+  young:[66,81,61,74,71,62,72,54,3.6],sprout:[[68,64,-157,.62],[71,59,-23,.66]],
+  leaves:[[57,62,-151,.91],[44,50,-154,.80],[80,58,-21,.94],[93,47,-16,.82],[62,34,-139,.89],[73,34,-68,.77],[65,66,150,.68],[53,54,-114,.59],[84,54,-46,.61]],
+  caps:[[43,55,.87],[87,58,.98],[63,32,.68],[99,46,.72]],
  },
 };
 
@@ -86,26 +81,31 @@ function Crown({id,fruit}){
 export default function GardenPlant({stage=4,wilted=false,id='tomato',animate=true}){
  if(hasBotanicalEdition(id))return <GardenBotanicalEdition id={id} stage={stage} wilted={wilted} animate={animate}/>;
  if(isCollectorTree(id))return <GardenCollectorTree id={id} stage={stage} wilted={wilted} animate={animate}/>;
+ return <GardenHerb id={id} stage={stage} wilted={wilted} animate={animate}/>;
+}
+function GardenHerb({id,stage,wilted,animate}){
+ const uid='pg-pot-'+useId().replace(/[^a-z0-9_-]/gi,'');
  const {palette}=species.get(id)||species.get('tomato');id=shapes[id]?id:'tomato';
  const shape=shapes[id];
- const css={'--pg-leaf-line':wilted?'#728054':'#466848','--pg-leaf-light':wilted?'#a39839':palette[1],'--pg-leaf-mid':wilted?'#637d36':palette[0],'--pg-vein':wilted?'#d1c997':'#e2e9ad','--pg-fruit':palette[2]};
+ const css={'--pg-leaf-line':wilted?'#728054':'#3c6847','--pg-leaf-light':wilted?'#a39839':palette[1],'--pg-leaf-mid':wilted?'#637d36':palette[0],'--pg-vein':wilted?'#d1c997':'#e2e9ad','--pg-fruit':palette[2]};
  const select=species.get(id)?.tier==='selecta';
- const leaves=stage===1?[[68,65,-150,.62],[70,63,-33,.60]]:shape.leaves.slice(0,stage===2?3:undefined);
+ const leaves=stage===1?shape.sprout:shape.leaves.slice(0,stage===2?4:undefined);
+ const glaze={tomato:['#f19150','#d56b38','#9d3f2d'],strawberry:['#f68572','#d85458','#9b3b4c'],lavender:['#ba98dc','#9061ba','#634488'],sunflower:['#70c6ab','#358e82','#226070'],blueberry:['#6695ce','#536ba9','#39497a']}[id];
+ const stem=id==='blueberry'?'#806946':id==='strawberry'?'#659447':palette[0];
+ const axes=stage===1?[shape.young]:shape.axes.slice(0,stage===2?4:undefined);
  return <svg className="pg-plant" data-species={id} data-grow={animate&&stage>0||undefined} style={css} viewBox="0 0 132 116" aria-hidden="true" focusable="false">
+  <defs><linearGradient id={uid}><stop stopColor={glaze[2]}/><stop offset=".37" stopColor={glaze[1]}/><stop offset=".55" stopColor={glaze[0]}/><stop offset="1" stopColor={glaze[2]}/></linearGradient></defs>
   <ellipse cx="66" cy="103" rx="34" ry="4.7" fill="#24332d" opacity=".14"/>
-  <path d="M43 82h46l-6 17c-5 5-27 5-34 0Z" fill={wilted?'#c07546':select?'#389d95':'#c96438'} stroke="#744c37"/>
+  <path d="M43 82h46l-6 17c-5 5-27 5-34 0Z" fill={'url(#'+uid+')'} stroke={glaze[2]}/>
   <path d="M46 86h40l-4 12q-5 4-15 4l3-16Z" fill="#754735" opacity=".26"/>
   <path d="M49 91q17 7 33 0m-31 4 2 1m3 2 3 1" fill="none" stroke="#ffb688" opacity=".68"/>
-  <ellipse cx="66" cy="80" rx="25" ry="6.5" fill={select?'#f4cd72':'#ed9662'} stroke="#81543f"/>
+  <ellipse cx="66" cy="80" rx="25" ry="6.5" fill={select?'#f4cd72':glaze[0]} stroke={glaze[2]}/>
   <ellipse cx="66" cy="80" rx="21" ry="4" fill="#503021"/>
   {select&&<path d="M46 88q20 5 40 0m-35 7q14 4 29 0" fill="none" stroke="#ead6a0" strokeWidth=".9"/>}
   <path d="m52 79 3-1m16 4 3-1m8-2 2 1" stroke="#a98358" strokeLinecap="round"/>
   {stage===0?<path d="M62 79q4-4 8 0-4 3-8 0Z" fill="#c69c62" opacity=".82"/>:
   <g transform={wilted?'matrix(1 .035 -.34 .88 27.2 7.29)':undefined}>
-   <g fill="none" stroke="var(--pg-leaf-mid)" strokeWidth={id==='olive'?3:2.3} strokeLinecap="round">
-    <path className="pg-stem-trace" pathLength="1" d={stage===1?shape.young:shape.main}/>
-    {stage>=2&&shape.branches.slice(0,stage===2?2:undefined).map((d,i)=><path key={d} className="pg-stem-trace pg-branch-trace" style={{'--pg-order':i}} pathLength="1" d={d}/>)}
-   </g>
+   {axes.map((curve,i)=><GardenBranch key={i} curve={curve} base={wilted?'#7a793d':stem} shade={id==='blueberry'?'#554a34':'#375d3c'} light={id==='blueberry'?'#ba9c69':'#aacc75'} order={i}/>)}
    {leaves.map(([x,y,angle,size],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+angle+') scale('+size+')'}><g className="pg-unfold-leaf" style={{'--pg-order':i}}><Leaf id={id} light={i%2===0}/></g></g>)}
    {stage>=3&&shape.caps.map(([x,y,size],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+size+')'}><g className="pg-unfold-crown" style={{'--pg-order':i}}><Crown id={id} fruit={stage===4}/></g></g>)}
   </g>}

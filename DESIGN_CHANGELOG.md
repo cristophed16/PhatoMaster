@@ -42,3 +42,9 @@ Seis especies SVG con siluetas propias. Tres incluidas y tres canjeables con fic
 El Vivero distingue Selecta, Reserva y Colección. Los árboles ganan copas, cerámicas y animaciones de ramificación propias. Las compras anteriores conservan el importe original y la planta adquirida.
 
 Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciales. Se añadieron filtros por rareza y colección propia, y se renovaron los colores de la vegetación y los esmaltes de las macetas. Cada canje conserva el precio de su recibo histórico.
+
+## Jardín: monedas y láminas botánicas
+
+- El Vivero conserva la equivalencia 1:1 del saldo, los precios, las plantas adquiridas y su ubicación. El nuevo icono muestra canto estriado, relieve y reflejo de oro a partir de vectores propios.
+- El primer acierto válido de cada pregunta conserva su moneda. Los duelos oficiales terminados con al menos dos jugadores que respondieron otorgan 2 monedas a quien acertó; la victoria individual otorga 5 en total. También cuentan los duelos por correspondencia y grupales. La recuperación privada no cambia puntuación ni monedas.
+- Las 23 variedades tienen arquitectura propia: tallos curvos de grosor variable, nudos, bifurcaciones secundarias en las especies leñosas y hojas, flores y copas características. Se mantienen las cinco etapas, marchitez y macetas.

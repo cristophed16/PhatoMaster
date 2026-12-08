@@ -534,3 +534,29 @@ test('five lives work in correspondence without exposing the other score',async(
  assert.equal(guest.lives,5);
  assert.equal(guest.rival,undefined);
 });
+
+test('garden coins count only official completed matches with play on both sides, and paginate without duplicates',async()=>{
+ const {db,DB,play,correct,call}=setup();
+ const {gardenRewardsRequest}=await import('../server/garden-rewards.js');
+ const id=await play(),url='https://example.org/api/garden-rewards?mode=solo';
+ await call('a',6100,{action:'answer',id,token:0,choice:correct(id,0)});
+ await call('a',6101,{action:'answer',id,token:1,choice:correct(id,1)});
+ await call('b',6102,{action:'answer',id,token:0,choice:correct(id,0)});
+ const get=async(uid,t,tail='')=>(await gardenRewardsRequest(new Request(url+tail),{DB},uid,t)).json();
+ assert.deepEqual(await get('a',65000),{rewards:[],next:null});
+ assert.deepEqual(await get('c',67000),{rewards:[],next:null});
+ assert.deepEqual(await get('a',67000),{rewards:[{id:'solo:'+id,at:1000,coins:5}],next:null});
+ assert.deepEqual(await get('b',67000),{rewards:[{id:'solo:'+id,at:1000,coins:2}],next:null});
+ const finished=await (await call('a',67000,null,'?id='+id)).json();
+ assert.equal(finished.gardenCoins,5);
+ const insert=db.prepare('INSERT INTO duels(id,host,guest,created,starts,ends,duration,cancelled,round,host_answers,guest_answers) SELECT ?,host,guest,created,starts,ends,duration,?,round,host_answers,? FROM duels WHERE id=?');
+ const picks=db.prepare('SELECT guest_answers FROM duels WHERE id=?').get(id).guest_answers;
+ for(let n=0;n<43;n++)insert.run(crypto.randomUUID(),0,picks,id);
+ insert.run(crypto.randomUUID(),1,picks,id);
+ insert.run(crypto.randomUUID(),0,'[]',id);
+ const a=await get('a',67000),b=await get('a',67000,'&beforeId='+a.next.id+'&beforeAt='+a.next.at);
+ assert.equal(a.rewards.length,40);assert.equal(b.rewards.length,4);assert.equal(b.next,null);
+ assert.equal(new Set([...a.rewards,...b.rewards].map(x=>x.id)).size,44);
+ assert.equal((await gardenRewardsRequest(new Request(url+'&beforeId=unsound'),{DB},'a',67000)).status,400);
+ assert.equal((await gardenRewardsRequest(new Request(url),{DB},null,67000)).status,401);
+});

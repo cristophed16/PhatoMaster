@@ -4,6 +4,7 @@ import {GARDEN_STAGES,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
 import GardenPlant from './GardenPlant.jsx';
+import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
 
 const beds=[['enam','ENAM'],['crimed','CRIMED'],['library','Otros libros']];
@@ -42,8 +43,8 @@ function Nursery({wallet,onGardenAction}){
   try{await onGardenAction({kind:'buy',id});}finally{setBusy(null);}
  }
  return <details className="pg-nursery">
-  <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b>{count(wallet.balance,'ficha','fichas')}</b><ChevronDown size={16} aria-hidden="true"/></summary>
-  <p>20 variedades para canjear desde 50 fichas. Las fichas se ganan al acertar preguntas.</p>
+  <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/>{count(wallet.balance,'moneda de oro','monedas de oro')}</b><ChevronDown className="pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
+  <p>1 moneda por cada pregunta distinta que aciertes. Duelo terminado con al menos un acierto: 2 monedas; victoria: 5. Solo cuentan las partidas en las que respondieron al menos dos personas.</p>
   <div className="pg-nursery-filter pg-filter" role="group" aria-label="Ver variedades del vivero">
    {[['all','Todas'],...Object.entries(nurseryTiers),['owned','Mis plantas']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
   </div>
@@ -53,7 +54,7 @@ function Nursery({wallet,onGardenAction}){
     <div className="pg-nursery-art"><GardenPlant id={s.id} stage={4} animate={false}/></div>
     <strong>{s.name}</strong>
     {s.tier&&<span className="pg-nursery-tier">{nurseryTiers[s.tier]}</span>}
-    {owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' fichas'}>{busy===s.id?'Comprando…':s.price+' fichas'}</button>}
+    {owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
    </li>;
   })}</ul>
  </details>;
@@ -82,6 +83,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
    <div className="pg-heading"><h1>Jardín del progreso</h1>
    <p>{rows.length?count(rows.filter(r=>r.stage===4).length,'parcela con fruto','parcelas con fruto')+' · '+count(rows.filter(r=>r.wilted).length,'necesita agua','necesitan agua'):'Aquí crecerán tus especialidades.'}</p></div>
   </header>
+  <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
   {rows.length?<><section className="pg-today" aria-labelledby="pg-priority-title">
    <div className="pg-section-title"><Droplet size={20} aria-hidden="true"/><h2 id="pg-priority-title">Qué estudiar hoy</h2></div>
    {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" onClick={()=>open(row)}>
@@ -104,7 +106,6 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
     <button type="button" className="primary pg-study" onClick={()=>onStudy(current.key)}><Play size={16} aria-hidden="true"/>{current.covered?'Repasar':'Empezar'}</button>
    </div>
   </section>}
-  <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
   <section className="pg-field" aria-labelledby="pg-field-title">
    <header className="pg-field-top"><div className="pg-section-title"><Sprout size={20} aria-hidden="true"/><h2 id="pg-field-title">Mis parcelas</h2></div>
     {bedsWithPlants.length>1&&<div className="pg-filter" role="group" aria-label="Filtrar por banco">{[['all','Todos'],...bedsWithPlants].map(([key,label])=><button type="button" key={key} aria-pressed={bed===key} onClick={()=>setBed(key)}>{label}</button>)}</div>}

@@ -8,7 +8,7 @@ const state=n=>({settings:{sessionSize:10,retention:.9},attempts:answers(n),ques
 const buy=(s,id,at=now)=>editGardenNursery(s,{kind:'buy',id},new Set([key]),at);
 const plant=(s,id,at=now)=>editGardenNursery(s,{kind:'plant',id,key},new Set([key]),at);
 
-test('a ficha is earned once per distinct clean correct answer; not by repeats, partial recall or misses',()=>{
+test('a gold coin is earned once per distinct clean correct answer; not by repeats, partial recall or misses',()=>{
  const s=state(50);
  s.attempts.push({...s.attempts[0],id:'repeat'},{...s.attempts[0],id:'partial',questionId:'partial',written:'partial'},{...s.attempts[0],id:'miss',questionId:'miss',correct:false});
  assert.equal(gardenWallet(s).balance,50);
@@ -16,7 +16,7 @@ test('a ficha is earned once per distinct clean correct answer; not by repeats, 
  assert.equal(gardenWallet(bought).balance,0);
  assert.ok(gardenWallet(bought).owned.has('sunflower'));
  assert.equal(buy(bought,'sunflower'),bought);
- assert.throws(()=>buy(bought,'olive'),/fichas suficientes/);
+ assert.throws(()=>buy(bought,'olive'),/suficientes monedas de oro/);
 });
 test('planting uses only owned varieties, can be reset, and does not change stage or question history',()=>{
  const s=state(50);s.questions=[{id:'p-0',book:'ENAM 2025',chapter:'5',chapterTitle:'Cirugía',options:['A','B'],answer:0}];
@@ -50,7 +50,7 @@ test('a receipt from the old catalogue keeps its plant and its exact historical 
  assert.ok(gardenWallet(old).owned.has('olive'));
  assert.equal(gardenWallet(old).balance,0);
  assert.equal(equippedGardenPlant({key},gardenWallet(old)),'olive');
- assert.throws(()=>buy(state(24),'olive'),/fichas suficientes/);
+ assert.throws(()=>buy(state(24),'olive'),/suficientes monedas de oro/);
  const prev=state(32);prev.settings.garden={bought:{olive:{at:now,price:32}}};
  assert.equal(gardenWallet(prev).balance,0);assert.ok(gardenWallet(prev).owned.has('olive'));
  const next=buy(state(90),'olive');
@@ -64,7 +64,7 @@ test('collection trees cost their displayed amount and unlock independently of s
  const next=buy(s,'moon-bonsai');
  assert.equal(gardenWallet(next).balance,0);
  assert.ok(gardenWallet(next).owned.has('moon-bonsai'));
- assert.throws(()=>buy(state(299),'moon-bonsai'),/fichas suficientes/);
+ assert.throws(()=>buy(state(299),'moon-bonsai'),/suficientes monedas de oro/);
  assert.equal(next.attempts,s.attempts);
 });
 
@@ -75,4 +75,22 @@ test('catalogue offers 20 distinct unlockables in ascending price from 50, plus 
  assert.equal(priced.length,20);
  assert.equal(priced[0].price,50);
  assert.ok(priced.every((s,i)=>i===0||s.price>priced[i-1].price));
+});
+
+test('official duel receipts add to historical study coins, survive sync, and cannot double credit',async()=>{
+ const {addGardenDuelRewards}=await import('../src/core/gardenNursery.js');
+ const solo='solo:7a5887f6-18f0-4d6f-887f-21bb696c3672',group='group:24c0e5f4-5975-41d4-9005-6009d15b840c';
+ const s=state(45);
+ const a=addGardenDuelRewards(s,[{id:solo,at:now-1,coins:5},{id:'own',at:now,coins:5}]);
+ const b=addGardenDuelRewards(s,[{id:group,at:now-1,coins:2}]);
+ assert.equal(gardenWallet(a).balance,50);
+ assert.equal(gardenWallet(b).balance,47);
+ assert.equal(addGardenDuelRewards(a,[{id:solo,at:now-1,coins:5}]),a);
+ const bought=buy(a,'sunflower');
+ assert.ok(gardenWallet(bought).owned.has('sunflower'));
+ const garden=mergeGardenNursery(bought.settings.garden,b.settings.garden);
+ assert.deepEqual(garden,mergeGardenNursery(b.settings.garden,bought.settings.garden));
+ assert.equal(gardenWallet({...s,settings:{...s.settings,garden}}).balance,2);
+ assert.equal(gardenWallet({...s,settings:{...s.settings,garden:structuredClone(garden)}}).balance,2);
+ assert.equal(bought.attempts,s.attempts);
 });
