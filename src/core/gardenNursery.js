@@ -1,4 +1,4 @@
-import {gardenDuelId,gardenRewardBase,gardenRewardVictory} from '../../server/garden-reward-rules.js';
+import {gardenDuelId,gardenGoldVersion,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {isMissedAttempt} from './errorReasons.js';
 
 export const GARDEN_SPECIES=Object.freeze([
@@ -51,7 +51,7 @@ const rewardId=id=>/^(solo|group):/.test(id)&&gardenDuelId(id.split(':')[1])&&id
 function duelCoins(records){
  const out={};
  for(const [id,r] of Object.entries(records||{})){
-  if(rewardId(id)&&validTime(r?.at)&&[gardenRewardBase,gardenRewardVictory].includes(r.coins))out[id]={at:r.at,coins:r.coins};
+  if(rewardId(id)&&validTime(r?.at)&&validGardenRewardAmount(r.coins,r.v))out[id]={at:r.at,coins:r.coins,...(r.v===gardenGoldVersion?{v:gardenGoldVersion}:{})};
  }
  return out;
 }
@@ -59,7 +59,7 @@ function mergeDuelCoins(a,b){
  const left=duelCoins(a),right=duelCoins(b),out={};
  for(const id of [...new Set([...Object.keys(left),...Object.keys(right)])].sort()){
   const l=left[id],r=right[id];
-  out[id]=!r||l&&(l.coins>r.coins||l.coins===r.coins&&l.at<=r.at)?l:r;
+  out[id]=!r||l&&(l.coins>r.coins||l.coins===r.coins&&(l.at<r.at||l.at===r.at&&(l.v||1)>=(r.v||1)))?l:r;
  }
  return out;
 }

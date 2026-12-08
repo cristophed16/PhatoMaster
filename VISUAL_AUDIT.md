@@ -42,3 +42,5 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 - Se renderizaron las 23 ilustraciones y sus 230 combinaciones de etapa y marchitez. Los casos de duelo usan una base SQLite sintética para verificar privacidad, aciertos válidos, partidas finalizadas, paginación y marcador intacto. No se tocaron perfiles, partidas ni bases de producción.
 
 - Saldo validado en navegador móvil: la moneda conserva su orientación al abrir y cerrar el Vivero; solo gira el chevrón. El texto de unidad queda disponible para lectores de pantalla.
+
+- Recompensa de duelo: siete aciertos con dos bloques de racha dan nueve monedas; en un duelo grupal, seis seguidos dan ocho. Se comprobaron saldos previos, deduplicación, exclusión de práctica y ausencia de recompensa mientras la partida está abierta.

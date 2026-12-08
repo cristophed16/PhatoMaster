@@ -50,3 +50,5 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 - Las 23 variedades tienen arquitectura propia: tallos curvos de grosor variable, nudos, bifurcaciones secundarias en las especies leñosas y hojas, flores y copas características. Se mantienen las cinco etapas, marchitez y macetas.
 
 - Saldo del Vivero: cifra e icono; el nombre de la moneda sigue disponible para lectores de pantalla. Solo gira el chevrón de apertura.
+
+- Duelos nuevos: una moneda por acierto oficial y otra por cada bloque de tres aciertos seguidos. La recompensa aparece solo al terminar. Los duelos previos conservan su regla y los puntos no cambian.

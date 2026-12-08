@@ -1,4 +1,4 @@
-import {gardenDuelReward,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
+import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
 import {progressiveEntries} from './duel-difficulty.js';
@@ -38,9 +38,13 @@ const gotRight=(entries,i,option,library)=>{const e=entries[i];return e.opts[opt
 const pointsPerCorrect=100;
 const correctPoints=(assisted,index)=>assisted.has(index)?50:pointsPerCorrect;
 function score(entries,answers,library,order,assisted,maxErrors){
- let correct=0,streak=0,unlocked=false,points=0;
- answers.forEach((x,i)=>{if(gotRight(entries,order[i],x,library)){correct++;streak++;if(assisted)points+=correctPoints(assisted,order[i]);if(streak>=wildcardStreak)unlocked=true;}else streak=0;});
- const errors=answers.length-correct;return [{correct,errors,streak,eliminated:errors>=maxErrors,exhausted:answers.length===entries.length,...(assisted?{points}:{})},unlocked];
+ let correct=0,streak=0,bonus=0,unlocked=false,points=0;
+ answers.forEach((x,i)=>{
+  const right=gotRight(entries,order[i],x,library);
+  ({streak,bonus}=advanceGardenStreak(streak,bonus,right));
+  if(right){correct++;if(assisted)points+=correctPoints(assisted,order[i]);if(streak>=wildcardStreak)unlocked=true;}
+ });
+ const errors=answers.length-correct;return [{correct,errors,streak,eliminated:errors>=maxErrors,exhausted:answers.length===entries.length,...(assisted?{points}:{})},unlocked,bonus];
 }
 // Row versions give a stable timeline even when both players answer concurrently.
 function matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,maxErrors){
@@ -137,7 +141,7 @@ function view(row,uid,now,detail=false,library=null){
  const orders=Object.fromEntries(sides.map(side=>[side,playOrder(entries.length,wildcards[side])]));
  const assists=newRules?Object.fromEntries(sides.map(side=>[side,new Set(wildcards[side].map(e=>e.token))])):null;
  const lives=matchLives(deck);
- const [s1,h1]=score(entries,answers.host,library,orders.host,assists?.host,lives),[s2,h2]=score(entries,answers.guest,library,orders.guest,assists?.guest,lives);
+ const [s1,h1,g1]=score(entries,answers.host,library,orders.host,assists?.host,lives),[s2,h2,g2]=score(entries,answers.guest,library,orders.guest,assists?.guest,lives);
  const role=uid===row.host?'host':'guest', other=role==='host'?'guest':'host', asyncPlay=deck.timing===correspondence;
  const players={host:{alias:row.host_alias||'Jugador 1',...s1},guest:{alias:row.guest_alias||'Jugador 2',...s2}};
  const state=asyncPlay?correspondencePhase(row,deck,now,players,role):phase(row,now,s1,s2);
@@ -148,7 +152,11 @@ function view(row,uid,now,detail=false,library=null){
  topic:deck.topic||'basicas',bank:deck.bank||'original',bankLabel:bankNames[deck.bank||'original'],topicLabel:deck.topicLabel||((!deck.topic||deck.topic==='basicas')?'Fisiología + Epidemiología (anterior)':duelCatalog.find(t=>t.id===deck.topic)?.label),totalQuestions:entries.length,comparison:deck.compare===true,progressive:deck.progressive===true,...(newRules?{wildcardRules:true}:{}),...(deck.mode==='boss'?{mode:'boss'}:{})};
  const winner=state==='finished'?matchWinner(players,newRules):null;
  if(winner)out.result=winner==='none'||winner==='tie'?winner:winner===role?'victory':'defeat';
- if(state==='finished')out.gardenCoins=soloGardenCoins(out,answers);
+ if(state==='finished'){
+  const {coins,bonus}=gardenDuelReward(out.self.correct,Number(answers.host.length>0)+Number(answers.guest.length>0),out.result==='victory',deck.gardenGold,role==='host'?g1:g2);
+  out.gardenCoins=coins;
+  if(bonus)out.gardenCoinBonus=bonus;
+ }
  if(!detail)return out;
  out.opponentUid=row[other];
  if(!asyncPlay&&(state==='playing'||state==='countdown'))out.rival=players[other];
@@ -275,11 +283,6 @@ export async function readDuelWinsProgress(env,uid,now=Date.now(),libraryLoader=
  }
 }
 
-function soloGardenCoins(result,answers){
- if(result?.state!=='finished')return 0;
- return gardenDuelReward(result.self.correct,Number(answers.host.length>0)+Number(answers.guest.length>0),result.result==='victory');
-}
-
 export async function readGardenDuelPage(env,uid,now,cursor,loadLibrary=loadDuelLibrary){
  const sql=(q,...args)=>env.DB.prepare(q).bind(...args);
  const seek=cursor?' AND (created<? OR (created=? AND id<?))':'';
@@ -289,12 +292,12 @@ export async function readGardenDuelPage(env,uid,now,cursor,loadLibrary=loadDuel
  let partial=false;
  for(const row of rows){
   try{
-   const {deck,host,guest}=parse(row);
+   const {deck}=parse(row);
    if(privateBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>loadLibrary(env,deck.bank)).catch(()=>null));
    const lib=await libraries.get(deck.bank);
    const match=view(row,uid,now,false,lib);
    if(!match&&deck.v===2){partial=true;continue;}
-   const receipt=gardenRewardReceipt('solo',row,soloGardenCoins(match,{host,guest}));
+   const receipt=gardenRewardReceipt('solo',row,match?.gardenCoins,deck.gardenGold);
    if(receipt)rewards.push(receipt);
   }catch{partial=true;}
  }
@@ -380,6 +383,7 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   const id=crypto.randomUUID(),[a,c]=[uid,friend].sort();
   const deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true);
   deck.lives=lives;
+  deck.gardenGold=gardenGoldVersion;
   if(bank==='enam'&&!owner)deck.enamDelegated=true;
   const asyncPlay=timing===correspondence;
   if(asyncPlay){
