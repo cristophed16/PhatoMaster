@@ -1,6 +1,6 @@
 import React,{useEffect,useId,useMemo,useRef} from 'react';
 import {makeKit,renderItems} from './kit.jsx';
-import {PotBack,PotFront,potDefs} from './pot.jsx';
+import {PotBack,PotFront,potDefs,potGeometry} from './pot.jsx';
 import {SPECIES} from './species/index.js';
 import './botanical.css';
 
@@ -32,6 +32,12 @@ function observe(el){
  return ()=>{observer.unobserve(el);watchers.delete(el);};
 }
 
+// La planta se recorta por el cuerpo de la maceta: lo que queda bajo el
+// sustrato no se ve a través de la cerámica.
+function plantClip(pot){
+ const g=potGeometry(pot),ri=g.rx-.9,ry=g.ry-.35;
+ return 'M-40 -60H172V140H-40Z'+g.body+'M'+(66-ri)+' 84A'+ri+' '+ry+' 0 0 0 '+(66+ri)+' 84Z';
+}
 export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
 
 export default function BotanicalPlant({id,stage=4,wilted=false,animate=true}){
@@ -51,10 +57,11 @@ export default function BotanicalPlant({id,stage=4,wilted=false,animate=true}){
    </linearGradient>
    <radialGradient id={ids.u('glow')}><stop stopColor="#fff6c8" stopOpacity=".85"/><stop offset=".45" stopColor="#ffe08a" stopOpacity=".28"/><stop offset="1" stopColor="#ffe08a" stopOpacity="0"/></radialGradient>
    {spec.defs?.(ids)}
+   <clipPath id={ids.u('plant')}><path clipRule="evenodd" d={plantClip(pot)}/></clipPath>
   </defs>
   {spec.backdrop&&stage>=3&&!wilted?spec.backdrop(ids):null}
   <PotBack p={pot} ids={ids} id={id}/>
-  {renderItems(items.filter(i=>i.z<5),ids,{wilted})}
+  <g clipPath={ids.url('plant')}>{renderItems(items.filter(i=>i.z<5),ids,{wilted})}</g>
   <PotFront p={pot}/>
   {renderItems(items.filter(i=>i.z>=5),ids,{wilted})}
  </svg>;

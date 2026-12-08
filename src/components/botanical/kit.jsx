@@ -25,6 +25,7 @@ export function makeKit(id,stage,wilted,pal){
      if(wd<1.4)continue;
      const off=(rand()-.5)*.62*wd,len=wd*(.55+rand()*1.1),tg=[-nn[1],nn[0]],bow=(rand()-.5)*wd*.3;
      const a=[c[0]+nn[0]*off,c[1]+nn[1]*off],b=[a[0]+tg[0]*len,a[1]+tg[1]*len];
+     if(Math.max(a[1],b[1])>84.2)continue;
      marks.push('M'+r(a[0])+' '+r(a[1])+'Q'+r((a[0]+b[0])/2+nn[0]*bow)+' '+r((a[1]+b[1])/2+nn[1]*bow)+' '+r(b[0])+' '+r(b[1]));
     }
    }
@@ -54,7 +55,8 @@ export function makeKit(id,stage,wilted,pal){
    if(o.depth)fill=mix(fill,pal.ink,Math.min(.55,o.depth*.28));
    if(wilted)fill=dry(fill,o.rigid?.25:.45);
    const g=blade({...o,len:(o.len||10)*(wilted&&!o.rigid?.94:1)});
-   items.push({type:'leaf',z:o.z??2,o:order++,x,y,a:ang,g,fill,edge:o.edge||mix(fill,pal.ink,.6),rib:o.rib||mix(fill,'#f4f7c6',.5),veins:o.veins!==false,gloss:o.gloss,sway:o.sway??1,under:o.under});
+   const spots=o.spots?Array.from({length:o.spots},()=>{const t=.12+rand()*.7,L=o.len||10;return [t*L,(rand()-.5)*(o.width||.3)*L*1.1*Math.sin(Math.PI*t),.25+rand()*.35];}):null;
+   items.push({type:'leaf',spots,spotColor:o.spotColor,z:o.z??2,o:order++,x,y,a:ang,g,fill,edge:o.edge||mix(fill,pal.ink,.6),rib:o.rib||mix(fill,'#f4f7c6',.5),veins:o.veins!==false,half:o.half!==false,gloss:o.gloss,sway:o.sway??1,under:o.under});
   },
   // Pieza libre (flor, fruto, brote): render recibe las referencias del lienzo.
   part(x,y,render,o={}){
@@ -95,9 +97,11 @@ export function renderItems(items,ids,{wilted}){
     <g className="bp-grow-leaf" style={sway}><g className={it.sway?'bp-sway':undefined}>
      <path d={g.outline} fill={it.fill} stroke={it.edge} strokeWidth=".34" strokeLinejoin="round"/>
      <path d={g.outline} fill={'url(#'+ids.sheen+')'}/>
-     <path d={g.half} fill={it.under||it.edge} opacity={it.under?.85:.3}/>
+     {it.half&&<path d={g.half} fill={it.under||it.edge} opacity={it.under?.85:.3}/>}
+     {it.gloss&&<path d={g.rib} fill="none" stroke="#fffbe6" strokeWidth=".9" opacity=".18" transform="translate(0 -.9)" strokeLinecap="round"/>}
      <path d={g.rib} fill="none" stroke={it.rib} strokeWidth=".42" opacity=".75" strokeLinecap="round"/>
      {it.veins&&g.veins&&<path d={g.veins} fill="none" stroke={it.rib} strokeWidth=".24" opacity=".45" strokeLinecap="round"/>}
+     {it.spots&&it.spots.map(([x,y,s],j)=><ellipse key={j} cx={r(x)} cy={r(y)} rx={r(s*1.6)} ry={r(s*.7)} fill={it.spotColor||'#eef5e4'} opacity=".7"/>)}
     </g></g>
    </g>;
   }

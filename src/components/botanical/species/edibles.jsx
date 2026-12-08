@@ -61,10 +61,11 @@ const tomato={
     for(let m=0;m<n;m++){
      const ox=e.x+side*(m*2.6-1.5)+(k.rand()-.5),oy=e.y+2.6+m*1.6+(m%2)*1.4;
      k.raw(<path key={'pd'+j+m} d={'M'+r(e.x)+' '+r(e.y)+'Q'+r(ox)+' '+r(e.y+.4)+' '+r(ox)+' '+r(oy-1.5)} fill="none" stroke="#4d7f35" strokeWidth=".45"/>,2.65);
-     if(s===3)k.part(ox,oy,()=>starFlower({open:m===n-1?.25:1,rot:k.rand()*40,len:m===n-1?2.6:4.4}),{z:3,sway:.8});
+     const rot=k.rand()*40-20;
+     if(s===3)k.part(ox,oy,()=>starFlower({open:m===n-1?.25:1,rot,len:m===n-1?2.6:4.4}),{z:3,sway:.8});
      else{
       const ripe=(j+m)%4;
-      k.part(ox,oy+1.4,ids=>tomatoFruit(ripe===3?'g':ripe===2?'o':'r',ids,.82+((j*3+m)%3)*.12,k.rand()*30-15),{z:3+m*.01,sway:.35});
+      k.part(ox,oy+1.4,ids=>tomatoFruit(ripe===3?'g':ripe===2?'o':'r',ids,.82+((j*3+m)%3)*.12,rot*.7),{z:3+m*.01,sway:.35});
      }
     }
     if(s===4&&j%2===0)k.part(e.x+side*7,e.y+3,()=>starFlower({open:.8,len:3.6,rot:20}),{z:3.2});
@@ -313,7 +314,7 @@ const blueberry={
   if(s>=3){
    tips.filter((_,i)=>i%2===0).slice(0,s===3?5:6).forEach((t,i)=>{
     if(s===3)k.part(t.x,t.y+2,()=> <g>{[[-2,0],[0,1.4],[2,.2],[-.6,3]].map(([x,y],j)=><g key={j} transform={'translate('+x+' '+y+') rotate('+(j*12-15)+')'}><path d="M0-1.2V0" stroke="#7c5a33" strokeWidth=".3"/><path d="M-1.3 0C-1.5 2-1 3.3 0 3.4 1 3.3 1.5 2 1.3 0 .8-.6-.8-.6-1.3 0Z" fill="#fbeff0" stroke="#c78a94" strokeWidth=".22"/><path d="M-.6 3.2l.6.5.6-.5" fill="none" stroke="#d8909a" strokeWidth=".3"/></g>)}</g>,{z:3,sway:.7});
-    else k.part(t.x,t.y+2.6,ids=>berryCluster(ids,4+(i%3),true,k.rand),{z:3,sway:.4});
+    else{const rs=Array.from({length:12},()=>k.rand());let c=0;k.part(t.x,t.y+2.6,ids=>{c=0;return berryCluster(ids,4+(i%3),true,()=>rs[c++%12]);},{z:3,sway:.4});}
    });
   }
  },

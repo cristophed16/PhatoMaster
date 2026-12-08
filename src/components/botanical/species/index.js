@@ -1,2 +1,3 @@
 import edibles from './edibles.jsx';
-export const SPECIES={...edibles};
+import flowers from './flowers.jsx';
+export const SPECIES={...edibles,...flowers};

@@ -30,7 +30,7 @@ export function compound(k,x,y,a,{len=18,pairs=3,leaflet={},w=.9,z=2,depth=0,ter
 
 // Pétalo suelto en coordenadas locales (base en 0,0 hacia -y).
 export function petalD(len,width,shape='petal',o={}){
- return blade({len,width,shape,bend:o.bend||0,twist:o.twist??1,asym:o.asym||0,notch:o.notch||0,serr:o.serr||0,teeth:o.teeth||5}).outline;
+ return blade({len,width,shape,bend:o.bend||0,twist:o.twist??1,asym:o.asym||0,notch:o.notch||0,serr:o.serr||0,teeth:o.teeth||5,wave:o.wave||0}).outline;
 }
 
 // Flor estrellada de cinco pétalos con pétalos reflejos y cono de anteras.
