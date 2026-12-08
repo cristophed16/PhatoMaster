@@ -1,4 +1,5 @@
 import {DuelCoinReward} from './GoldCoin.jsx';
+import DuelRewardDialog from './DuelRewardDialog.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Check,Clock3,Heart,Send,Swords,Trophy,Users} from 'lucide-react';
 import './group-duels.css';
@@ -119,7 +120,7 @@ function Lobby({rooms,issue,refresh,open,openFriends}){
 }
 function GroupRoom({id,accountId,close,refresh}){
  const [room,setRoom]=useState(null),[loadError,setLoadError]=useState(''),[actionError,setActionError]=useState(''),[busy,setBusy]=useState(false);
- const [now,setNow]=useState(Date.now);
+ const [now,setNow]=useState(Date.now),[showReward,setShowReward]=useState(false);
  const roomRef=useRef(null),busyRef=useRef(false);
  const pollRef=useRef(null),roomNow=useRef(0),questionTitle=useRef(null),loading=useRef(false);
  const update=useCallback(data=>{
@@ -163,7 +164,7 @@ function GroupRoom({id,accountId,close,refresh}){
  useEffect(()=>{if(question?.token>0)questionTitle.current?.focus();},[question?.token]);
  const roomEnded=['finished','cancelled','expired'].includes(room?.state);
  return <section className="panel pg-panel pg-room" aria-labelledby="pg-title">
-  <button type="button" className="plain" onClick={close}>Volver a salas</button>
+  <button type="button" className="plain" onClick={()=>room?.state==='finished'?setShowReward(true):close()}>Volver a salas</button>
   {!room?(loadError?<p role="alert">{loadError}</p>:<p role="status">Abriendo sala…</p>):<>
    <header className="pg-room-head"><div><span className="eyebrow">DUELO GRUPAL</span><h2 id="pg-title">{room.topic}</h2><p>{room.host} · {room.duration/60} min · {room.lives} vidas</p></div>
     {['playing','countdown'].includes(room.state)&&<span className="pg-clock" aria-label={room.state==='countdown'?'Cuenta regresiva':'Tiempo restante'}><Clock3 size={19} aria-hidden="true"/>{room.state==='countdown'?seconds:clockText(seconds)}</span>}
@@ -194,6 +195,9 @@ function GroupRoom({id,accountId,close,refresh}){
     <DuelCoinReward coins={room.gardenCoins} bonus={room.gardenCoinBonus}/>
     <ol className="pg-ranking">{room.ranking.map(p=><li key={p.uid}><strong>{p.rank}. {p.alias}{p.uid===accountId?' (tú)':''}</strong><span>{p.points} pts · {p.correct} aciertos{p.eliminated?' · Sin vidas':''}</span></li>)}</ol>
     {Array.isArray(room.practice)&&<PrivateDuelPractice remaining={room.practice} missed={room.review.flatMap(q=>{const selected=q.picks[room.players.findIndex(p=>p.uid===accountId)];return Number.isInteger(selected)&&selected!==q.answer?[{...q,selected}]:[];})}/>}
+    <div className="pg-actions"><button type="button" onClick={()=>setShowReward(true)}>Terminar duelo</button></div>
+    {showReward&&<DuelRewardDialog intent="exit" won={winners.length===1&&winners[0].uid===accountId} coins={room.gardenCoins} bonus={room.gardenCoinBonus}
+     onBack={()=>setShowReward(false)} onContinue={close}/>}
     {room.review.length>0&&<section aria-label="Comparar respuestas"><h3>Comparar respuestas</h3>{room.review.map((q,i)=><details key={i} className="duel-review">
      <summary>{i+1}. {q.prompt}</summary>
      <ol type="A">{q.options.map((option,j)=><li key={j} className={q.answer===j?'correct':undefined}>{option}</li>)}</ol>
