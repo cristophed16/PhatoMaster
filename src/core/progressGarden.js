@@ -11,6 +11,7 @@ const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
 const normalized=s=>String(s||'').trim().toLocaleLowerCase('es');
 const general=/^(general|varios|otros?|sin (tema|clasificar|concepto))$/i;
+export const gardenPlotKey=q=>(isCrimed(q)?'crimed':isEnam(q)?'enam':'library')+'::'+q.book+'::'+q.chapter;
 function topicOf(q,title){
  for(const value of [q.topic,q.concept]){
   const key=normalized(value);
@@ -26,7 +27,7 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const crimed=isCrimed(q);
   if(crimed&&!crimedTitles.has(q.chapter))continue;
   const bank=crimed?'crimed':isEnam(q)?'enam':'library';
-  const key=bank+'::'+q.book+'::'+q.chapter;
+  const key=gardenPlotKey(q);
   if(!patches.has(key))patches.set(key,{key,bank,title:(crimed?crimedTitles.get(q.chapter):q.chapterTitle)||'Sin clasificar',book:q.book,questions:[],attempts:[],due:[]});
   const patch=patches.get(key);
   patch.questions.push(q);questions.set(q.id,patch);

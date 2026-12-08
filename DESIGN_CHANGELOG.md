@@ -75,3 +75,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Clave respaldada en estudio ENAM
 
 - En Estudio y Repaso rápido, una discrepancia editorial documentada con una sola alternativa respaldada se califica con esa alternativa. La clave impresa se conserva como referencia, sin reescribir intentos anteriores ni afectar Duelos.
+
+## Recompensas del repaso
+
+- Las prácticas guardadas muestran monedas por primeros aciertos, logros recientes y el cambio real en las parcelas estudiadas. Sugerencias de hasta tres parcelas distintas, con acceso al repaso.
+- Repaso rápido muestra el bloque al ver el resultado y al guardar y salir. El pase de visita independiente propone un cultivo sin indicar monedas que ese modo no concede. Duelos no cambia.

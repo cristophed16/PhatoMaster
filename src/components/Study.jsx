@@ -16,7 +16,7 @@ import {schedule,permittedRating,retrievability,ENGINE} from '../core/scheduler.
 import {getStudyContent,requiresChoice} from '../core/studyContent.js';
 import {errorReviewDayLabel} from '../core/errorBank.js';
 export const dateLabel=d=>new Date(d).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-export default function Study({data,session,setSession,commit,exit,notify,errorRecord,errorToday,onErrorReason}){
+export default function Study({data,session,setSession,commit,exit,onFinish,notify,errorRecord,errorToday,onErrorReason}){
  const [busy,setBusy]=useState(false),[intervals,setIntervals]=useState({}),[failedImage,setFailedImage]=useState(null);const seconds=useRef(session.seconds||0),lock=useRef(false);const q=data.questions.find(q=>q.id===session.queue[session.index]);const saved=data.attempts.find(a=>a.id===session.attemptId),answerKey=recordedStudyAnswer(q,saved),correct=answerKey===session.selected,feedback=!!saved||session.stage==='feedback';
  useEffect(()=>{seconds.current=session.seconds||0;const t=setInterval(()=>{if(document.visibilityState==='visible')seconds.current++;},1000);return()=>clearInterval(t);},[session.attemptId]);
  useEffect(()=>{if(!q)return;let stopped=false;(async()=>{const out={};for(const r of[1,2,3,4])out[r]=(await schedule(data.cards[q.id],q.id,r,data.settings.retention)).card.dueAt;if(!stopped)setIntervals(out);})().catch(e=>notify(e.message));return()=>{stopped=true;};},[q?.id,data.revision]);
@@ -34,11 +34,13 @@ export default function Study({data,session,setSession,commit,exit,notify,errorR
  async function grade(r,index=session.selected){if(lock.current||saved)return;lock.current=true;setBusy(true);try{const correct=index===answerKey;const rating=permittedRating(correct,choice?null:session.written,choice?"exam":session.mode,r),now=new Date(),result=await schedule(data.cards[q.id],q.id,rating,data.settings.retention,now);const attempt={id:session.attemptId,questionId:q.id,at:now.toISOString(),mode:choice?"exam":session.mode,answerText:session.answerText||'',reasoning:session.reasoning||'',confidence:session.confidence,selected:index,correct,answerKey,written:choice?null:session.written,rating,seconds:seconds.current,firstSeen:!data.attempts.some(a=>a.questionId===q.id),predictedRetrievabilityBefore:await retrievability(data.cards[q.id],now,data.settings.retention),engine:ENGINE,retention:data.settings.retention,revlog:result.revlog};await commit({...data,cards:{...data.cards,[q.id]:result.card},attempts:[...data.attempts,attempt]});update({stage:'feedback'});}catch(e){notify(e.message);}finally{lock.current=false;setBusy(false);}}
  function next(){
   const tally=session.confusionDrill?(session.confusionCorrect||0)+(saved?.correct?1:0):null;
+  const completedAttemptIds=[...new Set([...(session.completedAttemptIds||[]),...(saved?.id?[saved.id]:[])])];
   if(session.index+1===session.queue.length){
+   if(onFinish){onFinish(completedAttemptIds);return;}
    setSession(null);exit();
    notify(tally!=null?`Reto completado · ${tally}/${session.queue.length} aciertos.`:'Sesión completada. Puedes descansar; tu progreso está guardado.');
   }else{
-   setSession({...session,...(tally!=null?{confusionCorrect:tally}:{}),index:session.index+1,stage:session.mode==='exam'?'options':'write',answerText:'',reasoning:'',confidence:null,selected:null,written:null,caseHighlights:null,highlightActive:false,attemptId:crypto.randomUUID(),seconds:0});
+   setSession({...session,completedAttemptIds,...(tally!=null?{confusionCorrect:tally}:{}),index:session.index+1,stage:session.mode==='exam'?'options':'write',answerText:'',reasoning:'',confidence:null,selected:null,written:null,caseHighlights:null,highlightActive:false,attemptId:crypto.randomUUID(),seconds:0});
    window.scrollTo(0,0);
   }
  }

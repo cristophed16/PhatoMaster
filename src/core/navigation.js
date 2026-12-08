@@ -2,7 +2,7 @@
 export const hashes=Object.freeze({
  home:'',library:'#biblioteca',crimed:'#crimed','crimed-errors':'#errores-crimed',
  import:'#importar',stats:'#progreso','rapid-results':'#repaso-rapido','rapid-complete':'#repaso-guardado',errors:'#errores',
- friends:'#amigos',duels:'#duelos',evidence:'#metodo',settings:'#ajustes',sharing:'#compartir-biblioteca',profile:'#mi-perfil','profile-shop':'#tienda','profile-edit':'#editar-perfil','profile-privacy':'#privacidad','profile-awards':'#logros',study:'#estudio','ward-round':'#pase-de-visita',
+ friends:'#amigos',duels:'#duelos',evidence:'#metodo',settings:'#ajustes',sharing:'#compartir-biblioteca',profile:'#mi-perfil','profile-shop':'#tienda','profile-edit':'#editar-perfil','profile-privacy':'#privacidad','profile-awards':'#logros',study:'#estudio','study-complete':'#practica-completada','ward-round':'#pase-de-visita',
 });
 const idFor=(page,id)=>['duels','rapid-results','rapid-complete'].includes(page)&&typeof id==='string'&&/^[a-z0-9_-]{1,64}$/i.test(id)?id:'';
 export function routeFor(hash,state){

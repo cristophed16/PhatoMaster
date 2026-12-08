@@ -68,3 +68,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - Datos ficticios con el caso de ortotanasia: D aparece como acierto, A como desacierto, y el cuadro conserva la clave impresa como referencia. Verificado en Chrome a 320/768/1200 px nominales; sin desborde. Repaso rápido verificado mediante pruebas.
 - Sobre el banco editorial vigente, 42 discrepancias con una alternativa expresamente respaldada usan esa alternativa. Marcadas ambiguas, históricas, desactualizadas o sin evidencia alineada no reciben una sustitución automática. Sin cambios a Duelos, historial ni FSRS ya guardado.
+
+## Cierre de práctica y jardín
+
+- Chrome, con datos sintéticos: 320/768/1200 px nominales; títulos largos y modo nocturno revisados, sin desbordes. Verificados el total con la moneda, crecimiento de una parcela y acceso a otra práctica.
+- Pruebas de primeras respuestas, reintentos sin duplicados, logros y cálculo del cambio al terminar. Se verificó que Aceptar conserva la ruta previa del banco de errores. No se hicieron cambios de datos reales.
