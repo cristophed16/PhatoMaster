@@ -33,10 +33,14 @@
 .duel-invite-list h2{display:flex;gap:.5rem;align-items:center}
 .duel-invite-list ul{list-style:none;padding:0;display:grid;gap:.75rem;margin:0}
 .duel-invite-list li{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.duel-invite-popup{position:fixed;z-index:28;top:4.7rem;right:1rem;width:min(23rem,calc(100vw - 2rem));background:#f7fcf8;color:#1c4035;border:1px solid #567e69;border-radius:.9rem;box-shadow:0 .65rem 2rem #17372c35;padding:.85rem}
-.duel-invite-main{display:grid;grid-template-columns:auto 1fr auto;gap:.55rem;align-items:start}
+.duel-invite-popup{position:fixed;z-index:35;top:4.7rem;right:1rem;width:min(23rem,calc(100vw - 2rem));background:light-dark(#f7fcf8,#1c302a);color:light-dark(#1c4035,#edf8ef);border:1px solid #567e69;border-radius:.9rem;box-shadow:0 .65rem 2rem #17372c35;padding:.85rem}
+.duel-invite-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.55rem;align-items:start}
 .duel-invite-main p{margin:.25rem 0 .65rem;overflow-wrap:anywhere}
 .duel-invite-close{display:grid;place-items:center;min-height:2.5rem;min-width:2.5rem}
+.duel-study-return{margin:0 0 .8rem}
+.duel-study-return button{min-height:44px;gap:.45rem}
+.duel-invite-close{color:inherit}
+@media(max-width:720px){.duel-invite-popup{top:auto;bottom:calc(1rem + env(safe-area-inset-bottom))}}
 .duel-score .duel-lives,.duel-score .duel-hearts{display:inline-flex;align-items:center;gap:.3rem}
 .duel-score .duel-hearts{padding:0;background:none;color:#9a254a}
 .duel-game{position:relative;overflow:hidden;--duel-ease:cubic-bezier(.2,.75,.25,1);--duel-quick:170ms}

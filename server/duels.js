@@ -6,7 +6,7 @@ import {loadDuelLibrary} from './duel-library.js';
 import {kinds,skipDistance,wildcardEvents,playOrder,activeWildcard,wildcardStock,clinicalCue,discardedOptions} from './duel-wildcards.js';
 import {questions, deckVersion, duelCatalog, questionIndices} from './duel-bank.js';
 
-const bankNames={original:'Preguntas para duelos',enam:'ENAM · Preguntas de los tomos',crimed:'Biblioteca · CRIMED'};
+const bankNames={original:'Preguntas para duelos',enam:'ENAM · Tomos y exámenes',crimed:'Biblioteca · CRIMED'};
 const privateBanks=new Set(['enam','crimed']);
 const maxLibrary=40, wildcardStreak=3;
 const durations=Array.from({length:10},(_,i)=>(i+1)*60), defaultLives=3, wait=60*60*1000, countdown=5000;
@@ -189,7 +189,7 @@ function view(row,uid,now,detail=false,library=null){
    .sort((a,b)=>a.order-b.order).map(({order,...item})=>item);
   out.review=Array.from({length},(_,i)=>{
    const e=entries[i],q=questionFor(e,library);
-   const item={prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{})};
+   const item={prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
    if(out.comparison)item.opponentSelected=choices[other].get(i)??null;
    if(newRules){
     item.points=item.selected===null?null:item.selected===item.answer?correctPoints(assists[role],i):0;

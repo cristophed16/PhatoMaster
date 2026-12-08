@@ -29,7 +29,7 @@ function shuffled(array){
  return a;
 }
 const parse=r=>r?{...r,players:JSON.parse(r.players),deck:JSON.parse(r.deck)}:null;
-const bankLabels={original:'Preguntas para duelos',enam:'ENAM · Preguntas de los tomos'};
+const bankLabels={original:'Preguntas para duelos',enam:'ENAM · Tomos y exámenes'};
 const summary=(row,uid,now)=>({
  id:row.id,host:participant(row,row.host).alias,state:state(row,now),
  role:row.host===uid?'host':'guest',status:participant(row,uid).status,
@@ -61,7 +61,7 @@ function details(row,uid,now,lookup){
    const q=lookup(id);
    if(!q)throw Error('No hay pregunta.');
    return {index,prompt:q.prompt,options:opts.map(o=>q.options[o]),answer:opts.indexOf(q.answer),explanation:q.explanation,
-    source:q.source||null,examReference:q.examReference||null};
+    source:q.source||null,examReference:q.examReference||null,...(q.examUrl?{examUrl:q.examUrl}:{})};
   };
   out.review=row.deck.slice(0,used).map((item,index)=>({...questionAt(item,index),picks:players.map(p=>p.answers[index]??null)}));
   const placement=out.ranking.find(p=>p.uid===uid);

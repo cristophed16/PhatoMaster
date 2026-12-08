@@ -202,7 +202,7 @@ function GroupRoom({id,accountId,close,refresh}){
      <summary>{i+1}. {q.prompt}</summary>
      <ol type="A">{q.options.map((option,j)=><li key={j} className={q.answer===j?'correct':undefined}>{option}</li>)}</ol>
      <ul className="pg-picks">{room.players.map((p,j)=><li key={p.uid} data-result={q.picks[j]===null?'skip':q.picks[j]===q.answer?'correct':'incorrect'}>{p.alias}: {q.picks[j]===null?'Sin respuesta':<>{letters[q.picks[j]]}<span className="pg-sr-only">{q.picks[j]===q.answer?' (acierto)':' (error)'}</span></>}</li>)}</ul>
-     <p>{q.explanation}</p>{q.examReference&&<small>{q.examReference} </small>}{q.source&&<a href={q.source} target="_blank" rel="noreferrer">Fuente</a>}
+     <p>{q.explanation}</p>{q.examReference&&<small>{q.examUrl?<a href={q.examUrl} target="_blank" rel="noreferrer">{q.examReference}</a>:q.examReference} </small>}{q.source&&<a href={q.source} target="_blank" rel="noreferrer">Fuente</a>}
     </details>)}</section>}
    </>}
    {roomEnded&&room.state!=='finished'&&<p role="status">{phases[room.state]}.</p>}
