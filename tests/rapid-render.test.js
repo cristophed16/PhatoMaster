@@ -73,7 +73,8 @@ test('rapid mode shows neither grades nor comments until last answer, then lists
    assert.doesNotMatch(body(),/Elige una alternativa|Caso 2/);assert.doesNotMatch(body(),/Acierto|Incorrecta|Comentario del libro/);
    await click(buttons()[(list[1].answer+1)%list[1].options.length]);
    assert.equal(stored.rapidRuns.length,2);assert.equal(stored.attempts.length,4);
-   assert.match(document.querySelector('.session-garden').textContent,/Recompensas del repaso.*\+0/);
+   assert.match(document.querySelector('.session-garden').textContent,/Recompensas del repaso/);
+   assert.equal(document.querySelector('.session-garden-gold'),null);
    assert.match(body(),/50%/);assert.match(body(),/100%/);
    assert.equal(document.querySelectorAll('.rapid-answer-list details').length,2);
    const [first,second]=document.querySelectorAll('.rapid-answer-list details');

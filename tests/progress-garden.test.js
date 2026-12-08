@@ -19,14 +19,14 @@ test('garden shows five growth stages, keeps ENAM and CRIMED separate, and uses 
  assert.equal(rows.find(row=>row.bank==='crimed').stage,0);
  assert.equal(pedi(rows).covered,6);
 });
-test('late water cue keeps earned fruit; a finished due repaso clears this cue',()=>{
+test('a pending drop keeps earned fruit and a single correct answer does not clear it',()=>{
  const full=qs.map((_,i)=>ans(i,stamp('01')));
  const verified=[...full,...[0,1,2].map(i=>ans(i,stamp('03')))];
  const missed=[...verified,ans(0,stamp('05'),false)];
  const due=pedi(report(missed,'08'));
  assert.deepEqual([due.stage,due.wilted,due.overdue],[4,true,1]);
  const recovered=pedi(report([...missed,ans(0,stamp('07'))],'08'));
- assert.deepEqual([recovered.stage,recovered.wilted,recovered.overdue],[4,false,0]);
+ assert.deepEqual([recovered.stage,recovered.wilted,recovered.overdue],[4,true,0]);
  const stale=buildProgressGarden({questions:qs,attempts:verified},{now:stamp('28'),timeZone:'UTC'})[0];
  assert.deepEqual([stale.stage,stale.wilted,stale.overdue],[4,true,0]);
 });

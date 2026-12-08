@@ -2,16 +2,15 @@ import {getErrorBank,reviewDay} from './errorBank.js';
 import {isMissedAttempt,reasonFor} from './errorReasons.js';
 import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
+import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
-const DAY=86400000;
-const clean=a=>a.correct===true&&!isMissedAttempt(a)&&a.written!=='partial';
-const usable=q=>q.options?.length>=2&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length;
+const DAY=WATER_INTERVAL;
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
 const normalized=s=>String(s||'').trim().toLocaleLowerCase('es');
 const general=/^(general|varios|otros?|sin (tema|clasificar|concepto))$/i;
-export const gardenPlotKey=q=>(isCrimed(q)?'crimed':isEnam(q)?'enam':'library')+'::'+q.book+'::'+q.chapter;
 function topicOf(q,title){
  for(const value of [q.topic,q.concept]){
   const key=normalized(value);
@@ -23,7 +22,7 @@ function topicOf(q,title){
 export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={}){
  const timestamp=+new Date(now), patches=new Map(), questions=new Map();
  for(const q of data.questions||[]){
-  if(questions.has(q.id)||!usable(q))continue;
+  if(questions.has(q.id)||!gardenQuestion(q))continue;
   const crimed=isCrimed(q);
   if(crimed&&!crimedTitles.has(q.chapter))continue;
   const bank=crimed?'crimed':isEnam(q)?'enam':'library';
@@ -52,6 +51,11 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
  for(const a of [...attempts.values()].sort((a,b)=>a.ts-b.ts||Number(isMissedAttempt(a))-Number(isMissedAttempt(b))))questions.get(a.questionId).attempts.push(a);
  const overdue=reviewBanks?reviewBanks.flatMap(bank=>bank.due):getErrorBank(data,{now,timeZone}).due;
  for(const row of overdue)questions.get(row.id)?.due.push(row.id);
+ const watered=new Map();
+ for(const r of gardenWaterRounds(data.attempts,timestamp)){
+  if(!watered.has(r.key))watered.set(r.key,[]);
+  watered.get(r.key).push(r.at);
+ }
  const rows=[];
  for(const patch of patches.values()){
   const byId=new Map(patch.questions.map(q=>[q.id,q]));
@@ -59,15 +63,21 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   let coveredAt=null,fruit=false;
   for(const a of patch.attempts){
    latest.set(a.questionId,a);
-   if(!fruit&&coveredAt!==null&&a.ts-coveredAt>=DAY){
+   if(!fruit&&a.ts<CARE_REVISION_AT&&coveredAt!==null&&a.ts-coveredAt>=DAY){
     const day=reviewDay(a.ts,timeZone);
     const dayAnswers=days.get(day)||new Set();
-    if(clean(a))dayAnswers.add(a.questionId);else dayAnswers.delete(a.questionId);
+    if(cleanGardenHit(a))dayAnswers.add(a.questionId);else dayAnswers.delete(a.questionId);
     days.set(day,dayAnswers);fruit=dayAnswers.size>=needed;
    }
    if(latest.size===total&&coveredAt===null)coveredAt=a.ts;
   }
-  // Earned from a real later round. Subsequent inactivity/errors do not revoke it.
+  const waterings=watered.get(patch.key)||[];
+  const lastWatered=waterings.at(-1)??null;
+  const firstAt=patch.attempts[0]?.ts;
+  const waterDueAt=total>=WATER_SIZE&&firstAt!=null?(Math.max(firstAt,lastWatered??firstAt)+DAY):null;
+  const needsWater=waterDueAt!==null&&timestamp>=waterDueAt;
+  fruit=fruit||coveredAt!==null&&waterings.some(at=>at>=coveredAt);
+  // Fruit is a permanent milestone; the watering cue never revokes it.
   const covered=latest.size;
   const stage=covered===0?0:fruit?4:covered===total?3:covered/total>=.5?2:1;
   const recent=[...latest.values()].sort((a,b)=>b.ts-a.ts).filter(a=>timestamp-a.ts<=30*DAY).slice(0,20);
@@ -90,12 +100,12 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const lastAt=patch.attempts.at(-1)?.ts;
   const recency=lastAt==null?null:timestamp-lastAt;
   const stale=recency!==null&&recency>=14*DAY;
-  const wilted=covered>0&&(patch.due.length>0||stale);
-  const reassess=coveredAt!==null&&!fruit&&timestamp-coveredAt>=DAY;
+  const wilted=needsWater;
+  const reassess=coveredAt!==null&&!fruit&&needsWater;
   const weak=sample>=3&&errors>0;
-  const priority=patch.due.length?3:weak?2:stale||reassess?1:0;
+  const priority=needsWater?4:patch.due.length?3:weak?2:stale?1:0;
   const fresh=patch.questions.filter(q=>!latest.has(q.id));
-  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,stale,reassess,needed,fresh,latest,topic,commonReason,errors,sample,priority,
+  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,needsWater,lastWatered,waterDueAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
    score:errors/(sample+3),overdue:patch.due.length});
  }
  return rows.sort(compare);

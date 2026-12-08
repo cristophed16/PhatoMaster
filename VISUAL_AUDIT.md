@@ -73,3 +73,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - Chrome, con datos sintéticos: 320/768/1200 px nominales; títulos largos y modo nocturno revisados, sin desbordes. Verificados el total con la moneda, crecimiento de una parcela y acceso a otra práctica.
 - Pruebas de primeras respuestas, reintentos sin duplicados, logros y cálculo del cambio al terminar. Se verificó que Aceptar conserva la ruta previa del banco de errores. No se hicieron cambios de datos reales.
+
+## Gotita de riego
+
+- Chrome con un jardín ficticio: desde Mi progreso, abrir Cardiología → Regar → cinco preguntas, tres aciertos. Se observaron el cierre «Con fruto · Regada», el abono de tres monedas (64 → 67) y la desaparición de la gota en la parcela.
+- Jardín sin desplazamiento horizontal a 320 y 768 px nominales; revisado en escritorio, claro y oscuro. Pruebas de frontera de 24 horas, ronda incompleta, dos aciertos, reapertura, repeticiones duplicadas y riegos simultáneos. No se modificaron cuentas reales.

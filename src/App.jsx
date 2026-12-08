@@ -373,11 +373,12 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   return false;
  }
  function startGarden(key,confirmed=false){
-  const row=(gardenRows.length?gardenRows:buildProgressGarden(data)).find(item=>item.key===key);
+  const row=buildProgressGarden(data).find(item=>item.key===key);
   const queue=gardenStudyQueue(row);
   if(!queue.length){setConfig(null);notify('No hay preguntas disponibles en esta parcela.');return;}
   if(session&&!confirmed){setConfig({garden:{key,title:row.title,count:queue.length}});return;}
-  setSession(examSession(queue,{gardenStudy:row.title,scopeBank:row.bank==='crimed'?'crimed':undefined}));
+  const gardenWater=row.needsWater&&queue.length===5?{key:row.key,id:crypto.randomUUID(),dueAt:row.waterDueAt}:null;
+  setSession(examSession(queue,{gardenStudy:row.title,...(gardenWater?{gardenWater}:{}),scopeBank:row.bank==='crimed'?'crimed':undefined}));
   setConfig(null);go('study');
  }
  function startConfusion(id,confirmed=false){

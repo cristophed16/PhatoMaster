@@ -88,7 +88,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
    <div className="pg-section-title"><Droplet size={20} aria-hidden="true"/><h2 id="pg-priority-title">Qué estudiar hoy</h2></div>
    {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" onClick={()=>open(row)}>
     <strong>{row.title} <small>{beds.find(([key])=>key===row.bank)?.[1]}</small></strong>
-    <span>{row.overdue?count(row.overdue,'repaso pendiente','repasos pendientes'):row.topic&&row.errors?row.topic.title:row.reassess?'Comprueba lo que recuerdas':row.stale?'Hace dos semanas o más':'Conviene reforzar'}</span>
+    <span>{row.needsWater?'Riego · 3 de 5 aciertos':row.overdue?count(row.overdue,'repaso pendiente','repasos pendientes'):row.topic&&row.errors?row.topic.title:row.stale?'Hace dos semanas o más':'Conviene reforzar'}</span>
     <small>{row.sample>=3?reading(row):row.wilted?'Necesita agua':'Muestra breve'}</small>
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
@@ -96,14 +96,14 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
    <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} wilted={current.wilted} id={equippedGardenPlant(current,wallet)}/>
    <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{GARDEN_STAGES[current.stage]}</strong> · {current.covered}/{current.total} respondidas {current.wilted&&<span className="pg-water"><Droplet size={13} aria-hidden="true"/>Necesita agua</span>}</p>
     {current.sample>0&&<p>{reading(current)}{current.topic&&<> · {current.topic.title}{current.commonReason&&' («'+reasonLabel(current.commonReason)+'»)'}</>}</p>}
-    {current.stage===3&&(current.reassess?<p>Acierta {count(current.needed,'pregunta distinta','preguntas distintas')} en este repaso para dar fruto.</p>:<p>Tras 24 horas puedes comprobar lo que recuerdas.</p>)}
+    {current.needsWater&&<p>Acierta al menos 3 de 5 para regarla.</p>}
     {current.stage===4&&current.wilted&&<p>El fruto se conserva aunque toque repasar.</p>}
    </div>
    <div className="pg-detail-actions">
     <label>Planta<select value={wallet.owned.has(wallet.ledger.potted[current.key]?.id)?wallet.ledger.potted[current.key].id:''} onChange={e=>onGardenAction({kind:'plant',key:current.key,id:e.target.value||null})}>
      <option value="">Automática</option>{GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
     </select></label>
-    <button type="button" className="primary pg-study" onClick={()=>onStudy(current.key)}><Play size={16} aria-hidden="true"/>{current.covered?'Repasar':'Empezar'}</button>
+    <button type="button" className="primary pg-study" onClick={()=>onStudy(current.key)}><Play size={16} aria-hidden="true"/>{current.needsWater?'Regar':current.covered?'Repasar':'Empezar'}</button>
    </div>
   </section>}
   <section className="pg-field" aria-labelledby="pg-field-title">
@@ -121,7 +121,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor: todas respondidas.</li><li>Con fruto: acertaste 3 preguntas distintas en un repaso al menos 24 horas después de completar el banco. Si el banco tiene menos de 3, acertaste todas.</li></ol><p>Necesita agua si hay desaciertos vencidos o llevas 14 días sin practicar. Esto no te quita el nivel alcanzado. El índice usa la última respuesta por pregunta en los últimos 30 días (hasta 20 por especialidad).</p></details>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor: todas respondidas.</li><li>Con fruto: completaste el banco y aprobaste un riego.</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». El riego requiere cinco preguntas disponibles y no cambia el nivel que ya alcanzaste.</p></details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
   <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{children}</details>
  </div>;
