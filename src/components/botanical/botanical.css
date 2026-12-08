@@ -1,0 +1,41 @@
+/* Movimiento botánico: solo se mueven hojas, flores y partículas. El tronco y
+   la maceta permanecen quietos. Sin preferencia de movimiento, todo queda en su
+   estado final desde el primer fotograma. */
+.bp{overflow:visible}
+.bp .bp-glow,.bp .bp-mote,.bp .bp-fall{pointer-events:none}
+.bp .bp-fall,.bp .bp-mote{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .bp :is(.bp-sway,.bp-nod,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand){transform-box:view-box;transform-origin:0 0}
+ .bp .bp-sway{animation:bp-sway var(--bp-d,6s) ease-in-out var(--bp-t,0s) infinite alternate}
+ .bp .bp-strand{animation:bp-sway calc(var(--bp-d,6s) * 1.2) ease-in-out var(--bp-t,0s) infinite alternate}
+ .bp .bp-glow{animation:bp-glow 4.8s ease-in-out var(--bp-t,0s) infinite alternate}
+ .bp .bp-flicker{animation:bp-flicker 2.6s ease-in-out var(--bp-t,0s) infinite alternate}
+ .bp .bp-fall{animation:bp-fall var(--bp-f,13s) linear var(--bp-t,0s) infinite}
+ .bp .bp-mote{animation:bp-mote var(--bp-f,7s) ease-out var(--bp-t,0s) infinite}
+ .bp:not([data-live]) :is(.bp-sway,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand){animation-play-state:paused}
+ @keyframes bp-sway{from{transform:rotate(calc(var(--bp-a,2deg) * -1))}to{transform:rotate(var(--bp-a,2deg))}}
+ @keyframes bp-glow{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+ @keyframes bp-flicker{from{opacity:.65}to{opacity:1}}
+ @keyframes bp-fall{
+  0%,62%{opacity:0;transform:translate(0,0) rotate(0)}
+  66%{opacity:.95}
+  92%{opacity:.85}
+  100%{opacity:0;transform:translate(var(--bp-x,-9px),var(--bp-y,26px)) rotate(var(--bp-r,140deg))}
+ }
+ @keyframes bp-mote{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  25%{opacity:.9}
+  100%{opacity:0;transform:translate(var(--bp-x,3px),var(--bp-y,-22px)) scale(1)}
+ }
+ /* Entrada al crecer: ramas desde su inserción, hojas desde el peciolo, flores desde el pedúnculo. */
+ .bp[data-grow] .bp-limb{transform-box:view-box;animation:bp-limb .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--garden-delay,0ms) + var(--bp-i,0) * 40ms)}
+ .bp[data-grow] :is(.bp-grow-leaf,.bp-grow-crown){transform-box:view-box;transform-origin:0 0}
+ .bp[data-grow] .bp-grow-leaf{animation:bp-leaf .46s cubic-bezier(.19,.78,.31,1) both;animation-delay:calc(var(--garden-delay,0ms) + 220ms + var(--bp-i,0) * 26ms)}
+ .bp[data-grow] .bp-grow-crown{animation:bp-crown .52s cubic-bezier(.22,.7,.32,1) both;animation-delay:calc(var(--garden-delay,0ms) + 520ms + var(--bp-i,0) * 22ms)}
+ @keyframes bp-limb{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+ @keyframes bp-leaf{from{opacity:0;transform:rotate(-16deg) scale(.15)}to{opacity:1;transform:none}}
+ @keyframes bp-crown{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+ .bp .bp-fall,.bp .bp-mote{display:none}
+}

@@ -3,6 +3,7 @@ import GardenBranch from './GardenBranch.jsx';
 import GardenBotanicalEdition,{hasBotanicalEdition} from './GardenBotanicalEdition.jsx';
 import GardenCollectorTree,{isCollectorTree} from './GardenCollectorTree.jsx';
 import {GARDEN_SPECIES} from '../core/gardenNursery.js';
+import BotanicalPlant,{hasBotanicalSpecies} from './botanical/BotanicalPlant.jsx';
 
 const species=new Map(GARDEN_SPECIES.map(s=>[s.id,s]));
 // Stem paths start in the soil; leaf coordinates and angles grow from each joint.
@@ -89,6 +90,7 @@ function Crown({id,fruit}){
  </g>;
 }
 export default function GardenPlant({stage=4,wilted=false,id='tomato',animate=true}){
+ if(hasBotanicalSpecies(id))return <BotanicalPlant id={id} stage={stage} wilted={wilted} animate={animate}/>;
  if(hasBotanicalEdition(id))return <GardenBotanicalEdition id={id} stage={stage} wilted={wilted} animate={animate}/>;
  if(isCollectorTree(id))return <GardenCollectorTree id={id} stage={stage} wilted={wilted} animate={animate}/>;
  return <GardenHerb id={id} stage={stage} wilted={wilted} animate={animate}/>;

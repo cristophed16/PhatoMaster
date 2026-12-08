@@ -1,0 +1,61 @@
+import React,{useEffect,useId,useMemo,useRef} from 'react';
+import {makeKit,renderItems} from './kit.jsx';
+import {PotBack,PotFront,potDefs} from './pot.jsx';
+import {SPECIES} from './species/index.js';
+import './botanical.css';
+
+const cache=new Map();
+function scene(id,stage,wilted){
+ const key=id+'|'+stage+'|'+(wilted?1:0);
+ if(cache.has(key))return cache.get(key);
+ const spec=SPECIES[id];
+ const kit=makeKit(id,stage,wilted,spec.palette);
+ if(stage===0)(spec.seed||defaultSeed)(kit);
+ else spec.grow(kit);
+ if(stage>=3&&!wilted&&spec.ambient)spec.ambient(kit);
+ if(cache.size>400)cache.clear();
+ cache.set(key,kit.items);
+ return kit.items;
+}
+function defaultSeed(k){
+ k.raw(<g key="s"><ellipse cx="66" cy="84.6" rx="3.2" ry=".9" fill="#2a1a10" opacity=".45"/><ellipse cx="66.4" cy="84" rx="1.8" ry="1.15" fill={k.pal.seed||'#c9a468'} stroke="#6a4a2c" strokeWidth=".3"/></g>,1);
+}
+
+// Un único observador detiene el movimiento ambiental fuera de pantalla.
+let observer;
+const watchers=new WeakMap();
+function observe(el){
+ if(typeof IntersectionObserver==='undefined'||!el)return ()=>{};
+ observer??=new IntersectionObserver(entries=>{for(const e of entries)watchers.get(e.target)?.(e.isIntersecting);},{rootMargin:'80px'});
+ watchers.set(el,on=>on?el.setAttribute('data-live',''):el.removeAttribute('data-live'));
+ observer.observe(el);
+ return ()=>{observer.unobserve(el);watchers.delete(el);};
+}
+
+export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
+
+export default function BotanicalPlant({id,stage=4,wilted=false,animate=true}){
+ const spec=SPECIES[id]||SPECIES.tomato;
+ if(!SPECIES[id])id='tomato';
+ const raw=useId().replace(/[^a-z0-9_-]/gi,'');
+ const ids=useMemo(()=>({u:n=>'bp'+raw+'-'+n,url:n=>'url(#bp'+raw+'-'+n+')',sheen:'bp'+raw+'-sheen'}),[raw]);
+ const items=scene(id,stage,!!wilted);
+ const ref=useRef(null);
+ useEffect(()=>observe(ref.current),[]);
+ const pot=spec.pot;
+ return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-wilted={wilted||undefined} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} viewBox="0 0 132 116" aria-hidden="true" focusable="false">
+  <defs>
+   {potDefs(pot,ids)}
+   <linearGradient id={ids.sheen} x1="0" x2="1" y1="0" y2="1">
+    <stop stopColor="#0b2014" stopOpacity=".28"/><stop offset=".35" stopColor="#fff" stopOpacity="0"/><stop offset=".62" stopColor="#fffbe0" stopOpacity=".22"/><stop offset="1" stopColor="#fff" stopOpacity=".05"/>
+   </linearGradient>
+   <radialGradient id={ids.u('glow')}><stop stopColor="#fff6c8" stopOpacity=".85"/><stop offset=".45" stopColor="#ffe08a" stopOpacity=".28"/><stop offset="1" stopColor="#ffe08a" stopOpacity="0"/></radialGradient>
+   {spec.defs?.(ids)}
+  </defs>
+  {spec.backdrop&&stage>=3&&!wilted?spec.backdrop(ids):null}
+  <PotBack p={pot} ids={ids} id={id}/>
+  {renderItems(items.filter(i=>i.z<5),ids,{wilted})}
+  <PotFront p={pot}/>
+  {renderItems(items.filter(i=>i.z>=5),ids,{wilted})}
+ </svg>;
+}
