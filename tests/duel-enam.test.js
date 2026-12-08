@@ -53,3 +53,19 @@ test('the 2025 ASPEFAM supplements project as distinct ENAM questions with four 
  }
  assert.match(all.byId.get(base.id).examReference,/Tomo 1/);
 });
+
+test('2026 ENAM adaptations have stable unique IDs, an exact source page and four supported alternatives',async()=>{
+ const {default:rows}=await import('../server/duel-enam-aspefam-2026.js');
+ const {default:previous}=await import('../server/duel-enam-aspefam-2025.js');
+ const projected=projectDuelLibrary({format:'pathomaster-enam',questions:[...previous,...rows]},'enam');
+ assert.equal(projected.byId.size,previous.length+rows.length);
+ assert.equal(rows.length,20);
+ assert.equal(new Set(rows.map(q=>q.provenance.examDate)).size,2);
+ for(const q of rows){
+  const p=projected.byId.get(q.id);
+  assert.equal(q.provenance.keyAssessment,undefined);
+  assert.equal(p.examUrl,q.provenance.examUrl+'#page='+q.provenance.page);
+  assert.equal(p.recovery.notes.filter(n=>n?.source&&n?.text).length,4);
+  assert.ok(projected.idsFor('enam-cap-'+q.chapter).includes(q.id));
+ }
+});

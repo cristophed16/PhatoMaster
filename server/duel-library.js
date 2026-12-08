@@ -2,6 +2,7 @@ import {enamRequest,getOwnerEmail} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
 import extraEnam from './duel-enam-aspefam-2025.js';
+import enam2026 from './duel-enam-aspefam-2026.js';
 import {ENAM_CATEGORIES} from './enam-categories.js';
 
 // The catalog exposes only labels and counts; the selected questions stay scoped to a duel.
@@ -43,7 +44,8 @@ function sourceFor(q,option=q.answer,fallback=true){
   if(typeof s==='object')s=s?.url;
   try{
    const u=new URL(s);
-   if(u.protocol==='https:'&&sources.has(u.hostname)&&u.pathname.length>1)return u.href;
+   const reviewedSupplement=['www.gob.pe','www.cancer.gov'].includes(u.hostname)&&officialCitation(q)!==null;
+   if(u.protocol==='https:'&&(sources.has(u.hostname)||reviewedSupplement)&&u.pathname.length>1)return u.href;
   }catch{}
  }
  return null;
@@ -58,11 +60,16 @@ const tag=(q,bank)=>{
  if(/^Fisiolog[ií]a /iu.test(q.topic))return 'fisiologia';
  if(/^(?:Bioestad[ií]stica:|Caso-control|Incidencia acumulada|Muestreo:|Pruebas diagn[oó]sticas:|Tasa de ataque)/iu.test(q.topic))return 'epidemiologia';
 };
-const official2025='https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025.pdf';
+const officialEdits=new Map([
+ ['2025-10-12',['https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025.pdf',20]],
+ ['2026-04-26',['https://www.aspefam.org.pe/enam/enam2026e/examen_enam_26.04.2026.pdf',23]],
+ ['2026-07-05',['https://www.aspefam.org.pe/enam/enam2026e2/examen_enam_05.07.2026.pdf',23]],
+]);
 const officialCitation=q=>{
- const p=q.provenance;
- return p?.examDate==='2025-10-12'&&p.examUrl===official2025&&Number.isInteger(p.examNumber)&&p.examNumber>=1&&p.examNumber<=180&&Number.isInteger(p.page)&&p.page>=1&&p.page<=20
-  ?{examReference:'Adaptada del ENAM 12/10/2025 · Pregunta '+p.examNumber,examUrl:official2025+'#page='+p.page}:null;
+ const p=q.provenance,edition=officialEdits.get(p?.examDate);
+ if(!edition||p.examUrl!==edition[0]||!Number.isInteger(p.examNumber)||p.examNumber<1||p.examNumber>180||!Number.isInteger(p.page)||p.page<1||p.page>edition[1])return null;
+ const date=p.examDate.split('-').reverse().join('/');
+ return {examReference:'Adaptada del ENAM '+date+' · Pregunta '+p.examNumber,examUrl:edition[0]+'#page='+p.page};
 };
 const chapterId=n=>'enam-cap-'+n;
 function examReference(q){
@@ -141,7 +148,7 @@ export async function loadDuelLibrary(env,bank){
  const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:getOwnerEmail(env)});
  if(!res.ok)throw Error('Banco no disponible.');
  const payload=await res.json();
- const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam]}:payload,bank);
+ const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam,...enam2026]}:payload,bank);
  cache.set(bank,{binding,projection});
  return projection;
 }

@@ -67,3 +67,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Los retos individuales y grupales se anuncian en las pestañas activas, también en Estudio. «Pausar y ver reto» conserva el borrador y el tiempo; «Retomar estudio» vuelve a la misma pregunta.
 - Once preguntas nuevas adaptadas del ENAM Ordinario del 12 de octubre de 2025 se incorporan al banco ENAM de Duelos. El resultado enlaza al cuadernillo de ASPEFAM. La clave de cada adaptación tiene sustento independiente, no se presenta como una clave oficial de ASPEFAM.
+
+## Duelos · exámenes de 2026
+
+- Se añaden 20 preguntas adaptadas de los extraordinarios de abril y julio de 2026, con sustento para cada alternativa y enlace a la página del cuadernillo. Se mantienen excluidas las claves ambiguas, históricas y desactualizadas.
