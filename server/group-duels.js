@@ -1,4 +1,4 @@
-import {gardenDuelReward,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
+import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
 import {loadDuelLibrary} from './duel-library.js';
 import {progressiveEntries} from './duel-difficulty.js';
@@ -50,7 +50,9 @@ function details(row,uid,now,lookup){
   out.question={token,prompt:source.prompt,options:q.opts.map(o=>source.options[o]),level:q.level};
  }
  if(out.state==='finished'&&me.status==='ready'){
-  out.gardenCoins=groupGardenCoins(row,uid,now);
+  const {coins,bonus}=groupGardenCoins(row,uid,now);
+  out.gardenCoins=coins;
+  if(bonus)out.gardenCoinBonus=bonus;
   out.ranking=players.map(p=>({uid:p.uid,alias:p.alias,correct:p.correct,errors:p.errors,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
   for(const [i,p] of out.ranking.entries())p.rank=i&&order(out.ranking[i-1],p)===0?out.ranking[i-1].rank:i+1;
   const used=Math.max(0,...players.map(p=>p.answers.length));
@@ -71,10 +73,10 @@ function details(row,uid,now,lookup){
 
 function groupGardenCoins(row,uid,now){
  const me=participant(row,uid),players=roster(row);
- if(me?.status!=='ready'||state(row,now)!=='finished')return 0;
+ if(me?.status!=='ready'||state(row,now)!=='finished')return {coins:0,bonus:0};
  const ranked=players.map(p=>({uid:p.uid,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
  const soleWinner=ranked[0]?.uid===uid&&!ranked[0].eliminated&&ranked.length>1&&order(ranked[0],ranked[1])!==0;
- return gardenDuelReward(me.correct,players.filter(p=>p.answers.length>0).length,soleWinner);
+ return gardenDuelReward(me.correct,players.filter(p=>p.answers.length>0).length,soleWinner,me.gardenGold?.v,me.gardenGold?.bonus);
 }
 
 export async function readGardenGroupPage(env,uid,now,cursor){
@@ -87,7 +89,7 @@ export async function readGardenGroupPage(env,uid,now,cursor){
  )`+seek+' ORDER BY created DESC,id DESC LIMIT ?',now,uid,...args,gardenRewardPageSize).all();
  const rewards=[];let partial=false;
  for(const r of rows)try{
-  const row=parse(r),receipt=gardenRewardReceipt('group',row,groupGardenCoins(row,uid,now));
+  const row=parse(r),receipt=gardenRewardReceipt('group',row,groupGardenCoins(row,uid,now).coins,participant(row,uid)?.gardenGold?.v);
   if(receipt)rewards.push(receipt);
  }catch{partial=true;}
  return {rows,rewards,partial};
@@ -169,7 +171,7 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
   const deck=progressiveEntries(pool,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),shuffle:shuffled})
    .map(({i,level})=>({id:i,level,opts:shuffled(lookup(i).options.map((_,idx)=>idx))}));
   const now=clock(),id=crypto.randomUUID();
-  const players=ids.map(id=>({uid:id,alias:names.get(id),status:id===uid?'ready':'invited',answers:[],correct:0,errors:0}));
+  const players=ids.map(id=>({uid:id,alias:names.get(id),status:id===uid?'ready':'invited',answers:[],correct:0,errors:0,gardenGold:{v:gardenGoldVersion,streak:0,bonus:0}}));
   const checks=friends.map(()=>'(a=? AND b=?)').join(' OR ');
   const row=await sql(`INSERT INTO group_duels(id,host,created,duration,lives,bank,topic_label,players,deck)
    SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM friendships WHERE ${checks})=?
@@ -215,8 +217,10 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
    if(!source)return unavailable();
    if(clock()>=row.ends)return fail('Se acabó el tiempo.',409);
    me.answers.push(b.choice);
-   if(entry.opts[b.choice]===source.answer)me.correct++;
+   const right=entry.opts[b.choice]===source.answer;
+   if(right)me.correct++;
    else me.errors++;
+   if(me.gardenGold?.v===gardenGoldVersion)Object.assign(me.gardenGold,advanceGardenStreak(me.gardenGold.streak,me.gardenGold.bonus,right));
   }else return fail('Acción no disponible.');
   const memberCheck=friendship.length?' AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)':'';
   const updated=await sql('UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck,

@@ -1,3 +1,6 @@
 .pm-gold-coin{display:block;flex:none;overflow:visible}
 .pm-coin-reward{display:flex;align-items:center;gap:.32rem;justify-content:center;width:max-content;max-width:100%;margin:.45rem auto .7rem;padding:.17rem .62rem;border:1px solid #a77436;border-radius:2rem;color:#fff0be;background:#493012;font-size:.82rem;font-weight:710;line-height:1.2;font-variant-numeric:tabular-nums}
 @media(forced-colors:active){.pm-coin-reward{color:CanvasText;background:Canvas;border-color:CanvasText}}
+
+.pm-coin-reward small{margin-inline-start:.12rem;padding-inline-start:.4rem;border-inline-start:1px solid currentColor;font-size:.75rem;white-space:nowrap}
+.pm-coin-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

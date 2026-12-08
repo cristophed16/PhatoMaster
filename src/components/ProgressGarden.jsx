@@ -44,7 +44,7 @@ function Nursery({wallet,onGardenAction}){
  }
  return <details className="pg-nursery">
   <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/><span>{wallet.balance.toLocaleString('es-PE')}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b><ChevronDown className="pg-disclosure-icon pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
-  <p>1 moneda por cada pregunta distinta que aciertes. Duelo terminado con al menos un acierto: 2 monedas; victoria: 5. Solo cuentan las partidas en las que respondieron al menos dos personas.</p>
+  <p>Estudio: +1 por tu primer acierto en cada pregunta. Duelos: +1 por acierto y +1 extra cada 3 seguidos. La partida debe terminar y al menos dos personas deben responder.</p>
   <div className="pg-nursery-filter pg-filter" role="group" aria-label="Ver variedades del vivero">
    {[['all','Todas'],...Object.entries(nurseryTiers),['owned','Mis plantas']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
   </div>

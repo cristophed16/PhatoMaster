@@ -403,7 +403,7 @@ function Arena({round,clock,ownLook,rivalLook}){
  return <section className="duel-arena duel-stage" data-phase={phase} aria-label={done?'Marcador final':waiting?'Cara a cara':postal?'Marcador de tu turno':'Marcador en vivo'}>
   <div className="duel-stage-beam" aria-hidden="true"/>
   {done?<div className="duel-result-mast duel-stage-result" data-won={round.winner===role}>
-    <span>{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins}/>
+    <span>{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins} bonus={round.gardenCoinBonus}/>
    </div>:null}
   <div className="duel-stage-grid">
    <ArenaPlayer player={a} maxLives={duelLives(round)} look={ownLook} self compact={live} waiting={waiting||intro} winner={done&&round.winner===role} />

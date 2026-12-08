@@ -130,19 +130,23 @@ test('ENAM group rooms require explicit owner consent and are scoped to particip
  assert.equal((await call('d',6002,null,'?id='+id,undefined,opts)).status,404);
 });
 
-test('completed group games grant 5 gold to the sole winner, 2 to a correct player, and zero to spectators',async()=>{
- const {DB,open,call,read,correct}=setup();
+test('group rewards retain official rankings and add a coin for each complete streak block only at settlement',async()=>{
+ const {db,DB,open,call,read,correct}=setup();
  const {gardenRewardsRequest}=await import('../server/garden-rewards.js');
  const request=new Request('https://test.test/api/garden-rewards?mode=group');
  const get=async(uid,t)=>(await gardenRewardsRequest(request,{DB},uid,t)).json();
  assert.deepEqual(await get('a',1000),{rewards:[],next:null});
  const {id,starts,ends}=await open();
- for(const [uid,token] of [['a',0],['a',1],['b',0]])assert.equal((await call(uid,starts+2,{action:'answer',id,token,choice:correct(id,token)})).status,200);
+ for(const [uid,token] of [['a',0],['a',1],['a',2],['a',3],['a',4],['a',5],['b',0]])assert.equal((await call(uid,starts+2,{action:'answer',id,token,choice:correct(id,token)})).status,200);
  assert.deepEqual(await get('a',ends-1),{rewards:[],next:null});
- assert.deepEqual(await get('a',ends),{rewards:[{id:'group:'+id,at:1000,coins:5}],next:null});
- assert.deepEqual(await get('b',ends),{rewards:[{id:'group:'+id,at:1000,coins:2}],next:null});
+ assert.deepEqual(await get('a',ends),{rewards:[{id:'group:'+id,at:1000,coins:8,v:2}],next:null});
+ assert.deepEqual(await get('b',ends),{rewards:[{id:'group:'+id,at:1000,coins:1,v:2}],next:null});
  assert.deepEqual(await get('c',ends),{rewards:[],next:null});
  assert.deepEqual(await get('i',ends),{rewards:[],next:null});
  const {body}=await read('a',ends,id);
- assert.equal(body.gardenCoins,5);assert.equal(body.ranking[0].points,200);
+ assert.equal(body.gardenCoins,8);assert.equal(body.gardenCoinBonus,2);assert.equal(body.ranking[0].points,600);
+ const rec=db.prepare('SELECT players FROM group_duels WHERE id=?').get(id);
+ const previous=JSON.parse(rec.players).map(({gardenGold,...p})=>p);
+ db.prepare('UPDATE group_duels SET players=? WHERE id=?').run(JSON.stringify(previous),id);
+ assert.deepEqual(await get('a',ends),{rewards:[{id:'group:'+id,at:1000,coins:5}],next:null});
 });

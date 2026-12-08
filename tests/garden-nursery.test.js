@@ -94,3 +94,17 @@ test('official duel receipts add to historical study coins, survive sync, and ca
  assert.equal(gardenWallet({...s,settings:{...s.settings,garden:structuredClone(garden)}}).balance,2);
  assert.equal(bought.attempts,s.attempts);
 });
+
+test('versioned streak rewards expand the allowed receipts without rewriting the balance of old duels',async()=>{
+ const {addGardenDuelRewards}=await import('../src/core/gardenNursery.js');
+ const id=i=>'solo:abcd0000-1111-4444-8888-'+String(i).padStart(12,'0');
+ const s=state(50);
+ const legacy=addGardenDuelRewards(s,[{id:id(1),at:now-10,coins:5}]);
+ const apply=x=>addGardenDuelRewards(x,[{id:id(2),at:now-9,coins:1,v:2},{id:id(3),at:now-9,coins:53,v:2},{id:id(4),at:now-9,coins:54,v:2},{id:id(5),at:now-9,coins:10}]);
+ const next=apply(legacy);
+ assert.equal(gardenWallet(next).balance,109);
+ assert.equal(apply(next),next);
+ assert.deepEqual(next.settings.garden.duelEarned[id(1)],{at:now-10,coins:5});
+ assert.equal(gardenWallet(buy(next,'sunflower')).balance,59);
+ assert.deepEqual(mergeGardenNursery(legacy.settings.garden,next.settings.garden),mergeGardenNursery(next.settings.garden,legacy.settings.garden));
+});
