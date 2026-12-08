@@ -1,3 +1,4 @@
+import {studyAnswer} from './studyAnswer.js';
 import {clinicalClues,foldClueText} from './clinicalClues.js';
 
 const patterns=[
@@ -52,9 +53,9 @@ const generic=/^(?:fiebre|cefalea|fatiga|hiporexia|adinamia|malestar general|ast
 
 const safeCitation=(s)=>s&&typeof s.title==='string'&&typeof s.url==='string'&&/^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/?|bvs\.minsa\.gob\.pe\/local\/MINSA\/\d+\.pdf(?:#page=\d+)?|iris\.who\.int\/bitstream\/handle\/10665\/[A-Za-z0-9_./-]+(?:#page=\d+)?|www\.ncbi\.nlm\.nih\.gov\/medgen\/\d+\/?|www\.rch\.org\.au\/clinicalguide\/guideline_index\/[A-Za-z_]+\/?|www\.cdc\.gov\/[A-Za-z0-9_./-]+|(?:www\.)?ameriburn\.org\/[A-Za-z0-9_./-]+|www\.gob\.pe\/institucion\/minsa\/[A-Za-z0-9_./-]+|cdn\.www\.gob\.pe\/uploads\/document\/file\/[A-Za-z0-9_./-]+(?:#page=\d+)?|www\.who\.int\/publications\/i\/item\/[A-Za-z0-9_.-]+|www\.childrens\.health\.qld\.gov\.au\/for-health-professionals\/queensland-paediatric-emergency-care-qpec\/queensland-paediatric-clinical-guidelines\/foreign-body-ear\/?|openstax\.org\/books\/[A-Za-z0-9_./-]+)$/u.test(s.url);
 
-function reviewedComparison(q,notes,selected){
+function reviewedComparison(q,notes,selected,answerKey){
  const citations=q.provenance?.optionCitations;
- if(!Array.isArray(citations)||!Array.isArray(notes)||!Number.isInteger(selected)||selected===q.answer)return null;
+ if(!Array.isArray(citations)||!Array.isArray(notes)||!Number.isInteger(selected)||selected===answerKey)return null;
  const note=notes[selected],alt=q.options?.[selected];
  const refs=citations[selected]?.filter(safeCitation);
  return note&&alt&&refs?.length?{alternative:alt,note,refs}:null;
@@ -77,11 +78,11 @@ function curatedReasoning(q,stem,key){
  return spans.length>=2?{spans,think:item.think.trim(),why:item.why.trim(),source:item.source}:null;
 }
 
-export function getCaseReasoning(q,{prompt=q?.prompt,notes=[],selected}={}){
+export function getCaseReasoning(q,{prompt=q?.prompt,notes=[],selected,answerKey=studyAnswer(q)}={}){
  if(!q)return {spans:[]};
  const display=String(prompt??'').normalize('NFC'),folded=foldClueText(display),stem=folded.slice(0,queryStart(folded));
- const key=foldClueText(q.options?.[q.answer]);
- const comparison=reviewedComparison(q,notes,selected);
+ const key=foldClueText(q.options?.[answerKey]);
+ const comparison=reviewedComparison(q,notes,selected,answerKey);
  const curated=curatedReasoning(q,stem,key);
  if(curated)return {...curated,comparison};
  for(const rule of patterns){

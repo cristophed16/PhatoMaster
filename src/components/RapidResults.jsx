@@ -1,3 +1,4 @@
+import {studyAnswer} from '../core/studyAnswer.js';
 import ErrorReasonPicker from './ErrorReasonPicker.jsx';
 import ClinicalMedia from './ClinicalMedia.jsx';
 import {clinicalMedia} from '../core/clinicalMedia.js';
@@ -87,7 +88,7 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
   {!shown.length&&<p className="panel">No hay preguntas en este filtro.</p>}
   <ol className="rapid-answer-list">{shown.map(({a,i})=>{
    const q=byId.get(a.questionId),history=priorById.get(a.questionId),expanded=!!open[a.questionId];
-   const currentOptions=q&&q.answer===a.key,notes=currentOptions?getStudyContent(q,false).notes:null;
+   const currentOptions=q&&(q.answer===a.key||studyAnswer(q)===a.key),notes=currentOptions?getStudyContent(q,false).notes:null;
    const showsOptions=currentOptions&&(isEnam(q)||notes.some(Boolean));
    const preview=a.correct&&Number.isInteger(a.selected)&&a.selectedText?.trim();
    const showPreview=preview&&(!expanded||!showsOptions);
@@ -106,8 +107,8 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
       {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
       {!showsOptions&&!preview&&<><p><strong>Tu respuesta:</strong> {letter(a.selected)}. {a.selectedText}</p><p><strong>Clave del banco:</strong> {letter(a.key)}. {a.keyText}</p></>}
       {history&&<p className="small muted">{`${history[0]} de ${history[1]} ${history[1]===1?'intento previo fue correcto':'intentos previos fueron correctos'} en esta pregunta.`}</p>}
-      {q&&<><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} notes={notes} selected={a.selected}/>}{!isCrimed(q)&&<div className="rapid-comment"><h3>Comentario del libro</h3><p className="small muted">{q.provenance.label}{q.provenance.textRevision>=4?' · Redacción revisada':''}</p><p className="preserve">{displayedComment(q)||'No se dispone de un comentario para esta pregunta.'}</p></div>}
-       {showsOptions&&<OptionFeedback question={q} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</>}
+      {q&&<><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={a.key} notes={notes} selected={a.selected}/>}{!isCrimed(q)&&<div className="rapid-comment"><h3>Comentario del libro</h3><p className="small muted">{q.provenance.label}{q.provenance.textRevision>=4?' · Redacción revisada':''}</p><p className="preserve">{displayedComment(q)||'No se dispone de un comentario para esta pregunta.'}</p></div>}
+       {showsOptions&&<OptionFeedback question={q} gradedKey={a.key} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</>}
      </div>}
     </details>
    </li>;

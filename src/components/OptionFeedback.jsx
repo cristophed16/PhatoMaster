@@ -1,3 +1,4 @@
+import {studyAnswer} from '../core/studyAnswer.js';
 import {isCrimed} from '../core/crimed.js';
 import {clinicalContext} from '../core/clinicalContext.js';
 import React,{useId} from 'react';
@@ -20,18 +21,18 @@ function keyAssessmentFor(question){
  const supported=Number.isInteger(a.supportedOption)&&a.supportedOption!==question.answer&&a.supportedOption>=0&&a.supportedOption<question.options.length?a.supportedOption:null;
  return {...a,supported,citations};
 }
-function KeyAssessment({question,assessment}){
+function KeyAssessment({question,assessment,gradedKey}){
  const letter=i=>String.fromCharCode(65+i);
  return <aside className="key-assessment" aria-label="Clave ENAM y evidencia clínica">
   <h3>{assessmentKinds[assessment.kind]}</h3>
-  <p><strong>Clave ENAM:</strong> {letter(question.answer)}. {question.options[question.answer]}</p>
+  <p><strong>{studyAnswer(question)!==question.answer?'Clave impresa del ENAM:':'Clave ENAM:'}</strong> {letter(question.answer)}. {question.options[question.answer]}</p>
   {assessment.supported!==null&&<p><strong>Alternativa respaldada:</strong> {letter(assessment.supported)}. {question.options[assessment.supported]}</p>}
   <p><strong>Qué dice la evidencia:</strong> {assessment.summary}</p>
   <div className="answer-citations"><small>Fuentes:</small>{assessment.citations.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</div>
-  <small>El puntaje conserva la clave original del ENAM.</small>
+  <small>{gradedKey===assessment.supported?'Se califica con la alternativa respaldada. La clave impresa queda como referencia.':studyAnswer(question)!==question.answer?'Este intento se guardó con la clave impresa. Desde ahora se califica con la alternativa respaldada.':'El puntaje conserva la clave original del ENAM.'}</small>
  </aside>;
 }
-export default function OptionFeedback({question,notes,selected,isEnam}){
+export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question)}){
  const titleId=useId();
  if(!isEnam&&!notes.some(Boolean))return null;
  const evidence=question.provenance?.optionEvidence,assessment=isEnam?keyAssessmentFor(question):null;
@@ -39,16 +40,16 @@ export default function OptionFeedback({question,notes,selected,isEnam}){
  const sources=Array.isArray(question.provenance?.optionSources)?question.provenance.optionSources.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
  return <section className="panel option-feedback" aria-labelledby={titleId}>
   <h2 id={titleId}>Alternativa por alternativa</h2>
-  {assessment&&<KeyAssessment question={question} assessment={assessment}/>}
+  {assessment&&<KeyAssessment question={question} assessment={assessment} gradedKey={gradedKey}/>}
   <ol className="option-feedback-list">
    {question.options.map((option,i)=>{
-    const keyed=i===question.answer,chosen=i===selected,reason=notes[i], context=!reason&&clinicalContext(option);
+    const keyed=i===gradedKey,chosen=i===selected,reason=notes[i], context=!reason&&clinicalContext(option);
     const optionCitations=question.provenance?.optionCitations?.[i];
     const citations=Array.isArray(optionCitations)?optionCitations.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
     return <li className={keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'} key={i}>
      <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+i)}</span><strong>{option}</strong></div>
      {(keyed||chosen)&&<div className="answer-note-labels">
-      {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {isEnam?'Clave ENAM':'Clave del banco'}</span>}
+      {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span>}
       {chosen&&<span className={keyed?"badge":"badge red"}>Tu elección</span>}
      </div>}
      {reason?<><p>{reason}</p>
