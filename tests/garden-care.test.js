@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gardenPlotKey,stampGardenGrowth,gardenWaterRounds,WATER_INTERVAL} from '../src/core/gardenCare.js';
+import {gardenPlotKey,stampGardenGrowth,gardenWaterRounds,gardenRoundOptions,WATER_INTERVAL} from '../src/core/gardenCare.js';
 import {buildProgressGarden,gardenStudyQueue} from '../src/core/progressGarden.js';
 import {gardenWallet,gardenStudyRewardEntries} from '../src/core/gardenNursery.js';
 import {sessionGardenRewards} from '../src/core/sessionGardenRewards.js';
@@ -53,4 +53,43 @@ test('new first hits earn coins while growing, not after all questions have been
  assert.equal(gardenWallet(add(full,missedBefore)).balance,5);
  assert.equal(gardenStudyQueue(row(full,t+day)).length,5);
  assert.equal(row({...full,questions:questions.slice(0,4)},t+day).needsWater,false);
+});
+
+test('the adult plant waits a full day from the last previously unanswered question, not from the first',()=>{
+ const partial={...init,attempts:init.attempts.slice(0,5)};
+ const coveredAt=t+2*day;
+ const full=add(partial,[a(5,true,coveredAt)]);
+ const early=round('early',t+day,3,coveredAt-(t+day)+1).map(x=>({...x,gardenWater:{...x.gardenWater,rule:2}}));
+ const hydrated=add(full,early);
+ assert.deepEqual([row(hydrated,coveredAt+day-1).stage,row(hydrated,coveredAt+day-1).reassess],[3,false]);
+ const ready=row(hydrated,coveredAt+day);
+ assert.deepEqual([ready.stage,ready.needsWater,ready.reassess],[3,false,true]);
+ const mode=gardenRoundOptions(ready,'maturity');
+ assert.deepEqual(mode,{id:'maturity',key,dueAt:coveredAt+day,rule:2,kind:'bloom',size:5});
+ const fails=round('fail-maturity',coveredAt+day,2,0).map((x,i)=>({...x,gardenWater:{...mode,id:'fail-maturity',index:i}}));
+ const passes=round('maturity',coveredAt+day,3,100).map((x,i)=>({...x,gardenWater:{...mode,index:i}}));
+ assert.equal(row(add(hydrated,fails),coveredAt+day+50).stage,3);
+ const complete=add(hydrated,[...fails,...passes]);
+ assert.equal(row(complete,coveredAt+day+105).stage,4);
+ assert.equal(gardenWallet(complete).balance,gardenWallet(hydrated).balance);
+ assert.equal(row(complete,coveredAt+5*day).stage,4);
+});
+test('a round that straddles the 24-hour boundary does not count as delayed recall',()=>{
+ const early=round('straddle',t+day-2,5).map(x=>({...x,gardenWater:{...x.gardenWater,rule:2}}));
+ assert.equal(row(add(init,early),t+day+2).stage,3);
+ const qualify=round('scheduled',t+day,3).map(x=>({...x,gardenWater:{...x.gardenWater,rule:2}}));
+ assert.equal(row(add(init,qualify),t+day+4).stage,4);
+});
+test('the drop appears at 24 h; leaves droop and sorting priority rises only at 72 h',()=>{
+ assert.deepEqual([row(init,t+day).needsWater,row(init,t+day).wilted,row(init,t+day).priority],[true,false,4]);
+ assert.equal(row(init,t+3*day-1).wilted,false);
+ assert.deepEqual([row(init,t+3*day).needsWater,row(init,t+3*day).wilted,row(init,t+3*day).priority],[true,true,5]);
+});
+test('a short library can reach adult without changing the five-question watering rule',()=>{
+ const short={...init,questions:questions.slice(0,2),attempts:init.attempts.slice(0,2)};
+ const mode=gardenRoundOptions(row(short,t+day),'short');
+ assert.equal(mode.size,2);
+ const finished=add(short,[0,1].map(i=>({...a(i,true,t+day+i,'short-'+i),gardenWater:{...mode,index:i}})));
+ assert.equal(row(finished,t+day+2).stage,4);
+ assert.equal(gardenWallet(finished).balance,2);
 });

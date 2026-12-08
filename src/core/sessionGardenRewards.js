@@ -3,8 +3,8 @@ import {equippedGardenPlant,gardenStudyRewardEntries,gardenWallet} from './garde
 import {achievementsFor,studyMetrics} from './private-profile.js';
 
 const valid=a=>Number.isFinite(Date.parse(a.at));
-const simplify=(row,wallet)=>({key:row.key,title:row.title,bank:row.bank,stage:row.stage,covered:row.covered,total:row.total,wilted:row.wilted,id:equippedGardenPlant(row,wallet)});
-const urgency=r=>r.needsWater?'Necesita agua':r.overdue?'Por repasar':r.reassess?'Comprueba lo aprendido':r.priority?'Refuerza este tema':r.covered?'Sigue cultivando':'Por sembrar';
+const simplify=(row,wallet)=>({key:row.key,title:row.title,bank:row.bank,stage:row.stage,covered:row.covered,total:row.total,wilted:row.wilted,needsWater:row.needsWater,id:equippedGardenPlant(row,wallet)});
+const urgency=r=>r.wilted?'Riego urgente':r.needsWater?'Necesita agua':r.reassess?'Lista para madurar':r.overdue?'Por repasar':r.priority?'Refuerza este tema':r.covered?'Sigue cultivando':'Por sembrar';
 
 // An announcement is read-only. Reopening a results page cannot grant any reward.
 export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=null}={},now=Date.now()){
@@ -34,6 +34,6 @@ export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=nu
  const existing=new Set(achievementsFor(studyMetrics(before,end)).filter(a=>a.unlocked).map(a=>a.id));
  const achievements=matched.length||run?achievementsFor(studyMetrics(after,end)).filter(a=>a.unlocked&&!existing.has(a.id)).map(a=>({id:a.id,title:a.label})): [];
  const coins=gardenStudyRewardEntries(after.attempts).filter(a=>matches(a)).length;
- const watering=matched.length===5&&matched.every(a=>a.gardenWater?.id&&a.gardenWater.id===matched[0].gardenWater.id);
+ const watering=matched.length===5&&matched.every(a=>a.gardenWater?.kind!=='bloom'&&a.gardenWater?.id&&a.gardenWater.id===matched[0].gardenWater.id);
  return {coins,plots,suggestions,achievements,watering,attempted:run?.answers?.length??matched.length,right:run?.answers?.filter(a=>a.correct).length??matched.filter(a=>a.correct).length};
 }

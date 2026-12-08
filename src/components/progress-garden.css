@@ -167,4 +167,6 @@
 .pg-nursery li>button{min-width:min(5rem,100%);font-variant-numeric:tabular-nums}
 @media(max-width:370px){.pg-nursery{padding-inline:.65rem}.pg-nursery summary .pg-wallet{font-size:.76rem}}
 
-[data-theme="dark"] .pg{--pg-drop:#79dceb}
+:root[data-pm-theme=dark] .pg{--pg-drop:#79dceb;--pg-urgent:#ffd18a}
+
+.pg-thirst-urgent{color:var(--pg-urgent,#a04b18);fill:color-mix(in srgb,currentColor 24%,transparent)}

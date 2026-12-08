@@ -2,7 +2,7 @@ import {getErrorBank,reviewDay} from './errorBank.js';
 import {isMissedAttempt,reasonFor} from './errorReasons.js';
 import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
-import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,WATER_URGENT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
@@ -52,9 +52,9 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
  const overdue=reviewBanks?reviewBanks.flatMap(bank=>bank.due):getErrorBank(data,{now,timeZone}).due;
  for(const row of overdue)questions.get(row.id)?.due.push(row.id);
  const watered=new Map();
- for(const r of gardenWaterRounds(data.attempts,timestamp)){
+ for(const r of gardenWaterRounds(data.attempts,timestamp,{includeBloom:true})){
   if(!watered.has(r.key))watered.set(r.key,[]);
-  watered.get(r.key).push(r.at);
+  watered.get(r.key).push(r);
  }
  const rows=[];
  for(const patch of patches.values()){
@@ -72,11 +72,12 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
    if(latest.size===total&&coveredAt===null)coveredAt=a.ts;
   }
   const waterings=watered.get(patch.key)||[];
-  const lastWatered=waterings.at(-1)??null;
+  const lastWatered=waterings.findLast(r=>!r.bloom)?.at??null;
   const firstAt=patch.attempts[0]?.ts;
   const waterDueAt=total>=WATER_SIZE&&firstAt!=null?(Math.max(firstAt,lastWatered??firstAt)+DAY):null;
   const needsWater=waterDueAt!==null&&timestamp>=waterDueAt;
-  fruit=fruit||coveredAt!==null&&waterings.some(at=>at>=coveredAt);
+  const maturityAt=coveredAt===null?null:coveredAt+DAY;
+  fruit=fruit||maturityAt!==null&&waterings.some(r=>r.rule===2?r.firstAt>=maturityAt:r.at>=coveredAt);
   // Fruit is a permanent milestone; the watering cue never revokes it.
   const covered=latest.size;
   const stage=covered===0?0:fruit?4:covered===total?3:covered/total>=.5?2:1;
@@ -100,12 +101,12 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const lastAt=patch.attempts.at(-1)?.ts;
   const recency=lastAt==null?null:timestamp-lastAt;
   const stale=recency!==null&&recency>=14*DAY;
-  const wilted=needsWater;
-  const reassess=coveredAt!==null&&!fruit&&needsWater;
+  const wilted=needsWater&&timestamp>=(waterDueAt-DAY)+WATER_URGENT;
+  const reassess=maturityAt!==null&&!fruit&&timestamp>=maturityAt;
   const weak=sample>=3&&errors>0;
-  const priority=needsWater?4:patch.due.length?3:weak?2:stale?1:0;
+  const priority=wilted?5:needsWater?4:patch.due.length?3:weak?2:reassess||stale?1:0;
   const fresh=patch.questions.filter(q=>!latest.has(q.id));
-  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,needsWater,lastWatered,waterDueAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
+  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,needsWater,lastWatered,waterDueAt,maturityAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
    score:errors/(sample+3),overdue:patch.due.length});
  }
  return rows.sort(compare);

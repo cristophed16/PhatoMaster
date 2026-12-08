@@ -78,3 +78,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - Chrome con un jardín ficticio: desde Mi progreso, abrir Cardiología → Regar → cinco preguntas, tres aciertos. Se observaron el cierre «Con fruto · Regada», el abono de tres monedas (64 → 67) y la desaparición de la gota en la parcela.
 - Jardín sin desplazamiento horizontal a 320 y 768 px nominales; revisado en escritorio, claro y oscuro. Pruebas de frontera de 24 horas, ronda incompleta, dos aciertos, reapertura, repeticiones duplicadas y riegos simultáneos. No se modificaron cuentas reales.
+
+## Maduración después de 24 horas
+
+- En Chrome, un banco ficticio 6/6 completado hace 6 h seguía en flor y mostraba la espera. Otro banco 6/6 completado hace 28,8 h pasó a fruto al acertar tres de cinco. Se observó prioridad urgente en parcelas con más de 72 h.
+- Vistas verificadas en escritorio, 320 y 768 px nominales sin desborde, modo claro y oscuro. Pruebas unitarias incluyen ronda empezada antes de la frontera, maduración con suelo hidratado, banco corto y límite de 72 h.
