@@ -6,6 +6,7 @@ import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,WATER_URGENT,cleanGardenHit,g
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
+export const gardenStageLabel=(stage,species)=>species==='sunflower'&&stage===3?'Con capullos':species==='sunflower'&&stage===4?'Girasol adulto':GARDEN_STAGES[stage];
 const DAY=WATER_INTERVAL;
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');

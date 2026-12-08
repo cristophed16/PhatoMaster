@@ -1,0 +1,32 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {unlink} from 'node:fs/promises';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {build} from 'esbuild';
+import {buildProgressGarden,gardenPlotKey} from '../src/core/progressGarden.js';
+
+test('Bioética at 22/22 renders closed buds; only a qualifying later round opens the three heads',async()=>{
+ const outfile='src/GardenPlant.render-test.mjs';
+ try{
+  await build({entryPoints:['src/components/GardenPlant.jsx'],outfile,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+  const {default:GardenPlant}=await import('../'+outfile);
+  const questions=Array.from({length:22},(_,i)=>({id:'bio-'+i,book:'ENAM 2025',chapter:'2',chapterTitle:'Bioética',options:['A','B'],answer:0}));
+  const full=Date.parse('2027-01-01T00:00:00Z'),due=full+86400000;
+  const attempts=questions.map((q,i)=>({id:'initial-'+i,questionId:q.id,at:new Date(full-22+i+1).toISOString(),correct:true}));
+  const key=gardenPlotKey(questions[0]);
+  const render=(now,list=attempts)=>{
+   const [row]=buildProgressGarden({questions,attempts:list},{now});
+   return renderToStaticMarkup(React.createElement(GardenPlant,{id:'sunflower',stage:row.stage,animate:false}));
+  };
+  for(const now of [full,due-1,due]){
+   const svg=render(now);
+   assert.equal((svg.match(/data-sunflower-head="bud"/g)||[]).length,3);
+   assert.doesNotMatch(svg,/data-sunflower-head="open"/);
+  }
+  const followup=questions.slice(0,5).map((q,i)=>({id:'review-'+i,questionId:q.id,at:new Date(due+i).toISOString(),correct:i<3,gardenWater:{key,id:'review',dueAt:due,rule:2,index:i}}));
+  const adult=render(due+5,[...attempts,...followup]);
+  assert.equal((adult.match(/data-sunflower-head="open"/g)||[]).length,3);
+  assert.doesNotMatch(adult,/data-sunflower-head="bud"/);
+ }finally{await unlink(outfile).catch(()=>{});}
+});
