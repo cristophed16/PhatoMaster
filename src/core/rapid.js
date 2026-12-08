@@ -1,3 +1,4 @@
+import {stampGardenGrowth} from './gardenCare.js';
 import {studyAnswer} from './studyAnswer.js';
 import {ENGINE,answeredQuestionIds,retrievability,schedule,studyScopeQuestions} from './scheduler.js';
 
@@ -118,5 +119,5 @@ export async function finishRapid(data,s){
  }
  const run={id:s.runId,scope:s.scope,scopeLabel:s.scopeLabel,at:s.endedAt,elapsedMs:s.elapsedMs,answers,...(s.retry?{retry:{...s.retry}}:{})};
  run.progress=progressSnapshot(data,run,answeredQuestionIds(data));
- return {data:{...data,cards,attempts:[...data.attempts,...attempts],rapidRuns:mergeRapidRuns([run],data.rapidRuns)},run,already:false};
+ return {data:{...data,cards,attempts:[...data.attempts,...stampGardenGrowth(data,attempts)],rapidRuns:mergeRapidRuns([run],data.rapidRuns)},run,already:false};
 }

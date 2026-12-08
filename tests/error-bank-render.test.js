@@ -76,7 +76,8 @@ test('the home shortcut starts today’s chosen error, grading persists it, and 
   assert.equal(state.attempts[2].errorReflection.reason,'misread');
   assert.equal(state.attempts[2].correct,false);
   await click(find('Terminar sesión'));
-  assert.match(body(),/Recompensas del repaso.*\+0/);
+  assert.match(body(),/Recompensas del repaso/);
+  assert.equal(document.querySelector('.session-garden-gold'),null);
   await click(find('Aceptar'));
   await click(find('Leí mal (1)'));
   assert.equal(document.querySelectorAll('.eb-list .eb-row').length,1);

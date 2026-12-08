@@ -1,10 +1,10 @@
 import {buildProgressGarden,gardenPlotKey,gardenPriorities} from './progressGarden.js';
-import {equippedGardenPlant,firstGardenStudyCoins,gardenWallet} from './gardenNursery.js';
+import {equippedGardenPlant,gardenStudyRewardEntries,gardenWallet} from './gardenNursery.js';
 import {achievementsFor,studyMetrics} from './private-profile.js';
 
 const valid=a=>Number.isFinite(Date.parse(a.at));
 const simplify=(row,wallet)=>({key:row.key,title:row.title,bank:row.bank,stage:row.stage,covered:row.covered,total:row.total,wilted:row.wilted,id:equippedGardenPlant(row,wallet)});
-const urgency=r=>r.overdue?'Por repasar':r.wilted?'Necesita agua':r.reassess?'Comprueba lo aprendido':r.priority?'Refuerza este tema':r.covered?'Sigue cultivando':'Por sembrar';
+const urgency=r=>r.needsWater?'Necesita agua':r.overdue?'Por repasar':r.reassess?'Comprueba lo aprendido':r.priority?'Refuerza este tema':r.covered?'Sigue cultivando':'Por sembrar';
 
 // An announcement is read-only. Reopening a results page cannot grant any reward.
 export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=null}={},now=Date.now()){
@@ -24,7 +24,7 @@ export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=nu
  const old=new Map((touched.size?buildProgressGarden(before,options):[]).map(r=>[r.key,r]));
  const plots=afterRows.filter(r=>touched.has(r.key)).map(r=>{
   const prev=old.get(r.key);
-  return {...simplify(r,wallet),priorStage:prev?.stage??0,added:Math.max(0,r.covered-(prev?.covered??0)),watered:!!prev?.wilted&&!r.wilted};
+  return {...simplify(r,wallet),priorStage:prev?.stage??0,added:Math.max(0,r.covered-(prev?.covered??0)),watered:r.lastWatered!=null&&r.lastWatered!==prev?.lastWatered};
  }).sort((a,b)=>(b.stage-b.priorStage)-(a.stage-a.priorStage)||b.added-a.added||Number(b.watered)-Number(a.watered));
  const liveRows=end===now?afterRows:buildProgressGarden(data,{now:new Date(now)});
  const candidates=liveRows.filter(r=>!touched.has(r.key)&&(r.priority>0||r.fresh.length>0));
@@ -33,6 +33,7 @@ export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=nu
  const suggestions=[...priority,...preferred].slice(0,3).map(r=>({...simplify(r,wallet),reason:urgency(r)}));
  const existing=new Set(achievementsFor(studyMetrics(before,end)).filter(a=>a.unlocked).map(a=>a.id));
  const achievements=matched.length||run?achievementsFor(studyMetrics(after,end)).filter(a=>a.unlocked&&!existing.has(a.id)).map(a=>({id:a.id,title:a.label})): [];
- const coins=[...firstGardenStudyCoins(after.attempts).values()].filter(a=>matches(a)).length;
- return {coins,plots,suggestions,achievements,attempted:run?.answers?.length??matched.length,right:run?.answers?.filter(a=>a.correct).length??matched.filter(a=>a.correct).length};
+ const coins=gardenStudyRewardEntries(after.attempts).filter(a=>matches(a)).length;
+ const watering=matched.length===5&&matched.every(a=>a.gardenWater?.id&&a.gardenWater.id===matched[0].gardenWater.id);
+ return {coins,plots,suggestions,achievements,watering,attempted:run?.answers?.length??matched.length,right:run?.answers?.filter(a=>a.correct).length??matched.filter(a=>a.correct).length};
 }

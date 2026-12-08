@@ -54,7 +54,7 @@
 .pg button.pg-plot[aria-pressed=true],.pg button.pg-plot:hover{background:var(--pg-card);border-color:var(--pg-line)}
 .pg-vignette{display:grid;place-items:center;width:100%;position:relative}
 .pg-vignette:after{content:"";position:absolute;z-index:0;bottom:9%;inset-inline:2%;height:4px;border-block:1px solid var(--pg-timber);opacity:.61}
-.pg-thirst{position:absolute;right:.35rem;top:.45rem;color:var(--pg-muted)}
+.pg-thirst{position:absolute;right:.35rem;top:.45rem;color:var(--pg-drop,#087489)}
 .pg-plant{display:block;width:min(100%,8rem);height:auto;position:relative;z-index:1}
 .pg-plot strong{font-size:.9rem;line-height:1.22;min-width:0;overflow-wrap:anywhere}
 .pg-state{font-size:.77rem;color:var(--pg-muted);line-height:1.27}
@@ -166,3 +166,5 @@
 .pg-nursery summary .pg-nursery-chevron{flex:none}
 .pg-nursery li>button{min-width:min(5rem,100%);font-variant-numeric:tabular-nums}
 @media(max-width:370px){.pg-nursery{padding-inline:.65rem}.pg-nursery summary .pg-wallet{font-size:.76rem}}
+
+[data-theme="dark"] .pg{--pg-drop:#79dceb}

@@ -1,5 +1,5 @@
 import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
-import {isMissedAttempt} from './errorReasons.js';
+import {cleanGardenHit,gardenWaterRounds} from './gardenCare.js';
 
 export const GARDEN_SPECIES=Object.freeze([
  {id:'tomato',name:'Tomatera',price:0,palette:['#147444','#70b541','#ed553a']},
@@ -103,17 +103,30 @@ export function firstGardenStudyCoins(attempts=[]){
  const first=new Map();
  for(const a of attempts){
   const at=Date.parse(a.at);
-  if(!a.questionId||a.correct!==true||isMissedAttempt(a)||a.written==='partial'||!validTime(at))continue;
+  if(!a.questionId||!cleanGardenHit(a)||!validTime(at))continue;
   const prior=first.get(a.questionId);
   if(!prior||at<prior.at||at===prior.at&&String(a.id||'')<String(prior.id||''))first.set(a.questionId,{...a,at});
  }
  return first;
 }
+export function gardenStudyRewardEntries(attempts){
+ const entries=new Map();
+ for(const a of firstGardenStudyCoins(attempts).values()){
+  if(a.gardenGrowth!==false)entries.set(a.id||a.questionId,{...a,coins:1});
+ }
+ for(const round of gardenWaterRounds(attempts)){
+  for(const hit of round.hits){
+   // Credit a successful round once, on its final answer, without paying twice for a first hit.
+   if(!entries.has(hit.id))entries.set(hit.id,{...hit,at:round.at,coins:1});
+  }
+ }
+ return [...entries.values()];
+}
 export function gardenWallet(data){
  const ledger=normalize(data?.settings?.garden);
- const first=firstGardenStudyCoins(data?.attempts);
+ const fromStudy=gardenStudyRewardEntries(data?.attempts);
  const fromDuels=Object.values(ledger.duelEarned||{});
- const earnedAt=[...Array.from(first.values(),({at})=>({at,coins:1})),...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
+ const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
  let cursor=0,unlockedBalance=0,spent=0;
  const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
  for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
@@ -122,7 +135,7 @@ export function gardenWallet(data){
   spent+=price;owned.add(id);
  }
  const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
- return {owned,balance:first.size+duelTotal-spent,ledger};
+ return {owned,balance:fromStudy.length+duelTotal-spent,ledger};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;

@@ -80,3 +80,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Las prácticas guardadas muestran monedas por primeros aciertos, logros recientes y el cambio real en las parcelas estudiadas. Sugerencias de hasta tres parcelas distintas, con acceso al repaso.
 - Repaso rápido muestra el bloque al ver el resultado y al guardar y salir. El pase de visita independiente propone un cultivo sin indicar monedas que ese modo no concede. Duelos no cambia.
+
+## Riego del jardín y monedas por cultivo
+
+- La gota aparece a las 24 horas desde la primera práctica o el último riego aprobado. Regar abre cinco preguntas distintas de la parcela. Con tres o más aciertos se quita la gota y se reinicia el reloj, sin quitar un fruto ya alcanzado.
+- El cultivo gana monedas por los primeros aciertos mientras quedan preguntas por cubrir. Un riego aprobado gana una moneda por acierto sin doble pago. Se respetan el saldo acumulado, los canjes y las monedas de Duelo. El cierre no muestra un contador de cero.
