@@ -170,3 +170,6 @@
 :root[data-pm-theme=dark] .pg{--pg-drop:#79dceb;--pg-urgent:#ffd18a}
 
 .pg-thirst-urgent{color:var(--pg-urgent,#a04b18);fill:color-mix(in srgb,currentColor 24%,transparent)}
+
+.pg-water{color:var(--pg-drop,#087489)}
+.pg-water-urgent{color:var(--pg-urgent,#a04b18)}

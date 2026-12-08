@@ -26,3 +26,6 @@
 .session-garden-suggest button strong{font-size:.84rem;line-height:1.16;display:block}
 .session-garden-all{margin:.3rem 0 .6rem;min-height:44px}
 .session-garden-plots li div>span span{display:inline}
+
+.session-garden-pot{position:relative}
+.session-garden-drop{position:absolute;inset-block-start:.3rem;inset-inline-end:.3rem;z-index:1;color:inherit}

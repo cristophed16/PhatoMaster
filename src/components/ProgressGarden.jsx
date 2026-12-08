@@ -93,8 +93,8 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
   {current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
-   <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} wilted={current.wilted} id={equippedGardenPlant(current,wallet)}/>
-   <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} respondidas {current.needsWater&&<span className="pg-water"><Droplet size={13} aria-hidden="true"/>{current.wilted?'Riego urgente':'Necesita agua'}</span>}</p>
+   <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} id={equippedGardenPlant(current,wallet)}/>
+   <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} respondidas {current.needsWater&&<span className={current.wilted?'pg-water pg-water-urgent':'pg-water'}><Droplet size={15} aria-hidden="true"/><span className="pg-sr">{current.wilted?'Riego urgente':'Necesita agua'}</span></span>}</p>
     {current.sample>0&&<p>{reading(current)}{current.topic&&<> · {current.topic.title}{current.commonReason&&' («'+reasonLabel(current.commonReason)+'»)'}</>}</p>}
     {current.needsWater&&<p>Acierta al menos 3 de 5 para regarla.</p>}
     {current.stage===3&&(current.reassess?<p>Completa un repaso de este banco para dar fruto.</p>:<p>El repaso de maduración se abre 24 h después de completar el banco.</p>)}
@@ -115,13 +115,13 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
     return <section className="pg-bed" key={key} aria-label={label}>
      <h3>{label} <span>{plants.length}</span></h3>
      <ul>{plants.map((row,i)=><li key={row.key}><button type="button" className="pg-plot" aria-pressed={current?.key===row.key} onClick={()=>open(row)} style={{'--garden-delay':Math.min(i,8)*39+'ms'}}>
-      <span className="pg-vignette">{row.needsWater&&<Droplet className={row.wilted?'pg-thirst pg-thirst-urgent':'pg-thirst'} size={16} aria-hidden="true"/>}<GardenPlant key={equippedGardenPlant(row,wallet)+row.stage} stage={row.stage} wilted={row.wilted} id={equippedGardenPlant(row,wallet)}/></span>
+      <span className="pg-vignette">{row.needsWater&&<Droplet className={row.wilted?'pg-thirst pg-thirst-urgent':'pg-thirst'} size={16} aria-hidden="true"/>}<GardenPlant key={equippedGardenPlant(row,wallet)+row.stage} stage={row.stage} id={equippedGardenPlant(row,wallet)}/></span>
       <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}{row.needsWater&&<span className="pg-sr"> · {row.wilted?'Riego urgente':'Necesita agua'}</span>}</span>
      </button></li>)}</ul>
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas las hojas se inclinan y la parcela pasa al frente de las recomendaciones. No pierdes lo avanzado.</p></details>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p></details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
   <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{children}</details>
  </div>;
