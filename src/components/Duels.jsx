@@ -1,4 +1,5 @@
 import {DuelCoinReward} from './GoldCoin.jsx';
+import DuelRewardDialog from './DuelRewardDialog.jsx';
 import {privateProfile} from '../../server/social-profile-shape.js';
 import {ProfileBadge} from './MyProfile.jsx';
 import DuelStreakFlame from './DuelStreakFlame.jsx';
@@ -74,6 +75,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
  const chapterTopics=topics.filter(t=>t.group==='chapter'), chapterLabels=new Set(chapterTopics.map(t=>t.label));
  const [id,open]=useState(initialRoom),[round,setRound]=useState(null),[clock,tick]=useState(0),[busy,lock]=useState(false),[error,say]=useState('');
  const [feedback,setFeedback]=useState(null),[picked,setPicked]=useState(null);
+ const [rewardIntent,setRewardIntent]=useState(null);
  const reviewList=useRef(null),feedbackTimeout=useRef(null);
  useEffect(()=>()=>clearTimeout(feedbackTimeout.current),[]);
  const mutation=useRef(false),selection=useRef(initialRoom),clockBase=useRef({server:0,local:0}),latest=useRef(null);
@@ -191,7 +193,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
     {board===null?<p>Cargando partidas…</p>:!board.length?<p>Aquí aparecerán los retos que envíes o recibas.</p>:<ul className="duel-list">{board.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b>{d.opponent||'Partida'}</b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>}
    </section>
   </div></>:<>
-   <button type="button" className="text-button duel-return" disabled={busy} onClick={()=>show('')}><ArrowLeft size={17} aria-hidden="true"/> Volver a Duelos</button>
+   <button type="button" className="text-button duel-return" disabled={busy} onClick={()=>round?.state==='finished'?setRewardIntent('exit'):show('')}><ArrowLeft size={17} aria-hidden="true"/> Volver a Duelos</button>
    {!round?<p className="panel">Cargando partida…</p>:<section className={'panel duel-panel duel-game duel-phase-'+round.state} data-feedback={feedback?.type} aria-label="Partida">
     <header className="duel-match-head"><div><span className={'duel-match-status duel-status-'+round.state}>{stateText[round.state]}</span><h2>{(timedByCorrespondence(round)?'Duelo por correspondencia':round.mode==='boss'?'Caso jefe':'Duelo')+(round.opponent?' con '+round.opponent:'')}</h2>{round.topicLabel&&<p className="duel-topic-label">{round.bank&&round.bank!=='original'?round.bankLabel+' · ':''}{round.topicLabel} · {round.totalQuestions} {round.mode==='boss'?'etapas':'preguntas'}</p>}</div>
 
@@ -238,9 +240,16 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
      {round.wildcardHistory?.length>0&&<WildcardHistory round={round} showQuestion={showQuestion}/>}
      {round.timeline?.length>0&&<Replay round={round} showQuestion={showQuestion}/>}
      <div className="duel-actions duel-rematch">
-      {(!round.bank||round.bank==='original'||availableAgainst(banks?.find(b=>b.id===round.bank),round.opponentUid))?<><button className="primary" type="button" disabled={busy} onClick={()=>run({action:'rematch',id,shareComparison:true,shareBank:round.bank!=='original',wildcards:true})}><RotateCcw size={17} aria-hidden="true"/> Pedir la revancha</button>
+      {(!round.bank||round.bank==='original'||availableAgainst(banks?.find(b=>b.id===round.bank),round.opponentUid))?<><button className="primary" type="button" disabled={busy} onClick={()=>setRewardIntent('rematch')}><RotateCcw size={17} aria-hidden="true"/> Pedir la revancha</button>
       <span className="small muted">{round.bank&&round.bank!=='original'?'La revancha comparte otra selección de la misma biblioteca con esta persona.':timedByCorrespondence(round)?'Mismo tema, 10 minutos por turno y un nuevo plazo de 48 horas.':round.mode==='boss'?'Mismo rival, modo y tiempo.':'Mismo rival, tema y tiempo.'} Tu amigo debe aceptar.</span></>:<span className="small muted">Quien tiene acceso al banco puede pedir la revancha con ese mismo tema.</span>}
+      <button type="button" disabled={busy} onClick={()=>setRewardIntent('exit')}>Terminar duelo</button>
      </div>
+     {rewardIntent&&<DuelRewardDialog intent={rewardIntent} won={round.winner===round.role} coins={round.gardenCoins} bonus={round.gardenCoinBonus}
+      onBack={()=>setRewardIntent(null)} onContinue={()=>{
+       setRewardIntent(null);
+       if(rewardIntent==='rematch')void run({action:'rematch',id,shareComparison:true,shareBank:round.bank!=='original',wildcards:true});
+       else show('');
+      }}/>}
      {round.review.length>0&&<section ref={reviewList}><h3>{round.comparison?'Comparar respuestas':'Revisa tus respuestas'}</h3>
       {round.comparison&&<div className="duel-compare-key"><span>Tú</span><span>{round.opponent}</span></div>}
       {round.review.map((q,i)=><details className="duel-review" key={i} data-review-index={i} data-decisive={round.highlight?.index===i?'true':undefined}>

@@ -52,3 +52,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 - Saldo del Vivero: cifra e icono; el nombre de la moneda sigue disponible para lectores de pantalla. Solo gira el chevrón de apertura.
 
 - Duelos nuevos: una moneda por acierto oficial y otra por cada bloque de tres aciertos seguidos. La recompensa aparece solo al terminar. Los duelos previos conservan su regla y los puntos no cambian.
+
+## Cierre de duelo y monedas
+
+- «Terminar duelo» y «Pedir la revancha» abren una felicitación con las monedas verificadas del duelo y, cuando aplica, el bono de racha. El cuadro no vuelve a conceder monedas ni cambia el marcador.
+- El jugador puede volver al marcador o confirmar la salida o el envío de la revancha. La salida de salas grupales terminadas usa el mismo cuadro.

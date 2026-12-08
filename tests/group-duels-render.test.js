@@ -73,6 +73,16 @@ test('Amigos opens a group room, lets a guest accept, and reveals group comparis
   assert.match(el.textContent,/Comparar respuestas/);
   assert.equal(el.querySelectorAll('.pg-ranking li').length,3);
   assert.equal(el.querySelectorAll('.pg-picks li').length,3);
+  await click('Terminar duelo');
+  assert.match(el.querySelector('dialog[open]').textContent,/Sin monedas en este duelo/);
+  await click('Ver resultado');
+  assert.equal(el.querySelector('dialog'),null);
+  assert.equal(el.querySelectorAll('.pg-ranking li').length,3);
+  await click('Volver a salas');
+  await click('Salir');
+  assert.equal(el.querySelector('.pg-room'),null);
+  assert.ok(findButton('Enviar reto grupal'));
+
  }finally{
   await act(async()=>root.unmount());dom.window.close();Object.assign(globalThis,prev);db.close();await unlink(file);
  }

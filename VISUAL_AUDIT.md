@@ -44,3 +44,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 - Saldo validado en navegador móvil: la moneda conserva su orientación al abrir y cerrar el Vivero; solo gira el chevrón. El texto de unidad queda disponible para lectores de pantalla.
 
 - Recompensa de duelo: siete aciertos con dos bloques de racha dan nueve monedas; en un duelo grupal, seis seguidos dan ocho. Se comprobaron saldos previos, deduplicación, exclusión de práctica y ausencia de recompensa mientras la partida está abierta.
+
+## Celebración de cierre de duelo
+
+- Chrome, partidas ficticias, vistas de 320/768/1200 px: el cuadro mostró +9 y 2 de racha sin desbordes; foco en título, Escape y foco de regreso en móvil, envío confirmado en tableta y salida en escritorio. Se revisó la captura móvil.
+- Pruebas de interfaz: 1 contra 1, sin envío al abrir o cancelar; salida grupal sin monedas, regreso al marcador y confirmación. Sin partidas reales. Movimiento de entrada desactivado con preferencia de movimiento reducido mediante CSS.

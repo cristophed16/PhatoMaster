@@ -17,7 +17,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
  const recover={index:0,prompt:'Caso de prueba',options:['Opción uno','Opción dos','Opción tres'],selected:1,canRetry:false};
  const fischer={banner:'nocturno',rewards:{frame:'tablero',cover:'fischer-nocturno'}};
  const other={banner:'clinica',rewards:{frame:'constancia',cover:'pulso-preciso-cover',avatar:'pulso-preciso-avatar'}};
- let rivalShared=true;
+ let rivalShared=true,rematchRequests=0;
  let state={...base,state:'pending'};
  globalThis.fetch=async(path,init)=>{
   if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100},{id:'pediatria',label:'Pediatría',count:14}],bossTopics:[{id:'mixto',label:'Caso sorpresa',count:2}]});
@@ -36,7 +36,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
     assert.deepEqual(b,{action:'wildcard',id:'match-1',token:0,kind:'skip'});
     state={...state,version:3,wildcards:{stock:2,choices:[],active:{kind:'skip',remaining:3}},question:{...state.question,token:1}};
    }
-   else if(b.action==='rematch'){assert.equal(b.id,'match-1');state={...base,id:'revancha-1',role:'host',state:'pending',topicLabel:'Pediatría',totalQuestions:14};}
+   else if(b.action==='rematch'){rematchRequests++;assert.equal(b.id,'match-1');state={...base,id:'revancha-1',role:'host',state:'pending',topicLabel:'Pediatría',totalQuestions:14};}
    else if(b.action==='accept'){assert.equal(b.wildcards,true);state={...base,state:'countdown',version:1};}
    else{
     assert.deepEqual(b,{action:'answer',id:'match-1',token:0,choice:1});
@@ -161,7 +161,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(el.querySelector('.duel-feedback-chip').textContent,'Perdiste una vida');
   assert.match(el.textContent,/0\/3 vidas/);
   assert.equal(el.querySelectorAll('.duel-answer').length,0);
-  state={...base,state:'finished',serverNow:190000,version:7,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
+  state={...base,state:'finished',serverNow:190000,version:7,gardenCoins:9,gardenCoinBonus:2,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
   await refresh();
   assert.match(el.querySelector('.duel-result-mast').textContent,/Alex ganó/);
   assert.doesNotMatch(el.textContent,/Continuar la prueba/);
@@ -201,7 +201,29 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   await click('Terminar práctica');
   assert.match(el.querySelector('.duel-private-practice').textContent,/El resultado del duelo no cambió/);
   assert.equal(finalArena.textContent,frozen);
+  const dialog=()=>el.querySelector('dialog.duel-reward-dialog[open]');
+  assert.equal(dialog(),null);
+  button('Terminar duelo').focus();
+  await click('Terminar duelo');
+  assert.match(dialog().textContent,/¡Felicidades!.*\+9.*2 de racha/);
+  assert.match(document.activeElement.textContent,/¡Felicidades!/);
+  await act(async()=>dialog().dispatchEvent(new window.Event('cancel',{cancelable:true})));
+  assert.equal(document.activeElement,button('Terminar duelo'));
+  assert.equal(dialog(),null);
+  await click('Terminar duelo');
+  await click('Salir');
+  assert.equal(dialog(),null);
+  assert.ok(button('Alex'));
+  await click('Alex');
   await click('Pedir la revancha');
+  assert.equal(rematchRequests,0);
+  assert.match(dialog().textContent,/\+9/);
+  await click('Ver resultado');
+  assert.equal(rematchRequests,0);
+  await click('Pedir la revancha');
+  await click('Enviar revancha');
+  assert.equal(rematchRequests,1);
+  assert.equal(dialog(),null);
   assert.match(el.textContent,/Pediatría/);
   assert.match(el.textContent,/Tu amigo verá el reto en Amigos/);
  }finally{
