@@ -1,3 +1,4 @@
+import {gardenDuelReward,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
 import {loadDuelLibrary} from './duel-library.js';
 import {progressiveEntries} from './duel-difficulty.js';
@@ -49,6 +50,7 @@ function details(row,uid,now,lookup){
   out.question={token,prompt:source.prompt,options:q.opts.map(o=>source.options[o]),level:q.level};
  }
  if(out.state==='finished'&&me.status==='ready'){
+  out.gardenCoins=groupGardenCoins(row,uid,now);
   out.ranking=players.map(p=>({uid:p.uid,alias:p.alias,correct:p.correct,errors:p.errors,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
   for(const [i,p] of out.ranking.entries())p.rank=i&&order(out.ranking[i-1],p)===0?out.ranking[i-1].rank:i+1;
   const used=Math.max(0,...players.map(p=>p.answers.length));
@@ -65,6 +67,30 @@ function details(row,uid,now,lookup){
   }
  }
  return out;
+}
+
+function groupGardenCoins(row,uid,now){
+ const me=participant(row,uid),players=roster(row);
+ if(me?.status!=='ready'||state(row,now)!=='finished')return 0;
+ const ranked=players.map(p=>({uid:p.uid,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
+ const soleWinner=ranked[0]?.uid===uid&&!ranked[0].eliminated&&ranked.length>1&&order(ranked[0],ranked[1])!==0;
+ return gardenDuelReward(me.correct,players.filter(p=>p.answers.length>0).length,soleWinner);
+}
+
+export async function readGardenGroupPage(env,uid,now,cursor){
+ const sql=(q,...args)=>env.DB.prepare(q).bind(...args);
+ if(!await sql("SELECT 1 AS existing FROM sqlite_master WHERE type='table' AND name='group_duels'").first())return {rows:[],rewards:[]};
+ const seek=cursor?' AND (created<? OR (created=? AND id<?))':'';
+ const args=cursor?[cursor.at,cursor.at,cursor.id]:[];
+ const {results:rows}=await sql(`SELECT * FROM group_duels WHERE cancelled=0 AND starts<=? AND EXISTS(
+  SELECT 1 FROM json_each(group_duels.players) p WHERE json_extract(p.value,'$.uid')=? AND json_extract(p.value,'$.status')='ready' AND json_extract(p.value,'$.correct')>0
+ )`+seek+' ORDER BY created DESC,id DESC LIMIT ?',now,uid,...args,gardenRewardPageSize).all();
+ const rewards=[];let partial=false;
+ for(const r of rows)try{
+  const row=parse(r),receipt=gardenRewardReceipt('group',row,groupGardenCoins(row,uid,now));
+  if(receipt)rewards.push(receipt);
+ }catch{partial=true;}
+ return {rows,rewards,partial};
 }
 
 export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=loadDuelLibrary}={}){

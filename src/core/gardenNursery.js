@@ -1,3 +1,4 @@
+import {gardenDuelId,gardenRewardBase,gardenRewardVictory} from '../../server/garden-reward-rules.js';
 import {isMissedAttempt} from './errorReasons.js';
 
 export const GARDEN_SPECIES=Object.freeze([
@@ -46,6 +47,22 @@ function purchaseOf(id,record){
  if(variety.legacyPrice&&validTime(record))return {at:record,price:variety.legacyPrice};
  return validTime(record?.at)&&(record.price===variety.price||variety.prior?.includes(record.price))?{at:record.at,price:record.price}:null;
 }
+const rewardId=id=>/^(solo|group):/.test(id)&&gardenDuelId(id.split(':')[1])&&id.split(':').length===2;
+function duelCoins(records){
+ const out={};
+ for(const [id,r] of Object.entries(records||{})){
+  if(rewardId(id)&&validTime(r?.at)&&[gardenRewardBase,gardenRewardVictory].includes(r.coins))out[id]={at:r.at,coins:r.coins};
+ }
+ return out;
+}
+function mergeDuelCoins(a,b){
+ const left=duelCoins(a),right=duelCoins(b),out={};
+ for(const id of [...new Set([...Object.keys(left),...Object.keys(right)])].sort()){
+  const l=left[id],r=right[id];
+  out[id]=!r||l&&(l.coins>r.coins||l.coins===r.coins&&l.at<=r.at)?l:r;
+ }
+ return out;
+}
 function normalize(x){
  const bought={},potted={};
  for(const [id,record] of Object.entries(x?.bought||{})){
@@ -54,7 +71,8 @@ function normalize(x){
  }
  for(const [key,p] of Object.entries(x?.potted||{}).slice(0,1000))
   if(/^(enam|crimed|library)::/.test(key)&&key.length<=512&&validTime(p?.at)&&(p.id===null||byId.has(p.id)))potted[key]={id:p.id,at:p.at};
- return {bought,potted};
+ const duelEarned=duelCoins(x?.duelEarned);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{})};
 }
 export function mergeGardenNursery(a,b){
  if(!a&&!b)return undefined;
@@ -68,7 +86,17 @@ export function mergeGardenNursery(a,b){
   const l=left.potted[key],r=right.potted[key];
   potted[key]=!r||l&&(l.at>r.at||l.at===r.at&&String(l.id)>String(r.id))?l:r;
  }
- return {bought,potted};
+ const duelEarned=mergeDuelCoins(left.duelEarned,right.duelEarned);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{})};
+}
+
+export function addGardenDuelRewards(data,rewards){
+ if(!Array.isArray(rewards)||!rewards.length)return data;
+ const prior=data.settings.garden;
+ const incoming=Object.fromEntries(rewards.filter(r=>r&&typeof r.id==='string').map(({id,...r})=>[id,r]));
+ const saved=mergeGardenNursery(prior,{duelEarned:incoming});
+ if(JSON.stringify(saved.duelEarned||{})===JSON.stringify(mergeDuelCoins(prior?.duelEarned)))return data;
+ return {...data,settings:{...data.settings,garden:saved}};
 }
 
 export function gardenWallet(data){
@@ -79,15 +107,17 @@ export function gardenWallet(data){
   if(!a.questionId||a.correct!==true||isMissedAttempt(a)||a.written==='partial'||!validTime(at))continue;
   if(!first.has(a.questionId)||at<first.get(a.questionId))first.set(a.questionId,at);
  }
- const earnedAt=[...first.values()].sort((a,b)=>a-b),owned=new Set(free.map(x=>x.id));
- let cursor=0,spent=0;
+ const fromDuels=Object.values(ledger.duelEarned||{});
+ const earnedAt=[...Array.from(first.values(),at=>({at,coins:1})),...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
+ let cursor=0,unlockedBalance=0,spent=0;
  const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
  for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
-  while(cursor<earnedAt.length&&earnedAt[cursor]<=at)cursor++;
-  if(cursor-spent<price)continue; // Deterministic after concurrent purchases; never an overdraft.
+  while(cursor<earnedAt.length&&earnedAt[cursor].at<=at)unlockedBalance+=earnedAt[cursor++].coins;
+  if(unlockedBalance-spent<price)continue; // Deterministic after concurrent purchases; never an overdraft.
   spent+=price;owned.add(id);
  }
- return {owned,balance:earnedAt.length-spent,ledger};
+ const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
+ return {owned,balance:first.size+duelTotal-spent,ledger};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;
@@ -101,7 +131,7 @@ export function editGardenNursery(data,action,keySet,now=Date.now()){
  if(action.kind==='buy'){
   if(!species?.price)throw Error('Esta planta no está a la venta.');
   if(owned.has(species.id))return data;
-  if(balance<species.price)throw Error('Todavía no tienes fichas suficientes.');
+  if(balance<species.price)throw Error('Todavía no tienes suficientes monedas de oro.');
   ledger.bought[species.id]={at:now,price:species.price};
  }else if(action.kind==='plant'){
   if(!keySet.has(action.key)||!/^(enam|crimed|library)::/.test(action.key)||action.key.length>512)throw Error('Esta parcela ya no está disponible.');

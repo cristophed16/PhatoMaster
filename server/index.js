@@ -1,3 +1,4 @@
+import {gardenRewardsRequest} from './garden-rewards.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,privateProfile} from './social-profile-shape.js';
 import {friendView,socialProfileAPI} from './social-profile.js';
 import {librarySharing} from './library-sharing.js';
@@ -16,6 +17,7 @@ export default {async fetch(req,env){
  if(url.pathname==='/api/enam-bank')return enamRequest(req,env,{uid,email});
  if(url.pathname==='/api/crimed-bank')return crimedRequest(req,env,{uid,email});
  if(url.pathname==='/api/library-sharing')return librarySharing(req,env,{uid,email});
+ if(url.pathname==='/api/garden-rewards')return gardenRewardsRequest(req,env,uid);
  if(url.pathname==='/api/sync')return syncRequest(req,env,uid);
  if(url.pathname==='/api/sync-progress')return syncRequest(req,env,uid,{progress:true});
  if(url.pathname==='/api/group-duels')return groupDuelRequest(req,env,uid,undefined,{owner:isOwnerEmail(env,email)});

@@ -34,3 +34,9 @@ Vivero: se comprobó el catálogo vectorial en móvil y tableta, el canje con sa
 Catálogo de colección: verificados nueve especímenes en la pantalla del vivero, precios visibles, botón bloqueado sin saldo suficiente y legibilidad a 375 px. El girasol canjeado en la versión anterior siguió equipado con su saldo original.
 
 Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comprobados, sin desbordamiento horizontal a 375 px. La cuenta sintética conserva su girasol comprado a 12 fichas, con el saldo original. Las pruebas conservan también recibos de la segunda edición.
+
+## Jardín: monedas y redibujo
+
+- Punto de partida: Vivero v161, 14 fichas en una cuenta sintética con un canje previo.
+- En la prueba aislada, las 14 fichas se mantuvieron como monedas y los resultados oficiales simulados sumaron 42. Se canjeó un Arándano por 56 y quedó en la colección con saldo 0, persistente tras recargar. Se encontraron 23 tarjetas antes de filtrar, sin desbordamiento a 375, 753 y 1348 px de ancho útil; se revisaron temas claro y oscuro.
+- Se renderizaron las 23 ilustraciones y sus 230 combinaciones de etapa y marchitez. Los casos de duelo usan una base SQLite sintética para verificar privacidad, aciertos válidos, partidas finalizadas, paginación y marcador intacto. No se tocaron perfiles, partidas ni bases de producción.

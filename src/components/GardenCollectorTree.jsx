@@ -1,22 +1,20 @@
 import React,{useId} from 'react';
+import GardenBranch from './GardenBranch.jsx';
+import {woodyAxes} from './garden-woody-plates.js';
 
 // Each engraving has its own trunk, crown architecture, ceramic and ink palette.
 const designs={
  olive:{bark:['#aa8050','#624737'],ink:'#494332',colors:['#c7d24d','#a4b53f','#638c3b','#28653d'],pot:['#ce9746','#8b431f','#ffe0a1'],
   trunk:'M64 82c9-12 8-21 3-29-4-7-1-15 7-25-2 14-1 17 2 23 5 11 5 22-1 30-4 3-8 3-11 1Z',
-  branches:['M72 68Q62 55 43 50l-14-3','M73 55q10-17 31-21','M70 43q-2-13-15-20','M69 55q-5-8-15-12'],
   clusters:[[29,46,1.04],[48,47,1],[103,34,.98],[78,24,1.14],[52,25,.72],[87,48,.62]]},
  jacaranda:{bark:['#a0817c','#5c444f'],ink:'#534359',colors:['#e5a8ff','#c07af0','#9b54d8','#6024a0'],pot:['#8653be','#51256f','#f0bcf9'],
   trunk:'M61 82c6-10 10-24 7-36-3-10-6-14-6-21 6 8 11 15 13 22 4 13 1 25-2 34-5 3-9 3-12 1Z',
-  branches:['M70 60Q58 44 45 45 32 45 24 34','M74 50q12-16 23-14l13-12','M71 45Q68 34 59 22l-7-7','M73 46q6-14 19-20'],
   clusters:[[25,35,.91],[45,41,.86],[108,26,.93],[83,19,1.20],[51,18,.98],[67,33,.92],[98,46,.72]]},
  'copper-maple':{bark:['#b88661','#603b32'],ink:'#704439',colors:['#ffca5b','#f88e36','#df5631','#a0313b'],pot:['#b86236','#793124','#ffd183'],
   trunk:'M62 82c5-9 3-15 4-22 2-15 10-25 6-43 4 4 6 14 4 22-3 12-5 26-4 34l8 7c-6 4-12 4-18 2Z',
-  branches:['M67 67Q58 49 43 46l-16-8','M71 52q11-10 23-9l15-9','M74 46Q65 33 55 30l-8-7','M75 37q14-13 21-12','M69 62q14-2 25-12'],
   clusters:[[28,38,.98],[47,46,.84],[107,34,.86],[86,19,1.13],[57,20,1.15],[72,33,1.05],[95,51,.68],[38,53,.61]]},
  'moon-bonsai':{bark:['#a2b9ab','#4f6b69'],ink:'#385955',colors:['#dcf79e','#98dcac','#49c9b4','#238478'],pot:['#247f96','#144b66','#fae2a1'],
   trunk:'M58 83c10-9 16-13 15-21-1-6-9-6-12-11-4-6-1-15 8-24 4-5 4-10 4-15 6 7 6 12 2 18-4 7-8 12-5 17 3 5 13 4 15 13 3 12-7 17-10 22-5 3-11 2-17 1Z',
-  branches:['M74 64q-18-13-41-6','M69 50q18-10 41-8','M65 39q-9-12-24-8','M76 26q11-10 26-9'],
   clusters:[[29,56,.95],[48,54,.77],[104,39,1.03],[89,40,.73],[42,29,.99],[73,14,.84],[96,15,.72]]},
 };
 export const isCollectorTree=id=>Object.hasOwn(designs,id);
@@ -69,8 +67,9 @@ function Planter({id,c,grad}){
 export default function GardenCollectorTree({id,stage,wilted,animate}){
  const uid='pg-tree-'+useId().replace(/[^a-z0-9_-]/gi,''),original=designs[id];
  const c=wilted?{...original,colors:original.colors.map((v,i)=>['#bca958','#9b8d48','#766b3a','#57592f'][i])}:original;
- const scale=stage===1?.4:stage===2?.72:1;
- const clusters=stage===1?c.clusters.slice(2,3):stage===2?c.clusters.slice(0,4):c.clusters;
+ const scale=stage===1?.43:stage===2?.74:1;
+ const limbs=stage===1?woodyAxes[id].slice(2,4):stage===2?woodyAxes[id].slice(0,6):woodyAxes[id];
+ const clusters=stage===1?c.clusters.slice(2,3):stage===2?c.clusters.slice(0,5):c.clusters;
  return <svg className="pg-plant pg-collector-tree" data-species={id} data-grow={animate&&stage>0||undefined} aria-hidden="true" focusable="false" viewBox="0 0 132 116">
   <defs><linearGradient id={uid+'pot'} x1="0" x2="1" y1=".2" y2=".9" gradientUnits="objectBoundingBox"><stop stopColor={c.pot[0]}/><stop offset=".52" stopColor={c.pot[1]}/><stop offset="1" stopColor={c.pot[0]}/></linearGradient>
    <linearGradient id={uid+'bark'}><stop stopColor={c.bark[0]}/><stop offset="1" stopColor={c.bark[1]}/></linearGradient></defs>
@@ -79,12 +78,11 @@ export default function GardenCollectorTree({id,stage,wilted,animate}){
    <g transform={'translate(66 84) '+(wilted?'skewX(-17) scale('+scale+' '+(.89*scale)+')':'scale('+scale+')')+' translate(-66 -81)'}>
     <g className="pg-tree-trunk">
      <path d={c.trunk} fill={'url(#'+uid+'bark)'} stroke={c.ink} strokeWidth="1" strokeLinejoin="round"/>
-     <path d="M66 80q8-13 6-23" fill="none" stroke={c.bark[0]} strokeWidth="1.3" opacity=".78" strokeLinecap="round"/>
+     <path d={id==='moon-bonsai'?'M65 81q17-14 13-21c-2-6-10-6-13-13q-3-6 5-16M70 77q7-7 9-15':id==='olive'?'M67 80q8-14 4-25t0-22m-1 48q6-9 5-19':'M66 80q8-19 5-34m-2 30q6-9 5-19'} fill="none" stroke={c.bark[0]} strokeWidth="1.13" opacity=".9" strokeLinecap="round"/>
+     {stage>1&&<path d="M67 80q-6 4-12 3m17-2q7 3 11 2" fill="none" stroke={c.bark[0]} strokeWidth="2" strokeLinecap="round"/>}
     </g>
-    <g stroke={c.bark[1]} fill="none" strokeWidth={stage>=3?3:2.2} strokeLinecap="round">
-     {c.branches.slice(0,stage===1?2:undefined).map((d,i)=><path key={d} d={d} pathLength="1" className="pg-stem-trace pg-branch-trace" style={{'--pg-order':i}}/>)}
-    </g>
-    {clusters.map(([x,y,s],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+s+')'}>
+    {limbs.map((curve,i)=><GardenBranch key={i} curve={curve} base={c.bark[0]} shade={c.bark[1]} light={id==='moon-bonsai'?'#ccd3a5':'#d2aa83'} order={i}/>)}
+    {clusters.map(([x,y,s],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+([-7,4,12,-7,5,-12,9,-7][i]??0)+') scale('+(s*(stage===1?.75:1))+')'}>
      <g className="pg-unfold-crown" style={{'--pg-order':i}}><Cluster id={id} c={c} ripe={stage===4}/></g>
     </g>)}
    </g>}

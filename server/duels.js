@@ -1,3 +1,4 @@
+import {gardenDuelReward,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
 import {progressiveEntries} from './duel-difficulty.js';
@@ -147,6 +148,7 @@ function view(row,uid,now,detail=false,library=null){
  topic:deck.topic||'basicas',bank:deck.bank||'original',bankLabel:bankNames[deck.bank||'original'],topicLabel:deck.topicLabel||((!deck.topic||deck.topic==='basicas')?'Fisiología + Epidemiología (anterior)':duelCatalog.find(t=>t.id===deck.topic)?.label),totalQuestions:entries.length,comparison:deck.compare===true,progressive:deck.progressive===true,...(newRules?{wildcardRules:true}:{}),...(deck.mode==='boss'?{mode:'boss'}:{})};
  const winner=state==='finished'?matchWinner(players,newRules):null;
  if(winner)out.result=winner==='none'||winner==='tie'?winner:winner===role?'victory':'defeat';
+ if(state==='finished')out.gardenCoins=soloGardenCoins(out,answers);
  if(!detail)return out;
  out.opponentUid=row[other];
  if(!asyncPlay&&(state==='playing'||state==='countdown'))out.rival=players[other];
@@ -271,6 +273,32 @@ export async function readDuelWinsProgress(env,uid,now=Date.now(),libraryLoader=
   if(results.length<limit)return {earned:false,count:incomplete?null:count};
   cursor=results.at(-1);
  }
+}
+
+function soloGardenCoins(result,answers){
+ if(result?.state!=='finished')return 0;
+ return gardenDuelReward(result.self.correct,Number(answers.host.length>0)+Number(answers.guest.length>0),result.result==='victory');
+}
+
+export async function readGardenDuelPage(env,uid,now,cursor,loadLibrary=loadDuelLibrary){
+ const sql=(q,...args)=>env.DB.prepare(q).bind(...args);
+ const seek=cursor?' AND (created<? OR (created=? AND id<?))':'';
+ const args=cursor?[cursor.at,cursor.at,cursor.id]:[];
+ const {results:rows}=await sql("SELECT * FROM duels WHERE cancelled=0 AND starts<=? AND (host=? OR guest=?) AND json_array_length(host_answers)>0 AND json_array_length(guest_answers)>0"+seek+" ORDER BY created DESC,id DESC LIMIT ?",now,uid,uid,...args,gardenRewardPageSize).all();
+ const libraries=new Map(),rewards=[];
+ let partial=false;
+ for(const row of rows){
+  try{
+   const {deck,host,guest}=parse(row);
+   if(privateBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>loadLibrary(env,deck.bank)).catch(()=>null));
+   const lib=await libraries.get(deck.bank);
+   const match=view(row,uid,now,false,lib);
+   if(!match&&deck.v===2){partial=true;continue;}
+   const receipt=gardenRewardReceipt('solo',row,soloGardenCoins(match,{host,guest}));
+   if(receipt)rewards.push(receipt);
+  }catch{partial=true;}
+ }
+ return {rows,rewards,partial};
 }
 
 export async function ensureFischerAward(...args){

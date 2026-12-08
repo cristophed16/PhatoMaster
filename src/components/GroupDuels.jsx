@@ -1,3 +1,4 @@
+import {DuelCoinReward} from './GoldCoin.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Check,Clock3,Heart,Send,Swords,Trophy,Users} from 'lucide-react';
 import './group-duels.css';
@@ -190,6 +191,7 @@ function GroupRoom({id,accountId,close,refresh}){
    </>}
    {room.state==='finished'&&room.ranking&&<>
     <h3 className="pg-result"><Trophy size={21} aria-hidden="true"/>{!room.review.length||!winners.length?'Sin ganador':winners.length===1?winners[0].alias+' ganó':'Empate en primer lugar'}</h3>
+    <DuelCoinReward coins={room.gardenCoins}/>
     <ol className="pg-ranking">{room.ranking.map(p=><li key={p.uid}><strong>{p.rank}. {p.alias}{p.uid===accountId?' (tú)':''}</strong><span>{p.points} pts · {p.correct} aciertos{p.eliminated?' · Sin vidas':''}</span></li>)}</ol>
     {Array.isArray(room.practice)&&<PrivateDuelPractice remaining={room.practice} missed={room.review.flatMap(q=>{const selected=q.picks[room.players.findIndex(p=>p.uid===accountId)];return Number.isInteger(selected)&&selected!==q.answer?[{...q,selected}]:[];})}/>}
     {room.review.length>0&&<section aria-label="Comparar respuestas"><h3>Comparar respuestas</h3>{room.review.map((q,i)=><details key={i} className="duel-review">
