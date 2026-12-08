@@ -94,3 +94,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Girasol: capullos y maduración
 
 - El girasol equipado muestra capullos cerrados al completar el banco y reserva las tres flores abiertas para la etapa adulta. La cuadrícula, el detalle y el cierre usan el rótulo específico de la etapa. No se modifican cobertura, riego, saldo ni requisitos del repaso.
+
+## Gotita sin inclinar el girasol
+
+- El aviso de riego no cambia la orientación ni el color del dibujo: solo cambia la gotita. Un riego registrado en una versión anterior tampoco abre los capullos si comenzó antes de 24 horas desde que se completó el banco.

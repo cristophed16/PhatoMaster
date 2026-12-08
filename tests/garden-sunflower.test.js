@@ -25,6 +25,11 @@ test('Bioética at 22/22 renders closed buds; only a qualifying later round open
    assert.doesNotMatch(svg,/data-sunflower-head="open"/);
   }
   const followup=questions.slice(0,5).map((q,i)=>({id:'review-'+i,questionId:q.id,at:new Date(due+i).toISOString(),correct:i<3,gardenWater:{key,id:'review',dueAt:due,rule:2,index:i}}));
+  // v171 could record a watering that started too early. That record is still a
+  // valid watering for rewards but cannot open flowers.
+  const premature=followup.map((a,i)=>({...a,at:new Date(full+5+i).toISOString(),gardenWater:{key,id:'old-water',dueAt:full,index:i}}));
+  assert.doesNotMatch(render(full+11,[...attempts,...premature]),/data-sunflower-head="open"/);
+  assert.match(render(due+5,[...attempts,...premature]),/data-sunflower-head="bud"/);
   const adult=render(due+5,[...attempts,...followup]);
   assert.equal((adult.match(/data-sunflower-head="open"/g)||[]).length,3);
   assert.doesNotMatch(adult,/data-sunflower-head="bud"/);

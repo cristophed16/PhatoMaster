@@ -88,3 +88,7 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - La referencia de Bioética mostraba «En flor» pero ya dibujaba una flor abierta. La comparación en Chrome mantiene tres capullos sin pétalos abiertos antes del repaso, y una flor principal con dos satélites al madurar. Revisión a 320/768 px sin desborde, más escritorio en nocturno.
 - Regresión con un banco ficticio de 22 preguntas: completar, esperar y aun no aprobar mantiene capullos; después de un repaso válido con 3/5 abren las tres flores. No se usaron datos de cuentas reales.
+
+## Capullos al recuperar un riego anterior
+
+- Probé Bioética ficticia con 22/22 y un riego guardado antes de tiempo. Aparecen tres capullos en el jardín y en el cierre. Al activar el riego urgente, el SVG de la planta es idéntico y aparece la gotita. Verificado en oscuro y claro a 320/768 px sin desborde y en escritorio.

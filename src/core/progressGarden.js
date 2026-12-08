@@ -78,7 +78,7 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const waterDueAt=total>=WATER_SIZE&&firstAt!=null?(Math.max(firstAt,lastWatered??firstAt)+DAY):null;
   const needsWater=waterDueAt!==null&&timestamp>=waterDueAt;
   const maturityAt=coveredAt===null?null:coveredAt+DAY;
-  fruit=fruit||maturityAt!==null&&waterings.some(r=>r.rule===2?r.firstAt>=maturityAt:r.at>=coveredAt);
+  fruit=fruit||maturityAt!==null&&waterings.some(r=>r.firstAt>=maturityAt);
   // Fruit is a permanent milestone; the watering cue never revokes it.
   const covered=latest.size;
   const stage=covered===0?0:fruit?4:covered===total?3:covered/total>=.5?2:1;
