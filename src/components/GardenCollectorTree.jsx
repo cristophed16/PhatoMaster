@@ -64,9 +64,9 @@ function Planter({id,c,grad}){
  </>;
 }
 
-export default function GardenCollectorTree({id,stage,wilted,animate}){
+export default function GardenCollectorTree({id,stage,animate}){
  const uid='pg-tree-'+useId().replace(/[^a-z0-9_-]/gi,''),original=designs[id];
- const c=wilted?{...original,colors:original.colors.map((v,i)=>['#bca958','#9b8d48','#766b3a','#57592f'][i])}:original;
+ const c=original;
  const scale=stage===1?.43:stage===2?.74:1;
  const limbs=stage===1?woodyAxes[id].slice(2,4):stage===2?woodyAxes[id].slice(0,6):woodyAxes[id];
  const clusters=stage===1?c.clusters.slice(2,3):stage===2?c.clusters.slice(0,5):c.clusters;
@@ -75,7 +75,7 @@ export default function GardenCollectorTree({id,stage,wilted,animate}){
    <linearGradient id={uid+'bark'}><stop stopColor={c.bark[0]}/><stop offset="1" stopColor={c.bark[1]}/></linearGradient></defs>
   <Planter id={id} c={c} grad={uid+'pot'}/>
   {stage===0?<path d="M63 84q4-3 7 0-3 2-7 0Z" fill={c.pot[2]}/>:
-   <g transform={'translate(66 84) '+(wilted?'skewX(-17) scale('+scale+' '+(.89*scale)+')':'scale('+scale+')')+' translate(-66 -81)'}>
+   <g transform={'translate(66 84) '+'scale('+scale+')'+' translate(-66 -81)'}>
     <g className="pg-tree-trunk">
      <path d={c.trunk} fill={'url(#'+uid+'bark)'} stroke={c.ink} strokeWidth="1" strokeLinejoin="round"/>
      <path d={id==='moon-bonsai'?'M65 81q17-14 13-21c-2-6-10-6-13-13q-3-6 5-16M70 77q7-7 9-15':id==='olive'?'M67 80q8-14 4-25t0-22m-1 48q6-9 5-19':'M66 80q8-19 5-34m-2 30q6-9 5-19'} fill="none" stroke={c.bark[0]} strokeWidth="1.13" opacity=".9" strokeLinecap="round"/>

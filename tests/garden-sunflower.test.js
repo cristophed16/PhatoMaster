@@ -1,9 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {unlink} from 'node:fs/promises';
+import {readFile,unlink} from 'node:fs/promises';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
+import {GARDEN_SPECIES} from '../src/core/gardenNursery.js';
 import {buildProgressGarden,gardenPlotKey} from '../src/core/progressGarden.js';
 
 test('Bioética at 22/22 renders closed buds; only a qualifying later round opens the three heads',async()=>{
@@ -11,6 +12,13 @@ test('Bioética at 22/22 renders closed buds; only a qualifying later round open
  try{
   await build({entryPoints:['src/components/GardenPlant.jsx'],outfile,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
   const {default:GardenPlant}=await import('../'+outfile);
+  // Every renderer ignores old thirst flags, including all phases and cutouts.
+  for(const {id} of GARDEN_SPECIES)for(const stage of [0,1,2,3,4]){
+   const svg=props=>renderToStaticMarkup(React.createElement(GardenPlant,{id,stage,animate:true,...props}));
+   assert.equal(svg({wilted:true}),svg({wilted:false}),id+' · '+stage);
+  }
+  const motion=await readFile(new URL('../src/components/progress-garden.css',import.meta.url),'utf8');
+  assert.doesNotMatch(motion.match(/@keyframes pg-leaf-open[^\n]+/)[0],/rotate|skew/);
   const questions=Array.from({length:22},(_,i)=>({id:'bio-'+i,book:'ENAM 2025',chapter:'2',chapterTitle:'Bioética',options:['A','B'],answer:0}));
   const full=Date.parse('2027-01-01T00:00:00Z'),due=full+86400000;
   const attempts=questions.map((q,i)=>({id:'initial-'+i,questionId:q.id,at:new Date(full-22+i+1).toISOString(),correct:true}));
