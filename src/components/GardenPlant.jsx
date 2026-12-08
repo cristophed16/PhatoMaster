@@ -26,10 +26,10 @@ const shapes={
   caps:[[48,37,.87],[68,21,1],[80,32,.78],[91,36,.91],[36,49,.66],[102,49,.68]],
  },
  sunflower:{
-  axes:[[65,81,64,64,70,45,68,23,5.8],[66,69,61,64,51,66,44,54,3.5],[67,56,77,49,84,48,91,43,3.2],[67,40,64,34,60,35,56,30,1.8],[65,74,77,74,87,64,90,61,2.9]],
+  axes:[[65,81,64,64,70,45,68,23,5.8],[66,69,61,64,51,66,44,54,3.5],[67,56,82,58,98,50,102,40,3.2],[67,45,54,44,43,45,36,40,2.8],[65,74,77,74,87,64,90,61,2.9]],
   young:[66,81,62,69,70,63,70,53,3.8],sprout:[[67,65,-148,.55],[70,59,-22,.70]],
   leaves:[[51,61,-154,1.20],[78,50,-23,1.15],[61,37,-147,.74],[84,65,0,.86],[67,69,155,.72]],
-  caps:[[68,23,1.23]],
+  caps:[[36,40,.66],[102,40,.72],[68,23,1.2]],
  },
  blueberry:{
   axes:[[65,81,60,61,75,45,77,23,5.8],[65,74,60,58,48,53,34,44,4.7],[66,65,76,62,89,51,101,42,4.4],[72,44,68,34,62,33,54,22,3.3],[51,55,47,57,42,54,43,55,2.3],[85,55,89,62,83,62,87,58,2.5],[65,35,62,33,61,31,63,32,1.6],[96,46,100,50,99,41,99,46,1.4]],
@@ -48,7 +48,7 @@ const leafShapes={
  olive:'M0 0Q10-9 30-4C21 2 11 5 0 0Z',
 };
 const petals='M0-2C-8-12 5-15 4-4 12-9 16 3 5 3 10 12-3 15-4 5-14 10-15-3-5-3-10-11-1-14 0-2Z';
-const ray='M0-4Q-4-12 0-17q4 5 0 13Z';
+const ray='M0-5C-4-9-3.5-15 0-19C2-17 4.3-10 1.8-6Z';
 
 function Leaf({id,light}){
  const d=leafShapes[id];
@@ -58,10 +58,20 @@ function Leaf({id,light}){
 }
 function Crown({id,fruit}){
  const shade='var(--pg-fruit)';
- if(id==='sunflower')return <g>
-  {Array.from({length:12},(_,i)=><path key={i} d={ray} transform={'rotate('+(i*30)+')'} fill={fruit?'#eaa22d':'#ffc626'} stroke="#8d6736" strokeWidth=".55"/>)}
-  <circle r={fruit?8.4:7.2} fill={fruit?'#604a37':'#623823'} stroke="#a77849"/>
-  <path d="M-4-3h1m3 0h1m3 1h1m-8 3h1m3 0h1m-2 3h1" stroke="#e7b46e" strokeLinecap="round" opacity=".85"/>
+ if(id==='sunflower')return fruit?<g data-sunflower-head="open">
+  {Array.from({length:14},(_,i)=><path key={i} d={ray} transform={'rotate('+(i*360/14)+')'} fill={i%3===0?'#e9a42a':'#ffd147'} stroke="#9f6528" strokeWidth=".42"/>)}
+  {Array.from({length:12},(_,i)=><path key={i} d={ray} transform={'rotate('+(i*30+12)+') scale(.78)'} fill={i%2===0?'#ffde65':'#ffbb2b'} stroke="#c58829" strokeWidth=".42"/>)}
+  <circle r="8.9" fill="#90572b" stroke="#e3a64c" strokeWidth="1.3"/>
+  <circle r="7.5" fill="#603e2b"/>
+  {Array.from({length:24},(_,i)=>{
+   const a=i*2.39996,r=1.41*Math.sqrt(i+.5);
+   return <ellipse key={i} cx={r*Math.cos(a)} cy={r*Math.sin(a)} rx=".60" ry=".81" fill={i%4===0?'#f0c06d':i%2===0?'#b77e49':'#98704d'} />;
+  })}
+ </g>:<g data-sunflower-head="bud">
+  <path d="M0 1C-7-1-8-7-7-13c3 0 5 2 6 4 2-3 5-4 7-4C8-6 6-1 0 1Z" fill="#295d3e" stroke="#1d4c35" strokeWidth=".7"/>
+  <path d="M0-3c-3-3-4-6-3-11 1-2 2-3 3-4 2 2 4 6 4 9 0 2-2 5-4 6Z" fill="#acb84a" stroke="#5a7841" strokeWidth=".55"/>
+  <path d="M-5-10c0 4 2 7 5 10 4-3 5-6 5-10C3-9 1-7 0-5c-1-2-3-4-5-5Z" fill="#63934d" stroke="#2d6747" strokeWidth=".64"/>
+  <path d="M0-14v3" stroke="#e6c75c" strokeWidth="1.05" strokeLinecap="round"/>
  </g>;
  if(id==='lavender')return <g stroke="#5e525b" strokeWidth=".6">
   <path d="M0 5V-20" stroke="var(--pg-leaf-mid)" strokeLinecap="round"/>
@@ -93,6 +103,7 @@ function GardenHerb({id,stage,wilted,animate}){
  const glaze={tomato:['#f19150','#d56b38','#9d3f2d'],strawberry:['#f68572','#d85458','#9b3b4c'],lavender:['#ba98dc','#9061ba','#634488'],sunflower:['#70c6ab','#358e82','#226070'],blueberry:['#6695ce','#536ba9','#39497a']}[id];
  const stem=id==='blueberry'?'#806946':id==='strawberry'?'#659447':palette[0];
  const axes=stage===1?[shape.young]:shape.axes.slice(0,stage===2?4:undefined);
+ const canopy=id==='sunflower'&&stage===3?'translate(6.6 8.1) scale(.9)':undefined;
  return <svg className="pg-plant" data-species={id} data-grow={animate&&stage>0||undefined} style={css} viewBox="0 0 132 116" aria-hidden="true" focusable="false">
   <defs><linearGradient id={uid}><stop stopColor={glaze[2]}/><stop offset=".37" stopColor={glaze[1]}/><stop offset=".55" stopColor={glaze[0]}/><stop offset="1" stopColor={glaze[2]}/></linearGradient></defs>
   <ellipse cx="66" cy="103" rx="34" ry="4.7" fill="#24332d" opacity=".14"/>
@@ -104,10 +115,10 @@ function GardenHerb({id,stage,wilted,animate}){
   {select&&<path d="M46 88q20 5 40 0m-35 7q14 4 29 0" fill="none" stroke="#ead6a0" strokeWidth=".9"/>}
   <path d="m52 79 3-1m16 4 3-1m8-2 2 1" stroke="#a98358" strokeLinecap="round"/>
   {stage===0?<path d="M62 79q4-4 8 0-4 3-8 0Z" fill="#c69c62" opacity=".82"/>:
-  <g transform={wilted?'matrix(1 .035 -.34 .88 27.2 7.29)':undefined}>
+  <g transform={wilted?'matrix(1 .035 -.34 .88 27.2 7.29)':undefined}><g transform={canopy}>
    {axes.map((curve,i)=><GardenBranch key={i} curve={curve} base={wilted?'#7a793d':stem} shade={id==='blueberry'?'#554a34':'#375d3c'} light={id==='blueberry'?'#ba9c69':'#aacc75'} order={i}/>)}
    {leaves.map(([x,y,angle,size],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+angle+') scale('+size+')'}><g className="pg-unfold-leaf" style={{'--pg-order':i}}><Leaf id={id} light={i%2===0}/></g></g>)}
    {stage>=3&&shape.caps.map(([x,y,size],i)=><g key={i} transform={'translate('+x+' '+y+') scale('+size+')'}><g className="pg-unfold-crown" style={{'--pg-order':i}}><Crown id={id} fruit={stage===4}/></g></g>)}
-  </g>}
+  </g></g>}
  </svg>;
 }

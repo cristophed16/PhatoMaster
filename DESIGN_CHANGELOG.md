@@ -90,3 +90,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Terminar el banco deja la planta en flor. El repaso del mismo banco cuenta para dar fruto solo si empieza al menos 24 h después de completar la cobertura. Para bancos de al menos cinco preguntas, la meta es 3/5; los más cortos usan el 60 % de sus preguntas.
 - La gota aparece a las 24 h. A las 72 h sin riego se inclinan las hojas, cambia el color de la gota y sube la prioridad. El fruto ya obtenido no se pierde. La maduración de una planta que ya está hidratada no paga monedas de riego.
+
+## Girasol: capullos y maduración
+
+- El girasol equipado muestra capullos cerrados al completar el banco y reserva las tres flores abiertas para la etapa adulta. La cuadrícula, el detalle y el cierre usan el rótulo específico de la etapa. No se modifican cobertura, riego, saldo ni requisitos del repaso.

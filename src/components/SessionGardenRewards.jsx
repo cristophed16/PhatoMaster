@@ -2,7 +2,7 @@ import React,{useId} from 'react';
 import {ArrowUpRight,Droplet,Sprout,Trophy} from 'lucide-react';
 import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
-import {GARDEN_STAGES} from '../core/progressGarden.js';
+import {gardenStageLabel} from '../core/progressGarden.js';
 import './session-garden-rewards.css';
 
 const banks={enam:'ENAM',crimed:'CRIMED',library:'Biblioteca'};
@@ -18,7 +18,7 @@ export default function SessionGardenRewards({report,onCare,onGarden,practiceOnl
   {report.achievements?.length>0&&<ul className="session-garden-achievements" aria-label="Logros desbloqueados">{report.achievements.map(a=><li key={a.id}><Trophy size={15} aria-hidden="true"/> {a.title}</li>)}</ul>}
   {report.plots.length>0&&<ul className="session-garden-plots" aria-label="Parcelas que repasaste">{report.plots.slice(0,3).map(p=><li key={p.key}>
    <span className="session-garden-pot"><GardenPlant id={p.id} stage={p.stage} wilted={p.wilted} animate={p.stage>p.priorStage}/></span>
-   <div><small>{banks[p.bank]}</small><strong>{p.title}</strong><span>{p.stage>p.priorStage?<>{GARDEN_STAGES[p.priorStage]} <span aria-label="pasó a">→</span> {GARDEN_STAGES[p.stage]}</>:GARDEN_STAGES[p.stage]}{p.watered&&' · Regada'}</span>
+   <div><small>{banks[p.bank]}</small><strong>{p.title}</strong><span>{p.stage>p.priorStage?<>{gardenStageLabel(p.priorStage,p.id)} <span aria-label="pasó a">→</span> {gardenStageLabel(p.stage,p.id)}</>:gardenStageLabel(p.stage,p.id)}{p.watered&&' · Regada'}</span>
    {report.watering&&!p.watered&&p.needsWater&&<small>Necesita agua · {report.right}/5 aciertos</small>}
    <small>{p.covered}/{p.total} respondidas {p.added>0&&<b>· +{p.added}</b>}</small></div>
   </li>)}</ul>}

@@ -83,3 +83,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - En Chrome, un banco ficticio 6/6 completado hace 6 h seguía en flor y mostraba la espera. Otro banco 6/6 completado hace 28,8 h pasó a fruto al acertar tres de cinco. Se observó prioridad urgente en parcelas con más de 72 h.
 - Vistas verificadas en escritorio, 320 y 768 px nominales sin desborde, modo claro y oscuro. Pruebas unitarias incluyen ronda empezada antes de la frontera, maduración con suelo hidratado, banco corto y límite de 72 h.
+
+## Silueta del girasol
+
+- La referencia de Bioética mostraba «En flor» pero ya dibujaba una flor abierta. La comparación en Chrome mantiene tres capullos sin pétalos abiertos antes del repaso, y una flor principal con dos satélites al madurar. Revisión a 320/768 px sin desborde, más escritorio en nocturno.
+- Regresión con un banco ficticio de 22 preguntas: completar, esperar y aun no aprobar mantiene capullos; después de un repaso válido con 3/5 abren las tres flores. No se usaron datos de cuentas reales.
