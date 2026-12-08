@@ -59,3 +59,7 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - En Chrome (320/768/1200 px nominales) se abrió el aviso grupal durante el repaso, se confirmó «Estoy listo» y se reanudó el estudio con una respuesta marcada. Captura móvil en oscuro sin desborde; continuidad también probada en pruebas automáticas, incluyendo congelación del cronómetro y aviso individual. No se enviaron retos a cuentas reales.
 - Proyección del ENAM editorial: 869 → 880 preguntas. 11 nuevas adaptaciones, en diez capítulos, con cuatro explicaciones y referencias. CRIMED y el banco cifrado no se alteraron. No se habilitaron claves discrepantes o ambiguas.
+
+## Segundo lote de Duelos ENAM
+
+- Sin cambios en diseño. Se comprobó la proyección de 900 preguntas (880 anteriores y 20 nuevas), las cuatro explicaciones y los enlaces por página. La selección anterior y el filtro de claves discutidas se conservan.
