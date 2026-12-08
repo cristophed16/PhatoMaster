@@ -63,3 +63,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 ## Segundo lote de Duelos ENAM
 
 - Sin cambios en diseño. Se comprobó la proyección de 900 preguntas (880 anteriores y 20 nuevas), las cuatro explicaciones y los enlaces por página. La selección anterior y el filtro de claves discutidas se conservan.
+
+## Discrepancias de clave en Bioética
+
+- Datos ficticios con el caso de ortotanasia: D aparece como acierto, A como desacierto, y el cuadro conserva la clave impresa como referencia. Verificado en Chrome a 320/768/1200 px nominales; sin desborde. Repaso rápido verificado mediante pruebas.
+- Sobre el banco editorial vigente, 42 discrepancias con una alternativa expresamente respaldada usan esa alternativa. Marcadas ambiguas, históricas, desactualizadas o sin evidencia alineada no reciben una sustitución automática. Sin cambios a Duelos, historial ni FSRS ya guardado.

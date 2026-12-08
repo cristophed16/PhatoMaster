@@ -3,9 +3,9 @@ import {Highlighter} from 'lucide-react';
 import {getCaseReasoning} from '../core/caseReasoning.js';
 import './case-highlighter.css';
 
-export default function CaseReasoning({question,selected,notes}){
+export default function CaseReasoning({question,selected,notes,answerKey}){
  const title=useId();
- const reasoning=useMemo(()=>getCaseReasoning(question,{notes,selected}),[question,notes,selected]);
+ const reasoning=useMemo(()=>getCaseReasoning(question,{notes,selected,answerKey}),[question,notes,selected,answerKey]);
  const {spans,why,source,comparison}=reasoning;
  if(!why&&!comparison)return null;
  const text=String(question.prompt??'').normalize('NFC');

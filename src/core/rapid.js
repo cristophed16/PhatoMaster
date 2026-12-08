@@ -1,3 +1,4 @@
+import {studyAnswer} from './studyAnswer.js';
 import {ENGINE,answeredQuestionIds,retrievability,schedule,studyScopeQuestions} from './scheduler.js';
 
 const sentenceSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('es',{granularity:'sentence'}):null;
@@ -108,10 +109,10 @@ export async function finishRapid(data,s){
  for(const id of s.queue){
   const q=questions.get(id),selected=s.picks[id];
   if(!q||!Number.isInteger(selected)||selected<0||selected>=q.options.length)throw Error('Una pregunta de esta sesión ya no está disponible.');
-  const key=q.answer,correct=selected===key,rating=correct?3:1;
+  const key=studyAnswer(q),correct=selected===key,rating=correct?3:1;
   const before=cards[id],result=await schedule(before,id,rating,data.settings.retention,now);
   answers.push({questionId:id,selected,key,correct,selectedText:q.options[selected],keyText:q.options[key]});
-  attempts.push({id:s.runId+':'+id,rapidRunId:s.runId,questionId:id,at:s.endedAt,mode:'exam',answerText:'',reasoning:'',confidence:null,selected,correct,written:null,rating,
+  attempts.push({id:s.runId+':'+id,rapidRunId:s.runId,questionId:id,at:s.endedAt,mode:'exam',answerText:'',reasoning:'',confidence:null,selected,correct,answerKey:key,written:null,rating,
    seconds:(s.spent[id]||0)/1000,firstSeen:!seen.has(id),predictedRetrievabilityBefore:await retrievability(before,now,data.settings.retention),engine:ENGINE,retention:data.settings.retention,revlog:result.revlog});
   cards[id]=result.card;
  }

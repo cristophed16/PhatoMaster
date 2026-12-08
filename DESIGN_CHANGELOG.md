@@ -71,3 +71,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Duelos · exámenes de 2026
 
 - Se añaden 20 preguntas adaptadas de los extraordinarios de abril y julio de 2026, con sustento para cada alternativa y enlace a la página del cuadernillo. Se mantienen excluidas las claves ambiguas, históricas y desactualizadas.
+
+## Clave respaldada en estudio ENAM
+
+- En Estudio y Repaso rápido, una discrepancia editorial documentada con una sola alternativa respaldada se califica con esa alternativa. La clave impresa se conserva como referencia, sin reescribir intentos anteriores ni afectar Duelos.
