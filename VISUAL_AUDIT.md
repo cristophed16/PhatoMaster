@@ -40,3 +40,5 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 - Punto de partida: Vivero v161, 14 fichas en una cuenta sintética con un canje previo.
 - En la prueba aislada, las 14 fichas se mantuvieron como monedas y los resultados oficiales simulados sumaron 42. Se canjeó un Arándano por 56 y quedó en la colección con saldo 0, persistente tras recargar. Se encontraron 23 tarjetas antes de filtrar, sin desbordamiento a 375, 753 y 1348 px de ancho útil; se revisaron temas claro y oscuro.
 - Se renderizaron las 23 ilustraciones y sus 230 combinaciones de etapa y marchitez. Los casos de duelo usan una base SQLite sintética para verificar privacidad, aciertos válidos, partidas finalizadas, paginación y marcador intacto. No se tocaron perfiles, partidas ni bases de producción.
+
+- Saldo validado en navegador móvil: la moneda conserva su orientación al abrir y cerrar el Vivero; solo gira el chevrón. El texto de unidad queda disponible para lectores de pantalla.

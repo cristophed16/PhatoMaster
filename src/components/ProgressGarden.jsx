@@ -43,7 +43,7 @@ function Nursery({wallet,onGardenAction}){
   try{await onGardenAction({kind:'buy',id});}finally{setBusy(null);}
  }
  return <details className="pg-nursery">
-  <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/>{count(wallet.balance,'moneda de oro','monedas de oro')}</b><ChevronDown className="pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
+  <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/><span>{wallet.balance.toLocaleString('es-PE')}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b><ChevronDown className="pg-disclosure-icon pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
   <p>1 moneda por cada pregunta distinta que aciertes. Duelo terminado con al menos un acierto: 2 monedas; victoria: 5. Solo cuentan las partidas en las que respondieron al menos dos personas.</p>
   <div className="pg-nursery-filter pg-filter" role="group" aria-label="Ver variedades del vivero">
    {[['all','Todas'],...Object.entries(nurseryTiers),['owned','Mis plantas']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
@@ -121,8 +121,8 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor: todas respondidas.</li><li>Con fruto: acertaste 3 preguntas distintas en un repaso al menos 24 horas después de completar el banco. Si el banco tiene menos de 3, acertaste todas.</li></ol><p>Necesita agua si hay desaciertos vencidos o llevas 14 días sin practicar. Esto no te quita el nivel alcanzado. El índice usa la última respuesta por pregunta en los últimos 30 días (hasta 20 por especialidad).</p></details>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor: todas respondidas.</li><li>Con fruto: acertaste 3 preguntas distintas en un repaso al menos 24 horas después de completar el banco. Si el banco tiene menos de 3, acertaste todas.</li></ol><p>Necesita agua si hay desaciertos vencidos o llevas 14 días sin practicar. Esto no te quita el nivel alcanzado. El índice usa la última respuesta por pregunta en los últimos 30 días (hasta 20 por especialidad).</p></details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
-  <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown size={16} aria-hidden="true"/></summary>{children}</details>
+  <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{children}</details>
  </div>;
 }

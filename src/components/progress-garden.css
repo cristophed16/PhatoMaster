@@ -61,8 +61,8 @@
 .pg-key,.pg-analytics{border-top:1px solid var(--pg-line);min-width:0}
 .pg summary{min-height:44px;display:flex;gap:.55rem;align-items:center;list-style:none;font-weight:680;cursor:pointer;padding:.45rem .12rem}
 .pg summary::-webkit-details-marker{display:none}
-.pg summary svg:last-child{margin-inline-start:auto}
-.pg details[open]>summary svg:last-child{transform:rotate(180deg)}
+.pg summary>.pg-disclosure-icon{margin-inline-start:auto}
+.pg details[open]>summary>.pg-disclosure-icon{transform:rotate(180deg)}
 .pg-key p,.pg-key li,.pg-empty p{color:var(--pg-muted);font-size:.91rem}
 .pg-key p{max-width:70ch}
 .pg-empty{border-block:1px solid var(--pg-line);padding:1.2rem 0;display:grid;justify-items:start;gap:.75rem}
