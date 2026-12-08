@@ -35,3 +35,21 @@ test('official ENAM chapters widen the pool without mixing other banks or disput
  assert.deepEqual(detail.pearl,{text:'Perla específica del tema de prueba.',source:'https://pubmed.ncbi.nlm.nih.gov/3/'});
  assert.doesNotMatch(JSON.stringify(pool.topics),/Enunciado sintético|enam-[a-f0-9]{32}/);
 });
+
+test('the 2025 ASPEFAM supplements project as distinct ENAM questions with four explanations and exact exam links',async()=>{
+ const {default:supplemental}=await import('../server/duel-enam-aspefam-2025.js');
+ const base=item(15,24,'Neumología');
+ const all=projectDuelLibrary({format:'pathomaster-enam',questions:[base,...supplemental]},'enam');
+ assert.equal(supplemental.length,11);
+ assert.equal(all.byId.size,12);
+ assert.equal(new Set(supplemental.map(q=>q.chapter)).size,10);
+ for(const q of supplemental){
+  const prepared=all.byId.get(q.id);
+  assert.ok(prepared.examUrl.startsWith('https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025.pdf#page='));
+  assert.match(prepared.examReference,/^Adaptada del ENAM 12\/10\/2025 · Pregunta \d+$/);
+  assert.ok(!prepared.recovery.book);
+  assert.equal(prepared.recovery.notes.filter(note=>note?.source&&note?.text).length,4);
+  assert.ok(all.idsFor('enam-cap-'+q.chapter).includes(q.id));
+ }
+ assert.match(all.byId.get(base.id).examReference,/Tomo 1/);
+});

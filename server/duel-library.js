@@ -1,6 +1,7 @@
 import {enamRequest,getOwnerEmail} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
+import extraEnam from './duel-enam-aspefam-2025.js';
 import {ENAM_CATEGORIES} from './enam-categories.js';
 
 // The catalog exposes only labels and counts; the selected questions stay scoped to a duel.
@@ -33,7 +34,7 @@ const sources=new Set([
  'archive.cdc.gov','stacks.cdc.gov','www.nice.org.uk','openstax.org','www.niddk.nih.gov',
  'www.acog.org','www.rcog.org.uk','www.escardio.org','www.ahajournals.org','www.heart.org',
  'www.psychiatry.org','www.nimh.nih.gov','www.aap.org','publications.aap.org',
- 'www.fda.gov','www.accessdata.fda.gov','www.nhlbi.nih.gov','kdigo.org','goldcopd.org','ginasthma.org',
+ 'www.ameriburn.org','www.fda.gov','www.accessdata.fda.gov','www.nhlbi.nih.gov','kdigo.org','goldcopd.org','ginasthma.org',
  'www.aan.com','www.idsociety.org','uroweb.org','www.paho.org','www.unesco.org',
 ]);
 function sourceFor(q,option=q.answer,fallback=true){
@@ -56,6 +57,12 @@ const tag=(q,bank)=>{
  if(q.chapter!=='tr')return crimedAreas[q.chapter];
  if(/^Fisiolog[ií]a /iu.test(q.topic))return 'fisiologia';
  if(/^(?:Bioestad[ií]stica:|Caso-control|Incidencia acumulada|Muestreo:|Pruebas diagn[oó]sticas:|Tasa de ataque)/iu.test(q.topic))return 'epidemiologia';
+};
+const official2025='https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025.pdf';
+const officialCitation=q=>{
+ const p=q.provenance;
+ return p?.examDate==='2025-10-12'&&p.examUrl===official2025&&Number.isInteger(p.examNumber)&&p.examNumber>=1&&p.examNumber<=180&&Number.isInteger(p.page)&&p.page>=1&&p.page<=20
+  ?{examReference:'Adaptada del ENAM 12/10/2025 · Pregunta '+p.examNumber,examUrl:official2025+'#page='+p.page}:null;
 };
 const chapterId=n=>'enam-cap-'+n;
 function examReference(q){
@@ -94,9 +101,10 @@ export function projectDuelLibrary(payload,bank){
   const source=sourceFor(q);
   if(!source)continue;
   const reference=bank==='enam'?examReference(q):null;
+  const official=bank==='enam'?officialCitation(q):null;
   const supplied=q.provenance?.caseReasoning?.findings;
   const cueFindings=(Array.isArray(supplied)?supplied:[]).filter(x=>isText(x,120)).slice(0,6);
-  byId.set(q.id,Object.freeze({prompt:q.prompt,options:Object.freeze([...options]),answer:q.answer,explanation,source,topic,cueFindings,recovery:recoveryMaterial(q,bank),...(reference?{examReference:reference}:{})}));
+  byId.set(q.id,Object.freeze({prompt:q.prompt,options:Object.freeze([...options]),answer:q.answer,explanation,source,topic,cueFindings,recovery:recoveryMaterial(q,bank),...(official??(reference?{examReference:reference}:{}))}));
   byTopic.get(topic).push(q.id);
   if(bank==='enam'){
    const n=Number(q.chapter),id=chapterId(n);
@@ -132,7 +140,8 @@ export async function loadDuelLibrary(env,bank){
  // created and consumed in the Worker, never sent to a browser or across a network.
  const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:getOwnerEmail(env)});
  if(!res.ok)throw Error('Banco no disponible.');
- const projection=projectDuelLibrary(await res.json(),bank);
+ const payload=await res.json();
+ const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam]}:payload,bank);
  cache.set(bank,{binding,projection});
  return projection;
 }

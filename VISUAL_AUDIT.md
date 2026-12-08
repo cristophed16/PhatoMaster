@@ -54,3 +54,8 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - Chrome con datos ficticios y tema de producción: 320/768/1200 px nominales. El marcador y la felicitación mostraron el total, la racha y el puntaje sin desborde; revisada la captura móvil.
 - Pruebas locales de servidor, recibos y UI: 450/500/1200 puntos, marcador real con comodín, duelo grupal, historial sin recalcular y recibos sin duplicar. No se usaron cuentas reales.
+
+## Avisos y banco de Duelos
+
+- En Chrome (320/768/1200 px nominales) se abrió el aviso grupal durante el repaso, se confirmó «Estoy listo» y se reanudó el estudio con una respuesta marcada. Captura móvil en oscuro sin desborde; continuidad también probada en pruebas automáticas, incluyendo congelación del cronómetro y aviso individual. No se enviaron retos a cuentas reales.
+- Proyección del ENAM editorial: 869 → 880 preguntas. 11 nuevas adaptaciones, en diez capítulos, con cuatro explicaciones y referencias. CRIMED y el banco cifrado no se alteraron. No se habilitaron claves discrepantes o ambiguas.

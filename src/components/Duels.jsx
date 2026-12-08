@@ -258,7 +258,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
        </summary>
        <ul>{q.options.map((o,j)=><li key={j} className={j===q.answer?'correct':j===q.selected?'incorrect':''}>{letter(j)}. {o}
         {j===q.answer?' (correcta)':''}{j===q.selected?(round.comparison?' (tú)':j===q.answer?'':' (marcaste)'):''}{round.comparison&&j===q.opponentSelected?' ('+round.opponent+')':''}
-       </li>)}</ul>{q.examReference&&<p className="small">{q.examReference}</p>}<p>{q.explanation} <a href={q.source} target="_blank" rel="noreferrer">Ver fuente</a></p>
+       </li>)}</ul>{q.examReference&&<p className="small">{q.examUrl?<a href={q.examUrl} target="_blank" rel="noreferrer">{q.examReference}</a>:q.examReference}</p>}<p>{q.explanation} <a href={q.source} target="_blank" rel="noreferrer">Ver fuente</a></p>
       </details>)}
      </section>}
     </>}

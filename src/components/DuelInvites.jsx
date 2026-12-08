@@ -29,8 +29,9 @@ export function useDuelInvites(enabled){
  },[enabled]);
  return invites;
 }
+export const groupDuelInvites=(rooms,route)=>Array.isArray(rooms)?rooms.filter(r=>r?.state==='lobby'&&r.role==='guest'&&r.status==='invited'&&typeof r.id==='string'&&typeof r.host==='string'&&Number.isInteger(r.duration)).map(r=>({id:route(r.id),opponent:r.host,lives:r.lives,duration:r.duration,group:true})):[];
 const label=invite=>invite.duration/60+' min · '+(invite.lives===5?5:3)+' vidas';
-const kind=invite=>invite.mode==='boss'?'un Caso jefe':invite.timing==='correspondence'?'un duelo por correspondencia':'un duelo';
+const kind=invite=>invite.group?'un duelo grupal':invite.mode==='boss'?'un Caso jefe':invite.timing==='correspondence'?'un duelo por correspondencia':'un duelo';
 export function DuelInviteList({invites,onOpen}){
  if(!invites.length)return null;
  return <section className="panel duel-invite-list" aria-labelledby="duel-invites-title">
@@ -38,7 +39,7 @@ export function DuelInviteList({invites,onOpen}){
   <ul>{invites.map(invite=><li key={invite.id}><span><strong>{invite.opponent}</strong> te retó a {kind(invite)} de {label(invite)}.</span><button type="button" className="primary" aria-label={'Ver reto de '+invite.opponent} onClick={()=>onOpen(invite.id)}>Ver reto</button></li>)}</ul>
  </section>;
 }
-export function DuelInvitePopup({invite,onOpen,onDismiss}){
+export function DuelInvitePopup({invite,onOpen,onDismiss,studying=false}){
  if(!invite)return null;
  return <aside className="duel-invite-popup" aria-label="Aviso de duelo">
   <div className="duel-invite-main">
@@ -46,6 +47,6 @@ export function DuelInvitePopup({invite,onOpen,onDismiss}){
    <div role="status"><strong>Nuevo reto</strong><p>{invite.opponent} te retó a {kind(invite)} de {label(invite)}.</p></div>
    <button type="button" className="plain duel-invite-close" aria-label="Ocultar el aviso" onClick={()=>onDismiss(invite.id)}><X size={18}/></button>
   </div>
-  <button type="button" className="primary" onClick={()=>onOpen(invite.id)}>Ver reto</button>
+  <button type="button" className="primary" onClick={()=>onOpen(invite.id)}>{studying?'Pausar y ver reto':'Ver reto'}</button>
  </aside>;
 }

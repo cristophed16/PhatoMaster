@@ -62,3 +62,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Cada 500 puntos oficiales da una moneda extra al cerrar un duelo nuevo. Se suma a aciertos y racha. El resultado y la felicitación separan los bonos sin alterar el marcador.
 - Las reglas se asignan al crear el duelo. Las partidas previas y sus monedas conservan las reglas originales; no hay migración de datos.
+
+## Avisos de Duelos y ampliación del ENAM
+
+- Los retos individuales y grupales se anuncian en las pestañas activas, también en Estudio. «Pausar y ver reto» conserva el borrador y el tiempo; «Retomar estudio» vuelve a la misma pregunta.
+- Once preguntas nuevas adaptadas del ENAM Ordinario del 12 de octubre de 2025 se incorporan al banco ENAM de Duelos. El resultado enlaza al cuadernillo de ASPEFAM. La clave de cada adaptación tiene sustento independiente, no se presenta como una clave oficial de ASPEFAM.

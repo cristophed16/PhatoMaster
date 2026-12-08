@@ -5,11 +5,12 @@ import Duels from './Duels.jsx';
 import GroupDuels,{groupRoute,useGroupRooms} from './GroupDuels.jsx';
 import {DuelInviteList} from './DuelInvites.jsx';
 
-export default function FriendsHub({data,showDuels,go,invites=[],requestedDuel='',openInvite,onDuelRoom,ownProfile,ownAchievements,accountId}){
+export default function FriendsHub({data,showDuels,go,invites=[],requestedDuel='',openInvite,onDuelRoom,ownProfile,ownAchievements,accountId,groupRooms}){
  const [challenged,setChallenged]=useState('');
  const grouped=showDuels&&(requestedDuel==='grupo'||requestedDuel.startsWith('grupo-'));
  const groupId=grouped?requestedDuel.slice(6):'';
- const groups=useGroupRooms(accountId,Boolean(accountId));
+ const fallbackGroups=useGroupRooms(accountId,Boolean(accountId&&!groupRooms));
+ const groups=groupRooms||fallbackGroups;
  const groupInvites=groups.rooms?.filter(r=>r.state==='lobby'&&r.role==='guest'&&r.status==='invited')||[];
  const openGroup=id=>go('duels',groupRoute(id));
  const switchView=view=>{if(view==='friends'||!showDuels)setChallenged('');go(view);};
