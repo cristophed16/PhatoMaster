@@ -19,7 +19,7 @@ export default function SessionGardenRewards({report,onCare,onGarden,practiceOnl
   {report.plots.length>0&&<ul className="session-garden-plots" aria-label="Parcelas que repasaste">{report.plots.slice(0,3).map(p=><li key={p.key}>
    <span className="session-garden-pot"><GardenPlant id={p.id} stage={p.stage} wilted={p.wilted} animate={p.stage>p.priorStage}/></span>
    <div><small>{banks[p.bank]}</small><strong>{p.title}</strong><span>{p.stage>p.priorStage?<>{GARDEN_STAGES[p.priorStage]} <span aria-label="pasó a">→</span> {GARDEN_STAGES[p.stage]}</>:GARDEN_STAGES[p.stage]}{p.watered&&' · Regada'}</span>
-   {report.watering&&!p.watered&&p.wilted&&<small>Necesita agua · {report.right}/5 aciertos</small>}
+   {report.watering&&!p.watered&&p.needsWater&&<small>Necesita agua · {report.right}/5 aciertos</small>}
    <small>{p.covered}/{p.total} respondidas {p.added>0&&<b>· +{p.added}</b>}</small></div>
   </li>)}</ul>}
   {report.plots.length>3&&onGarden&&<button type="button" className="text-button session-garden-all" onClick={onGarden}>Ver las {report.plots.length} parcelas del repaso <ArrowUpRight size={15} aria-hidden="true"/></button>}
@@ -28,7 +28,7 @@ export default function SessionGardenRewards({report,onCare,onGarden,practiceOnl
    <ul>{report.suggestions.map(p=><li key={p.key}><button type="button" onClick={()=>onCare(p.key)} aria-label={'Cuidar '+p.title+' · '+banks[p.bank]}>
     <span className="session-garden-mini"><GardenPlant id={p.id} stage={p.stage} wilted={p.wilted} animate={false}/></span>
     <span><strong>{p.title}</strong><small>{banks[p.bank]} · {p.reason}</small></span>
-    {p.wilted?<Droplet size={16} aria-hidden="true"/>:<ArrowUpRight size={16} aria-hidden="true"/>}
+    {p.needsWater?<Droplet size={16} aria-hidden="true"/>:<ArrowUpRight size={16} aria-hidden="true"/>}
    </button></li>)}</ul>
   </div>}
  </section>;

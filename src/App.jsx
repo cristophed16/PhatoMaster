@@ -1,3 +1,4 @@
+import {gardenRoundOptions} from './core/gardenCare.js';
 import {sessionGardenRewards} from './core/sessionGardenRewards.js';
 import StudyCompletion from './components/StudyCompletion.jsx';
 import {gardenWallet,editGardenNursery,addGardenDuelRewards} from './core/gardenNursery.js';
@@ -377,7 +378,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   const queue=gardenStudyQueue(row);
   if(!queue.length){setConfig(null);notify('No hay preguntas disponibles en esta parcela.');return;}
   if(session&&!confirmed){setConfig({garden:{key,title:row.title,count:queue.length}});return;}
-  const gardenWater=row.needsWater&&queue.length===5?{key:row.key,id:crypto.randomUUID(),dueAt:row.waterDueAt}:null;
+  const gardenWater=gardenRoundOptions(row,crypto.randomUUID());
   setSession(examSession(queue,{gardenStudy:row.title,...(gardenWater?{gardenWater}:{}),scopeBank:row.bank==='crimed'?'crimed':undefined}));
   setConfig(null);go('study');
  }

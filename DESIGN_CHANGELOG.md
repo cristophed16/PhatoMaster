@@ -85,3 +85,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - La gota aparece a las 24 horas desde la primera práctica o el último riego aprobado. Regar abre cinco preguntas distintas de la parcela. Con tres o más aciertos se quita la gota y se reinicia el reloj, sin quitar un fruto ya alcanzado.
 - El cultivo gana monedas por los primeros aciertos mientras quedan preguntas por cubrir. Un riego aprobado gana una moneda por acierto sin doble pago. Se respetan el saldo acumulado, los canjes y las monedas de Duelo. El cierre no muestra un contador de cero.
+
+## Maduración y riego urgente
+
+- Terminar el banco deja la planta en flor. El repaso del mismo banco cuenta para dar fruto solo si empieza al menos 24 h después de completar la cobertura. Para bancos de al menos cinco preguntas, la meta es 3/5; los más cortos usan el 60 % de sus preguntas.
+- La gota aparece a las 24 h. A las 72 h sin riego se inclinan las hojas, cambia el color de la gota y sube la prioridad. El fruto ya obtenido no se pierde. La maduración de una planta que ya está hidratada no paga monedas de riego.
