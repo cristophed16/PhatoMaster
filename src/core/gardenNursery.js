@@ -99,16 +99,21 @@ export function addGardenDuelRewards(data,rewards){
  return {...data,settings:{...data.settings,garden:saved}};
 }
 
-export function gardenWallet(data){
- const ledger=normalize(data?.settings?.garden);
+export function firstGardenStudyCoins(attempts=[]){
  const first=new Map();
- for(const a of data?.attempts||[]){
+ for(const a of attempts){
   const at=Date.parse(a.at);
   if(!a.questionId||a.correct!==true||isMissedAttempt(a)||a.written==='partial'||!validTime(at))continue;
-  if(!first.has(a.questionId)||at<first.get(a.questionId))first.set(a.questionId,at);
+  const prior=first.get(a.questionId);
+  if(!prior||at<prior.at||at===prior.at&&String(a.id||'')<String(prior.id||''))first.set(a.questionId,{...a,at});
  }
+ return first;
+}
+export function gardenWallet(data){
+ const ledger=normalize(data?.settings?.garden);
+ const first=firstGardenStudyCoins(data?.attempts);
  const fromDuels=Object.values(ledger.duelEarned||{});
- const earnedAt=[...Array.from(first.values(),at=>({at,coins:1})),...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
+ const earnedAt=[...Array.from(first.values(),({at})=>({at,coins:1})),...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
  let cursor=0,unlockedBalance=0,spent=0;
  const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
  for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){

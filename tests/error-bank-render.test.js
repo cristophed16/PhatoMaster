@@ -57,6 +57,9 @@ test('the home shortcut starts today’s chosen error, grading persists it, and 
   assert.equal(state.attempts.length,2);
   assert.equal(state.attempts[1].questionId,q.id);
   await click(find('Terminar sesión'));
+  assert.match(body(),/Práctica completada.*Recompensas del repaso.*\+1/);
+  assert.match(document.querySelector('.session-garden-plots').textContent,/En crecimiento/);
+  await click(find('Aceptar'));
   assert.match(body(),/1 corregido hoy/);
   assert.match(body(),/1 pregunta programada/);
   assert.ok(find('Repasar errores de hoy').disabled);
@@ -73,6 +76,8 @@ test('the home shortcut starts today’s chosen error, grading persists it, and 
   assert.equal(state.attempts[2].errorReflection.reason,'misread');
   assert.equal(state.attempts[2].correct,false);
   await click(find('Terminar sesión'));
+  assert.match(body(),/Recompensas del repaso.*\+0/);
+  await click(find('Aceptar'));
   await click(find('Leí mal (1)'));
   assert.equal(document.querySelectorAll('.eb-list .eb-row').length,1);
   assert.match(document.querySelector('.eb-row').textContent,/Leí mal/);

@@ -1,11 +1,14 @@
-import React,{useEffect,useState} from 'react';
+import {sessionGardenRewards} from '../core/sessionGardenRewards.js';
+import SessionGardenRewards from './SessionGardenRewards.jsx';
+import React,{useEffect,useMemo,useState} from 'react';
 import {Check,ClipboardList,Clock3} from 'lucide-react';
 import {clockText,rapidCompletionProgress,rapidScore} from '../core/rapid.js';
 import './rapid-completion.css';
 
 const percent=(n,total)=>total?Math.round(100*n/total):0;
-export default function RapidCompletion({data,run,onAccept,onContinue}){
+export default function RapidCompletion({data,run,onAccept,onContinue,onCare,onGarden}){
  const progress=run?rapidCompletionProgress(data,run):{before:0,after:0,total:0};
+ const rewards=useMemo(()=>run&&sessionGardenRewards(data,{runId:run.id}),[data,run]);
  const [current,setCurrent]=useState(progress.before);
  useEffect(()=>{
   if(!run)return;
@@ -37,6 +40,7 @@ export default function RapidCompletion({data,run,onAccept,onContinue}){
    </div>
    <div className="rapid-done-total"><span aria-hidden="true">{current} de {progress.total}</span>{added>0&&<span>+{added} {added===1?'nueva':'nuevas'}</span>}</div>
   </div>
+  <SessionGardenRewards report={rewards} onCare={onCare} onGarden={onGarden}/>
   <div className="rapid-done-actions">
    <button type="button" className="primary" onClick={()=>onContinue(run.scope)}><ClipboardList size={18} aria-hidden="true"/>Continuar</button>
    <button type="button" onClick={onAccept}><Check size={18} aria-hidden="true"/>Aceptar</button>

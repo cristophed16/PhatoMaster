@@ -1,12 +1,14 @@
+import {sessionGardenRewards} from '../core/sessionGardenRewards.js';
+import SessionGardenRewards from './SessionGardenRewards.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,CheckCircle2,ClipboardList,Stethoscope} from 'lucide-react';
 import {wardCases} from '../core/ward-cases.js';
 import './ward-round.css';
 
 const letters='ABCD';
 
-export default function WardRound({onExit}){
+export default function WardRound({onExit,data,onCare,onGarden}){
  const [caseId,setCaseId]=useState(null);
  const [answers,setAnswers]=useState([]);
  const [picked,setPicked]=useState(null);
@@ -15,6 +17,7 @@ export default function WardRound({onExit}){
  const index=answers.length;
  const step=ward?.steps[index];
  const done=Boolean(ward&&!step);
+ const garden=useMemo(()=>done&&data?sessionGardenRewards(data,{specialty:ward.specialty}):null,[done,data,ward?.specialty]);
  const [runId,newRun]=useState(0);
  const scratch=useChoiceScratch(runId+':'+caseId+':'+index);
  useEffect(()=>{heading.current?.focus();},[caseId,index]);
@@ -66,6 +69,7 @@ export default function WardRound({onExit}){
     <p>Revisa qué dato cambió cada decisión y por qué no encajan las demás alternativas.</p>
     <button type="button" className="pm-ward-btn" onClick={()=>reset(ward.id)}>Repetir caso</button>
    </article>
+   {garden&&<><p className="small muted">Este caso no suma monedas ni cambia tus plantas.</p><SessionGardenRewards report={garden} onCare={onCare} onGarden={onGarden} practiceOnly/></>}
    {ward.steps.map((s,i)=><article className="pm-ward-card" key={s.stage}>
     <p className="pm-ward-tag">{i+1}. {s.stage} · {answers[i]===s.answer?'Acierto':'Desacierto'}</p>
     <h3>{s.prompt}</h3>
