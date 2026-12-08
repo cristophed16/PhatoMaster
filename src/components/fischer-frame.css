@@ -1,0 +1,76 @@
+.pm-profile-avatar[data-reward-frame=tablero] {
+  --fischer-frame-rim:
+    inset 0 0 0 1px #644018, 0 0 0 1.25px #fff0ba,
+    0 0 0 4.8px #c28a33, 0 0 0 5.6px #f4ce74, 0 0 0 6.4px #704313;
+  position: relative;
+  overflow: visible;
+  border: 0;
+  box-shadow: var(--fischer-frame-rim), 0 2px 5px #1b182632;
+}
+
+.pm-profile-preview .pm-profile-avatar[data-reward-frame=tablero] {
+  position: absolute;
+  border: 0;
+  box-shadow: var(--fischer-frame-rim), 0 4px 11px #1b182650;
+}
+
+.pm-profile-avatar > .pm-fischer-frame {
+  display: block;
+  position: absolute;
+  inset: auto auto calc(100% + 3px) 50%;
+  width: 34%;
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .pm-profile-avatar[data-reward-frame=tablero] {
+    outline: 1px solid CanvasText;
+  }
+
+  .pm-fischer-frame-relief { stroke: Canvas; fill: Canvas; }
+  .pm-fischer-frame-edge { stroke: CanvasText; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .pm-profile-avatar[data-reward-frame=tablero]::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inline-size: clamp(10px, 26%, 23px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fffef3' d='M12 1c1 8 2 9 11 11-9 1-10 2-11 11-1-9-2-10-11-11 9-2 10-3 11-11Z'/%3E%3C/svg%3E") center / 83% no-repeat,
+      radial-gradient(circle, #fff9ce 5%, #ffd57fc0 28%, #ffd57f40 48%, transparent 70%);
+    animation:
+      fischer-glint-position 9.6s steps(1, end) infinite,
+      fischer-glint-light 9.6s ease-in-out infinite;
+  }
+
+  @keyframes fischer-glint-position {
+    0%, 100% { top: -4px; left: 71%; }
+    25% { top: 36%; left: calc(100% + 4px); }
+    50% { top: calc(100% + 4px); left: 35%; }
+    75% { top: 68%; left: -4px; }
+  }
+
+  @keyframes fischer-glint-light {
+    0%, 14.5833%, 25%, 39.5833%, 50%, 64.5833%, 75%, 89.5833%, 100% {
+      opacity: 0;
+      scale: .52;
+    }
+    3.125%, 28.125%, 53.125%, 78.125% {
+      opacity: 1;
+      scale: 1;
+    }
+    8.3333%, 33.3333%, 58.3333%, 83.3333% {
+      opacity: .9;
+      scale: 1.04;
+    }
+  }
+}

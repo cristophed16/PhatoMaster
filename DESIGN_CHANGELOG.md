@@ -1,0 +1,44 @@
+# Historial de diseño
+
+## 8 de diciembre de 2026
+
+- Perfil con portada panorámica, avatar ampliado, título, enfoque, biografía, controles etiquetados y registro de trayectoria.
+- Vitrina de premios adaptable con nombres de rareza, modos claro y oscuro y representación propia de Fischer.
+- Colección de logros con series distribuidas en columnas y tratamiento de rareza en las medallas.
+- Marco de Fischer con escaques integrados en la orla y rey emergente. Arte vectorial refinado de Fischer y Pulso preciso. La tienda muestra el marco real.
+- Revelado de 520 ms para la portada en la previsualización de Fischer. El movimiento reducido muestra directamente el estado final.
+- Biblioteca con agrupación por libro, menor peso visual del estante y encuadernaciones a la vista.
+- La versión de prueba funciona en Cloud con un perfil simulado, datos locales y sin conexión a producción. La publicación queda pendiente de aprobación.
+
+### Segunda revisión del perfil
+
+- Portada ilustrada a toda anchura con el nombre y el avatar dentro de la composición.
+- Grabado original para las cuatro variantes base, con el mismo arte en el editor.
+- Registro lineal de trayectoria y vitrina con una apertura directa para las recompensas disponibles.
+- Comparación visual del perfil original con el rediseño. Revisión en móvil, tableta y escritorio.
+
+- El marco de Fischer rodea el exterior del avatar. El rey se integra en la parte superior y el interior queda libre de ornamentos.
+
+### Llama de racha en Duelos
+
+- La llama animada cambia de blanco a amarillo, naranja, rojo, celeste, azul y violeta a los 3, 6, 9, 12, 15, 18 y 21 aciertos consecutivos. Con movimiento reducido queda fija.
+
+### Destello del marco de Fischer
+
+- El destello alterna entre los cuatro bordes del marco dorado. Cada reflejo dura 1,4 segundos y le sigue una pausa de 1 segundo. Se desactiva con movimiento reducido y colores forzados.
+
+### Marco Sutura de plata
+
+- El hilo plateado traza puntadas sucesivas alrededor del marco y mantiene la costura terminada unos segundos antes de volver a trazarla. Con movimiento reducido se muestra el acabado desde el inicio.
+
+## Jardín del progreso
+En Mi progreso, cada especialidad dispone de un macetero SVG en uno de cinco estados. El jardín se despliega por bancos, conserva las estadísticas anteriores y propone repasos reales desde la parcela seleccionada. La falta de agua es una señal aparte y no quita un fruto conseguido. La entrada de hojas y frutos ocurre una vez, se suprime con movimiento reducido y no mueve texto ni botones.
+
+Mi progreso se encuentra en Estudio, junto a Biblioteca. En móvil, Progreso tiene acceso directo en la barra inferior.
+
+## Vivero del jardín
+Seis especies SVG con siluetas propias. Tres incluidas y tres canjeables con fichas del estudio. El movimiento traza el tallo, abre hojas y revela flores o frutos de forma escalonada; se desactiva si el dispositivo solicita menos movimiento. Las fichas se otorgan una vez por pregunta acertada. Cambiar la especie no toca el progreso ni las pausas de repaso.
+
+El Vivero distingue Selecta, Reserva y Colección. Los árboles ganan copas, cerámicas y animaciones de ramificación propias. Las compras anteriores conservan el importe original y la planta adquirida.
+
+Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciales. Se añadieron filtros por rareza y colección propia, y se renovaron los colores de la vegetación y los esmaltes de las macetas. Cada canje conserva el precio de su recibo histórico.

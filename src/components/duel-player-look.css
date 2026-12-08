@@ -1,0 +1,30 @@
+/* The cover is confined to the scoreboard. It doesn't change the game layout. */
+.duel-station:has(> .duel-station-cover){
+ position:relative;isolation:isolate;
+}
+.duel-station-cover{
+ position:absolute;z-index:-1;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(90deg,#0a1524e8 3%,#0a1524ab 37%,#0a152418 76%),var(--profile-cover);
+}
+.duel-station[data-side=rival] .duel-station-cover{
+ background:linear-gradient(270deg,#0a1524e8 3%,#0a1524ab 37%,#0a152418 76%),var(--profile-cover);
+}
+.duel-station-cover::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;
+ background:linear-gradient(0deg,#091221ef 1%,#09122182 42%,transparent 80%);
+}
+.duel-station .duel-station-avatar.pm-profile-avatar{
+ color:var(--profile-accent,#184b83);background:var(--profile-tint,#e7f0fc);
+}
+.duel-station .duel-station-avatar[data-reward-frame=tablero]{border:0}
+.duel-station:has([data-reward-frame=tablero]) .duel-station-id{padding-block-start:.38rem}
+.duel-station:has([data-reward-frame=tablero]) .duel-station-name{margin-inline-start:.25rem}
+.duel-station[data-side=rival]:has([data-reward-frame=tablero]) .duel-station-name{margin-inline:0 .25rem}
+@media(max-width:560px){
+ .duel-station .duel-station-avatar.pm-profile-avatar{font-size:.71rem}
+ .duel-station .duel-station-avatar[data-reward-frame=tablero]{
+  --fischer-frame-rim:inset 0 0 0 1px #644018,0 0 0 1px #fff0ba,0 0 0 3px #c28a33,0 0 0 4px #f4ce74,0 0 0 5px #704313;
+ }
+ .duel-station:has([data-reward-frame=tablero]) .duel-station-name{margin-inline-start:.18rem}
+ .duel-station[data-side=rival]:has([data-reward-frame=tablero]) .duel-station-name{margin-inline:0 .18rem}
+}

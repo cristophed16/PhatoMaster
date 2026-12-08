@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {GARDEN_SPECIES,editGardenNursery,gardenWallet,mergeGardenNursery,defaultGardenPlant,equippedGardenPlant} from '../src/core/gardenNursery.js';
+import {buildProgressGarden} from '../src/core/progressGarden.js';
+const now=Date.parse('2026-12-08T13:00:00Z'),key='enam::ENAM 2025::5';
+const answers=n=>Array.from({length:n},(_,i)=>({id:'garden-attempt-'+i,questionId:'p-'+i,at:new Date(now-60000+i).toISOString(),correct:true,written:null}));
+const state=n=>({settings:{sessionSize:10,retention:.9},attempts:answers(n),questions:[]});
+const buy=(s,id,at=now)=>editGardenNursery(s,{kind:'buy',id},new Set([key]),at);
+const plant=(s,id,at=now)=>editGardenNursery(s,{kind:'plant',id,key},new Set([key]),at);
+
+test('a ficha is earned once per distinct clean correct answer; not by repeats, partial recall or misses',()=>{
+ const s=state(50);
+ s.attempts.push({...s.attempts[0],id:'repeat'},{...s.attempts[0],id:'partial',questionId:'partial',written:'partial'},{...s.attempts[0],id:'miss',questionId:'miss',correct:false});
+ assert.equal(gardenWallet(s).balance,50);
+ const bought=buy(s,'sunflower');
+ assert.equal(gardenWallet(bought).balance,0);
+ assert.ok(gardenWallet(bought).owned.has('sunflower'));
+ assert.equal(buy(bought,'sunflower'),bought);
+ assert.throws(()=>buy(bought,'olive'),/fichas suficientes/);
+});
+test('planting uses only owned varieties, can be reset, and does not change stage or question history',()=>{
+ const s=state(50);s.questions=[{id:'p-0',book:'ENAM 2025',chapter:'5',chapterTitle:'Cirugía',options:['A','B'],answer:0}];
+ const options={now:new Date(now),timeZone:'UTC'};
+ const before=buildProgressGarden(s,options)[0];
+ assert.equal(defaultGardenPlant(before),'tomato');
+ assert.throws(()=>plant(s,'sunflower'),/desbloquea/);
+ const equipped=plant(buy(s,'sunflower'),'sunflower');
+ assert.equal(equippedGardenPlant(before,gardenWallet(equipped)),'sunflower');
+ assert.equal(equippedGardenPlant(before,gardenWallet(plant(equipped,null,now+1))),'tomato');
+ assert.equal(buildProgressGarden(equipped,options)[0].stage,before.stage);
+ assert.equal(equipped.attempts,s.attempts);
+ assert.equal(equipped.questions,s.questions);
+});
+test('merged purchases and individual plot choices are idempotent; concurrent buying never overdraws',()=>{
+ const s=state(90),first=plant(buy(s,'sunflower',now),'sunflower',now);
+ const second=plant(buy(s,'olive',now+1),'olive',now+1);
+ const a=mergeGardenNursery(first.settings.garden,second.settings.garden);
+ assert.deepEqual(a,mergeGardenNursery(second.settings.garden,first.settings.garden));
+ assert.deepEqual(a,mergeGardenNursery(a,a));
+ const merged={...s,settings:{...s.settings,garden:a}};
+ const wallet=gardenWallet(merged);
+ assert.ok(wallet.owned.has('sunflower'));assert.equal(wallet.owned.has('olive'),false);
+ assert.equal(wallet.balance,40);
+ assert.equal(equippedGardenPlant({key,title:'Cirugía'},wallet),'tomato');
+});
+
+test('a receipt from the old catalogue keeps its plant and its exact historical cost',()=>{
+ const old=state(24);
+ old.settings.garden={bought:{olive:now},potted:{[key]:{at:now,id:'olive'}}};
+ assert.ok(gardenWallet(old).owned.has('olive'));
+ assert.equal(gardenWallet(old).balance,0);
+ assert.equal(equippedGardenPlant({key},gardenWallet(old)),'olive');
+ assert.throws(()=>buy(state(24),'olive'),/fichas suficientes/);
+ const prev=state(32);prev.settings.garden={bought:{olive:{at:now,price:32}}};
+ assert.equal(gardenWallet(prev).balance,0);assert.ok(gardenWallet(prev).owned.has('olive'));
+ const next=buy(state(90),'olive');
+ assert.deepEqual(next.settings.garden.bought.olive,{at:now,price:90});
+ assert.equal(gardenWallet(next).balance,0);
+ assert.equal(mergeGardenNursery(old.settings.garden,next.settings.garden).bought.olive,now);
+});
+
+test('collection trees cost their displayed amount and unlock independently of study progress',()=>{
+ const s=state(300);
+ const next=buy(s,'moon-bonsai');
+ assert.equal(gardenWallet(next).balance,0);
+ assert.ok(gardenWallet(next).owned.has('moon-bonsai'));
+ assert.throws(()=>buy(state(299),'moon-bonsai'),/fichas suficientes/);
+ assert.equal(next.attempts,s.attempts);
+});
+
+test('catalogue offers 20 distinct unlockables in ascending price from 50, plus the three starters',()=>{
+ const priced=GARDEN_SPECIES.filter(s=>s.price);
+ assert.equal(GARDEN_SPECIES.length,23);
+ assert.equal(new Set(GARDEN_SPECIES.map(s=>s.id)).size,23);
+ assert.equal(priced.length,20);
+ assert.equal(priced[0].price,50);
+ assert.ok(priced.every((s,i)=>i===0||s.price>priced[i-1].price));
+});

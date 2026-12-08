@@ -1,0 +1,20 @@
+/* The glyph is small; the touch area is not. It is a separate action, not part of the answer. */
+.pm-choice-row{position:relative;min-inline-size:0;inline-size:100%}
+.pm-choice-row>.option,.pm-choice-row>.duel-answer,.pm-choice-row>.pm-ward-choice{inline-size:100%;min-inline-size:0;margin:0}
+.pm-redesign .study .options .pm-choice-row>.option,
+.pm-redesign .duel-experience .duel-question .pm-choice-row>.duel-answer,
+.pm-ward .pm-choice-row>.pm-ward-choice{min-block-size:2.95rem;padding-inline-end:3.05rem}
+.pm-choice-row .pm-scratch-text{min-inline-size:0;overflow-wrap:anywhere}
+.pm-choice-row[data-crossed=true] .pm-scratch-text{text-decoration:line-through;text-decoration-thickness:.09em}
+.pm-redesign .pm-choice-row[data-crossed=true] :is(.option,.duel-answer,.pm-ward-choice){opacity:.67;cursor:default}
+.pm-choice-row>.pm-scratch-toggle,.pm-redesign .study .options .pm-choice-row>.pm-scratch-toggle{
+ position:absolute;inset-inline-end:.16rem;inset-block-start:50%;transform:translateY(-50%);
+ display:grid;place-items:center;inline-size:2.75rem;block-size:2.75rem;min-inline-size:2.75rem;min-block-size:2.75rem;
+ margin:0;padding:0;border:0;border-radius:.46rem;background:transparent;color:#57697e;
+}
+.pm-choice-row>.pm-scratch-toggle:not(:disabled):hover,.pm-redesign .study .options .pm-choice-row>.pm-scratch-toggle:not(:disabled):hover{
+ background:#e8eff7;color:#233f60;
+}
+.pm-choice-row[data-crossed=true]>.pm-scratch-toggle,.pm-redesign .study .options .pm-choice-row[data-crossed=true]>.pm-scratch-toggle{color:#245895}
+.pm-choice-row>.pm-scratch-toggle:focus-visible{outline:2px solid var(--pm-focus);outline-offset:-3px}
+.pm-choice-row>.pm-scratch-toggle:disabled{opacity:.34}

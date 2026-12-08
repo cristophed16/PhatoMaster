@@ -1,0 +1,11 @@
+.clinical-media{margin:1rem 0;padding:clamp(.65rem,2.5vw,1rem);border:1px solid var(--line);border-radius:14px;background:#f5f8f6}
+.clinical-media>h3{margin:0 0 .55rem}
+.clinical-media-frame{position:relative;display:table;max-width:100%;margin:.25rem auto .6rem;line-height:0}
+.clinical-media-frame img{display:block;max-width:100%;width:auto;height:auto;max-height:430px;border-radius:8px;margin:0 auto;object-fit:contain}
+.clinical-media-marker{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;border:3px solid #ffdf50;outline:2px solid #3a2910;border-radius:50%;pointer-events:none}
+.clinical-media figcaption{text-align:left;line-height:1.5;font-size:.93rem}
+.clinical-media figcaption p{margin:.4rem 0}
+.clinical-media figcaption a{text-decoration:underline}
+.clinical-media details{margin-top:.45rem}
+.clinical-media summary{cursor:pointer}
+.clinical-media-gallery{margin-top:.65rem}.clinical-media-gallery select{width:100%}

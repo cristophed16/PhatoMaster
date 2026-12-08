@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+ <defs>
+  <radialGradient id="night" cx=".52" cy=".67" r=".60"><stop stop-color="#335560"/><stop offset=".45" stop-color="#182d3a"/><stop offset="1" stop-color="#0b1722"/></radialGradient>
+  <linearGradient id="brass" x2=".55" y2="1"><stop stop-color="#795437"/><stop offset=".3" stop-color="#f6d58e"/><stop offset=".53" stop-color="#bd8c51"/><stop offset=".73" stop-color="#f8dca1"/><stop offset="1" stop-color="#815630"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#eacb8a"/><stop offset=".47" stop-color="#a76538"/><stop offset="1" stop-color="#422c31"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#f7bb6a" stop-opacity=".58"/><stop offset="1" stop-color="#d88b52" stop-opacity="0"/></radialGradient>
+  <radialGradient id="flame"><stop stop-color="#fff7ca"/><stop offset=".56" stop-color="#f7d386"/><stop offset="1" stop-color="#d18842"/></radialGradient>
+  <path id="ray" d="M604 184 594 116m73 85 49-44m-28 61 91-18m-97 40 116 19m-130 4 68 40"/>
+ </defs>
+ <path d="M0 0h1200v400H0z" fill="url(#night)"/>
+ <g fill="none">
+  <path d="M173 307h203l34-27h61m557 27H824l-34-27h-61M280 110h120l41 33h38m441-33H800l-41 33h-38M313 337h182m210 0h182" stroke="#b5a683" stroke-opacity=".41"/>
+  <ellipse cx="600" cy="214" rx="254" ry="141" stroke="#748891" opacity=".54"/>
+  <ellipse cx="600" cy="214" rx="229" ry="127" stroke="#9f9f8a" opacity=".32" stroke-dasharray="2 7"/>
+  <path d="M359 170H269m662 0h-90M338 202H208m784 0H862m-526 33H286m628 0h-50" stroke="#8fa3a5" stroke-opacity=".62"/>
+  <path d="M600 53l6 8-6 8-6-8Zm-208 48 4 4-4 4-4-4Zm416 0 4 4-4 4-4-4Z" stroke="#e5bc78"/>
+ </g>
+ <ellipse cx="599" cy="225" rx="177" ry="147" fill="url(#halo)"/>
+ <g stroke="#f2cb85" fill="none" opacity=".57"><use href="#ray"/><use href="#ray" transform="translate(1200 0) scale(-1 1)"/></g>
+ <!-- An engraved night-watch lantern, not a clinical illustration. -->
+ <path d="M539 303c-17 13 106 39 244 28-24-8-127-26-156-36Z" fill="#09111a" opacity=".68"/>
+ <g transform="translate(600 216) rotate(-10)">
+  <path d="M-30-119c-2-19 11-33 30-33s32 14 30 33h-9c1-13-7-24-21-24s-22 11-21 24Z" fill="url(#brass)" stroke="#6c4d36"/>
+  <path d="M-30-126h60l13 16 14 17H-57l14-17Z" fill="url(#brass)" stroke="#463120" stroke-width="2"/>
+  <path d="M-56-87H56L46 54h-92Z" fill="#372b2e" stroke="url(#brass)" stroke-width="5"/>
+  <path d="M-39-79H38L29 50h-57Z" fill="url(#glass)" stroke="#d4a768"/>
+  <path d="M-38-75l9 10 11 98-8 15Zm72 2L22-59 16 37l10 9Z" fill="#f2d49b" opacity=".22"/>
+  <path d="M-19 25c-10-17 8-27 7-49 10 8 11 18 13 24 8-16 15-20 10-35 17 17 20 26 10 46-3 9-12 16-21 16-7 0-15-4-19-12Z" fill="url(#flame)" stroke="#fff0b2" stroke-opacity=".75"/>
+  <path d="M-58-96H58v9H-58zM-47 56h94l15 17v14H-62V73Z" fill="url(#brass)" stroke="#714d2e" stroke-width="2"/>
+  <path d="M-63 75H63M-48 57H48M-45-89l8 139M45-89 37 50M-39-104h78" stroke="#f8dba2" fill="none" opacity=".78"/>
+  <path d="M-23 80H23m-13-14H-10" stroke="#65462c" stroke-linecap="round"/>
+ </g>
+</svg>

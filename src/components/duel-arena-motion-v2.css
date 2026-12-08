@@ -1,0 +1,146 @@
+/* Short, event-driven motion: there are no repeating arena animations here. */
+.duel-game {
+  --duel-move-out: cubic-bezier(.2, .7, .25, 1);
+  --duel-move-spring: cubic-bezier(.18, .83, .32, 1);
+}
+
+.duel-game .duel-answer:not(:disabled):focus-visible {
+  outline: 2px solid #157056;
+  outline-offset: 2px;
+}
+
+.duel-game .duel-feedback-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  min-height: 1.75rem;
+  padding: .16rem .55rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  background: #e5f5ed;
+  color: #165b42;
+  font-size: .8rem;
+  font-weight: 750;
+}
+
+.duel-game[data-feedback='incorrect'] .duel-feedback-chip {
+  background: #fff0ef;
+  color: #8e2938;
+}
+
+.duel-game .duel-result-mast {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.duel-game .duel-result-mast::after {
+  position: absolute;
+  z-index: -1;
+  inset: -65% -15%;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(ellipse closest-side, #82f6ce26, transparent);
+  opacity: .55;
+  transform: translateX(35%) rotate(-12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .duel-game .duel-answer:not(:disabled) {
+    transition: transform 155ms var(--duel-move-out);
+  }
+
+  .duel-game .duel-answer:not(:disabled):active {
+    transform: translateY(1px) scale(.988);
+    transition-duration: 65ms;
+  }
+
+  /* Keyed on question token. Keep text nearly opaque and never delay input. */
+  .duel-game .duel-question {
+    animation: duel-v2-case-in 205ms var(--duel-move-out) both;
+  }
+
+  .duel-game .duel-ready > span {
+    animation: duel-v2-count-in 275ms var(--duel-move-spring) both;
+  }
+
+  .duel-game .duel-arena-points b:not([data-zero]) {
+    transform-origin: 50% 75%;
+    animation: duel-v2-score-up 375ms var(--duel-move-spring) both;
+  }
+
+  .duel-game .duel-heart-bump {
+    animation: none;
+  }
+
+  /* Filled hearts come first; only the newly empty one reacts. */
+  .duel-game .duel-heart-bump svg[fill='none']:not(svg[fill='none'] ~ svg[fill='none']) {
+    transform-origin: center;
+    animation: duel-v2-life-down 325ms var(--duel-move-out) both;
+  }
+
+  .duel-game .duel-feedback-chip,
+  .duel-game .duel-level-up {
+    animation: duel-v2-feedback-in 265ms var(--duel-move-spring) both;
+  }
+
+  .duel-game .duel-outcome {
+    animation: duel-v2-case-in 300ms var(--duel-move-out) both;
+  }
+
+  .duel-game .duel-result-mast::after {
+    animation: duel-v2-end-halo 580ms var(--duel-move-out) both;
+  }
+}
+
+@keyframes duel-v2-case-in {
+  from { opacity: .88; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes duel-v2-count-in {
+  from { opacity: .65; transform: scale(.88); }
+  62% { opacity: 1; transform: scale(1.05); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes duel-v2-score-up {
+  0%, 100% { transform: translateY(0) scale(1); }
+  37% { transform: translateY(-2px) scale(1.17); }
+  74% { transform: translateY(0) scale(.98); }
+}
+
+@keyframes duel-v2-life-down {
+  0%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+  19% { transform: translateX(-2px) scale(1.1); }
+  45% { opacity: .45; transform: translateX(2px) scale(.82); }
+  68% { transform: translateX(-1px) scale(1); }
+}
+
+@keyframes duel-v2-feedback-in {
+  from { opacity: .72; transform: translateY(3px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes duel-v2-end-halo {
+  from { opacity: 0; transform: translateX(52%) rotate(-12deg) scale(.92); }
+  42% { opacity: 1; }
+  to { opacity: .55; transform: translateX(35%) rotate(-12deg) scale(1); }
+}
+
+@media (max-width: 560px) {
+  .duel-game .duel-answer:not(:disabled):active { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-game .duel-answer { transition: none; }
+  .duel-game .duel-ready > span,
+  .duel-game .duel-question,
+  .duel-game .duel-heart-bump,
+  .duel-game .duel-outcome,
+  .duel-game .duel-sparks i {
+    animation: none;
+  }
+  .duel-game .duel-sparks { display: none; }
+}

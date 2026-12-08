@@ -1,0 +1,59 @@
+/* Narrow controls: content sets the height; the layout, not clipping, bounds the width. */
+.pm-redesign .pm-session-setup{
+ box-sizing:border-box;min-inline-size:0;max-inline-size:min(31rem,100%);padding:clamp(.9rem,4vw,1.65rem);
+ border:1px solid #cddbea;overflow-wrap:anywhere;overscroll-behavior:contain;
+}
+.pm-session-setup #session-title{display:block;line-height:1.2;text-wrap:balance;max-inline-size:100%}
+.pm-session-setup #session-title:focus{outline:none}
+.pm-session-setup :is(button,select){max-inline-size:100%;min-inline-size:0;min-height:2.75rem}
+.pm-session-setup button{white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+.pm-session-setup label{min-inline-size:0}
+.pm-session-setup .row{gap:.5rem}
+.pm-session-setup .row button{min-width:2.75rem;flex:none}
+.pm-session-setup .full+.text-button{margin-block-start:.25rem}
+.pm-redesign .pm-desk-session-actions{min-inline-size:0;flex-wrap:wrap}
+.pm-redesign .pm-desk-session-actions button,.pm-redesign .pm-desk-metric button{max-inline-size:100%;height:auto;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;line-height:1.32}
+.pm-redesign .pm-desk-session-actions svg{flex:none}
+.pm-redesign :is(.study,.rapid-results,.error-bank,.pm-ward) :is(button,a){max-inline-size:100%;overflow-wrap:anywhere}
+.pm-redesign :is(.study,.rapid-results,.error-bank,.pm-ward) button{white-space:normal;line-height:1.4}
+.pm-redesign :is(.study,.rapid-results,.error-bank) .badge{min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.pm-redesign .study .option>span,.pm-redesign .rapid-run-list button span{min-inline-size:0}
+.pm-redesign .study .steps>span{min-inline-size:0;overflow-wrap:anywhere}
+.pm-redesign .study .study-top{flex-wrap:wrap;gap:.45rem}
+.pm-redesign .study .study-action{flex-wrap:wrap;gap:.65rem 1rem}
+.pm-redesign .study :is(.study-top,.study-action,.rapid-controls) button>svg{flex:none}
+.pm-redesign .rapid-run-list button>span:first-child{flex:1}
+.pm-redesign .rapid-run-list button>span:last-child{flex:0 0 auto;max-inline-size:45%}
+.pm-redesign .toast{gap:.65rem}
+.pm-redesign .toast>span{min-inline-size:0;overflow-wrap:anywhere}
+.pm-redesign .toast>button{flex:none}
+@media(max-width:720px){
+ .pm-redesign .pm-session-setup{max-height:calc(100dvh - 1.45rem)}
+ .pm-redesign :is(.study,.rapid-results,.error-bank) button:not(.plain){min-height:2.75rem}
+ .pm-redesign .topbar .pm-top-location{flex:1}
+ .pm-redesign .topbar .breadcrumb b{overflow-wrap:anywhere}
+ .pm-redesign .pm-mobile-tabs button{padding-inline:.15rem}
+}
+@media(max-width:430px){
+ .pm-redesign .modal-backdrop:has(.pm-session-setup){padding:.65rem}
+ .pm-redesign .study .confidence>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.28rem}
+ .pm-redesign .study .confidence button{padding-inline:.15rem;white-space:nowrap;min-inline-size:0}
+ .pm-redesign .study .segmented{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.9rem),1fr));gap:.42rem}
+ .pm-redesign .study .segmented button{padding-inline:.42rem}
+ .pm-redesign .study .ratings{grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem}
+ .pm-redesign .rapid-run-list button{gap:.53rem;padding-inline:.55rem}
+ .pm-redesign .rapid-run-list button>span:last-child{max-inline-size:36%}
+}
+@media(max-width:380px){
+ .pm-redesign .topbar .connection{flex:none;padding-inline:0}
+ .pm-redesign .topbar .connection span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .pm-redesign .topbar .pm-top-location{gap:.34rem}
+}
+@media(max-width:650px){
+ .pm-redesign[data-pm-page=settings] .two-cols,.pm-redesign[data-pm-page=import] .import-layout{
+  grid-template-columns:minmax(0,1fr);min-inline-size:0;
+ }
+ .pm-redesign:is([data-pm-page=settings],[data-pm-page=import]) .panel{min-inline-size:0;overflow-wrap:anywhere}
+ .pm-redesign :is(.upload-zone,.backup-upload){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+ .pm-redesign :is(.upload-zone,.backup-upload) input[type=file]{min-inline-size:0;width:100%;max-width:100%}
+}

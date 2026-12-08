@@ -1,0 +1,133 @@
+/* Shared reading and navigation system. All fonts are served by PathoMaster. */
+@font-face{font-family:"Patho Sans";src:url("/fonts/open-sans-regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Patho Sans";src:url("/fonts/open-sans-semibold.woff") format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Patho Sans";src:url("/fonts/open-sans-bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Patho Serif";src:url("/fonts/noto-serif-bold.woff") format("woff");font-weight:700;font-display:swap}
+.pm-redesign{--pm-sans:"Patho Sans",system-ui,sans-serif;--pm-serif:"Patho Serif",Georgia,serif;--pm-ink:#142c27;--pm-secondary:#405951;--pm-border:#cfded8;--pm-focus:#16775c;font-family:var(--pm-sans);line-height:1.55}
+.pm-redesign :where(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--pm-focus);outline-offset:3px}
+.pm-redesign .brand>span{font-size:1.19rem;line-height:1.13;letter-spacing:-.045em}
+.pm-redesign .brand small{letter-spacing:.09em;font-size:.65rem}
+.pm-redesign .sidebar nav{gap:.9rem}
+.pm-nav-group{display:grid;gap:.23rem}
+.pm-redesign .pm-nav-group .sidebar-label{margin:0 10px .24rem;font-size:.69rem;text-transform:uppercase;letter-spacing:.1em}
+.pm-redesign .pm-nav-group button{padding:.57rem .65rem;line-height:1.35;font-size:.875rem}
+.pm-redesign .pm-nav-group button.active{box-shadow:inset 0 0 0 1px #cadfd4}
+.pm-redesign .pm-nav-group button>span{min-width:0;overflow-wrap:anywhere}
+.pm-redesign .pm-nav-group button svg{width:1rem;height:1rem}
+.pm-redesign .topbar .breadcrumb,.pm-redesign .topbar .connection{font-size:.83rem}
+.pm-redesign .topbar .connection{gap:6px;line-height:1.25}
+.pm-mobile-tabs{display:none}
+.pm-redesign .page-heading h1{font:700 clamp(1.75rem,3.7vw,2.9rem)/1.13 var(--pm-serif);letter-spacing:-.04em;text-wrap:balance}
+.pm-redesign .page-heading p{font-size:.99rem;line-height:1.58;max-width:66ch}
+.pm-redesign .pm-home .page-heading h1{font-size:clamp(2.05rem,4.9vw,3.55rem);letter-spacing:-.049em}
+.pm-redesign .pm-home .hero{min-height:18rem}
+.pm-redesign .pm-home .hero h2{font:700 clamp(2rem,4.8vw,3.65rem)/1.06 var(--pm-serif);letter-spacing:-.037em;text-wrap:balance;margin:13px 0}
+.pm-redesign .pm-home .hero p{font-size:1rem;color:#cfe9dc;max-width:42ch}
+.pm-redesign .pm-home .modes{margin:0 0 1.9rem}
+.pm-redesign .pm-home .mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.63rem}
+.pm-redesign .pm-home .mode-grid>button{min-width:0;min-height:5.2rem;align-items:center;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.72rem;padding:.85rem}
+.pm-redesign .pm-home .mode-grid>button .badge{display:none}
+.pm-redesign .pm-home .mode-grid h3{font-size:1rem;margin:0 0 .2rem;line-height:1.3}
+.pm-redesign .pm-home .mode-grid p{font-size:.88rem;margin:0;overflow-wrap:anywhere}
+.pm-redesign .pm-home .chapter-content h3{font:700 .99rem/1.4 var(--pm-sans)}
+.pm-redesign .section-heading h2,.pm-redesign .panel h2{letter-spacing:-.026em}
+.pm-redesign .study{max-width:51rem}
+.pm-redesign .study .question{padding:clamp(.95rem,3.2vw,1.95rem)}
+.pm-redesign .study .question .case{
+  font:600 clamp(1.045rem,1.6vw,1.16rem)/1.7 var(--pm-sans);
+  color:#162d27;max-width:72ch;overflow-wrap:anywhere
+}
+.pm-redesign .study .case-clue-title{font-size:clamp(1.05rem,2.2vw,1.36rem);font-weight:700;line-height:1.42;letter-spacing:-.023em}
+.pm-redesign .study .options{gap:.55rem}
+.pm-redesign .study .option,.pm-redesign .duel-answer{min-height:2.9rem;font-size:1rem;line-height:1.46;overflow-wrap:anywhere}
+.pm-redesign .study .options button{min-height:2.85rem;font-size:.99rem;line-height:1.45}
+.pm-redesign .study .option>span{min-width:0;overflow-wrap:anywhere}
+.pm-redesign .duel-experience .duel-lobby-hero h2{
+  font:700 clamp(2.5rem,6.5vw,4.55rem)/1.05 var(--pm-serif);letter-spacing:-.052em;margin:.36rem 0 .55rem
+}
+.pm-redesign .duel-experience .duel-lobby-hero p{color:#cde8ea;line-height:1.55}
+.pm-redesign .duel-lobby-card h2,.pm-redesign .duel-match-head h2{font-weight:700;letter-spacing:-.03em}
+.pm-redesign .duel-mode-picker label{min-height:4rem;padding:.66rem .7rem;line-height:1.3}
+.pm-redesign .duel-mode-picker label strong{font-size:.97rem}
+.pm-redesign .duel-mode-picker label small{font-size:.8rem;line-height:1.35}
+.pm-redesign .duel-lobby-card .duel-form{gap:.9rem}
+.pm-redesign .duel-form :is(select,button){min-height:2.8rem}
+/* This later typography rule must retain the player’s reading scale. */
+.pm-redesign .duel-question .duel-case-text{
+  font-family:var(--pm-sans);font-weight:600;line-height:1.61;
+  font-size:calc(clamp(1.05rem,1.7vw,1.2rem) * var(--duel-reading-scale,1));
+  letter-spacing:-.012em;text-wrap:pretty;overflow-wrap:anywhere
+}
+.pm-redesign .duel-case-count{font-size:.85rem;font-weight:700}
+.pm-redesign .duel-review-prompt,.pm-redesign .duel-recovery-prompt{font-size:.99rem;line-height:1.55}
+.pm-redesign .duel-result-mast .duel-outcome{font:700 clamp(1.65rem,4.4vw,2.5rem)/1.2 var(--pm-serif);letter-spacing:-.032em}
+.pm-redesign .duel-replay-event b,.pm-redesign .duel-arena-points b,.pm-redesign .rapid-clock{font-variant-numeric:tabular-nums}
+@media(min-width:721px) and (max-width:1000px){.pm-redesign .pm-home .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .pm-redesign:not([data-pm-page=study]):not(:has(.duel-game,.modal-backdrop)) .main-shell{padding-bottom:calc(4.2rem + env(safe-area-inset-bottom))}
+ .pm-redesign .pm-mobile-tabs{
+  position:fixed;z-index:12;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:.25rem;padding:.35rem .5rem calc(.45rem + env(safe-area-inset-bottom));background:#fcfdfa;border-top:1px solid #c7d9d0;
+  box-shadow:0 -.4rem 1.1rem #183b2d10
+ }
+ .pm-redesign:is([data-pm-drawer=true],:has(.duel-game)) .pm-mobile-tabs{display:none}
+ .pm-mobile-tabs button{display:grid;gap:.09rem;justify-items:center;align-content:center;min-width:0;min-height:3.1rem;text-align:center;color:#405c50;background:transparent;border:none;border-radius:.6rem;font-size:.72rem;line-height:1.25;font-weight:700;padding:.26rem .05rem}
+ .pm-mobile-tabs button[aria-current=page]{background:#e2f1e9;color:#184e3b}
+ .pm-tab-icon{position:relative;display:flex}
+ .pm-tab-icon small{position:absolute;top:-.24rem;left:.93rem;min-width:.92rem;text-align:center;border-radius:999px;background:#24674f;color:white;font-size:.57rem;padding:.05rem .18rem;line-height:1.35}
+ .pm-redesign:has(.pm-mobile-tabs):not(:has(.duel-game)) :is(.toast,.duel-invite-popup){bottom:calc(4.6rem + env(safe-area-inset-bottom))}
+ .pm-redesign .study>.page-heading{margin:1.25rem 0 .85rem}
+ .pm-redesign .study .question .case{margin:1rem 0;line-height:1.64}
+ .pm-redesign .sidebar .rest-note{display:none}
+ .pm-redesign .sidebar .brand{margin-bottom:1.45rem}
+ .pm-redesign .topbar .connection{margin-left:auto;font-size:.72rem}
+ .pm-redesign .pm-home .hero{min-height:0}
+ .pm-redesign .pm-home .hero-content{max-width:93%}
+ .pm-redesign .pm-home .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pm-redesign .pm-home .mode-grid>button{grid-template-columns:1fr;align-content:start;gap:.35rem;padding:.72rem .65rem;min-height:7rem}
+ .pm-redesign .pm-home .mode-grid>button>svg{width:1.875rem;height:1.875rem}
+}
+@media(max-width:350px){.pm-redesign .pm-home .mode-grid{grid-template-columns:1fr}.pm-redesign .topbar .connection span{max-width:8ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* Calm home: a primary entry, a short list of study routes, and one progress line. */
+.pm-redesign .pm-home-simple{max-width:60rem;margin-inline:auto}
+.pm-redesign .pm-home-simple .hero{min-height:0;padding:clamp(1.2rem,4vw,2.7rem);margin:0 0 1.55rem}
+.pm-redesign .pm-home-simple .hero::before{opacity:.48}
+.pm-redesign .pm-home-simple .hero h1{font:700 clamp(2.05rem,5vw,3.55rem)/1.07 var(--pm-serif);color:#f7fcfa;letter-spacing:-.048em;margin:0 0 .8rem;text-wrap:balance}
+.pm-redesign .pm-home-simple .hero p{margin:0 0 1rem}
+.pm-redesign .pm-home-simple .hero-actions{gap:.5rem .85rem;flex-wrap:wrap}
+.pm-redesign .pm-home-simple .pm-review-link{padding:.64rem .3rem;min-height:2.75rem;color:#e0f5e9;background:transparent;border:0;text-decoration:underline;text-underline-offset:.24em}
+.pm-redesign .pm-home-simple :is(.hero,.hero-actions) :focus-visible{outline-color:#b7f6cf}
+.pm-redesign .pm-home-simple .memory-art{opacity:.48}
+.pm-home-simple section>h2{font-size:1.22rem;margin:0 0 .64rem;letter-spacing:-.027em}
+.pm-study-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--pm-border);border-radius:.95rem;background:#fff;overflow:hidden}
+.pm-study-paths button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:flex-start;gap:.8rem;text-align:left;min-width:0;min-height:4.5rem;border:0;border-radius:0;background:transparent;padding:.65rem .85rem;color:var(--pm-ink);transition:background .14s ease}
+.pm-study-paths button:nth-child(odd){border-right:1px solid var(--pm-border)}
+.pm-study-paths button:nth-child(n+3){border-top:1px solid var(--pm-border)}
+.pm-study-paths button:is(:hover,:focus-visible){background:#ebf5ef}
+.pm-redesign .pm-study-paths button:focus-visible{outline-offset:-3px;z-index:1}
+.pm-study-paths button :is(strong,small){display:block;overflow-wrap:anywhere}
+.pm-study-paths button strong{font-size:1rem;line-height:1.3}
+.pm-study-paths button small{margin-top:.16rem;color:var(--pm-secondary);font-size:.85rem;line-height:1.4}
+.pm-path-icon{display:grid;place-items:center;background:#e8f2ec;color:#2b694f;border-radius:.55rem;width:2.2rem;height:2.2rem}
+.pm-progress-line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.25rem .65rem;color:var(--pm-secondary);font-size:.9rem;margin-top:1rem}
+.pm-progress-line .text-button{padding:.5rem 0;font-size:.9rem}
+.pm-redesign .duel-experience .duel-lobby-hero{min-height:0;padding-block:1.35rem;margin-bottom:1rem}
+.pm-redesign .duel-experience .duel-lobby-hero h2{font-size:clamp(2.1rem,5vw,3.75rem);margin:0 0 .3rem}
+.pm-redesign .duel-experience .duel-lobby-hero p{margin:0}
+.pm-redesign .duel-experience .duel-lobby-art{width:36%;opacity:.43}
+.pm-redesign .duel-replay h3{margin-bottom:.72rem}
+@media(max-width:720px){
+ .pm-redesign:has(.pm-mobile-tabs):not([data-pm-drawer=true]):not(:has(.duel-game)) .topbar .mobile-toggle{display:none}
+ .pm-redesign .pm-home-simple .hero-content{max-width:100%}
+ .pm-redesign .pm-home-simple .memory-art{opacity:.23}
+ .pm-redesign .pm-home-simple .hero p{max-width:28ch}
+ .pm-study-paths button{min-height:4.7rem;padding:.64rem .52rem;gap:.42rem}
+ .pm-study-paths button strong{font-size:.87rem}
+ .pm-study-paths button small{font-size:.77rem}
+ .pm-path-icon{width:1.75rem;height:1.75rem}
+ .pm-path-icon svg{width:1rem;height:1rem}
+}
+@media(max-width:350px){.pm-study-paths{grid-template-columns:1fr}.pm-study-paths button:nth-child(odd){border-right:0}.pm-study-paths button:nth-child(2){border-top:1px solid var(--pm-border)}}
+
+.pm-progress-actions{display:flex;flex-wrap:wrap;gap:.15rem .85rem}

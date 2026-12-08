@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>Criterio amplio</title><defs><radialGradient id="halo"><stop stop-color="#9670a4" stop-opacity=".55"/><stop offset="1" stop-color="#382943" stop-opacity="0"/></radialGradient><pattern id="line" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8l8-8" stroke="#f4e3b7" stroke-opacity=".075"/></pattern></defs><path d="M0 0h128v128H0Z" fill="#382943"/><path d="M0 0h128v128H0Z" fill="url(#halo)"/><path d="M0 0h128v128H0Z" fill="url(#line)"/>
+ <circle cx="64" cy="64" r="43" fill="#594363" stroke="#e1be83" stroke-width="3.5"/>
+ <circle cx="64" cy="64" r="35" fill="#2b243a" stroke="#c2a77a" stroke-width="1.8" stroke-dasharray="1 4"/>
+ <path d="M64 28v72m-36-36h72m-61-25 50 50m0-50L39 89" stroke="#9b85a0" stroke-width="1.2" opacity=".55"/>
+ <path d="m50 82 8-23 35-22L76 70z" fill="#d7b27d" stroke="#251d2e" stroke-width="2.7"/>
+ <path d="m64 64 29-27-17 33-12-6z" fill="#f1d5a2"/>
+ <path d="m64 64-14 18 8-23 6 5z" fill="#915a72"/>
+ <circle cx="64" cy="64" r="4.4" fill="#f2d2a2" stroke="#402b47" stroke-width="1.7"/>
+ <path d="M57 20h14m-14 88h14m36-50v13m-86-13v13" stroke="#e8d4a5" stroke-width="1.5"/></svg>

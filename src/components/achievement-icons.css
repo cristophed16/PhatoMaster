@@ -1,0 +1,15 @@
+.pm-achievement-art{display:block;inline-size:2rem;block-size:2rem;border-radius:.48rem;flex:none;object-fit:contain}
+.pm-profile .pm-profile-achievement-grid .pm-profile-medal[data-custom-art]{position:relative;background:transparent;border:0;box-shadow:none;border-radius:.48rem}
+.pm-profile-medal[data-custom-art] .pm-achievement-art{inline-size:100%;block-size:100%}
+.pm-achievement-lock{
+ position:absolute;inset:auto -.25rem -.16rem auto;display:grid;place-items:center;
+ inline-size:1.04rem;block-size:1.04rem;border:1px solid #f7efe0;border-radius:50%;
+ color:#fff8e5;background:#374941;
+}
+.pm-showcase .pm-showcase-tile[data-custom-art] .pm-showcase-icon:has(.pm-achievement-art){
+ display:grid;place-items:center;clip-path:none;background:transparent;border:0;border-radius:.7rem;box-shadow:none;
+}
+.pm-showcase .pm-showcase-tile[data-custom-art] .pm-showcase-icon:has(.pm-achievement-art)::after{display:none}
+.pm-showcase-icon .pm-achievement-art{inline-size:100%;block-size:100%;border-radius:.65rem}
+.fc-achievements .pm-achievement-art{inline-size:1.4rem;block-size:1.4rem;border-radius:.32rem}
+.pm-award-preview-medal .pm-achievement-art{inline-size:1.55rem;block-size:1.55rem;border-radius:.34rem}

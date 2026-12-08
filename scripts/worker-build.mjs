@@ -1,0 +1,8 @@
+import {renameSync,mkdirSync,copyFileSync} from 'node:fs';
+renameSync('dist','dist-client-temp');
+mkdirSync('dist/server',{recursive:true});
+renameSync('dist-client-temp','dist/client');
+copyFileSync('server/index.js','dist/server/index.js');
+copyFileSync('server/sync.js','dist/server/sync.js');
+
+for (const f of ['social-profile.js','social-profile-shape.js','duels.js','group-duels.js','library-sharing.js','share-question.js','duel-wildcards.js','clinical-clue-spans.js','duel-cases.js','duel-library.js','duel-difficulty.js','duel-bank.js','duel-topics-medicine.js','duel-topics-pedob.js','duel-topics-surgpsy.js','enam.js','enam-categories.js','enam-ciphertext.js','crimed.js','crimed-ciphertext.js','crimed-ciphertext-rev2.js','crimed-ciphertext-rev3.js'])copyFileSync('server/'+f,'dist/server/'+f);

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+ <defs>
+  <radialGradient id="field" cx=".721" cy=".48" r=".57"><stop stop-color="#216260"/><stop offset=".49" stop-color="#103d41"/><stop offset="1" stop-color="#0b1b20"/></radialGradient>
+  <linearGradient id="shade"><stop stop-color="#0b1b20"/><stop offset=".29" stop-color="#0b1b20" stop-opacity=".8"/><stop offset=".58" stop-color="#0b1b20" stop-opacity="0"/></linearGradient>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#77c6b1" opacity=".15" stroke-width="1"/></pattern>
+ </defs>
+ <rect width="1200" height="400" fill="#0b1b20"/>
+ <rect width="1200" height="400" fill="url(#field)"/>
+ <path d="M430 28H1167V373H430z" fill="url(#grid)"/>
+ <g fill="none">
+  <path d="M520 69h165l23-23h388l46 46v215l-34 34H930l-24 24H635l-32-31H515" stroke="#72b9a9" stroke-opacity=".37" stroke-width="1.5"/>
+  <path d="M560 75h121l28-26m375-3 45 46v211l-22 24H938l-25 26H671" stroke="#c0dfc7" stroke-opacity=".25" stroke-width="1.1" stroke-dasharray="3 6"/>
+  <path d="M727 99v-13h13m240 0h13v13m0 209v13h-13m-240 0h-13v-13" stroke="#aedec5" stroke-width="2" opacity=".67"/>
+  <circle cx="860" cy="202" r="131" stroke="#93d6ba" stroke-opacity=".32" stroke-width="1.5"/>
+  <circle cx="860" cy="202" r="115" stroke="#d9d9b2" stroke-opacity=".34" stroke-width="1.2" stroke-dasharray="2 7"/>
+  <path d="M739 202h-20m282 0h-20M860 61v20m0 242v19" stroke="#98c9b5" stroke-opacity=".62" stroke-width="1.5"/>
+  <path d="M565 257h8m600-141h-69m-27 180h58m-446 4h-80" stroke="#eacf97" stroke-opacity=".45"/>
+  <path d="M595 116h24l9-10h46m373 40h44l13-13h34M647 297h65l16-13m270-88h27l17 15h54" stroke="#95bdaa" stroke-opacity=".48" stroke-width="1.3"/>
+  <g stroke="#e9cc94" stroke-opacity=".66"><circle cx="675" cy="106" r="3"/><circle cx="1097" cy="211" r="3"/><circle cx="727" cy="284" r="3"/><circle cx="1139" cy="133" r="3"/></g>
+ </g>
+ <g transform="translate(746 25) scale(.89)" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+  <path id="ra-wall" fill-rule="evenodd" d="M38 111C49 99 69 99 85 110 102 121 109 144 101 162L84 179C62 183 39 176 30 158 21 141 27 123 38 111ZM41 121C51 111 67 111 79 119 90 127 95 140 91 152L81 164C64 171 45 165 38 152 32 140 33 130 41 121Z"/>
+  <path id="la-wall" fill-rule="evenodd" d="M131 111C144 97 167 96 187 101 204 106 215 122 213 145L205 167 162 177 129 154C119 141 120 125 131 111ZM138 119C151 107 171 108 187 113 200 119 204 133 201 145L193 157 163 163 140 149C131 139 131 127 138 119Z"/>
+  <path id="rv-wall" fill-rule="evenodd" d="M33 168C45 178 66 183 84 177L103 164C107 203 125 234 155 275 125 269 83 255 59 234 39 216 31 191 33 168ZM44 185C58 190 73 190 87 183L95 177C99 203 114 233 129 252 103 243 81 233 66 219 53 207 47 196 44 185Z"/>
+  <path id="lv-wall" fill-rule="evenodd" d="M110 161 129 155 161 171 204 155C220 169 222 197 211 224 202 248 188 270 171 289 139 274 115 249 104 215 97 196 96 179 110 161ZM127 177 160 184 190 173C201 186 199 204 192 224 187 239 179 253 169 265 148 251 133 233 124 211 119 197 119 184 127 177Z"/>
+   <linearGradient id="myocardium" x2="1" y2="1"><stop stop-color="#b0d7ae"/><stop offset=".46" stop-color="#569383"/><stop offset="1" stop-color="#304b50"/></linearGradient>
+  </defs>
+  <!-- Corte frontal esquemático: cavidades derechas a la izquierda del observador. -->
+  <g fill="none">
+   <path data-structure="venas-cavas" d="M49 133V48m1 108-6 74" stroke="#244857" stroke-width="23"/>
+   <path d="M48 113V48m0 123-4 56" stroke="#739c9f" stroke-width="12"/>
+   <path data-structure="aorta" d="M115 162c-10-26-13-60-4-84 8-20 30-33 54-32 25 1 45 18 46 43" stroke="#2e544f" stroke-width="26"/>
+   <path d="M115 147c-9-22-12-49-4-69 8-20 30-33 54-32 25 1 45 18 46 43M145 49l-4-23m22 19 2-26m17 31 11-22" stroke="#8cb59c" stroke-width="11"/>
+   <path data-structure="salida-pulmonar" d="M88 194c-2-33 13-66 39-82 15-9 33-11 50-9m3 13 47-12m-43 30 46-6" stroke="#68a395" stroke-width="10"/>
+  </g>
+  <path d="M38 111C49 99 69 99 85 110 102 121 109 144 101 162L84 179C62 183 39 176 30 158 21 141 27 123 38 111ZM131 111C144 97 167 96 187 101 204 106 215 122 213 145L205 167 162 177 129 154C119 141 120 125 131 111ZM33 168C45 178 66 183 84 177L103 164C107 203 125 234 155 275 125 269 83 255 59 234 39 216 31 191 33 168ZM110 161 129 155 161 171 204 155C220 169 222 197 211 224 202 248 188 270 171 289 139 274 115 249 104 215 97 196 96 179 110 161Z" fill="#183b43"/>
+  <g fill="url(#myocardium)" stroke="#b5d5aa" stroke-width="1.4">
+   <use href="#rv-wall"/><use href="#lv-wall"/><use href="#ra-wall"/><use href="#la-wall"/>
+  </g>
+  <path data-structure="tabique-interventricular" d="M97 163q8-10 15-4l10 14c-12 12-12 31-5 51 9 23 26 43 51 61l3 4c-35-12-58-35-71-64-10-23-14-46-3-62Z" fill="#83ac89" stroke="#c3d3ac" stroke-width="1.6"/>
+  <path d="M44 172q11 17 22 13l9-9 11 4 11-12m38-10 14 17 11-5 12 8 17-15" fill="none" stroke="#dbe2b4" stroke-width="3.4"/>
+  <path d="M62 187l4 22m15-27 8 31m61-37-8 27m26-24 8 25M54 130q6-7 15-6m87 0q14-5 26 0M133 212q10 24 26 37" fill="none" stroke="#9ebfa8" stroke-width="1.6" opacity=".73"/>
+ </g>
+ <rect width="1200" height="400" fill="url(#shade)"/>
+</svg>

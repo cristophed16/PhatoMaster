@@ -1,0 +1,203 @@
+import {duelCatalog,questionIndices,questions} from './duel-bank.js';
+import {loadDuelLibrary} from './duel-library.js';
+import {progressiveEntries} from './duel-difficulty.js';
+
+const lobbyTime=60*60*1000, countdown=5000, history=7*86400000;
+const maxPlayers=8, minPlayers=3;
+const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+const fail=(error,status=400)=>json({error},status);
+const absent=()=>fail('Sala no disponible.',404);
+const validId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id);
+const participant=(row,uid)=>row.players.find(p=>p.uid===uid);
+const roster=row=>row.players.filter(p=>p.status==='ready');
+const done=(p,row)=>p.errors>=row.lives||p.answers.length>=row.deck.length;
+const state=(row,now)=>{
+ if(row.cancelled)return 'cancelled';
+ if(row.starts===null)return now>=row.created+lobbyTime?'expired':'lobby';
+ if(now<row.starts)return 'countdown';
+ if(now>=row.ends||roster(row).every(p=>done(p,row)))return 'finished';
+ return 'playing';
+};
+function shuffled(array){
+ const a=[...array],u=new Uint32Array(1);
+ for(let i=a.length-1;i>0;i--){
+  const limit=2**32-(2**32%(i+1));
+  do{crypto.getRandomValues(u);}while(u[0]>=limit);
+  const j=u[0]%(i+1);[a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+const parse=r=>r?{...r,players:JSON.parse(r.players),deck:JSON.parse(r.deck)}:null;
+const bankLabels={original:'Preguntas para duelos',enam:'ENAM · Preguntas de los tomos'};
+const summary=(row,uid,now)=>({
+ id:row.id,host:participant(row,row.host).alias,state:state(row,now),
+ role:row.host===uid?'host':'guest',status:participant(row,uid).status,
+ topic:row.topic_label,bank:row.bank,duration:row.duration,lives:row.lives,
+});
+const order=(a,b)=>Number(a.eliminated)-Number(b.eliminated)||b.points-a.points;
+function details(row,uid,now,lookup){
+ const out=summary(row,uid,now),me=participant(row,uid);
+ const showLobby=row.starts===null;
+ const players=showLobby?row.players:roster(row);
+ Object.assign(out,{serverNow:now,starts:row.starts,ends:row.ends,version:row.version,totalQuestions:row.deck.length,
+  self:{correct:me.correct,errors:me.errors,answered:me.answers.length,eliminated:me.errors>=row.lives},
+  players:players.map(({uid:id,alias,status})=>({uid:id,alias,status})),
+ });
+ if(out.state==='playing'&&me.status==='ready'&&!done(me,row)){
+  const token=me.answers.length,q=row.deck[token],source=lookup(q.id);
+  if(!source)throw Error('No hay pregunta.');
+  out.question={token,prompt:source.prompt,options:q.opts.map(o=>source.options[o]),level:q.level};
+ }
+ if(out.state==='finished'&&me.status==='ready'){
+  out.ranking=players.map(p=>({uid:p.uid,alias:p.alias,correct:p.correct,errors:p.errors,points:p.correct*100,eliminated:p.errors>=row.lives})).sort(order);
+  for(const [i,p] of out.ranking.entries())p.rank=i&&order(out.ranking[i-1],p)===0?out.ranking[i-1].rank:i+1;
+  const used=Math.max(0,...players.map(p=>p.answers.length));
+  const questionAt=({id,opts},index)=>{
+   const q=lookup(id);
+   if(!q)throw Error('No hay pregunta.');
+   return {index,prompt:q.prompt,options:opts.map(o=>q.options[o]),answer:opts.indexOf(q.answer),explanation:q.explanation,
+    source:q.source||null,examReference:q.examReference||null};
+  };
+  out.review=row.deck.slice(0,used).map((item,index)=>({...questionAt(item,index),picks:players.map(p=>p.answers[index]??null)}));
+  const placement=out.ranking.find(p=>p.uid===uid);
+  if(placement&&(placement.rank>1||placement.eliminated)){
+   out.practice=row.deck.slice(me.answers.length).map((item,i)=>questionAt(item,me.answers.length+i));
+  }
+ }
+ return out;
+}
+
+export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=loadDuelLibrary}={}){
+ const clock=()=>fixedNow??Date.now(), url=new URL(req.url),sql=(q,...args)=>env.DB.prepare(q).bind(...args);
+ if(!['GET','POST'].includes(req.method))return fail('Solicitud no permitida.',405);
+ let b;
+ if(req.method==='POST'){
+  if(req.headers.get('Origin')!==url.origin||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('Solicitud no permitida.',403);
+  const body=await req.text();if(body.length>2200)return fail('Solicitud demasiado larga.',413);
+  try{b=JSON.parse(body);}catch{return fail('Solicitud inválida.');}
+  if(!b||typeof b!=='object'||Array.isArray(b))return fail('Solicitud inválida.');
+ }
+ if(url.searchParams.get('catalog')==='1'&&req.method==='GET'){
+  const banks=[{id:'original',label:bankLabels.original,topics:duelCatalog.filter(t=>t.count>=3)}];
+  if(owner)try{
+   const lib=await loadLibrary(env,'enam');
+   const topics=lib.topics.filter(t=>t.count>=3);
+   if(topics.length)banks.push({id:'enam',label:bankLabels.enam,topics});
+  }catch{}
+  return json({banks});
+ }
+ await sql(`CREATE TABLE IF NOT EXISTS group_duels (
+  id TEXT PRIMARY KEY, host TEXT NOT NULL, created INTEGER NOT NULL, duration INTEGER NOT NULL,
+  lives INTEGER NOT NULL, bank TEXT NOT NULL, topic_label TEXT NOT NULL, players TEXT NOT NULL,
+  deck TEXT NOT NULL, starts INTEGER, ends INTEGER, cancelled INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL DEFAULT 0
+ )`).run();
+ await sql('CREATE INDEX IF NOT EXISTS group_duels_created ON group_duels(created)').run();
+ const find=async id=>parse(await sql('SELECT * FROM group_duels WHERE id=?',id).first());
+ const friendsOf=async id=>{
+  const {results}=await sql('SELECT CASE WHEN a=? THEN b ELSE a END uid FROM friendships WHERE a=? OR b=?',id,id,id).all();
+  return new Set(results.map(x=>x.uid));
+ };
+ async function lookupFor(row){
+  if(row.bank!=='enam')return id=>questions[id];
+  const lib=await loadLibrary(env,'enam');
+  return id=>lib.byId.get(id);
+ }
+ const detail=async(row,now)=>details(row,uid,now,state(row,now)==='playing'||state(row,now)==='finished'?await lookupFor(row):null);
+ const unavailable=()=>fail('El banco de la sala no está disponible por ahora.',503);
+ if(req.method==='GET'){
+  const id=url.searchParams.get('id'),now=clock(),friendships=await friendsOf(uid);
+  if(id!==null){
+   if(!validId(id))return absent();
+   const row=await find(id),me=row&&participant(row,uid);
+   if(!me||row.host!==uid&&!friendships.has(row.host)||row.starts!==null&&me.status!=='ready')return absent();
+   try{return json(await detail(row,now));}catch{return unavailable();}
+  }
+  const {results}=await sql(`SELECT * FROM group_duels WHERE created>? AND EXISTS(
+   SELECT 1 FROM json_each(group_duels.players) p WHERE json_extract(p.value,'$.uid')=?
+  ) ORDER BY created DESC LIMIT 35`,now-history,uid).all();
+  return json({rooms:results.map(parse).filter(row=>(row.host===uid||friendships.has(row.host))
+    &&(row.starts===null||participant(row,uid).status==='ready')).map(row=>summary(row,uid,now))});
+ }
+ if(b.action==='create'){
+  const {friends,duration,lives,topic='mixto',bank='original'}=b;
+  if(!Array.isArray(friends)||friends.length<minPlayers-1||friends.length>=maxPlayers
+    ||friends.some(id=>typeof id!=='string'||!id||id.length>150||uid===id)||new Set(friends).size!==friends.length)
+   return fail('Elige de 2 a 7 amigos distintos.');
+  if(!Number.isInteger(duration)||duration<60||duration>600||duration%60!==0||![3,5].includes(lives))
+   return fail('Elige de 1 a 10 minutos y 3 o 5 vidas.');
+  if(!Object.hasOwn(bankLabels,bank)||bank==='enam'&&(!owner||b.consent!==true))
+   return fail('Solo quien tiene el banco ENAM puede habilitarlo en su propia sala.',403);
+  const ids=[uid,...friends];
+  const inList=ids.map(()=>'?').join(',');
+  const {results:profiles}=await sql('SELECT uid,alias FROM profiles WHERE uid IN ('+inList+')',...ids).all();
+  const names=new Map(profiles.map(p=>[p.uid,p.alias]));
+  if(ids.some(id=>!names.has(id)))return fail('Los participantes deben tener un perfil.',409);
+  const active=await friendsOf(uid);
+  if(friends.some(id=>!active.has(id)))return fail('Solo puedes invitar a amigos con la amistad aceptada.',409);
+  let library;
+  if(bank==='enam')try{library=await loadLibrary(env,bank);}catch{return unavailable();}
+  const topicName=(library?.topics||duelCatalog).find(t=>t.id===topic&&t.count>=3);
+  if(!topicName)return fail('Elige un tema disponible para la sala.');
+  const lookup=i=>library?library.byId.get(i):questions[i];
+  const pool=library?library.idsFor(topic):questionIndices(topic);
+  const deck=progressiveEntries(pool,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),shuffle:shuffled})
+   .map(({i,level})=>({id:i,level,opts:shuffled(lookup(i).options.map((_,idx)=>idx))}));
+  const now=clock(),id=crypto.randomUUID();
+  const players=ids.map(id=>({uid:id,alias:names.get(id),status:id===uid?'ready':'invited',answers:[],correct:0,errors:0}));
+  const checks=friends.map(()=>'(a=? AND b=?)').join(' OR ');
+  const row=await sql(`INSERT INTO group_duels(id,host,created,duration,lives,bank,topic_label,players,deck)
+   SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM friendships WHERE ${checks})=?
+   AND (SELECT count(*) FROM group_duels WHERE host=? AND created>? AND cancelled=0 AND coalesce(ends,created+?)>?)<3`,
+   id,uid,now,duration,lives,bank,topicName.label,JSON.stringify(players),JSON.stringify(deck),
+   ...friends.flatMap(f=>[uid,f].sort()),friends.length,uid,now-lobbyTime,lobbyTime,now).run();
+  if(!row.meta.changes)return fail('No se pudo abrir la sala. Revisa tus amistades y salas activas.',409);
+  return json(await detail(await find(id),now),201);
+ }
+ if(!validId(b.id))return absent();
+ for(let retry=0;retry<10;retry++){
+  const row=await find(b.id),me=row&&participant(row,uid);
+  if(!me||row.starts!==null&&me.status!=='ready')return absent();
+  const friendship=row.host===uid?[]:[uid,row.host].sort();
+  if(friendship.length&&!await sql('SELECT 1 FROM friendships WHERE a=? AND b=?',...friendship).first())return absent();
+  const now=clock(),phase=state(row,now),host=row.host===uid;
+  let {starts,ends,cancelled}=row;
+  let readyCheck='';
+  let readyArgs=[];
+  if(['accept','decline'].includes(b.action)){
+   if(host)return fail('Solo los invitados pueden responder al reto.',403);
+   if(phase!=='lobby')return fail('La sala ya no admite cambios.',409);
+   me.status=b.action==='accept'?'ready':'declined';
+  }else if(['start','cancel'].includes(b.action)){
+   if(!host)return fail('Solo el anfitrión puede hacerlo.',403);
+   if(phase!=='lobby')return fail('La sala ya no admite cambios.',409);
+   if(b.action==='cancel')cancelled=1;
+   else{
+    const accepted=await friendsOf(uid);
+    for(const p of row.players)if(p.uid!==uid&&p.status==='ready'&&!accepted.has(p.uid))p.status='declined';
+    const selected=roster(row).filter(p=>p.uid!==uid);
+    if(selected.length<minPlayers-1)return fail('Necesitas que al menos 2 amigos estén listos.',409);
+    readyCheck=' AND (SELECT count(*) FROM friendships WHERE '+selected.map(()=>'(a=? AND b=?)').join(' OR ')+')=?';
+    readyArgs=[...selected.flatMap(p=>[uid,p.uid].sort()),selected.length];
+    starts=now+countdown;ends=starts+row.duration*1000;
+   }
+  }else if(b.action==='answer'){
+   if(phase!=='playing'||me.status!=='ready'||done(me,row)||b.token!==me.answers.length||!Number.isInteger(b.choice))
+    return fail('Esta pregunta ya no se puede responder.',409);
+   const entry=row.deck[b.token];
+   if(b.choice<0||b.choice>=entry.opts.length)return fail('Elige una alternativa válida.');
+   let source;try{const lookup=await lookupFor(row);source=lookup(entry.id);}catch{return unavailable();}
+   if(!source)return unavailable();
+   if(clock()>=row.ends)return fail('Se acabó el tiempo.',409);
+   me.answers.push(b.choice);
+   if(entry.opts[b.choice]===source.answer)me.correct++;
+   else me.errors++;
+  }else return fail('Acción no disponible.');
+  const memberCheck=friendship.length?' AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)':'';
+  const updated=await sql('UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck,
+   JSON.stringify(row.players),starts,ends,cancelled,row.id,row.version,...friendship,...readyArgs).run();
+  if(updated.meta.changes){
+   try{return json(await detail(await find(row.id),clock()));}catch{return unavailable();}
+  }
+ }
+ return fail('Hubo cambios al mismo tiempo. Intenta otra vez.',409);
+}

@@ -1,0 +1,3 @@
+CREATE TABLE profiles (uid TEXT PRIMARY KEY, alias TEXT NOT NULL, invite TEXT UNIQUE, attempts INTEGER NOT NULL DEFAULT 0, correct INTEGER NOT NULL DEFAULT 0, explored INTEGER NOT NULL DEFAULT 0, updated TEXT);
+--> statement-breakpoint
+CREATE TABLE friendships (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a,b));

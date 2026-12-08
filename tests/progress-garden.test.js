@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildProgressGarden,gardenPriorities,gardenStudyQueue} from '../src/core/progressGarden.js';
+const qs=Array.from({length:6},(_,i)=>({id:'enam-test-'+i,book:'ENAM 2025',chapter:'14',chapterTitle:'Pediatría',topic:i<3?'Sepsis neonatal':'Crecimiento',options:['A','B'],answer:0}));
+const crimed={...qs[0],id:'crimed-2026-pe-01',book:'CRIMED 2026',chapter:'ped',provenance:{bank:'CRIMED 2026'}};
+const ans=(i,at,correct=true,id=i+'-'+at)=>({id,questionId:qs[i].id,at,correct});
+const stamp=(day,hour='00')=>'2026-12-'+day+'T'+hour+':00:00Z';
+const report=(attempts=[],date='08',extra={})=>buildProgressGarden({questions:[...qs,crimed],attempts,...extra},{now:stamp(date),timeZone:'UTC'});
+const pedi=rows=>rows.find(row=>row.bank==='enam');
+test('garden shows five growth stages, keeps ENAM and CRIMED separate, and uses distinct questions',()=>{
+ const first=[ans(0,stamp('01')),ans(0,stamp('01','01'))];
+ const middle=[...first,ans(1,stamp('01')),ans(2,stamp('01'))];
+ const complete=[...middle,...[3,4,5].map(i=>ans(i,stamp('01')))];
+ const earlyRound=[...complete,...[0,1,2].map(i=>ans(i,stamp('01','22')))];
+ const verified=[...earlyRound,...[0,1,2].map(i=>ans(i,stamp('03')))];
+ assert.deepEqual([[],first,middle,complete,earlyRound,verified].map(a=>pedi(report(a)).stage),[0,1,2,3,3,4]);
+ const rows=report([...verified,ans(0,stamp('03','02'),false)]);
+ assert.equal(pedi(rows).stage,4);
+ assert.equal(rows.find(row=>row.bank==='crimed').stage,0);
+ assert.equal(pedi(rows).covered,6);
+});
+test('late water cue keeps earned fruit; a finished due repaso clears this cue',()=>{
+ const full=qs.map((_,i)=>ans(i,stamp('01')));
+ const verified=[...full,...[0,1,2].map(i=>ans(i,stamp('03')))];
+ const missed=[...verified,ans(0,stamp('05'),false)];
+ const due=pedi(report(missed,'08'));
+ assert.deepEqual([due.stage,due.wilted,due.overdue],[4,true,1]);
+ const recovered=pedi(report([...missed,ans(0,stamp('07'))],'08'));
+ assert.deepEqual([recovered.stage,recovered.wilted,recovered.overdue],[4,false,0]);
+ const stale=buildProgressGarden({questions:qs,attempts:verified},{now:stamp('28'),timeZone:'UTC'})[0];
+ assert.deepEqual([stale.stage,stale.wilted,stale.overdue],[4,true,0]);
+});
+test('error recommendations weight the distinct recent sample; prefer due and fresh related questions',()=>{
+ const a=ans(0,stamp('05'),false);
+ a.errorReflection={reason:'between-two',at:1};
+ const reportRows=report([a,ans(1,stamp('05'),false),ans(3,stamp('06')),ans(3,stamp('07'))]);
+ const row=gardenPriorities(reportRows)[0];
+ assert.equal(row.sample,3);
+ assert.equal(row.errors,2);
+ assert.equal(row.topic.title,'Sepsis neonatal');
+ assert.equal(row.commonReason,'between-two');
+ assert.deepEqual(gardenStudyQueue(row,3,()=>0),[qs[0].id,qs[1].id,qs[2].id]);
+ assert.equal(gardenPriorities(report([ans(0,stamp('08'),false)]),3).length,0);
+});
+test('rapid-run attempts are not weighted twice, and a legacy run still counts',()=>{
+ const a=ans(0,stamp('01'));
+ a.rapidRunId='run';
+ const result=pedi(report([a],'08',{rapidRuns:[{id:'run',at:stamp('01'),answers:[{questionId:qs[0].id,correct:false},{questionId:qs[1].id,correct:true}]}]}));
+ assert.equal(result.covered,2);assert.equal(result.sample,2);assert.equal(result.errors,0);
+});

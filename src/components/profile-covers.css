@@ -1,0 +1,48 @@
+/* Starter illustrations share their source across edit, profile, friends and duels. */
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.duel-station-cover)[data-profile-banner=aurora]:not([data-reward-cover]){
+ --profile-cover:url('/profile-covers/aurora-cordillera.svg') right center / auto var(--pm-base-art-size,112%) no-repeat,#14342e;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.duel-station-cover)[data-profile-banner=atlas]:not([data-reward-cover]){
+ --profile-cover:url('/profile-covers/atlas-meridianos.svg') right center / auto var(--pm-base-art-size,112%) no-repeat,#2e211b;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.duel-station-cover)[data-profile-banner=nocturno]:not([data-reward-cover]){
+ --profile-cover:url('/profile-covers/nocturno-guardia.svg') right center / auto var(--pm-base-art-size,112%) no-repeat,#172235;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.duel-station-cover)[data-profile-banner=clinica]:not([data-reward-cover]){
+ --profile-cover:url('/profile-covers/clinica-instrumental.svg') right center / auto var(--pm-base-art-size,112%) no-repeat,#123944;
+}
+.fc-dialog-hero[data-profile-banner]:not([data-reward-cover]){
+ background:linear-gradient(90deg,#0f1c25e8 0%,#0f1c257a 51%,transparent 87%),var(--profile-cover);
+}
+.pm-profile-banner-swatch[data-profile-banner]:not([data-reward-cover]){
+ width:2.4rem;height:1.3rem;background:var(--profile-cover);
+}
+:root{--pm-fischer-art:url('/profile-covers/fischer-royal.svg')}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.pm-reward-cover-thumb,.duel-station-cover)[data-reward-cover=fischer-nocturno]{
+ --profile-cover:var(--pm-fischer-art) center / auto 100% no-repeat,#0b141e;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.pm-reward-cover-thumb,.duel-station-cover)[data-reward-cover=pulso-preciso-cover]{
+ --profile-cover:linear-gradient(90deg,#0b1b20 0%,#0b1b2060 22%,transparent 57%),url('/profile-covers/pulso-preciso.svg') right center / auto 100% no-repeat,#0b1b20;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.pm-reward-cover-thumb,.duel-station-cover)[data-reward-cover=guardia-sostenida-cover]{
+ --profile-cover:url('/profile-covers/guardia-sostenida.svg') center / auto 100% no-repeat,#0b1722;
+}
+:is(.pm-profile-banner,.pm-profile-banner-swatch,.fc-dialog-hero,.fc-card-cover,.pm-reward-cover-thumb,.duel-station-cover)[data-reward-cover=atlas-de-sala-cover]{
+ --profile-cover:url('/profile-covers/atlas-de-sala.svg') center / auto 100% no-repeat,#1d1928;
+}
+.pm-profile-banner[data-reward-cover]::after{display:none}
+.fc-dialog-hero[data-reward-cover]{background:linear-gradient(90deg,#0a1422bd,#0a142226 78%),var(--profile-cover)}
+.pm-reward-cover-thumb{inline-size:100%;aspect-ratio:3.3;border-radius:.55rem;background:var(--profile-cover);border:1px solid #8e9da234}
+.pm-reward-grid[data-reward-view=covers]{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.9rem}
+.pm-reward-card[data-kind=cover]{display:flex;flex-direction:column;align-items:stretch;gap:.42rem}
+.pm-reward-card[data-kind=cover] .pm-reward-cover-thumb{aspect-ratio:2.9;border-radius:.5rem}
+.pm-reward-cover-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem .45rem}
+.pm-reward-cover-meta h3{margin:.04rem 0;font-size:1.05rem}
+.pm-reward-card[data-kind=cover] .pm-reward-actions{margin-top:auto;padding-top:.14rem}
+/* Keep the preview seal anchored in the artwork's quiet corner, away from its subject. */
+.pm-fischer-preview-card .pm-profile-banner[data-reward-cover]>span.pm-fischer-preview-watermark{
+ inset:.52rem auto auto .52rem;
+ font-size:clamp(.56rem,1.85vw,.68rem);
+ padding:.23rem .38rem;
+ letter-spacing:.065em;
+}

@@ -1,0 +1,86 @@
+/* Let cards follow their actual column size, not just the viewport. */
+.duel-experience .duel-lobby-card{container-type:inline-size}
+.duel-experience .duel-form{grid-template-columns:minmax(0,1fr)}
+.duel-experience .duel-form :is(label,fieldset,select),
+.duel-experience .duel-list :is(li,button,.duel-match-item),
+.duel-experience .duel-question :is(legend,.duel-answer){
+ min-inline-size:0;max-inline-size:100%;
+}
+.duel-experience .duel-form .duel-mode-options{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,10.8rem),1fr));gap:.55rem;
+}
+.duel-experience .duel-form .duel-mode-picker label{
+ grid-template-columns:1.2rem minmax(0,1fr);min-block-size:3.8rem;block-size:auto;
+ padding:.66rem .7rem;gap:.62rem;align-content:center;box-sizing:border-box;
+}
+.duel-experience .duel-form .duel-mode-picker label>span{
+ min-inline-size:0;overflow-wrap:normal;line-height:1.35;
+}
+.duel-experience .duel-form .duel-mode-picker :is(strong,small){
+ display:block;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;line-height:1.34;
+}
+.duel-experience .duel-form .duel-mode-picker label:has(:focus-visible){outline:3px solid #3d70a7;outline-offset:2px}
+.duel-experience .duel-form .duel-mode-picker input[type=radio],
+.duel-experience .duel-form label.duel-share-confirm input[type=checkbox]{
+ appearance:auto;inline-size:1.05rem;min-inline-size:1.05rem;block-size:1.05rem;min-block-size:0;
+ margin:.12rem 0 0;padding:0;flex:none;accent-color:#245895;
+}
+.duel-experience .duel-form label.duel-share-confirm{align-items:flex-start;line-height:1.45}
+.duel-experience .duel-form select{padding-inline-end:2rem;text-overflow:ellipsis}
+.duel-experience :is(.duel-actions,.duel-recovery-mini,.duel-postal-card,.duel-rematch) button,
+.duel-experience .duel-form>button{
+ min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;min-block-size:2.75rem;
+}
+.duel-experience :is(.duel-actions,.duel-rematch) button svg{flex:none}
+.duel-experience .duel-question button.duel-answer{
+ display:grid;grid-template-columns:auto minmax(0,1fr);
+ justify-content:stretch;min-block-size:3rem;align-items:start;
+}
+.duel-experience .duel-answer-text{font:inherit;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+.duel-experience .duel-status-pill{white-space:normal;overflow-wrap:anywhere}
+.duel-experience .duel-match-item small{line-height:1.4}
+.duel-experience .duel-postal-rules{align-items:flex-start;line-height:1.4}
+.duel-experience .duel-postal-rules svg{margin-top:.13rem}
+.duel-invite-main{grid-template-columns:auto minmax(0,1fr) auto}
+.duel-invite-list li>span{min-inline-size:0;overflow-wrap:anywhere;flex:1 1 10.5rem}
+.duel-invite-list button{min-block-size:2.75rem;max-inline-size:100%;white-space:normal}
+
+@container (max-width:23rem){
+ .duel-experience .duel-form .duel-mode-options{grid-template-columns:minmax(0,1fr)}
+ .duel-experience .duel-form>button.primary{justify-self:stretch}
+}
+@media(max-width:430px){
+ .duel-experience .duel-form .duel-mode-options{grid-template-columns:minmax(0,1fr)}
+ .duel-experience .duel-form .duel-mode-picker label{min-block-size:3.3rem;padding:.55rem .68rem}
+ .duel-experience .duel-form>button.primary{justify-self:stretch}
+ .duel-experience .duel-list li button{gap:.35rem}
+}
+@media(max-width:365px){
+ .duel-experience .duel-list li button{grid-template-columns:minmax(0,1fr)}
+ .duel-experience .duel-list li button>svg{display:none}
+ .duel-experience .duel-question button.duel-answer{gap:.44rem;padding-inline:.52rem}
+}
+
+/* Both short rules fit side by side, even on a narrow phone. */
+.duel-experience .duel-form .duel-lives-picker .duel-mode-options{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.duel-experience .duel-form .duel-lives-picker label{min-block-size:2.75rem}
+
+.duel-text-control{
+ display:inline-flex;flex:none;align-items:stretch;border:1px solid var(--line,#c5d9d2);
+ border-radius:.68rem;max-inline-size:100%;overflow:hidden;
+}
+.duel-text-control button{
+ display:grid;place-items:center;min-inline-size:2.75rem;min-block-size:2.75rem;
+ padding:.25em .4em;border:0;border-radius:0;background:transparent;color:inherit;
+ font-weight:750;font-size:.94rem;line-height:1.15;
+}
+.duel-text-control button+button{border-inline-start:1px solid var(--line,#c5d9d2)}
+.duel-text-control button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.duel-text-control button:nth-child(2){font-variant-numeric:tabular-nums}
+.duel-experience .duel-question .duel-case-text{font-size:calc(clamp(1.05rem,2.15vw,1.2rem) * var(--duel-reading-scale,1))}
+.duel-experience .duel-question button.duel-answer .duel-answer-text,
+.duel-experience :is(.duel-recovery-prompt,.duel-retry-option,.duel-recovery-answer,.duel-review .duel-review-prompt,.duel-review li,.duel-review p){
+ font-size:calc(1rem * var(--duel-reading-scale,1));overflow-wrap:anywhere;
+}

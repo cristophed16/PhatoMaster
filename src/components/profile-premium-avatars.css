@@ -1,0 +1,30 @@
+/* Avatar art is an inner layer. The independently equipped frame stays outside it. */
+.pm-premium-avatar-art{
+ position:relative;display:block;inline-size:100%;block-size:100%;isolation:isolate;border-radius:inherit;
+ overflow:hidden;pointer-events:none;line-height:0;
+}
+.pm-premium-avatar-art img,.pm-premium-avatar-art svg{width:100%;height:100%;display:block}
+.pm-premium-avatar-art img{object-fit:cover}
+.pm-premium-avatar-pulse{position:absolute;inset:0;opacity:0}
+.pm-premium-avatar-pulse path{fill:none;stroke:#ffedb0;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16 100;stroke-dashoffset:16}
+@media(prefers-reduced-motion:no-preference){
+ .pm-premium-avatar-pulse{animation:pm-premium-avatar-shine .98s .15s ease-out both}
+ .pm-premium-avatar-pulse path{animation:pm-premium-avatar-trace .98s .15s linear both}
+}
+@keyframes pm-premium-avatar-shine{0%,100%{opacity:0}17%,74%{opacity:1}}
+@keyframes pm-premium-avatar-trace{to{stroke-dashoffset:-100}}
+.pm-premium-avatar-swatch{position:relative;display:inline-block;flex:none;width:1.65rem;height:1.65rem;border-radius:.32rem}
+.pm-reward-card[data-kind=avatar] .pm-reward-emblem{background:transparent;width:3.5rem;height:3.5rem}
+.pm-reward-card[data-kind=avatar] .pm-reward-emblem>.pm-profile-avatar{
+ width:3.5rem;height:3.5rem;border-radius:.75rem;border:1px solid #b39662;
+ box-shadow:0 .3rem .65rem #172b2b24;
+}
+.pm-premium-duel-sample{
+ display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;gap:.7rem;align-items:center;
+ margin-top:.7rem;padding:.6rem .7rem;border-radius:.55rem;background:#192637;
+ color:#f1ead9;border:1px solid #a89267;font-size:.86rem;
+}
+.pm-premium-duel-sample .pm-premium-duel-face{width:2.5rem;height:2.5rem}
+.pm-premium-duel-sample strong,.pm-premium-duel-sample small{display:block;overflow-wrap:anywhere}
+.pm-premium-duel-sample small{margin-top:.12rem;color:#c4d0da}
+.pm-premium-duel-sample>span:last-child{font:italic 750 1.1rem Georgia,serif;color:#dbbe83}

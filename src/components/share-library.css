@@ -1,0 +1,61 @@
+.pm-share-view{max-inline-size:49rem;min-inline-size:0;margin-inline:auto;container-type:inline-size}
+.pm-share-view,.pm-shared-invite{overflow-wrap:anywhere}
+.pm-share-view .pm-share-card{min-inline-size:0;max-inline-size:100%;margin-bottom:1rem}
+.pm-share-summary{display:flex;align-items:start;gap:.75rem}
+.pm-share-summary>svg{flex:none;color:var(--pm-core);margin-top:.22rem}
+.pm-share-summary>div{min-inline-size:0}
+.pm-share-summary h2{margin:0}
+.pm-share-summary p{margin:.3rem 0 .7rem}
+.pm-share-books{min-inline-size:0;max-inline-size:100%;border:1px solid var(--pm-border);border-radius:.65rem;padding:.55rem .72rem;margin:.55rem 0 .85rem}
+.pm-share-books legend{max-inline-size:100%;font-weight:700}
+.pm-share-books label,.pm-share-view .pm-share-confirm{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.18rem .58rem;min-height:2.6rem;margin:0;color:var(--pm-ink);padding:.45rem 0}
+.pm-share-books label{grid-template-columns:auto minmax(0,1fr) minmax(0,auto)}
+.pm-share-books label:not(:last-of-type){border-bottom:1px solid var(--pm-border)}
+.pm-share-books label small{justify-self:end;text-align:end}
+.pm-share-books input[type=checkbox],.pm-share-confirm input[type=checkbox]{width:1.1rem;height:1.1rem;margin:.14rem 0 0;accent-color:var(--pm-core)}
+.pm-share-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem}
+.pm-share-copy input{inline-size:100%;min-inline-size:0;max-inline-size:100%;margin:0}
+.pm-share-copy input:not(:focus){text-overflow:ellipsis}
+.pm-share-active{padding:0;margin:0;list-style:none}
+.pm-share-active li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;padding:.65rem 0;border-top:1px solid var(--pm-border)}
+.pm-share-active li>span,.pm-share-actions{min-inline-size:0;max-inline-size:100%}
+.pm-share-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.pm-share-view button,.pm-shared-invite button{min-inline-size:0;max-inline-size:100%;white-space:normal;line-height:1.35}
+.pm-share-view button span,.pm-shared-invite button span{min-inline-size:0}
+.pm-share-view button svg,.pm-shared-invite button svg{flex:none}
+.pm-shared-invite p{max-width:42ch;margin-inline:auto;text-align:center}
+
+@container (max-width:29rem){
+ .pm-share-books label{grid-template-columns:auto minmax(0,1fr)}
+ .pm-share-books label small{grid-column:2;justify-self:start;text-align:start}
+ .pm-share-copy{grid-template-columns:minmax(0,1fr)}
+ .pm-share-copy button{justify-self:start}
+ .pm-share-active li{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
+}
+
+/* Invitation actions must fit even with long imported book titles or copied URLs. */
+.pm-share-view .pm-share-privacy{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.66rem;
+ padding:.72rem .8rem;margin:0 0 .85rem;background:#eef7f3;color:#235341;
+ border:1px solid #c5ded2;border-radius:.75rem;
+}
+.pm-share-privacy>svg{margin-top:.11rem}
+.pm-share-privacy p{margin:.17rem 0 0;font-size:.86rem;line-height:1.45;color:#375b4c}
+.pm-share-view .pm-share-summary,.pm-share-view .pm-share-books,
+.pm-share-view .pm-share-books label>*,
+.pm-share-view .pm-share-copy input[readonly],.pm-share-view .pm-share-actions>button{min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+.pm-share-view .pm-share-books label>span{overflow-wrap:anywhere}
+.pm-share-view :is(.pm-share-books,.pm-share-confirm) input[type=checkbox]{
+ inline-size:1.12rem;block-size:1.12rem;min-inline-size:1.12rem;margin:.14rem 0 0;padding:0;
+}
+.pm-share-view :is(.pm-share-copy,.pm-share-actions,.pm-share-active) button,
+.pm-share-view .pm-share-create,.pm-shared-invite button{
+ min-block-size:2.75rem;flex:0 1 auto;overflow-wrap:anywhere;text-align:center;
+}
+.pm-share-view .pm-share-create>span,.pm-shared-invite button>span{overflow-wrap:anywhere}
+@container (max-width:25rem){
+ .pm-share-view .pm-share-create,.pm-share-view .pm-share-copy button{inline-size:100%;justify-content:center}
+ .pm-share-view .pm-share-actions{inline-size:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr))}
+ .pm-share-view .pm-share-books{padding-inline:.55rem}
+ .pm-share-view .pm-share-summary{gap:.54rem}
+}

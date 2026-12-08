@@ -1,0 +1,10 @@
+.pm-redesign .pm-profile-entry{display:flex;width:100%;align-items:center;justify-content:flex-start;min-width:0;min-height:3.25rem;padding:.55rem .48rem;gap:.59rem;border:1px solid transparent;border-radius:.65rem;text-align:left;background:transparent;color:var(--pm-ink);margin-top:.55rem}
+.pm-profile-entry>span:last-child{display:grid;min-width:0;gap:.05rem}
+.pm-profile-entry strong,.pm-profile-entry small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-redesign .pm-profile-entry:hover,.pm-redesign .pm-profile-entry[aria-current=page]{background:#e5eefb;border-color:#c6d7eb}
+.pm-redesign .pm-account-tools{display:flex;align-items:center;min-width:0;gap:.32rem;margin-left:auto}
+.pm-redesign .pm-profile-mobile{display:none}
+@media(max-width:720px){
+ .pm-redesign .pm-profile-mobile{display:grid;place-items:center;min-width:2.75rem;min-height:2.75rem;padding:.14rem;border:0;background:transparent;border-radius:.6rem;color:var(--pm-core)}
+ .pm-redesign .pm-profile-mobile:hover{background:#e5eefb}
+}

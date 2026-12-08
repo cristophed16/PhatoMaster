@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {unlink} from 'node:fs/promises';
+import 'fake-indexeddb/auto';
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {JSDOM} from 'jsdom';
+import {build} from 'esbuild';
+import {freshState} from '../src/core/storage.js';
+
+test('home launches standalone Pase de visita, gives a safe transfer empty state and records a fresh mixed simulation',async()=>{
+ const file='src/App.study-modes-render-test.mjs';
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example'});
+ const originals=new Map();
+ const set=(k,value)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value,writable:true,configurable:true});};
+ let root;
+ try{
+  await build({entryPoints:['src/App.jsx'],outfile:file,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+  const {default:App}=await import('../'+file);
+  set('window',dom.window);set('document',dom.window.document);set('navigator',dom.window.navigator);set('localStorage',dom.window.localStorage);set('IS_REACT_ACT_ENVIRONMENT',true);
+  dom.window.scrollTo=()=>{};dom.window.HTMLElement.prototype.scrollIntoView=()=>{};
+  const base=JSON.parse(readFileSync('public/pilot.json','utf8')).slice(0,6);
+  const questions=base.slice(0,5).map((q,i)=>({...q,id:`test-enam-modes-${i}`,book:'ENAM 2025',chapter:i<3?'3':'5',chapterTitle:i<3?'Pediatría':'Cirugía General',prompt:`Caso ENAM de prueba número ${i}`,images:[],answer:1,provenance:{bank:'ENAM 2025',label:'ENAM ficticio para prueba'}}));
+  questions.push({...base[5],id:'crimed-2026-mi-99',book:'CRIMED 2026',chapter:'mi',chapterTitle:'Medicina interna',prompt:'Caso CRIMED excluido',provenance:{bank:'CRIMED 2026'}});
+  let backend=freshState(questions);
+  backend.attempts=[{id:'solved',questionId:questions[0].id,at:new Date().toISOString(),rating:3,correct:true}];
+  set('fetch',async(path,opt)=>{
+   if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false});
+   if(path==='/pilot.json')return Response.json(base);
+   if(path==='/api/sync'){
+    if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
+    return Response.json({version:1,data:backend});
+   }
+   throw Error('Unexpected test fetch '+path);
+  });
+  root=createRoot(document.querySelector('#root'));
+  await act(async()=>root.render(React.createElement(App)));
+  for(let i=0;i<80&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
+  const named=(container,re)=>[...container.querySelectorAll('button')].find(b=>re.test((b.getAttribute('aria-label')||b.textContent).trim()));
+  const click=async el=>{assert.ok(el);await act(async()=>el.click());};
+  const home=()=>document.querySelector('.pm-study-home');
+  const dialog=()=>document.querySelector('[role="dialog"]');
+  await click(named(home(),/^Pase de visita/));
+  assert.equal(dom.window.location.hash,'#pase-de-visita');
+  assert.ok(named(document,/^Empezar caso:/));
+  await click(named(document,/Volver al inicio/));
+  await click(named(home(),/^Revancha clínica/));
+  assert.match(dialog().textContent,/no hay casos nuevos vinculados/);
+  assert.ok(named(dialog(),/^Comenzar revancha$/).disabled);
+  await click(named(dialog(),/^Cerrar$/));
+  await click(named(home(),/^Simulacro ENAM/));
+  assert.match(dialog().textContent,/4 de 4 preguntas nuevas disponibles/);
+  await click(named(dialog(),/^Comenzar simulacro$/));
+  assert.equal(dom.window.location.hash,'#estudio');
+  const stems=new Set();
+  for(let i=0;i<4;i++){
+   const study=document.querySelector('.rapid-study');
+   assert.ok(study);
+   const text=study.querySelector('.case').textContent;
+   assert.match(text,/Caso ENAM de prueba número [1-4]/);
+   stems.add(text);
+   assert.ok(study.querySelector('[role=timer]'));
+   assert.doesNotMatch(study.textContent,/Pistas en el título|Caso CRIMED/);
+   await click(study.querySelector('.rapid-option'));
+  }
+  assert.equal(stems.size,4);
+  for(let i=0;i<80&&dom.window.location.hash!=='#repaso-rapido';i++)await act(async()=>await new Promise(r=>setTimeout(r,12)));
+  assert.equal(dom.window.location.hash,'#repaso-rapido');
+  assert.match(document.body.textContent,/Pediatría/);
+  assert.match(document.body.textContent,/Cirugía General/);
+  for(let i=0;i<100&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
+ }finally{
+  if(root)await act(async()=>root.unmount());
+  for(const [key,descriptor] of originals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
+  dom.window.close();await unlink(file).catch(()=>{});
+ }
+});

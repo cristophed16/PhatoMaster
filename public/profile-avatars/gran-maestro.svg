@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs>
+  <radialGradient id="g" cx=".53" cy=".27" r=".79"><stop stop-color="#48505b"/><stop offset="1" stop-color="#161d2b"/></radialGradient>
+  <linearGradient id="iv" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5d6"/><stop offset=".57" stop-color="#e8cf9c"/><stop offset="1" stop-color="#b88d55"/></linearGradient>
+  <linearGradient id="shade" x1="0" x2="1"><stop stop-color="#b09062"/><stop offset="1" stop-color="#765431"/></linearGradient>
+  <pattern id="score" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v4" stroke="#3a291f" stroke-opacity=".3"/></pattern>
+ </defs>
+ <path d="M0 0h128v128H0z" fill="url(#g)"/>
+ <path d="M0 91 94 73l34 15v40H0z" fill="#48525b"/>
+ <path d="m0 91 21-4 12 8-22 5zm42-8 24-4 12 6-25 6zm48-9 8-1 20 8-22 4zm-79 26 24-6 16 10-23 7zm46-10 22-5 18 9-25 6zm41 4 24-8 6 3v13l-12 4zm-70 17 26-7 17 13-26 9zm46-11 25-6 19 12-26 8zm18 14 25-8 11 7v15h-12zM0 112l10-3 16 13-16 6H0Z" fill="#2b323e"/>
+ <path d="M30 103c17-6 51-14 77-11 14 1 13 7 5 11-19 10-49 17-70 14-13-1-26-8-12-14Z" fill="#111721" opacity=".72"/>
+ <path d="m64 13 11 1 1 11 9 1 1 9-9 3 1 10 13 1 7 8-7 16-9 5 1 12 9 5 1 11-18 9-33-3-12-8 1-11 10-7 6-19-10-15 5-10 15-3-1-11-9-1 1-9 9 1 1-11z" fill="#805a36" stroke="#211d23" stroke-width="3" stroke-linejoin="round"/>
+ <path d="m61 11 10 2 1 11 10 1 1 8-11 2 1 13 12 0 8 7-7 13-10 5-1 18 11 4 1 11-17 7-31-2-13-7 1-10 10-6 5-21-10-13 5-9 18-3-1-12-10-1 1-9 10 1z" fill="url(#iv)" stroke="#422d24" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="m70 25 3 10 0 13 12 0 8 7-7 13-10 5-1 18 11 4 1 11-17 7 5-13-7-11 0-19 8-11-6-7-4-16z" fill="url(#shade)" opacity=".85"/>
+ <path d="m68 70 0 19 7 11-5 13 17-7-1-11-11-4 1-18 10-5 7-13-17 4z" fill="url(#score)"/>
+ <path d="M40 69c10 5 23 7 38 3M36 88c10 5 28 6 41 1M28 95c13 8 38 10 56 1M27 102c12 8 39 11 58 2" fill="none" stroke="#785334" stroke-width="2" stroke-linecap="round"/>
+ <path d="M39 47c9 5 28 7 46 1M41 71l-4 15m10-6 1-7" fill="none" stroke="#fff1c9" stroke-opacity=".78" stroke-width="1.5"/>
+</svg>

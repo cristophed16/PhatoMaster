@@ -1,0 +1,211 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {unlink} from 'node:fs/promises';
+import {build} from 'esbuild';
+import {JSDOM} from 'jsdom';
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
+
+test('Duelos renders friend selection, countdown, a locked out player, and the final private review',async()=>{
+ const file='src/components/duel.render-test.mjs';
+ await build({entryPoints:['src/components/FriendsHub.jsx'],outfile:file,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+ const {default:FriendsHub}=await import('../'+file);
+ const dom=new JSDOM('<div id="app"></div>',{url:'https://example.org',pretendToBeVisual:true});
+ const prev={window:globalThis.window,document:globalThis.document,fetch:globalThis.fetch,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+ const base={id:'match-1',role:'guest',opponent:'Alex',opponentUid:'a',duration:180,serverNow:5000,starts:10000,ends:190000,version:0,self:{errors:0,correct:0}};
+ const recover={index:0,prompt:'Caso de prueba',options:['Opción uno','Opción dos','Opción tres'],selected:1,canRetry:false};
+ const fischer={banner:'nocturno',rewards:{frame:'tablero',cover:'fischer-nocturno'}};
+ const other={banner:'clinica',rewards:{frame:'constancia',cover:'pulso-preciso-cover',avatar:'pulso-preciso-avatar'}};
+ let rivalShared=true;
+ let state={...base,state:'pending'};
+ globalThis.fetch=async(path,init)=>{
+  if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100},{id:'pediatria',label:'Pediatría',count:14}],bossTopics:[{id:'mixto',label:'Caso sorpresa',count:2}]});
+  if(path==='/api/friends')return Response.json({me:{alias:'Cris'},friends:[{uid:'a',alias:'Alex',social:rivalShared?fischer:null},{uid:'other',alias:'Alex',social:other}]});
+  if(path==='/api/duels'&&init?.method!=='POST')return Response.json({duels:[state,...['victory','defeat','tie','none',undefined].map((result,i)=>({
+   ...base,id:'history-'+i,opponent:'Historial '+i,state:'finished',result,
+  }))]});
+  if(init?.method==='POST'){
+   const b=JSON.parse(init.body);
+   if(b.action==='recover'){
+    assert.equal(b.token,0);
+    return Response.json(b.choice===2?{correct:false}:{correct:true,solution:{summary:'Motivo ampliado',book:'Comentario original',examReference:'ENAM 2023 · Tomo 1, p. 48',notes:[null,{text:'Distractor revisado'},null],pearl:{text:'Matiz clínico',source:'https://www.cdc.gov/'},source:'https://www.cdc.gov/',mini:'Caso nuevo',miniAnswer:'Respuesta nueva',miniSource:'https://www.cdc.gov/'}});
+   }
+   if(b.action==='hint'){assert.equal(b.token,0);state={...state,hint:{unlocked:true,used:true,hidden:0},question:{...state.question,options:[null,'Opción dos']}};}
+   else if(b.action==='wildcard'){
+    assert.deepEqual(b,{action:'wildcard',id:'match-1',token:0,kind:'skip'});
+    state={...state,version:3,wildcards:{stock:2,choices:[],active:{kind:'skip',remaining:3}},question:{...state.question,token:1}};
+   }
+   else if(b.action==='rematch'){assert.equal(b.id,'match-1');state={...base,id:'revancha-1',role:'host',state:'pending',topicLabel:'Pediatría',totalQuestions:14};}
+   else if(b.action==='accept'){assert.equal(b.wildcards,true);state={...base,state:'countdown',version:1};}
+   else{
+    assert.deepEqual(b,{action:'answer',id:'match-1',token:0,choice:1});
+    state={...base,state:'playing',serverNow:11200,version:6,self:{errors:3,correct:1,eliminated:true},recovery:[recover]};
+   }
+  }
+  return Response.json(state);
+ };
+ const el=document.querySelector('#app'),root=createRoot(el);
+ const button=str=>[...el.querySelectorAll('button')].find(x=>x.textContent.includes(str));
+ const click=async(str)=>act(async()=>{const b=button(str);assert.ok(b,str);b.click();});
+ const refresh=async()=>act(async()=>window.dispatchEvent(new window.Event('focus')));
+ try{
+  function Screen(){
+   const [page,go]=React.useState('friends');
+   return React.createElement(FriendsHub,{data:{attempts:[]},showDuels:page==='duels',go,ownProfile:other,accountId:'cris-test'});
+  }
+  await act(async()=>root.render(React.createElement(Screen)));
+  assert.equal(el.querySelector('h1').textContent,'Amigos');
+  assert.match(el.textContent,/Solo tú ves este resumen/i);
+  assert.ok(el.querySelector('button[aria-label="Ver perfil de Alex"]'));
+  assert.ok(el.querySelector('nav[aria-label="Vistas de Amigos"]'));
+  await click('Retar a duelo');
+  assert.equal(button('Duelos').getAttribute('aria-pressed'),'true');
+  assert.equal(el.querySelector('h1').textContent,'Amigos');
+  assert.equal(el.querySelector('#duel-lobby-title').textContent,'Arena clínica.');
+  assert.equal(el.querySelector('.duel-lobby-art').getAttribute('aria-hidden'),'true');
+  assert.equal(el.querySelector('select').value,'a');
+  assert.equal(button('Enviar reto').disabled,false);
+  const modes=el.querySelector('.duel-mode-picker');
+  assert.equal(modes.querySelector('legend').textContent,'Modo de juego');
+  assert.equal(modes.querySelectorAll('.duel-mode-options label').length,2);
+  const boss=modes.querySelector('input[value=boss]');
+  await act(async()=>boss.click());
+  assert.equal(boss.checked,true);
+  assert.match(el.textContent,/Área del caso.*Caso sorpresa/);
+  await act(async()=>modes.querySelector('input[value=classic]').click());
+  const lifeInput=n=>el.querySelector('input[name="duel-lives"][value="'+n+'"]');
+  assert.equal(lifeInput(3).checked,true);
+  await act(async()=>lifeInput(5).click());
+  assert.equal(lifeInput(5).checked,true);
+  assert.deepEqual(
+   [...el.querySelectorAll('.duel-list .duel-status-pill')].map(badge=>badge.textContent),
+   ['Reto recibido','Victoria','Derrota','Empate','Sin ganador','Terminada']
+  );
+  assert.ok(el.querySelector('.duel-list .duel-status-defeat'));
+  assert.ok(el.querySelector('.duel-list .duel-status-victory'));
+  assert.equal(el.querySelectorAll('select option').length,15);
+  assert.equal(el.querySelector('option[value="600"]').textContent,'10 minutos');
+  await click('Alex');
+  const faceoff=el.querySelector('[aria-label="Cara a cara"]');
+  assert.match(faceoff.textContent,/VS.*Alex/);
+  assert.doesNotMatch(faceoff.textContent,/aciertos/);
+  assert.equal(faceoff.querySelector('[data-side=rival] .duel-station-cover').dataset.rewardCover,'fischer-nocturno');
+  assert.ok(faceoff.querySelector('[data-side=rival] [data-reward-frame=tablero] [data-fischer-crown=top]'));
+  assert.equal(faceoff.querySelector('[data-side=self] .duel-station-cover').dataset.rewardCover,'pulso-preciso-cover');
+  assert.ok(faceoff.querySelector('[data-side=self] [data-reward-frame=constancia]'));
+  await click('Aceptar y empezar');
+  assert.match(el.textContent,/Prepárate/);
+  assert.doesNotMatch(el.textContent,/Revisa tus respuestas/);
+  state={...base,state:'playing',serverNow:11100,version:1,self:{alias:'Cris',correct:3,errors:0,streak:3},rival:{alias:'Alex',correct:2,errors:1,streak:0},hint:{unlocked:true,used:false,hidden:null},question:{token:0,level:2,prompt:'Caso de prueba',options:['Opción uno','Opción dos']}};
+  await refresh();
+  const scaling=el.querySelector('.duel-text-control');
+  assert.equal(scaling.textContent,'A−100%A+');
+  for(let i=0;i<3;i++)await act(async()=>scaling.querySelector('[aria-label="Agrandar texto"]').click());
+  assert.equal(scaling.textContent,'A−150%A+');
+  assert.equal(window.localStorage.getItem('pathomaster:duel-text:cris-test'),'150');
+  assert.equal(el.querySelector('.duel-experience').style.getPropertyValue('--duel-reading-scale'),'1.5');
+  assert.ok(scaling.querySelector('[aria-label="Agrandar texto"]').disabled);
+  const arena=el.querySelector('[aria-label="Marcador en vivo"]');
+  assert.ok(arena.querySelector('[data-side=self] [data-premium-avatar="pulso-preciso-avatar"] .pm-premium-avatar-pulse'));
+  assert.match(arena.textContent,/3\/3 vidas/);
+  assert.match(arena.textContent,/2\/3 vidas/);
+  assert.match(arena.textContent,/En racha · 3/);
+  assert.match(arena.textContent,/Alex/);
+  assert.match(arena.textContent,/Vas arriba/);
+  assert.equal(arena.querySelectorAll('.duel-station').length,2);
+  assert.equal(arena.querySelector('[data-side=rival] .duel-station-cover').dataset.rewardCover,'fischer-nocturno');
+  const previousState=state;
+  state={...state,lives:5,version:2,self:{...state.self,errors:3}};
+  await refresh();
+  assert.match(arena.textContent,/2\/5 vidas/);
+  assert.match(arena.textContent,/4\/5 vidas/);
+  assert.equal(arena.querySelectorAll('[data-side=self] .duel-station-hearts svg').length,5);
+  state={...previousState,version:2};
+  rivalShared=false;await refresh();
+  assert.equal(arena.querySelector('[data-side=rival] .duel-station-cover'),null);
+  assert.equal(arena.querySelector('[data-side=rival] [data-reward-frame]'),null);
+  assert.equal(arena.querySelector('[data-side=self] .duel-station-cover').dataset.rewardCover,'pulso-preciso-cover');
+  rivalShared=true;await refresh();
+  assert.match(el.textContent,/Nivel 2 · Intermedia/);
+  assert.equal(el.querySelector('.duel-question legend .duel-case-text').textContent,'Caso de prueba');
+  assert.equal(el.querySelectorAll('.pm-scratch-toggle').length,2);
+  await act(async()=>el.querySelector('[aria-label="Tachar alternativa A"]').click());
+  assert.equal(el.querySelector('.duel-answer').disabled,true);
+  assert.equal(el.querySelector('.duel-answer-discarded'),null);
+  assert.doesNotMatch(el.textContent,/Perdiste una vida/);
+  await act(async()=>el.querySelector('[aria-label="Restaurar alternativa A"]').click());
+  assert.equal(el.querySelector('.duel-answer').disabled,false);
+  await click('Descartar alternativas');
+  assert.match(el.textContent,/Una alternativa incorrecta descartada/);
+  assert.equal(el.querySelector('.duel-answer-discarded'),null);
+  assert.equal(el.querySelectorAll('.pm-scratch-toggle').length,1);
+  assert.equal(button('Descartar alternativas'),undefined);
+  state={...state,version:2,hint:undefined,wildcards:{stock:3,choices:['discard','clinical','skip'],active:null}};
+  await refresh();
+  const tactic=name=>el.querySelector(`.duel-tactics button[aria-label="${name}"]`);
+  assert.equal(el.querySelector('.duel-tactics-stock').getAttribute('aria-label'),'3 de 3 comodines disponibles');
+  assert.ok(tactic('Descarte doble').querySelector('svg'));
+  assert.ok(tactic('Pista clínica').querySelector('svg'));
+  await act(async()=>tactic('Salto táctico').click());
+  assert.match(el.querySelector('.duel-tactics-note').textContent,/Vuelve en 3/);
+  assert.ok(el.querySelectorAll('.duel-tactics button:disabled').length===3);
+  state={...state,version:4,wildcards:{stock:2,choices:[],active:{kind:'skip',remaining:0},returned:true},question:{...state.question,token:0}};
+  await refresh();
+  assert.match(el.querySelector('.duel-tactics-note').textContent,/Volvió la pregunta/);
+  await click('Opción dos');
+  assert.match(el.textContent,/Agotaste tus vidas/);
+  assert.match(el.textContent,/Tiempo de recuperación/);
+  assert.ok(el.querySelector('.duel-retry-option[data-result=miss]').disabled);
+  assert.equal(el.querySelector('.duel-recovery-answer'),null);
+  assert.equal(el.querySelector('.duel-feedback-chip').textContent,'Perdiste una vida');
+  assert.match(el.textContent,/0\/3 vidas/);
+  assert.equal(el.querySelectorAll('.duel-answer').length,0);
+  state={...base,state:'finished',serverNow:190000,version:7,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
+  await refresh();
+  assert.match(el.querySelector('.duel-result-mast').textContent,/Alex ganó/);
+  assert.doesNotMatch(el.textContent,/Continuar la prueba/);
+  const finalArena=el.querySelector('[aria-label="Marcador final"]');
+  assert.match(finalArena.querySelector('[data-side=rival]').textContent,/Ganador/);
+  assert.match(el.textContent,/Comparar respuestas/);
+  const log=el.querySelector('.duel-tactics-log');
+  assert.equal(log.querySelectorAll('button svg').length,2);
+  assert.ok(log.querySelector('button[aria-label="Tú · Salto táctico · Pregunta 1"]'));
+  assert.ok(log.querySelector('button[aria-label="Alex · Pista clínica · Pregunta 1"]'));
+  assert.match(el.querySelector('.duel-replay').textContent,/Tú perdiste tu última vida aquí.*Jugada clave/);
+  const recovery=el.querySelector('.duel-recovery');
+  assert.doesNotMatch(recovery.textContent,/Motivo ampliado|Comentario original|Matiz clínico/);
+  await click('Opción tres');
+  assert.equal(recovery.querySelectorAll('[data-result=miss]').length,2);
+  assert.doesNotMatch(recovery.textContent,/Motivo ampliado/);
+  await click('Opción uno');
+  assert.match(recovery.textContent,/Comentario original.*Motivo ampliado.*Distractor revisado.*Matiz clínico/);
+  assert.match(recovery.querySelector('[data-result=hit]').textContent,/Opción uno/);
+  await act(async()=>recovery.querySelector('.duel-recovery-mini summary').click());
+  assert.match(el.querySelector('details.duel-recovery-mini').textContent,/Caso nuevo/);
+  assert.equal(recovery.querySelector('.duel-recovery-mini details').open,false);
+  await act(async()=>recovery.querySelector('.duel-recovery-mini details summary').click());
+  assert.match(el.querySelector('details.duel-recovery-mini').textContent,/Respuesta nueva/);
+  assert.match(el.textContent,/Repetición del duelo/);
+  await click('Tú perdiste tu última vida aquí.');
+  assert.equal(el.querySelector('[data-decisive]').open,true);
+  assert.match(el.querySelector('.duel-compare-line').textContent,/Tú: B · ErrorAlex: A · Acierto/);
+  assert.equal(el.querySelector('.duel-review .correct').textContent,'A. Opción uno (correcta) (Alex)');
+  assert.equal(el.querySelector('.duel-review .incorrect').textContent,'B. Opción dos (tú)');
+  const frozen=finalArena.textContent;
+  await click('Continuar la prueba');
+  assert.match(el.querySelector('.duel-private-practice').textContent,/Pregunta pendiente de prueba/);
+  assert.doesNotMatch(el.querySelector('.duel-private-practice').textContent,/Explicación de práctica/);
+  await click('Alternativa de práctica B');
+  assert.match(el.querySelector('.duel-private-practice').textContent,/Explicación de práctica/);
+  await click('Terminar práctica');
+  assert.match(el.querySelector('.duel-private-practice').textContent,/El resultado del duelo no cambió/);
+  assert.equal(finalArena.textContent,frozen);
+  await click('Pedir la revancha');
+  assert.match(el.textContent,/Pediatría/);
+  assert.match(el.textContent,/Tu amigo verá el reto en Amigos/);
+ }finally{
+  await act(async()=>root.unmount());dom.window.close();Object.assign(globalThis,prev);
+  await unlink(file);
+ }
+});

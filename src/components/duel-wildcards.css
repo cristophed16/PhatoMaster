@@ -1,0 +1,20 @@
+.duel-tactics{border:1px solid #c6d7e4;border-radius:.72rem;background:#f3f8fb;padding:.43rem .55rem}
+.duel-tactics-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.duel-tactics-stock{display:inline-flex;align-items:center;gap:.25rem;margin-right:.18rem;padding:.28rem .42rem;border-radius:.45rem;font-weight:750;color:#233e57;font-variant-numeric:tabular-nums}
+.duel-experience .duel-tactic{display:grid;place-items:center;flex:none;min-width:2.75rem;min-height:2.75rem;padding:0;border-radius:.52rem;border:1px solid #a5b9cc;color:#25496b;background:#e6eff8;background:light-dark(#e6eff8,var(--status-blue-fill));color:light-dark(#25496b,var(--status-blue-text));border-color:light-dark(#a5b9cc,var(--status-blue-line))}
+.duel-experience .duel-tactic[data-wildcard=clinical]{color:#554389;background:#efe9fa;border-color:#bfb1db;background:light-dark(#efe9fa,var(--status-violet-fill));color:light-dark(#554389,var(--status-violet-text));border-color:light-dark(#bfb1db,var(--status-violet-line))}
+.duel-experience .duel-tactic[data-wildcard=skip]{color:#785219;background:#fff1d8;border-color:#d9b77b;background:light-dark(#fff1d8,var(--status-gold-fill));color:light-dark(#785219,var(--status-gold-text));border-color:light-dark(#d9b77b,var(--status-gold-line))}
+.duel-experience button.duel-tactic:not(:disabled):hover{filter:brightness(.92)}
+.duel-experience button.duel-tactic:disabled{opacity:.55}
+.duel-tactics-note{display:flex;align-items:start;gap:.42rem;margin:.42rem 0 0;font-size:.87rem;line-height:1.4;color:#253e59}
+.duel-tactics-note svg{flex:none;margin-top:.11rem}
+.duel-tactics-log{margin:1rem 0;background:white;border:1px solid #c9d8e4;border-radius:.9rem;padding:.8rem}
+.duel-tactics-log h3{margin:0 0 .55rem}
+.duel-tactics-log ul{padding:0;margin:0;list-style:none;display:grid;gap:.3rem}
+.duel-tactics-log .duel-tactics-entry{display:grid;grid-template-columns:2.15rem minmax(0,1fr) auto;align-items:center;min-height:2.75rem;gap:.42rem;text-align:left;width:100%;padding:.27rem .5rem;border:1px solid #d3dfe7;border-radius:.52rem;background:#f8fbfd;color:#243d53;font-size:.84rem}
+.duel-tactics-entry strong{overflow-wrap:anywhere}
+.duel-tactics-entry .duel-tactic{min-height:2rem;min-width:2rem}
+.duel-station-score[data-points=true]{align-items:center;gap:.35rem}
+.duel-station-score[data-points=true]>b{font-size:clamp(1.38rem,4.7vw,2.4rem);white-space:nowrap}
+.duel-station-score[data-points=true] small{display:block;font-size:.7rem;line-height:1.24;white-space:nowrap}
+@media(max-width:410px){.duel-station-score[data-points=true]{flex-wrap:wrap;row-gap:.1rem}.duel-station-score[data-points=true] small{font-size:.62rem}}

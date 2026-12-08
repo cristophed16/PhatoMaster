@@ -1,0 +1,9 @@
+.duel-experience .duel-status-ready { color:#234d96; background:#e5effd; border-color:#c4d6f0;background:light-dark(#e5effd,var(--status-blue-fill));color:light-dark(#234d96,var(--status-blue-text));border-color:light-dark(#c4d6f0,var(--status-blue-line))}
+.duel-experience .duel-status-waiting { color:#544080; background:#eee8fa; border-color:#d9cdec;background:light-dark(#eee8fa,var(--status-violet-fill));color:light-dark(#544080,var(--status-violet-text));border-color:light-dark(#d9cdec,var(--status-violet-line))}
+.duel-postal-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.8rem; align-items:start; border:1px solid var(--line,#dbe4ef); background:var(--surface-alt,#f6f9fe); padding:clamp(.9rem,3vw,1.25rem); border-radius:1rem; margin:1rem 0; }
+.duel-postal-card > svg { color:#3869b9; margin-top:.1rem; }
+.duel-postal-card h3 { margin:0; }
+.duel-postal-card p { margin:.45rem 0 .8rem; }
+.duel-postal-rules { display:flex; align-items:center; gap:.45rem; margin:0; font-weight:600; }
+.duel-postal-rules svg { flex:none; }
+.duel-postal-masked { font-size:.72rem; color:#d5e5fa; }

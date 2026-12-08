@@ -1,0 +1,533 @@
+import {gardenWallet,editGardenNursery} from './core/gardenNursery.js';
+import ProgressGarden from './components/ProgressGarden.jsx';
+import {buildProgressGarden,gardenStudyQueue} from './core/progressGarden.js';
+import {setErrorReason} from './core/errorReasons.js';
+import './appearance.css';
+import {THEME_KEY,THEME_MEDIA,normalizeTheme,resolveTheme,readTheme,setDocumentTheme} from './core/appearance.js';
+import './app-visual.css';
+import './profile-entry.css';
+import './mobile-controls.css';
+import {eligibleRewards} from '../server/social-profile-shape.js';
+import MyProfile,{ProfileBadge} from './components/MyProfile.jsx';
+import ShareLibrary,{AcceptSharedLibrary} from './components/ShareLibrary.jsx';
+import {readSharedLibrary,installSharedLibrary} from './core/library-share-client.js';
+import {shareHash,tokenFromHash} from '../server/share-question.js';
+import {DUEL_WINS_BADGE,FISCHER_BADGE,privateProfile,signoutHref,studyMetrics,rewardMilestoneDates,achievementsFor,socialProfileRequest} from './core/private-profile.js';
+import StudyHome from './components/StudyHome.jsx';
+import WardRound from './components/WardRound.jsx';
+import {studyRecommendation} from './core/studyRecommendation.js';
+import {ENAM_SIMULATION,buildEnamSimulation,enamSimulationCount,clinicalRevenge} from './core/studyModes.js';
+import {routeFor,nextRoute,writeRoute} from './core/navigation.js';
+import {newRapidSession,newRapidRetry,pauseRapid,resumeRapid} from './core/rapid.js';
+import RapidStudy from './components/RapidStudy.jsx';
+import RapidResults from './components/RapidResults.jsx';
+import RapidCompletion from './components/RapidCompletion.jsx';
+import {withOwnerEnam,ENAM_BANK_REVISION} from './core/installEnam.js';
+import {categoriesIn, isEnam} from './core/enam.js';
+import {synchronize} from './core/sync.js';
+import {CRIMED_ALL,CRIMED_CASES,CRIMED_PRIORITY,CRIMED_VISUAL,crimedScopeLabel,crimedSpecialties,isCrimed,isCrimedScope,withQuestionScope} from './core/crimed.js';
+import {hasCrimedBank,withOwnerCrimed} from './core/installCrimed.js';
+import Crimed from './components/Crimed.jsx';
+import FriendsHub from './components/FriendsHub.jsx';
+import {DuelInvitePopup,useDuelInvites} from './components/DuelInvites.jsx';
+import React,{useState,useEffect,useRef,useMemo} from 'react';
+import ErrorBank from './components/ErrorBank.jsx';
+import {errorBankQueue,getErrorBank} from './core/errorBank.js';
+import {recurringConfusions} from './core/recurringConfusions.js';
+import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun} from 'lucide-react';
+import {selectProfile,loadState,freshState,saveState,loadDraft,saveDraft} from './core/storage.js';
+import {buildNewQueue,buildRepeatQueue,answeredQuestions,unansweredQuestions,groups} from './core/scheduler.js';
+import Study from './components/Study.jsx';
+import Importer from './components/Importer.jsx';
+import Insights from './components/Insights.jsx';
+import Evidence,{scienceTitle} from './components/Evidence.jsx';
+import Library from './components/Library.jsx';
+import Preferences from './components/Preferences.jsx';
+const nav=[['home','Mi espacio',LayoutDashboard],['library','Biblioteca',BookOpen],['crimed','CRIMED',FileQuestion],['import','Importar material',Upload],['stats','Mi progreso',Sprout],['rapid-results','Repaso rápido',Timer],['errors','Mi banco de errores',RotateCcw],['friends','Amigos',Users],['settings','Ajustes y respaldo',Settings]];
+const navGroups=[['Estudio',['home','library','stats','crimed','rapid-results','errors']],['Comunidad',['friends']],['Herramientas',['import','settings']]];
+const profileViews={profile:'overview','profile-shop':'shop','profile-edit':'edit','profile-privacy':'privacy','profile-awards':'awards'};
+const extraPageTitles={evidence:scienceTitle,'ward-round':'Pase de visita','profile-shop':'Tienda','profile-edit':'Editar perfil','profile-privacy':'Privacidad','profile-awards':'Logros','rapid-complete':'Repaso guardado'};
+const singleEnamChapter=(data,key)=>({...data,questions:data.questions.filter(q=>isEnam(q)&&(q.book+'::'+q.chapter)===key)});
+const examSession=(queue,extra={})=>({queue,index:0,mode:'exam',stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0,...extra});
+const mobileTabs=[['home','Inicio',LayoutDashboard],['library','Biblioteca',BookOpen],['duels','Duelos',Swords],['stats','Progreso',Sprout]];
+export default function App(){const[data,setData]=useState(null),[route,setRoute]=useState(()=>routeFor(window.location.hash,window.history.state)),[session,setSession]=useState(null),[toast,setToast]=useState(''),[fatal,setFatal]=useState(''),[mobile,setMobile]=useState(false),[online,setOnline]=useState(navigator.onLine),[config,setConfig]=useState(null);const [syncStatus,setSyncStatus]=useState('Pendiente de sincronizar');
+ const appearanceDevice=useMemo(()=>window.matchMedia?.(THEME_MEDIA),[]);
+ const [appearance,setAppearance]=useState(()=>readTheme(window));
+ const [deviceDark,setDeviceDark]=useState(()=>appearanceDevice?.matches===true);
+ const darkMode=resolveTheme(appearance,deviceDark)==='dark';
+ useEffect(()=>{
+  const onMatch=e=>setDeviceDark(e.matches);
+  const onStorage=e=>{if(e.key===THEME_KEY||e.key===null)setAppearance(readTheme(window));};
+  if(appearanceDevice?.addEventListener)appearanceDevice.addEventListener('change',onMatch);
+  else appearanceDevice?.addListener?.(onMatch);
+  window.addEventListener('storage',onStorage);
+  return ()=>{
+   if(appearanceDevice?.removeEventListener)appearanceDevice.removeEventListener('change',onMatch);
+   else appearanceDevice?.removeListener?.(onMatch);
+   window.removeEventListener('storage',onStorage);
+  };
+ },[appearanceDevice]);
+ useEffect(()=>setDocumentTheme(document,appearance,deviceDark),[appearance,deviceDark]);
+ function changeAppearance(value){
+  const next=normalizeTheme(value);
+  setDocumentTheme(document,next,appearanceDevice?.matches===true);
+  setAppearance(next);
+  try{window.localStorage.setItem(THEME_KEY,next);}catch{}
+ }
+ const [leavingSession,setLeavingSession]=useState(false);
+ const [sidebarHidden,setSidebarHidden]=useState(false);
+ const sidebarClose=useRef(null),sidebarOpen=useRef(null),focusSidebarToggle=useRef(false);
+ useEffect(()=>{
+  if(!focusSidebarToggle.current)return;
+  focusSidebarToggle.current=false;
+  (sidebarHidden?sidebarOpen:sidebarClose).current?.focus({preventScroll:true});
+ },[sidebarHidden]);
+ function toggleSidebar(hidden){
+  focusSidebarToggle.current=true;
+  setMobile(false);
+  setSidebarHidden(hidden);
+ }
+ const [libraryToken,setLibraryToken]=useState(()=>tokenFromHash(window.location.hash));
+ const {page,id:routeId}=route,routeRef=useRef(route),main=useRef(null),focusView=useRef(false);
+ const sessionDialog=useRef(null),sessionSetupOpen=Boolean(config);
+ useEffect(()=>{
+  if(!sessionSetupOpen||!sessionDialog.current)return;
+  const el=sessionDialog.current,previous=document.activeElement,openedFrom=routeRef.current;
+  el.querySelector('#session-title')?.focus({preventScroll:true});
+  function keyboard(e){
+   if(e.key==='Escape'){e.preventDefault();setConfig(null);return;}
+   if(e.key!=='Tab')return;
+   const fields=[...el.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),a[href]')].filter(x=>!x.closest('[hidden]'));
+   const first=fields[0],last=fields.at(-1);
+   if(!first){e.preventDefault();return;}
+   if(!fields.includes(document.activeElement)||(e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){
+    e.preventDefault();(e.shiftKey?last:first).focus();
+   }
+  }
+  document.addEventListener('keydown',keyboard);
+  return ()=>{
+   document.removeEventListener('keydown',keyboard);
+   if(routeRef.current===openedFrom&&previous?.isConnected)previous.focus({preventScroll:true});
+  };
+ },[sessionSetupOpen]);
+ useEffect(()=>{
+  if(!mobile)return;
+  const opener=document.activeElement;
+  const closeOnEscape=e=>{
+   if(e.key==='Escape'&&!sessionSetupOpen){e.preventDefault();setMobile(false);window.requestAnimationFrame(()=>opener?.focus());}
+  };
+  document.addEventListener('keydown',closeOnEscape);
+  return()=>document.removeEventListener('keydown',closeOnEscape);
+ },[mobile,sessionSetupOpen]);
+ const [socialAudience,setSocialAudience]=useState(null);
+ const [socialUnavailable,setSocialUnavailable]=useState(false);
+ const audienceRef=useRef(null),lastAudienceCheck=useRef(0),lastSharedMetrics=useRef('');
+ function receiveAudience(result){
+  for(const [key,badge] of [['fischer',FISCHER_BADGE],['duelWins',DUEL_WINS_BADGE]]){
+   const earned=audienceRef.current?.[key]===true||result[key]===true,progress=key+'Progress';
+   result={...result,[key]:earned,[progress]:earned?badge.target:Object.hasOwn(result,progress)?result[progress]:audienceRef.current?.[progress]??null};
+  }
+  audienceRef.current=result;lastAudienceCheck.current=Date.now();
+  setSocialAudience(result);setSocialUnavailable(false);
+  return result;
+ }
+ async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)||routeRef.current.page==='duels'){
+  const before=audienceRef.current;
+  try{
+   const response=await socialProfileRequest(undefined,{awards});
+   if(audienceRef.current===before)return receiveAudience(response);
+   // Keep the newest privacy settings even if the progress check finishes later.
+   const awardFields=Object.fromEntries(['fischer','fischerProgress','duelWins','duelWinsProgress'].filter(key=>Object.hasOwn(response,key)).map(key=>[key,response[key]]));
+   if(Object.keys(awardFields).length)return receiveAudience({...audienceRef.current,...awardFields});
+   return audienceRef.current;
+  }catch(e){if(audienceRef.current===before)setSocialUnavailable(true);throw e;}
+ }
+ useEffect(()=>{
+  if(data&&online&&(Object.hasOwn(profileViews,page)||page==='friends'||page==='duels'))void fetchAudience().catch(()=>{});
+ },[page,online,!!data]);
+ async function refreshSharedStudy(state){
+  try{
+   const access=Date.now()-lastAudienceCheck.current>120000?await fetchAudience(false):audienceRef.current;
+   if(!access?.showProfile||(!access.showProgress&&!access.showAchievements))return;
+   const metrics=studyMetrics(state), fingerprint=access.version+JSON.stringify(metrics);
+   if(lastSharedMetrics.current===fingerprint)return;
+   const shared=await socialProfileRequest({action:'progress',metrics});
+   if(shared.shared&&!shared.retry)lastSharedMetrics.current=fingerprint;
+  }catch{}
+ }
+ const requestedDuel=page==='duels'?routeId:'',rapidResultId=page==='rapid-results'?routeId||null:null;
+ const [dismissedDuels,setDismissedDuels]=useState([]);
+ const duelInvites=useDuelInvites(Boolean(data&&online&&!fatal));
+ const nextInvite=duelInvites.find(invite=>!dismissedDuels.includes(invite.id));
+ function dismissInvite(id){setDismissedDuels(old=>[...old.slice(-39),id]);}
+ function openInvite(id){dismissInvite(id);go('duels',id);}
+ const [reviewClock,setReviewClock]=useState(0);
+ const [gardenSelection,setGardenSelection]=useState(null);
+ const gardenBusy=useRef(false);
+ const [crimedFailed,setCrimedFailed]=useState(false);
+ const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.rapidRuns,reviewClock]);
+ const profileAchievements=useMemo(()=>[...achievementsFor(profileMetrics),{...DUEL_WINS_BADGE,current:socialAudience?.duelWinsProgress??null,unlocked:socialAudience?.duelWins===true},{...FISCHER_BADGE,current:socialAudience?.fischerProgress??null,unlocked:socialAudience?.fischer===true}],[profileMetrics,socialAudience?.duelWins,socialAudience?.duelWinsProgress,socialAudience?.fischer,socialAudience?.fischerProgress]);
+ const rewardDates=useMemo(()=>Object.hasOwn(profileViews,page)?rewardMilestoneDates(data):null,[page,data?.attempts,data?.rapidRuns]);
+ const legacyData=useMemo(()=>data?withQuestionScope(data,q=>!isCrimed(q)):null,[data]);
+ const legacyErrors=useMemo(()=>getErrorBank(legacyData||{}),[legacyData,reviewClock]);
+ const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts}),[data,reviewClock]);
+ const gardenRows=useMemo(()=>page==='stats'&&data?buildProgressGarden(data,{reviewBanks:[legacyErrors,crimedErrors]}):[],[page,data,legacyErrors,crimedErrors]);
+ const nurseryWallet=useMemo(()=>page==='stats'?gardenWallet(data):null,[page,data]);
+ const recommendation=useMemo(()=>studyRecommendation(legacyData,legacyErrors.due.length,crimedErrors.due.length),[legacyData,legacyErrors,crimedErrors]);
+ const errorBank=page==='crimed-errors'||(page==='study'&&session?.scopeBank==='crimed')?crimedErrors:legacyErrors;
+ const [errorTab,setErrorTab]=useState('pending');
+ const confusionBank=page==='crimed-errors'||config?.confusion?.bank==='crimed'?'crimed':'legacy';
+ const confusions=useMemo(()=>{
+  if(!data||!['errors','crimed-errors'].includes(page))return [];
+  return recurringConfusions(confusionBank==='crimed'?withQuestionScope(data,isCrimed):legacyData);
+ },[data,legacyData,page,confusionBank]);
+ useEffect(()=>{
+  const refresh=()=>setReviewClock(count=>count+1);
+  const id=setInterval(refresh,30000);
+  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+  return()=>{clearInterval(id);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+ },[]);const timer=useRef(),isOwner=useRef(false),profileId=useRef('');async function syncNow(force=false){
+  if(!navigator.onLine){setSyncStatus('Sin conexión · guardado local');return;}
+  setSyncStatus('Sincronizando…');
+  try{
+   let result=await synchronize({force:force===true});
+   const show=()=>setData(current=>!current||result.data.revision>=current.revision?result.data:current);
+   show();
+   if(!result.libraryError&&isOwner.current&&(result.data.enamBankRevision||0)<ENAM_BANK_REVISION){
+    try{await withOwnerEnam(result.data);result=await synchronize();show();}catch{}
+   }
+   if(!result.libraryError&&isOwner.current&&!hasCrimedBank(result.data)){
+    try{
+     const installed=await withOwnerCrimed(result.data);setCrimedFailed(false);
+     if(hasCrimedBank(installed)){setData(current=>!current||installed.revision>=current.revision?installed:current);result=await synchronize();show();}
+    }catch{setCrimedFailed(true);}
+   }
+   if(!result.progressError||!result.libraryError)void refreshSharedStudy(result.data);
+   if(result.libraryError&&result.progressError)setSyncStatus('Guardado local · se reintentará automáticamente');
+   else if(result.libraryError)setSyncStatus(result.libraryError.status===413?'Progreso sincronizado · biblioteca pendiente por tamaño':'Progreso sincronizado · biblioteca pendiente');
+   else setSyncStatus('Sincronizado con tu cuenta');
+  }catch(e){setSyncStatus('Guardado local · se reintentará automáticamente');}
+ }
+ function notify(msg){setToast(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),9000);}async function commit(next){const s=await saveState(next);setData(s);void syncNow();return s;}
+ useEffect(()=>{(async()=>{const identity=await fetch('/api/me',{cache:'no-store'});if(identity.status===401)throw new Error('Inicia sesión con ChatGPT para abrir tu perfil.');if(!identity.ok)throw new Error('No se pudo conectar con el servidor. Vuelve a intentarlo.');const {uid,owner}=await identity.json();if(!uid)throw new Error('Identidad no disponible.');isOwner.current=owner;profileId.current=uid;selectProfile(uid,owner);let d=await loadState();if(!d){const r=await fetch('/pilot.json');if(!r.ok)throw new Error('No se pudo cargar el material piloto.');d=await saveState({...freshState(await r.json()),...(!owner?{baseline:null}:{})});}if(d.schemaVersion!==1)throw new Error('Versión de datos incompatible. No se modificó el progreso.');setData(d);const draft=await loadDraft();setSession(draft?.mode==='rapid'?(d.rapidRuns||[]).some(r=>r.id===draft.runId)?null:pauseRapid(draft,draft.lastObservedAt??draft.runningSince??Date.now()):draft);void syncNow();})().catch(e=>setFatal(e.message));const on=()=>setOnline(navigator.onLine);window.addEventListener('online',on);window.addEventListener('offline',on);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',on);clearTimeout(timer.current);};},[]);
+ useEffect(()=>{if(!data)return;
+  const persist=()=>saveDraft(session?.mode==='rapid'?{...session,lastObservedAt:Date.now()}:session).catch(e=>notify('No se pudo guardar el borrador: '+e.message));
+  const t=setTimeout(persist,session?.mode==='rapid'?0:300);
+  const checkpoint=session?.mode==='rapid'&&session.runningSince!=null?setInterval(persist,5000):null;
+  return()=>{clearTimeout(t);if(checkpoint)clearInterval(checkpoint);};
+ },[session]);
+ useEffect(()=>{
+  const suspend=()=>{if(document.visibilityState==='hidden')setSession(s=>pauseRapid(s));};
+  document.addEventListener('visibilitychange',suspend);
+  return()=>document.removeEventListener('visibilitychange',suspend);
+ },[]);
+ useEffect(()=>{
+  if(!data)return;
+  let pending;
+  const retry=()=>{if(!navigator.onLine||document.visibilityState!=='visible')return;clearTimeout(pending);pending=setTimeout(()=>void syncNow(),180);};
+  const reconnect=()=>{clearTimeout(pending);void syncNow();};
+  const offline=()=>setSyncStatus('Sin conexión · guardado local');
+  const id=setInterval(retry,30000);
+  window.addEventListener('online',reconnect);window.addEventListener('offline',offline);
+  window.addEventListener('focus',retry);window.addEventListener('pageshow',retry);
+  document.addEventListener('visibilitychange',retry);
+  return()=>{clearInterval(id);clearTimeout(pending);window.removeEventListener('online',reconnect);window.removeEventListener('offline',offline);window.removeEventListener('focus',retry);window.removeEventListener('pageshow',retry);document.removeEventListener('visibilitychange',retry);};
+ },[!!data]);
+ function applyRoute(next,previous){
+  if(previous.page==='study'&&next.page!=='study')setSession(s=>pauseRapid(s));
+  routeRef.current=next;focusView.current=true;setRoute(next);setConfig(null);setMobile(false);
+ }
+ function go(p,id='',replace=false){
+  const previous=routeRef.current,next=nextRoute(previous,p,id,replace);
+  if(next===previous){setMobile(false);setConfig(null);return;}
+  writeRoute(window,next,replace);applyRoute(next,previous);
+ }
+ function back(){
+  const current=routeRef.current;
+  if(current.depth>0)window.history.back();
+  else if(current.page!=='home')go(current.page!=='profile'&&Object.hasOwn(profileViews,current.page)?'profile':'home','',true);
+ }
+ function changeDuelRoom(id){
+  const current=routeRef.current;
+  if(!id&&current.depth>0&&current.prevPage==='duels'&&!current.prevId){back();return;}
+  go('duels',id,!id);
+ }
+ useEffect(()=>{
+  if(!tokenFromHash(window.location.hash))writeRoute(window,routeRef.current,true);
+  const change=()=>{const token=tokenFromHash(window.location.hash);setLibraryToken(token);if(token)return;const previous=routeRef.current,next=routeFor(window.location.hash,window.history.state);
+   if(next.page===previous.page&&next.id===previous.id&&next.depth===previous.depth)return;
+   if(next.page==='study'&&previous.page!=='study')setSession(s=>resumeRapid(s));
+   applyRoute(next,previous);
+  };
+  window.addEventListener('popstate',change);window.addEventListener('hashchange',change);
+  return()=>{window.removeEventListener('popstate',change);window.removeEventListener('hashchange',change);};
+ },[]);
+ useEffect(()=>{
+  const title=page==='sharing'?'Compartir biblioteca':page==='profile'?'Mi perfil':page==='duels'?'Duelos':page==='study'?'Sesión de estudio':page==='crimed-errors'?'Errores de CRIMED':extraPageTitles[page]||nav.find(n=>n[0]===page)?.[1];
+  document.title=title?title+' · PathoMaster':'PathoMaster';
+  if(focusView.current&&main.current){
+   focusView.current=false;window.scrollTo(0,0);main.current.focus({preventScroll:true});
+  }
+ },[route,!!data]);
+ function resume(){setSession(s=>resumeRapid(s));go('study');}
+ function configure(mode='written',chapter='all',repeatAnswered=false){setConfig({mode,chapter,repeatAnswered,limit:chapter===CRIMED_CASES?6:chapter===CRIMED_VISUAL?10:data.settings.sessionSize,lockedCrimed:isCrimedScope(chapter)});}
+ function openSimulation(){setConfig({special:'simulation',limit:20});}
+ function openRevenge(){setConfig({special:'revenge',bank:data.questions.some(isEnam)||!data.questions.some(isCrimed)?'enam':'crimed',limit:data.settings.sessionSize});}
+ function reviewWeakest(result){setConfig({special:'weak-review',focus:result});}
+ function openRecommendation(){
+  if(recommendation.kind==='due')return startErrorReview({kind:'due',bank:recommendation.bank});
+  if(recommendation.kind==='explore')return go('ward-round');
+  if(recommendation.kind==='weak')return setConfig({special:'mini-simulation',chapter:recommendation.chapter,limit:recommendation.limit});
+  configure();
+ }
+ function startSpecial(){
+  if(config.special==='simulation'||config.special==='mini-simulation'){
+   const mixed=config.special==='simulation',scope=mixed?ENAM_SIMULATION:config.chapter;
+   const previousKey='pathomaster:last-first:'+profileId.current+':'+scope;let previousFirst=null;
+   try{previousFirst=localStorage.getItem(previousKey);}catch{}
+   const queue=buildEnamSimulation(mixed?data:singleEnamChapter(data,scope),{limit:config.limit,previousFirst});
+   if(!queue.length){notify('No quedan preguntas nuevas en esta selección del ENAM.');return;}
+   try{localStorage.setItem(previousKey,queue[0]);}catch{}
+   const label=mixed?'Simulacro ENAM':('Miniensayo ENAM · '+(data.questions.find(q=>q.id===queue[0])?.chapterTitle||'Especialidad'));
+   setSession({...newRapidSession(queue,scope,label),...(mixed?{showClinicalTitle:false}:{})});
+  }else if(config.special==='revenge'){
+   const queue=clinicalRevenge(data,{limit:config.limit,bank:config.bank}).map(x=>x.questionId);
+   if(!queue.length){notify('Todavía no hay un caso nuevo vinculado a tus desaciertos en este banco.');return;}
+   setSession(examSession(queue,{clinicalRevenge:true,scopeBank:config.bank==='crimed'?'crimed':undefined}));
+  }else{
+   const queue=weakReviewQueue;
+   if(!queue.length){notify('No quedan preguntas de este resultado disponibles para repasar.');return;}
+   setSession(examSession(queue,{errorReview:'simulation',backToResult:rapidResultId}));
+  }
+  setConfig(null);go('study');
+ }
+ async function updateGarden(action){
+  if(gardenBusy.current)return false;
+  gardenBusy.current=true;
+  try{
+   for(let retry=0;retry<3;retry++){
+    const latest=await loadState();
+    if(!latest)throw Error('No se pudo abrir tu jardín.');
+    const keys=new Set(gardenRows.map(row=>row.key));
+    const next=editGardenNursery(latest,action,keys);
+    if(next===latest)return true;
+    try{
+     const saved=await saveState(next,{preserveSettingsClock:true});
+     setData(current=>!current||saved.revision>=current.revision?saved:current);
+     void syncNow();
+     if(action.kind==='buy')notify('Planta añadida a tu colección.');
+     return true;
+    }catch(e){if(!/Los datos cambiaron en otra pestaña/.test(e.message))throw e;}
+   }
+   notify('El jardín se actualizó en otro dispositivo. Vuelve a intentarlo.');
+  }catch(e){notify(e.message||'No se pudo guardar el cambio.');}
+  finally{gardenBusy.current=false;}
+  return false;
+ }
+ function startGarden(key,confirmed=false){
+  const row=gardenRows.find(item=>item.key===key);
+  const queue=gardenStudyQueue(row);
+  if(!queue.length){setConfig(null);notify('No hay preguntas disponibles en esta parcela.');return;}
+  if(session&&!confirmed){setConfig({garden:{key,title:row.title,count:queue.length}});return;}
+  setSession(examSession(queue,{gardenStudy:row.title,scopeBank:row.bank==='crimed'?'crimed':undefined}));
+  setConfig(null);go('study');
+ }
+ function startConfusion(id,confirmed=false){
+  const topic=confusions.find(item=>item.id===id);
+  if(!topic?.queue.length){setConfig(null);notify('No quedan preguntas nuevas para este reto.');return;}
+  if(session&&!confirmed){setConfig({confusion:{id,label:topic.label,count:topic.queue.length,bank:confusionBank}});return;}
+  setSession(examSession(topic.queue,{confusionDrill:topic.label,scopeBank:confusionBank==='crimed'?'crimed':undefined}));
+  go('study');
+ }
+ function start(){
+  if(config.garden){startGarden(config.garden.key,true);return;}
+  if(config.confusion){startConfusion(config.confusion.id,true);return;}
+  if(config.special){startSpecial();return;}
+  if(config.retry){startRetry(config.retry,true);return;}
+  if(config.errorReview){startErrorReview(config.errorReview,true);return;}
+  const previousKey='pathomaster:last-first:'+profileId.current+':'+config.mode+':'+config.chapter+(config.repeatAnswered?':repeat':'');let previousFirst=null;
+  try{previousFirst=localStorage.getItem(previousKey);}catch{}
+  const queue=(config.repeatAnswered?buildRepeatQueue:buildNewQueue)(data,{...config,previousFirst});
+  if(!queue.length){notify(config.repeatAnswered?'Todavía no hay preguntas respondidas en esta selección.':'No quedan preguntas nuevas en esta selección. Elige otra o abre tu banco de errores.');return;}
+  try{localStorage.setItem(previousKey,queue[0]);}catch{}
+  if(config.mode==='rapid'){
+   const title=crimedScopeLabel(data,config.chapter)||(config.chapter==='all'?'ENAM y otros libros':config.chapter==='enam:all'?'ENAM · todas las categorías':categoriesIn(data).find(g=>g.key===config.chapter)?.title||groups(data).find(g=>g.key===config.chapter)?.title||'Selección de preguntas');
+   setSession({...newRapidSession(queue,config.chapter,config.repeatAnswered?title+' · Repetición':title),repeatAnswered:config.repeatAnswered,scopeBank:isCrimedScope(config.chapter)?'crimed':undefined});
+  }else setSession({queue,index:0,mode:config.mode,repeatAnswered:config.repeatAnswered,scopeBank:isCrimedScope(config.chapter)?'crimed':undefined,stage:config.mode==='exam'?'options':'write',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
+  setConfig(null);go('study');
+ }
+ function startRetry(run,confirmed=false){
+  const next=newRapidRetry(run,data.questions);
+  if(!next){setConfig(null);notify('No quedan preguntas disponibles para esta repetición.');return;}
+  if(session&&!confirmed){setConfig({retry:run,count:next.queue.length});return;}
+  setSession({...next,scopeBank:isCrimedScope(run.scope)?'crimed':undefined});setConfig(null);go('study');
+ }
+ function startErrorReview(plan,confirmed=false){
+  const isCrimedReview=plan.bank==='crimed';
+  const queue=errorBankQueue(isCrimedReview?crimedErrors:legacyErrors,{...plan,limit:data.settings.sessionSize});
+  if(!queue.length){setConfig(null);notify('No hay preguntas pendientes en esta ronda.');return;}
+  if(session&&!confirmed){setConfig({errorReview:plan,count:queue.length});return;}
+  setSession({queue,index:0,mode:'exam',errorReview:plan.kind,scopeBank:isCrimedReview?'crimed':undefined,stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
+  setConfig(null);go('study');
+ }
+ function showRapidResult(id){go('rapid-results',id||'');}
+ function saveRapidResult(id){setSession(null);showRapidResult(id);}
+ async function leaveRapid(runId){
+  const persisted=await loadState();
+  if(!persisted?.rapidRuns?.some(run=>run.id===runId))throw Error('No he podido verificar el guardado del repaso. Inténtalo de nuevo.');
+  if(routeRef.current.page!=='rapid-results'||routeRef.current.id!==runId)return;
+  void syncNow();go('rapid-complete',runId,true);
+ }
+ function finishRapidExit(){if(routeRef.current.page==='rapid-complete')go('home','',true);}
+ async function saveErrorReason(attemptId,reason){
+  for(let retry=0;retry<3;retry++){
+   const current=await loadState();
+   if(!current)throw Error('No se pudo abrir el progreso.');
+   const next=setErrorReason(current,attemptId,reason);
+   if(next===current)return;
+   try{
+    const saved=await saveState(next);
+    setData(latest=>!latest||saved.revision>=latest.revision?saved:latest);
+    void syncNow();return;
+   }catch(e){
+    if(retry===2||!e.message.includes('otra pestaña'))throw e;
+   }
+  }
+ }
+ function configureAnotherRapid(scope){if(scope===ENAM_SIMULATION)openSimulation();else configure('rapid',scope);}
+ function continueRapid(scope){
+  if(routeRef.current.page!=='rapid-complete')return;
+  go('rapid-results','',true);
+  configureAnotherRapid(scope);
+ }
+
+ async function savePrivateProfile(value,{rewardKind}={}){
+  let current=await loadState();
+  if(!current)throw new Error('No se pudo abrir el perfil local.');
+  let target=privateProfile({...value,rewards:eligibleRewards(value?.rewards,profileAchievements.filter(a=>a.unlocked).map(a=>a.id))});
+  if(!target.showProfile)target={...target,showProgress:false,showAchievements:false};
+  let access=audienceRef.current;
+
+  if(rewardKind!=='library'&&navigator.onLine&&!access){try{access=await fetchAudience();}catch{}}
+  const previous=privateProfile(current.settings.privateProfile);
+  const published=rewardKind!=='library'&&(target.showProfile||access?.showProfile||(!access&&previous.showProfile));
+  if(published){
+   if(!navigator.onLine||!access)throw Error('Conéctate para confirmar qué pueden ver tus amigos.');
+   try{
+    const updated=await socialProfileRequest({action:'profile',version:access.version,profile:target,metrics:target.showProgress||target.showAchievements?studyMetrics(current):undefined});
+    receiveAudience(updated);lastSharedMetrics.current='';
+   }catch(e){if(e.status===409)await fetchAudience().catch(()=>{});throw e;}
+  }
+  for(let tries=0;tries<3;tries++){
+   try{
+    current=await loadState();
+    let profileToSave=target;
+    if(rewardKind){
+     // A reward shortcut must not commit unsaved profile text or privacy settings.
+     const latest=privateProfile(current.settings.privateProfile);
+     const rewards={...latest.rewards};
+     if(target.rewards?.[rewardKind])rewards[rewardKind]=target.rewards[rewardKind];else delete rewards[rewardKind];
+     profileToSave=privateProfile({...latest,rewards});
+    }
+    await commit({...current,settings:{...current.settings,privateProfile:profileToSave}});
+    return;
+   }catch(e){if(tries===2||!e.message.includes('otra pestaña'))throw e;}
+  }
+ }
+ async function saveLibraryAppearance(theme,presentation){
+  for(let tries=0;tries<3;tries++){
+   try{
+    const current=await loadState();
+    if(!current)throw Error('No se pudo abrir la biblioteca.');
+    const earned=new Set(achievementsFor(studyMetrics(current)).filter(a=>a.unlocked).map(a=>a.id));
+    if(eligibleRewards(current.settings.privateProfile?.rewards,earned).library!==theme)throw Error('Activa este estilo en Mi perfil antes de personalizarlo.');
+    const settings={...current.settings,libraryPresentation:{...current.settings.libraryPresentation,[theme]:presentation}};
+    await commit({...current,settings});
+    return;
+   }catch(e){if(tries===2||!e.message.includes('otra pestaña'))throw e;}
+  }
+ }
+ async function revokeLegacySummary(){
+  try{
+   const access=await fetchAudience();
+   if(access?.legacy)receiveAudience(await socialProfileRequest({action:'profile',version:access.version,profile:{showProfile:false}}));
+   notify('El resumen anterior ya no es visible para tus amigos.');
+  }catch(e){notify(e.message);}
+ }
+ async function prepareSignout(){
+  if(!session)return;
+  const paused=session.mode==='rapid'?pauseRapid(session):session;
+  await saveDraft(paused?.mode==='rapid'?{...paused,lastObservedAt:Date.now()}:paused);
+  setSession(paused);
+ }
+ useEffect(()=>{
+  const restore=e=>{if(e.persisted)window.location.reload();};
+  window.addEventListener('pageshow',restore);
+  return()=>window.removeEventListener('pageshow',restore);
+ },[]);
+ function closeLibraryInvite(open=false){
+  setLibraryToken('');
+  const previous=routeRef.current;
+  if(open&&previous.page!=='library')go('library','',true);
+  else writeRoute(window,previous,true);
+ }
+ async function acceptLibraryInvite(){
+  const payload=await readSharedLibrary(libraryToken);
+  const current=await loadState();
+  if(!current)throw Error('No se pudo abrir tu biblioteca personal.');
+  await commit(installSharedLibrary(current,payload));
+  closeLibraryInvite(true);
+  notify('La biblioteca compartida ya está en tu espacio.');
+ }
+ const signInHref='/signin-with-chatgpt?return_to='+encodeURIComponent('/'+shareHash(libraryToken));
+ const signedOut=fatal.includes('Inicia sesión')&&new URLSearchParams(window.location.search).get('sesion')==='cerrada';
+ if(leavingSession)return <div className="boot" role="status"><h1>Cerrando sesión…</h1></div>;
+ if(fatal)return <div className="boot"><Brain size={40}/><h1>{signedOut?'Cerraste sesión en PathoMaster':fatal.includes('Inicia sesión')?'Inicia sesión en PathoMaster':'No pudimos abrir tus datos'}</h1><p>{signedOut?'Tu progreso sigue guardado.':fatal}</p>{fatal.includes('Inicia sesión')?<a className="primary" href={signInHref} target="_top">Iniciar sesión con ChatGPT</a>:<><p>Los datos existentes no se borraron.</p><button onClick={()=>location.reload()}>Volver a intentar</button></>}</div>;if(!data)return <div className="boot"><img src="/icon.svg" width="64" alt=""/><h1>PathoMaster</h1><p>Preparando tu espacio de aprendizaje…</p></div>;
+ if(libraryToken)return <AcceptSharedLibrary accept={acceptLibraryInvite} cancel={()=>closeLibraryInvite()}/>;
+ const canCrimed=isOwner.current||data.questions.some(isCrimed);
+ const savedProfile=privateProfile(data.settings.privateProfile);
+ const localProfile={...savedProfile,rewards:eligibleRewards(savedProfile.rewards,profileAchievements.filter(a=>a.unlocked).map(a=>a.id))};
+ const profile=socialAudience?{...localProfile,showProfile:socialAudience.showProfile,showProgress:socialAudience.showProgress,showAchievements:socialAudience.showAchievements}:localProfile;
+ const profileSharing=socialUnavailable?'No se pudo comprobar la visibilidad para amigos.':socialAudience?.legacy?'Tus amigos aún pueden ver el resumen que compartiste antes.':socialAudience?.showProfile?'Visible solo para tus amigos de PathoMaster.':'Perfil privado hasta que actives compartir con amigos.';
+ const enamCategories=categoriesIn(data),crimedCategories=crimedSpecialties(data);
+ const availableNew=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?unansweredQuestions(data,config.chapter).length:0;
+ const availableRepeat=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?answeredQuestions(data,config.chapter).length:0;
+ const specialTotal=config?.special==='simulation'?enamSimulationCount(data):config?.special==='mini-simulation'?enamSimulationCount(singleEnamChapter(data,config.chapter)):0;
+ const revengeCount=config?.special==='revenge'?clinicalRevenge(data,{limit:config.limit,bank:config.bank}).length:0;
+ const focusIdSet=new Set(config?.special==='weak-review'?config.focus?.missedIds||[]:[]);
+ const weakReviewQueue=focusIdSet.size?data.questions.filter(q=>isEnam(q)&&focusIdSet.has(q.id)).map(q=>q.id):[];
+ const due=errorBank.due.length;
+ const errorCount=errorBank.due.length+errorBank.todayErrors.length;
+ const fromCrimed=session?.scopeBank==='crimed'||isCrimed(data.questions.find(q=>q.id===session?.queue?.[session.index]));
+ const exitStudy=()=>{
+  if(session?.gardenStudy){go('stats');return;}
+  if(session?.confusionDrill){setErrorTab('confusions');go(fromCrimed?'crimed-errors':'errors');return;}
+  return session?.backToResult?showRapidResult(session.backToResult):session?.clinicalRevenge?go('home'):go(session?.errorReview?(fromCrimed?'crimed-errors':'errors'):(fromCrimed?'crimed':'home'));
+ };
+ const errorRecord=errorBank.records.find(r=>r.id===session?.queue?.[session.index]);
+ return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={sidebarHidden||undefined} data-pm-drawer={mobile||undefined}><a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus();}}>Saltar al contenido</a><aside id="pm-navigation" className={`sidebar ${mobile?'open':''}`}><a className="brand" href="#" onClick={e=>{e.preventDefault();go('home');}}><img src="/icon.svg" alt=""/><span>PathoMaster<small>COMPRENDE Y RECUERDA</small></span></a>{!sidebarHidden&&<button ref={sidebarClose} type="button" className="plain pm-sidebar-toggle" aria-label="Ocultar menú lateral" title="Ocultar menú lateral" aria-expanded="true" aria-controls="pm-navigation" onClick={()=>toggleSidebar(true)}><PanelLeftClose size={15} aria-hidden="true"/></button>}<nav aria-label="Navegación principal">{navGroups.map(([title,keys])=><div className="pm-nav-group" key={title}><span className="sidebar-label">{title}</span>{keys.map(key=>nav.find(n=>n[0]===key)).filter(([key])=>key!=='crimed'||canCrimed).map(([key,label,Icon])=><button key={key} aria-current={page===key||(key==='friends'&&page==='duels')?'page':undefined} className={page===key||(key==='friends'&&page==='duels')?'active':''} onClick={()=>key==='rapid-results'?showRapidResult(null):go(key)}><Icon size={19}/><span>{label}</span>{key==='library'&&<small>{legacyData.questions.length}</small>}{key==='errors'&&errorCount>0&&<small>{errorCount}</small>}{key==='friends'&&duelInvites.length>0&&<small aria-label={duelInvites.length+' retos recibidos'}>{duelInvites.length}</small>}</button>)}</div>)}</nav><div className="sidebar-bottom"><button type="button" className="profile pm-profile-entry" aria-label="Mi perfil" aria-current={page==='profile'?'page':undefined} onClick={()=>go('profile')}><ProfileBadge value={profile}/><span><strong>Mi perfil</strong><small>{profile.name||'Mi espacio personal'}</small></span></button></div></aside>{mobile&&<button className="scrim" aria-label="Cerrar menú" onClick={()=>setMobile(false)}/>}
+ <div className="main-shell"><header className="topbar"><button className="mobile-toggle plain" aria-label={mobile?'Cerrar menú':'Abrir menú'} aria-expanded={mobile} aria-controls="pm-navigation" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="pm-top-location">{sidebarHidden&&<button ref={sidebarOpen} type="button" className="plain pm-sidebar-toggle" aria-label="Mostrar menú lateral" title="Mostrar menú lateral" aria-expanded="false" aria-controls="pm-navigation" onClick={()=>toggleSidebar(false)}><PanelLeftOpen size={15} aria-hidden="true"/></button>}{(page!=='home'||route.depth>0)&&<button type="button" className="plain pm-history-back" onClick={back} aria-label="Atrás en PathoMaster" title="Atrás en PathoMaster"><ArrowLeft size={17} aria-hidden="true"/><span>Atrás</span></button>}<span className="breadcrumb"><b>{(page==='sharing'?'Compartir biblioteca':page==='profile'?'Mi perfil':page==='duels'?'Duelos':extraPageTitles[page]||nav.find(n=>n[0]===page)?.[1])||(page==='crimed-errors'?'Errores de CRIMED':'Sesión de estudio')}</b></span></div><div className="pm-account-tools"><button type="button" className="pm-theme-toggle" aria-label="Modo nocturno" aria-pressed={darkMode} title={darkMode?'Cambiar a modo claro':'Cambiar a modo nocturno'} onClick={()=>changeAppearance(darkMode?'light':'dark')}>{darkMode?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button><div className="connection" title={online?syncStatus:'Sin conexión · guardado local'} aria-label={online?syncStatus:'Sin conexión · guardado local'}>{online?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{online?syncStatus:'Sin conexión · guardado local'}</span></div><button type="button" className="pm-profile-mobile" aria-label="Mi perfil" onClick={()=>go('profile')}><ProfileBadge value={profile}/></button></div></header><main id="main" ref={main} tabIndex={-1}>
+ {page==='home'&&<StudyHome data={legacyData} crimedVisible={canCrimed} due={due} errorCount={errorCount} session={session} resume={resume} go={go} configure={configure} recommendation={recommendation} onRecommend={openRecommendation} onRevenge={openRevenge} onSimulation={openSimulation}/>}{page==='ward-round'&&<WardRound onExit={()=>go('home')}/>}{page==='library'&&<Library theme={profile.rewards?.library} commitAppearance={saveLibraryAppearance} commit={next=>commit({...data,questions:[...next.questions,...data.questions.filter(isCrimed)]})} notify={notify} data={legacyData} configure={(c,mode,repeatAnswered)=>configure(mode||'written',c,repeatAnswered)} go={go} share={isOwner.current?()=>go('sharing'):null}/>}{page==='crimed'&&canCrimed&&<Crimed data={data} configure={configure} go={go} errorCount={crimedErrors.due.length+crimedErrors.todayErrors.length} failed={crimedFailed} retry={syncNow}/>}
+ {page==='crimed-errors'&&canCrimed&&<><button type="button" className="plain" onClick={()=>go('crimed')}>Volver a CRIMED</button><ErrorBank bank={crimedErrors} tab={errorTab} onTab={setErrorTab} confusions={confusions} onConfusion={startConfusion} resumeConfusion={session?.confusionDrill&&session.scopeBank==='crimed'?resume:null} title="Errores de CRIMED" limit={data.settings.sessionSize} start={plan=>startErrorReview({...plan,bank:'crimed'})} resume={session?.errorReview&&session.scopeBank==='crimed'?resume:null}/></>}
+ {page==='import'&&<Importer data={data} commit={commit} notify={notify}/>}{page==='stats'&&<ProgressGarden rows={gardenRows} selected={gardenSelection} onSelect={setGardenSelection} onStudy={startGarden} wallet={nurseryWallet} onGardenAction={updateGarden} onLibrary={()=>go('library')}><Insights compact data={legacyData}/></ProgressGarden>}{page==='rapid-results'&&<RapidResults data={data} resultId={rapidResultId} openResult={showRapidResult} start={configureAnotherRapid} retry={startRetry} reviewWeakest={reviewWeakest} onSaveExit={leaveRapid} onErrorReason={saveErrorReason}/>}{page==='rapid-complete'&&<RapidCompletion key={routeId} data={data} run={data.rapidRuns?.find(r=>r.id===routeId)} onAccept={finishRapidExit} onContinue={continueRapid}/>}{page==='errors'&&<ErrorBank bank={errorBank} tab={errorTab} onTab={setErrorTab} confusions={confusions} onConfusion={startConfusion} resumeConfusion={session?.confusionDrill&&session.scopeBank!=='crimed'?resume:null} limit={data.settings.sessionSize} start={startErrorReview} resume={session?.errorReview&&session.scopeBank!=='crimed'?resume:null}/>}{page==='evidence'&&<Evidence/>}{['friends','duels'].includes(page)&&<FriendsHub accountId={profileId.current} ownProfile={profile} ownAchievements={profileAchievements} data={legacyData} showDuels={page==='duels'} go={go} invites={duelInvites} requestedDuel={requestedDuel} openInvite={openInvite} onDuelRoom={changeDuelRoom}/>}{page==='sharing'&&(isOwner.current?<ShareLibrary data={data}/>:<section className="panel"><h1>Compartir biblioteca</h1><p>Solo el propietario puede crear invitaciones.</p></section>)}
+ {['crimed','crimed-errors'].includes(page)&&!canCrimed&&<section className="panel"><h1>CRIMED</h1><p>Abre una invitación de biblioteca para añadir este banco a tu cuenta.</p></section>}
+ {Object.hasOwn(profileViews,page)&&<><MyProfile screen={profileViews[page]} navigate={go} value={profile} achievements={profileAchievements} metrics={profileMetrics} rewardDates={rewardDates} sharingStatus={profileSharing} onSave={savePrivateProfile} onPrepareSignout={prepareSignout} signoutHref={signoutHref} onSignout={()=>setLeavingSession(true)}/>{page==='profile-privacy'&&socialAudience?.legacy&&<section className="panel"><h2>Resumen compartido anterior</h2><p>Puedes retirarlo sin borrar tu progreso ni tus amistades.</p><button type="button" onClick={revokeLegacySummary}>Retirar resumen anterior</button></section>}</>}
+ {page==='settings'&&<Preferences appearance={appearance} onAppearance={changeAppearance} data={data} commit={commit} notify={notify} syncStatus={syncStatus} onSync={()=>syncNow(true)} clearSession={()=>setSession(null)}/>}{page==='study'&&session?.repeatAnswered&&<p className="small muted" role="status">Repetición de preguntas respondidas</p>}{page==='study'&&session&&(session.mode==='rapid'?<RapidStudy data={data} session={session} setSession={setSession} commit={commit} onFinish={saveRapidResult} exit={exitStudy} notify={notify}/>:<Study data={data} session={session} setSession={setSession} commit={commit} exit={exitStudy} notify={notify} errorRecord={errorRecord} errorToday={errorBank.today} onErrorReason={saveErrorReason}/>)}{page==='study'&&!session&&<section className="panel"><h1>No hay una sesión para retomar</h1><button type="button" className="primary" onClick={()=>go('home')}>Ir a mi espacio</button></section>}</main><footer>PathoMaster <span>v0.1 · Un paso a la vez, con fundamento.</span></footer></div>
+ {!['study','rapid-complete'].includes(page)&&!config&&<nav className="pm-mobile-tabs" aria-label="Accesos rápidos">{mobileTabs.map(([key,label,Icon])=><button type="button" key={key} aria-current={page===key?'page':undefined} onClick={()=>go(key)}><span className="pm-tab-icon"><Icon size={20} aria-hidden="true"/>{key==='duels'&&duelInvites.length>0&&<small aria-label={duelInvites.length+' retos'}>{duelInvites.length}</small>}</span>{label}</button>)}<button type="button" aria-controls="pm-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}><span className="pm-tab-icon"><Ellipsis size={21} aria-hidden="true"/></span>Más</button></nav>}
+ {page!=='duels'&&!config&&<DuelInvitePopup invite={nextInvite} onOpen={openInvite} onDismiss={dismissInvite}/>}
+ {toast&&<div role="status" className="toast"><span>{toast}</span><button aria-label="Cerrar aviso" onClick={()=>setToast('')}><X size={17}/></button></div>}{config&&<div className="modal-backdrop" onClick={()=>setConfig(null)}><section className="modal pm-session-setup" ref={sessionDialog} role="dialog" aria-modal="true" aria-labelledby="session-title" onClick={e=>e.stopPropagation()}><div className="row"><span className="eyebrow">TU PRÓXIMA SESIÓN</span><button className="plain" aria-label="Cerrar" onClick={()=>setConfig(null)}><X/></button></div><h2 id="session-title" tabIndex={-1}>{config.special==='simulation'?'Simulacro ENAM':config.special==='mini-simulation'?'Miniensayo ENAM':config.special==='revenge'?'Revancha clínica':config.special==='weak-review'?'Refuerza '+config.focus.title:config.garden?config.garden.title:config.confusion?config.confusion.label:config.retry?'¿Empezar la repetición?':config.errorReview?'¿Empezar el repaso de errores?':config.repeatAnswered?'Repetir preguntas respondidas':'Elige cómo estudiar'}</h2>{config.special?<>{config.special==='revenge'?<>
+  <p>Resuelve un caso nuevo sobre el mismo concepto que fallaste. No repetiremos el enunciado anterior.</p>
+  {canCrimed&&<label>Banco<select value={config.bank} onChange={e=>setConfig({...config,bank:e.target.value})}><option value="enam">ENAM</option><option value="crimed">CRIMED</option></select></label>}
+  <p role="status">{revengeCount===0?'Por ahora no hay casos nuevos vinculados a tus desaciertos en este banco.':revengeCount===1?'Hay 1 caso nuevo para practicar.':`Hay ${revengeCount} casos nuevos para practicar.`}</p>
+  <button type="button" className="primary full" disabled={!revengeCount} onClick={start}>Comenzar revancha</button>
+  {!revengeCount&&<button type="button" className="text-button" onClick={()=>go(config.bank==='crimed'?'crimed-errors':'errors')}>Abrir mi banco de errores</button>}
+ </>:config.special==='weak-review'?<>
+  <p>Vuelve a practicar los desaciertos de esta especialidad en el simulacro.</p>
+  <button type="button" className="primary full" disabled={!weakReviewQueue.length} onClick={start}>Repasar {weakReviewQueue.length} {weakReviewQueue.length===1?'desacierto':'desaciertos'}</button>
+ </>:<>
+  <p>{config.special==='simulation'?'Preguntas nuevas de distintas especialidades del ENAM.':'Preguntas nuevas de la especialidad recomendada.'} Se mide tu tiempo activo y las claves aparecen al finalizar.</p>
+  {config.special==='simulation'&&<label>Tamaño del simulacro<select value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}>{[10,20,50].map(n=><option value={n} key={n}>{n} preguntas</option>)}</select></label>}
+  <p role="status">{specialTotal?`Esta sesión tendrá ${Math.min(config.limit,specialTotal)} de ${specialTotal} preguntas nuevas disponibles.`:'No quedan preguntas nuevas del ENAM en esta selección.'}</p>
+  <button type="button" className="primary full" disabled={!specialTotal} onClick={start}>Comenzar {config.special==='simulation'?'simulacro':'miniensayo'}</button>
+ </>}{session&&<p className="small muted">Al comenzar reemplazarás la sesión pausada. Las respuestas guardadas se conservan.</p>}</>:config.garden?<><p>Este repaso reemplazará la sesión pausada. Las respuestas guardadas se conservan.</p><button type="button" className="primary full" onClick={start}>Repasar {config.garden.count} {config.garden.count===1?'pregunta':'preguntas'}</button></>:config.confusion?<><p className="small muted">Este reto reemplazará la sesión pausada, sin borrar tus respuestas guardadas.</p><button type="button" className="primary full" onClick={start}>Iniciar reto ({config.confusion.count})</button></>:config.retry?<><p>La ronda solo incluye los desaciertos disponibles de este resultado. Reemplazará tu sesión pausada, pero no modificará tus resultados guardados.</p><button className="primary full" onClick={start}>Repetir solo desaciertos ({config.count})</button></>:config.errorReview?<><p>Esta ronda reemplazará tu sesión pausada. Tus respuestas ya guardadas no se perderán.</p><button className="primary full" onClick={start}>Repasar {config.count} {config.count===1?'pregunta':'preguntas'}</button></>:<><label>Modo<select value={config.mode} onChange={e=>setConfig({...config,mode:e.target.value})}><option value="written">Práctica mixta</option><option value="exam">Solo marcar claves</option><option value="rapid">Repaso rápido</option></select></label><label>Banco o especialidad<select value={config.chapter} onChange={e=>setConfig({...config,chapter:e.target.value,limit:e.target.value===CRIMED_CASES?6:config.chapter===CRIMED_CASES?data.settings.sessionSize:config.limit})}>{!config.lockedCrimed&&<option value="all">ENAM y otros libros · práctica intercalada</option>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por categoría"><option value="enam:all">ENAM · todas las categorías</option>{enamCategories.map(c=><option value={c.key} key={c.key}>{c.title} ({c.count})</option>)}</optgroup>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por especialidad">{groups(data).filter(g=>isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.title}</option>)}</optgroup>}{!config.lockedCrimed&&<optgroup label="Otros libros y capítulos">{groups(legacyData).filter(g=>!isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.chapter}. {g.title} · {g.book.split('·')[0]}</option>)}</optgroup>}{crimedCategories.length>0&&<optgroup label="CRIMED · banco independiente"><option value={CRIMED_ALL}>CRIMED · preguntas individuales</option><option value={CRIMED_PRIORITY}>CRIMED · ruta prioritaria</option><option value={CRIMED_CASES}>CRIMED · casos encadenados</option><option value={CRIMED_VISUAL}>CRIMED · casos con imágenes</option>{crimedCategories.map(c=><option value={c.key} key={c.key}>CRIMED · {c.title} ({c.count})</option>)}</optgroup>}</select></label><label>Tamaño de sesión<select value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}>{(config.chapter===CRIMED_CASES?[6]:[5,10,20,50]).map(n=><option key={n} value={n}>{n} preguntas</option>)}</select></label><p className="small muted">{config.repeatAnswered?'Esta ronda incluye solo preguntas ya respondidas. El historial y los resultados anteriores se conservan.':'Solo se incluyen preguntas sin responder. Los desaciertos se repasan aparte en Mi banco de errores.'}{config.mode==='rapid'?' El cronómetro no tiene límite y las claves se muestran al terminar.':''}</p>{config.repeatAnswered?<><p role="status">{availableRepeat>0?`La ronda tendrá ${Math.min(config.limit,availableRepeat)} de ${availableRepeat} preguntas respondidas.`:'Todavía no hay preguntas respondidas en esta selección.'}</p>{session&&availableRepeat>0&&<p className="notice">La repetición reemplaza la sesión pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableRepeat===0} onClick={start}>Comenzar repetición</button><button type="button" className="text-button" onClick={()=>setConfig({...config,repeatAnswered:false})}>Volver a preguntas nuevas</button></>:<>{availableNew===0?<p className="notice" role="status">No quedan preguntas nuevas en esta selección. Elige otra especialidad o abre tu banco de errores.</p>:availableNew<config.limit?<p className="notice" role="status">{availableNew===1?'Queda 1 pregunta nueva. La sesión tendrá solo esa pregunta.':`Quedan ${availableNew} preguntas nuevas. La sesión tendrá solo esas preguntas.`}</p>:<p className="small muted" role="status">{availableNew} preguntas nuevas disponibles.</p>}{session&&availableNew>0&&<p className="notice">Una nueva sesión reemplaza la pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableNew===0} onClick={start}>Comenzar sesión</button>{availableNew===0&&availableRepeat>0&&<button type="button" onClick={()=>setConfig({...config,repeatAnswered:true})}>Repetir preguntas respondidas ({availableRepeat})</button>}{availableNew===0&&<button type="button" className="text-button" onClick={()=>{setConfig(null);go(isCrimedScope(config.chapter)?'crimed-errors':'errors');}}>Abrir mi banco de errores</button>}</>}</>}</section></div>}</div>;
+}

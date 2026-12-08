@@ -1,0 +1,36 @@
+# Auditoría visual de PathoMaster
+
+Revisión del 8 de diciembre de 2026 sobre el repositorio de Sites. La línea base incluye capturas de inicio, biblioteca, estudio, progreso, errores, amigos, duelos, ajustes y las cinco vistas del perfil. Las vistas con cuenta se recorrieron en Chromium con una identidad y un historial de prueba señalizados en la página. Los servicios remotos de la instancia de prueba se simularon o devolvieron un error controlado. Las capturas de estudio muestran el arranque de una sesión con el material piloto existente.
+
+| Área | Hallazgo | Decisión |
+| --- | --- | --- |
+| Perfil | El avatar pequeño, tres cajas de cifras y los accesos del mismo tamaño repartían la atención. Editar y privacidad dependían de iconos pequeños visualmente. | Ampliar la portada y el avatar. Poner nombre, título, enfoque y biografía en un bloque, con etiquetas de acción visibles y el registro a un lado. |
+| Logros | Las series de una sola medalla dejaban huecos horizontales. El trofeo repetido comunicaba poco sobre la rareza. | Agrupar series en columnas adaptables y utilizar siluetas, contornos y nombres de rareza. Conservar filtros, búsqueda y requisitos. |
+| Fischer | El marco ya incluía un rey emergente y la portada un tablero en perspectiva. Faltaba continuidad entre el marco, la portada y el logro destacado. | Conservar ambos motivos, añadir escaques al metal y reutilizar la portada como fondo del logro destacado. Mostrar el marco real en la tienda. |
+| Pulso preciso | El dibujo estaba en un campo oscuro con poca continuidad entre el electrocardiograma y su campo visual. | Mantener el corazón grabado y extender el trazo, los filetes y las referencias fuera del medallón. |
+| Biblioteca | El título intermedio y el recuento duplicaban señales de organización. La bandeja y los contenedores competían con las encuadernaciones. | Subir los títulos de los libros y rebajar los contenedores. Preservar el volumen de acceso al Banco ENAM con sus acciones y su avance. |
+| Estudio | El modo con recuperación escrita combina el caso, las pistas y la confianza en una sola vista. El caso es el punto de partida correcto. | Para la siguiente fase, comprobar el ancho de lectura, la retroalimentación y las imágenes en casos largos y sesiones reales. |
+| Progreso | Los capítulos, los repasos, los conceptos y el historial compiten por la atención. La página crece mucho con actividad. | Priorizar una pregunta por sección y mostrar el tamaño de muestra. Mantener los límites documentados de retención y transferencia. |
+| Banco de errores | Las vistas de pendientes, historial y confusiones ya expresan tareas distintas. | Conservar las vistas y mejorar el peso visual de la siguiente acción y el motivo del error. |
+| Inicio y navegación | La recomendación de estudio es reconocible. La barra móvil prioriza cuatro accesos y los secundarios quedan en Más. | Conservar las rutas. Revisar el foco y los estados de menú sobre flujos reales. |
+| Amigos y duelos | Hay una separación funcional entre perfil propio, contactos y arena. Los estados de carga y error dependen de servicios remotos. | Auditar con dos cuentas de prueba y comprobar comparaciones, desafíos pendientes y reconexión. |
+| Ajustes y privacidad | Los controles son explícitos y los datos sensibles cuentan con confirmación. | Unificar jerarquía y mensajes manteniendo los flujos de confirmación actuales. |
+
+## Alcance de verificación
+
+Playwright recorrió el perfil a 390, 768 y 1440 px. Se verificaron persistencia local de la edición, previsualización y equipamiento de Pulso preciso, diálogo Fischer, Escape, retorno de foco, reducción de movimiento, tema oscuro y ancho del documento. Se recorrió una sesión de estudio y se verificó el estado de acceso 401 simulado.
+
+El piloto permite inspeccionar casos, libros y estados de error. La sincronización entre cuentas, los permisos reales de amigos, los duelos de dos jugadores y las especialidades del banco completo requieren una instancia con esas conexiones. La especialidad del perfil visible corresponde al campo de enfoque del estudiante. El código revisado carece de un sistema de XP de perfil comprobado.
+
+## Segunda revisión
+
+La primera entrega mantenía la estructura de una ficha administrativa, con el nombre fuera del campo ilustrado y una vitrina de filas uniformes. La segunda eligió una portada de exlibris que reúne el nombre y el arte. Los datos quedaron en un registro lineal y cada medalla cuenta con su propia superficie de exposición. El tema oscuro conserva la placa y adapta el fondo, el registro y las etiquetas.
+
+## Jardín del progreso
+Fixture con historial sintético: cinco estados, planta con fruto y agua pendiente, índice reciente, selección de especialidad y repaso real dentro del flujo de estudio. Se comprobó el aviso antes de sustituir una sesión pausada. Verificación visual en escritorio, tableta (768 px) y móvil (390 px), con tema claro y nocturno y sin desbordamiento horizontal. El CSS elimina el crecimiento animado si se solicita movimiento reducido. No se leyó ni modificó el historial real de la cuenta durante la prueba.
+
+Vivero: se comprobó el catálogo vectorial en móvil y tableta, el canje con saldo sintético, el bloqueo por saldo insuficiente y la selección tras recargar. Cardiología siguió con fruto y con el repaso pendiente al cambiar a girasol. Sin desplazamiento horizontal en un área útil de 375 px. No se usó dinero ni una cuenta real.
+
+Catálogo de colección: verificados nueve especímenes en la pantalla del vivero, precios visibles, botón bloqueado sin saldo suficiente y legibilidad a 375 px. El girasol canjeado en la versión anterior siguió equipado con su saldo original.
+
+Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comprobados, sin desbordamiento horizontal a 375 px. La cuenta sintética conserva su girasol comprado a 12 fichas, con el saldo original. Las pruebas conservan también recibos de la segunda edición.

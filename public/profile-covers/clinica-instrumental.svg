@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+ <defs>
+  <linearGradient id="enamel" x1="408" y1="0" x2="1167" y2="375" gradientUnits="userSpaceOnUse"><stop stop-color="#123944"/><stop offset="1" stop-color="#22626c"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6dfb9"/><stop offset="1" stop-color="#b7c4ac"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#a9bdb1"/><stop offset=".4" stop-color="#e9e0b8"/><stop offset=".75" stop-color="#728d87"/><stop offset="1" stop-color="#c8cfae"/></linearGradient>
+  <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M0 26V0h26" stroke="#73a5a6" stroke-opacity=".19"/></pattern>
+  <pattern id="chart" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8V0h8" stroke="#6e8879" stroke-opacity=".28"/></pattern>
+  <path id="tube" d="M745 128c-33 51-13 102 25 127 35 23 97 22 125-7 40-42 96-24 117 16 28 55-26 104-75 89-38-12-47-55-27-77 13-15 41-17 48 0"/>
+ </defs>
+ <path d="M0 0h1200v400H0z" fill="url(#enamel)"/>
+ <path d="M404 0h796v400H404Z" fill="url(#grid)"/>
+ <g stroke="#b3c8b1" opacity=".45"><path d="M52 43h145m-145 7h70m1024-5h-86m86 0v52m-3 256v-32m0 32h-43M546 48h53M534 362h55"/><path d="M540 43v11m63-11v11m-75 303v11m67-11v11"/></g>
+ <g transform="translate(823 197) rotate(-14)">
+  <rect x="-150" y="-148" width="311" height="311" rx="18" fill="#0b2832" opacity=".55" transform="translate(9 13)"/>
+  <rect x="-150" y="-148" width="311" height="311" rx="18" fill="#315954" stroke="#adbaa4" stroke-width="2"/>
+  <path d="M-132-133h275v272h-275z" fill="url(#paper)" stroke="#a6b297" stroke-width="1.5"/>
+  <path d="M-125-126h261v258h-261z" stroke="#6d8c7e" stroke-opacity=".7"/>
+  <path d="M-54-135v-7q0-8 8-8h33a16 16 0 0 1 32 0h32q8 0 8 8v17H-54Z" fill="url(#metal)" stroke="#354c4b" stroke-width="1.6"/>
+  <path d="M-44-125h94" stroke="#566c63" stroke-width="2"/>
+  <path d="M-102-98H87m-189 14h138m-138 12h110m-110 13h58m78 0h60" stroke="#586e61" stroke-width="2" stroke-opacity=".7"/>
+  <path d="M-103-32H109v71h-212Z" fill="url(#chart)" stroke="#758981"/>
+  <path d="M-102 6h33l9-10 9 10h20l12 7 9-23 8 35 11-51L20 6h32l9-14L73 6h36" stroke="#356a62" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-103 60h94m-94 16h74m-74 16h122m-122 16h83M35 60h65m-65 16h65m-41 22h40" stroke="#70897d" stroke-width="1.7"/>
+ </g>
+ <use href="#tube" stroke="#092c34" stroke-width="20" stroke-linecap="round" transform="translate(4 7)" opacity=".65"/>
+ <use href="#tube" stroke="#173831" stroke-width="15" stroke-linecap="round"/>
+ <use href="#tube" stroke="#89a989" stroke-width="3.2" stroke-linecap="round" transform="translate(-2 -3)"/>
+ <path d="M745 128c-9 3-24 0-35-9-21-16-24-48-12-71l15-25m32 105c13 6 29 3 44-7 22-16 30-36 28-62l-1-24" stroke="#253c39" stroke-width="12" stroke-linecap="round"/>
+ <path d="M745 128c-9 3-24 0-35-9-21-16-24-48-12-71l15-25m32 105c13 6 29 3 44-7 22-16 30-36 28-62l-1-24" stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/>
+ <path d="m711 24 13-9m91 21 2-13" stroke="#243d3c" stroke-width="13" stroke-linecap="round"/>
+ <g transform="translate(963 286) rotate(-14)">
+  <ellipse cx="2" cy="7" rx="33" ry="23" fill="#143439" opacity=".65"/>
+  <ellipse rx="31" ry="22" fill="url(#metal)" stroke="#345454" stroke-width="2"/>
+  <ellipse rx="24" ry="16" fill="#2f5857" stroke="#d7dbb6" stroke-width="1.3"/>
+  <ellipse rx="18" ry="11" fill="#89a898" stroke="#203f42"/>
+  <path d="M-22-10C-12-22 13-24 24-11" stroke="#ecdfb7" stroke-width="2" stroke-linecap="round"/>
+ </g>
+</svg>

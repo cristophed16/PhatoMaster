@@ -1,0 +1,8 @@
+.pm-redesign .pm-error-reason{border:0;padding:0;margin:.8rem 0 1.1rem;min-inline-size:0}
+.pm-error-reason legend{font-size:.92rem;font-weight:700;margin-bottom:.4rem}
+.pm-error-reason legend span{margin-inline-start:.35rem;color:var(--pm-secondary);font-size:.78rem;font-weight:400}
+.pm-error-reason>div,.eb-reason-filter{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.pm-error-reason button,.eb-reason-filter button{font-size:.85rem;min-block-size:2.75rem}
+.pm-error-reason button[aria-pressed=true],.eb-reason-filter button[aria-pressed=true]{background:light-dark(#e7f1e9,var(--status-hit-fill));color:light-dark(#244f3c,var(--status-hit-text));border-color:light-dark(#8baa94,var(--status-hit-line))}
+.pm-error-reason p{margin:.5rem 0 0}
+.eb-reason-filter{margin:.5rem 0 .9rem}

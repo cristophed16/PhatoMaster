@@ -1,0 +1,2 @@
+Open Sans: Digitized data copyright (c) 2010–2011, Google Corporation. Apache License 2.0. These WOFF files were subset to the Latin and Greek characters used in PathoMaster from the fonts-open-sans package.
+Noto Serif: Copyright 2010, 2012–2020 Google Inc.; 2015–2020 Google LLC. SIL Open Font License 1.1. Subset and WOFF conversion of Noto Serif from Debian's fonts-noto-core package. The typeface name “Patho Serif” in CSS refers to this subset.

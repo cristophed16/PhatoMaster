@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+ <defs>
+  <clipPath id="board"><path d="M421 132h358l133 190H288Z"/></clipPath>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+   <stop stop-color="#ffdb85" stop-opacity="0"/>
+   <stop offset=".48" stop-color="#ffde90" stop-opacity=".4"/>
+   <stop offset=".62" stop-color="#fff5cf" stop-opacity=".8"/>
+   <stop offset="1" stop-color="#ffdb85" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fff7d9" stop-opacity=".7"/><stop offset="1" stop-color="#ffce73" stop-opacity="0"/></radialGradient>
+  <g id="pawn-occlusion" fill="#000" stroke="#000" stroke-width="2.6">
+   <path d="M-42-15c9 0 13 6 19 7 11 2 23-2 34-8l17 5v9l-17 7C0 9-14 9-24 4c-6-3-12-2-18 1Z"/>
+   <ellipse cx="-38" cy="-5" rx="12" ry="17"/><circle cx="36" cy="-10" r="14"/><ellipse cx="22" cy="-7" rx="5" ry="10"/>
+  </g>
+  <mask id="pieces" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+   <rect width="1200" height="400" fill="#fff"/>
+   <g transform="translate(600 205) matrix(.88 -.185 .435 .87 0 0) translate(-600 -230)">
+   <use href="#pawn-occlusion" transform="translate(500 165) rotate(-12) scale(.59)"/>
+   <use href="#pawn-occlusion" transform="translate(439 231) rotate(27) scale(.82)"/>
+   <use href="#pawn-occlusion" transform="translate(483 283) rotate(-7) scale(.92)"/>
+   <use href="#pawn-occlusion" transform="translate(693 172) rotate(172) scale(.62)"/>
+   <use href="#pawn-occlusion" transform="translate(771 221) rotate(217) scale(.82)"/>
+   <use href="#pawn-occlusion" transform="translate(680 290) rotate(24) scale(1.01)"/>
+   </g>
+   <path transform="translate(608 -29) scale(1.025) rotate(-11.872 0 248)" d="M-51 248c0-8 10-13 17-15 1-6 5-11 10-13 1-16 7-29 7-46v-7c-7-1-12-8-12-12l-17-26c-5-9 1-20 11-20 6 0 16 5 28 11V96h-16V84h16V68H7v16h16v12H7v24c12-6 22-11 28-11 10 0 16 11 11 20l-17 26c0 4-5 11-12 12v7c0 17 6 30 7 46 5 2 9 7 10 13 7 2 17 7 17 15v6c-11 17-91 17-102 0Z" fill="#000" stroke="#000" stroke-width="3"/>
+  </mask>
+ </defs>
+ <style>
+  .sweep,.crown{opacity:0}
+  @media(prefers-reduced-motion:no-preference){
+   .sweep{animation:sweep 3s ease-in-out infinite}
+   .crown{animation:crown 3s ease-in-out infinite}
+  }
+  @keyframes sweep{
+   0%{opacity:0;transform:translateX(0)}
+   10%{opacity:.76}
+   63%{opacity:.76}
+   74%,100%{opacity:0;transform:translateX(795px)}
+  }
+  @keyframes crown{
+   0%,67%,100%{opacity:0}
+   81%{opacity:.85}
+  }
+ </style>
+ <g mask="url(#pieces)">
+  <g transform="translate(600 205) matrix(.88 -.185 .435 .87 0 0) translate(-600 -230)" clip-path="url(#board)">
+  <path class="sweep" d="M90 115h123l73 218H163Z" fill="url(#gold)"/>
+  </g>
+ </g>
+ <g class="crown" transform="translate(570 45)">
+  <circle r="26" fill="url(#halo)"/>
+  <path d="M0-12 2-2 11 0 2 2 0 12-2 2-11 0-2-2Z" fill="#fff7db"/>
+ </g>
+</svg>

@@ -1,0 +1,1093 @@
+{
+ "robbins-c3-01": {
+  "options": [
+   "Células gigantes de Langhans",
+   "Macrófagos",
+   "Mastocitos",
+   "Neutrófilos",
+   "Linfocitos T"
+  ],
+  "key": 3,
+  "notes": [
+   "Son macrófagos fusionados de un granuloma; esperarías una lesión organizada de evolución más prolongada.",
+   "Los alveolares reconocen bacterias y reclutan leucocitos; el pus de esta neumonía lo forman sobre todo los reclutados.",
+   "Liberan histamina y participan en alergia inmediata; no constituyen el infiltrado purulento.",
+   "La neumonía bacteriana aguda produce exudado alveolar rico en neutrófilos. Su acumulación y destrucción contribuyen al aspecto purulento del esputo.",
+   "Coordinan la respuesta adaptativa; no predominan en este exudado piógeno."
+  ]
+ },
+ "robbins-c3-02": {
+  "options": [
+   "Caspasa 1",
+   "Receptor del complemento",
+   "Lectina",
+   "Receptor T",
+   "Receptor tipo Toll"
+  ],
+  "key": 4,
+  "notes": [
+   "Es una enzima del inflamasoma que madura IL-1β; no es un receptor de ARN.",
+   "Reconoce fragmentos del complemento, por ejemplo en superficies opsonizadas.",
+   "Las lectinas reconocen principalmente estructuras de carbohidratos.",
+   "El receptor del linfocito T reconoce antígenos presentados; no detecta ARN en endosomas del epitelio.",
+   "En el endosoma, TLR3 reconoce ARN bicatenario y puede inducir interferones. El compartimento importa: también existen sensores de ARN en el citosol."
+  ]
+ },
+ "robbins-c3-03": {
+  "options": [
+   "Arteritis",
+   "Celulitis",
+   "Fascitis",
+   "Linfangitis",
+   "Tromboflebitis"
+  ],
+  "key": 3,
+  "notes": [
+   "La inflamación arterial no dibuja el trayecto desde la herida hasta el ganglio.",
+   "La celulitis afecta dermis y tejido subcutáneo y suele producir eritema más difuso.",
+   "Una infección fascial afecta planos profundos; la estría hacia un ganglio señala otra vía.",
+   "Las estrías rojas siguen vasos linfáticos inflamados; los ganglios regionales reaccionan.",
+   "La inflamación venosa sigue una vena y puede palparse un cordón."
+  ]
+ },
+ "robbins-c3-04": {
+  "options": [
+   "Vasoconstricción arteriolar",
+   "Contracción endotelial",
+   "Inhibición de adhesión plaquetaria",
+   "Obstrucción linfática",
+   "Liberación lisosómica"
+  ],
+  "key": 1,
+  "notes": [
+   "Reducir el flujo arteriolar no abre espacios entre células endoteliales.",
+   "La contracción endotelial abre espacios intercelulares y aumenta la permeabilidad vascular.",
+   "La adhesión de plaquetas interviene en la hemostasia, no en la apertura de uniones venulares.",
+   "La obstrucción dificulta el drenaje; aquí se pregunta cómo salen proteínas del vaso.",
+   "Las enzimas pueden lesionar tejido, pero no constituyen el cambio endotelial inmediato."
+  ]
+ },
+ "robbins-c3-05": {
+  "options": [
+   "Menor HOCl",
+   "Menor fagocitosis IgG",
+   "Fracaso de migración al foco",
+   "Adhesión deficiente al endotelio",
+   "Menor estallido respiratorio"
+  ],
+  "key": 3,
+  "notes": [
+   "El ácido hipocloroso participa en la destrucción dentro del fagolisosoma.",
+   "La IgG facilita ingestión mediante receptores Fc; aquí falla CD18.",
+   "Es una consecuencia posterior; se pregunta qué paso molecular falla directamente.",
+   "Las β2-integrinas permiten adhesión firme al endotelio; su déficit causa LAD tipo I.",
+   "La producción de especies reactivas depende de la oxidasa del fagocito."
+  ]
+ },
+ "robbins-c3-06": {
+  "options": [
+   "Inmunoglobulinas",
+   "Integrinas",
+   "Leucotrienos",
+   "Prostaglandinas",
+   "Selectinas"
+  ],
+  "key": 1,
+  "notes": [
+   "ICAM y VCAM pertenecen a esta superfamilia y sirven como ligandos endoteliales.",
+   "Integrinas unen leucocitos a ICAM/VCAM; las selectinas median rodamiento.",
+   "Son lípidos de señalización, no receptores de anclaje.",
+   "Regulan tono vascular, dolor y fiebre; no sujetan físicamente al leucocito.",
+   "Median el rodamiento transitorio, previo a la adhesión firme."
+  ]
+ },
+ "robbins-c3-07": {
+  "options": [
+   "Bradicinina",
+   "Quimiocinas",
+   "C3a",
+   "Histamina",
+   "Prostaglandinas"
+  ],
+  "key": 1,
+  "notes": [
+   "Favorece dolor y permeabilidad vascular.",
+   "Las quimiocinas crean gradientes quimiotácticos para leucocitos.",
+   "C3a es principalmente una anafilotoxina; C5a es el potente quimiotáctico clásico del complemento.",
+   "Favorece vasodilatación y permeabilidad inmediata.",
+   "Modulan tono vascular y sensibilidad al dolor; no son la familia de citocinas que guía el gradiente."
+  ]
+ },
+ "robbins-c3-08": {
+  "options": [
+   "Selectinas",
+   "Opsonización",
+   "Peróxido de hidrógeno",
+   "Integrinas",
+   "Microtúbulos"
+  ],
+  "key": 1,
+  "notes": [
+   "Median el rodamiento sobre endotelio, no recubren la bacteria en el suero.",
+   "Faltan opsoninas séricas; con suero normal se restaura la fagocitosis.",
+   "Se produce durante el estallido respiratorio del fagocito.",
+   "Intervienen en adhesión celular; cambiar el suero no corrige un receptor celular defectuoso.",
+   "Son componentes intracelulares del citoesqueleto, no factores séricos."
+  ]
+ },
+ "robbins-c3-09": {
+  "options": [
+   "Linfocito B",
+   "Fibroblasto",
+   "Macrófago",
+   "Mastocito",
+   "Linfocito T"
+  ],
+  "key": 2,
+  "notes": [
+   "Contribuye mediante anticuerpos, no es el fagocito residente típico.",
+   "Produce matriz extracelular durante la reparación.",
+   "El macrófago fagocita microorganismos presentes en el intersticio.",
+   "Libera histamina y otros mediadores al activarse.",
+   "Coordina respuestas adaptativas o elimina células infectadas."
+  ]
+ },
+ "robbins-c3-10": {
+  "options": [
+   "Bradicinina",
+   "Leucotrieno E4",
+   "Óxido nítrico",
+   "Factor activador plaquetario",
+   "Tromboxano A2"
+  ],
+  "key": 2,
+  "notes": [
+   "Puede dilatar vasos por señales endoteliales, pero procede de la escisión de cininógeno plasmático.",
+   "Es un cisteinil-leucotrieno asociado a broncoconstricción y permeabilidad.",
+   "El NO endotelial relaja músculo liso vascular y limita activación plaquetaria.",
+   "Activa plaquetas y leucocitos; la relajación directa del músculo liso por GMP cíclico apunta a otro mediador.",
+   "Provoca vasoconstricción y agregación plaquetaria."
+  ]
+ },
+ "robbins-c3-11": {
+  "options": [
+   "C5-9",
+   "Ciclooxigenasa",
+   "Granzima B",
+   "Mieloperoxidasa",
+   "Óxido nítrico"
+  ],
+  "key": 4,
+  "notes": [
+   "El complejo terminal del complemento perfora membranas; no lo sintetiza iNOS.",
+   "Convierte ácido araquidónico en precursores de prostanoides.",
+   "Es una proteasa de linfocitos citotóxicos y células NK.",
+   "Usa peróxido y cloruro para producir ácido hipocloroso, por una vía distinta.",
+   "La iNOS macrofágica genera NO antimicrobiano, frente al cual Salmonella puede resistir."
+  ]
+ },
+ "robbins-c3-12": {
+  "options": [
+   "Unión endotelial",
+   "Actividad microbicida",
+   "Mielopoyesis",
+   "Opsonización",
+   "Fagocitosis"
+  ],
+  "key": 1,
+  "notes": [
+   "La adhesión depende de receptores como las integrinas.",
+   "La NADPH oxidasa produce ROS para matar bacterias fagocitadas.",
+   "La producción medular de leucocitos continúa; el defecto afecta su función.",
+   "La unión de IgG o C3b a microbios ocurre antes de la ingestión.",
+   "El fagocito puede engullir al microbio aunque después tenga dificultad para destruirlo."
+  ]
+ },
+ "robbins-c3-13": {
+  "options": [
+   "Basófilos",
+   "Linfocitos B",
+   "Linfocitos CD4+",
+   "Linfocitos CD8+",
+   "Monocitos",
+   "Células NK"
+  ],
+  "key": 4,
+  "notes": [
+   "Liberan mediadores alérgicos; no son los fagocitos circulantes característicos.",
+   "Producen la progenie que secreta anticuerpos.",
+   "Pueden aportar IFN-γ como señal de activación al fagocito.",
+   "Destruyen células diana por citotoxicidad.",
+   "El IFN-γ activa monocitos/macrófagos para producir sustancias microbicidas.",
+   "Pueden producir IFN-γ, pero no son el fagocito que responde a él en esta pregunta."
+  ]
+ },
+ "robbins-c3-14": {
+  "options": [
+   "Histamina",
+   "Interferón γ",
+   "Leucotrieno B4",
+   "Óxido nítrico",
+   "Fosfolipasa C",
+   "TNF"
+  ],
+  "key": 1,
+  "notes": [
+   "Es una amina vasoactiva mastocitaria.",
+   "IFN-γ activa macrófagos y potencia su función fagocítica.",
+   "Es un potente quimiotáctico para neutrófilos.",
+   "Es un producto microbicida del macrófago activado, posterior a la señal.",
+   "Es una enzima intracelular, no la citocina secretada.",
+   "Activa endotelio y participa en inflamación; la señal clásica de activación microbicida por linfocitos Th1 es IFN-γ."
+  ]
+ },
+ "robbins-c3-15": {
+  "options": [
+   "Bradicinina",
+   "Histamina",
+   "IL-1",
+   "Fosfolipasa C",
+   "TNF"
+  ],
+  "key": 1,
+  "notes": [
+   "Se genera por proteólisis de cininógeno; no se almacena en gránulos mastocitarios.",
+   "IgE induce desgranulación mastocitaria y liberación de histamina.",
+   "Es un pirógeno y su efecto no explica la respuesta inmediata a IgE.",
+   "Transmite señales dentro de la célula.",
+   "También puede estar en gránulos, pero la respuesta vascular inmediata típica depende principalmente de histamina."
+  ]
+ },
+ "robbins-c3-16": {
+  "options": [
+   "Mayor edema tobillos",
+   "Más hematomas",
+   "Más asma",
+   "Menos urticaria",
+   "Más fiebre",
+   "Menos dolor articular"
+  ],
+  "key": 5,
+  "notes": [
+   "La retención de líquido puede ser adversa, pero no explica el alivio articular buscado.",
+   "Los hematomas implican hemostasia; no miden el alivio por menor sensibilización nociceptiva.",
+   "El broncoespasmo puede aparecer en personas susceptibles, pero no es el efecto articular.",
+   "La urticaria inmediata suele depender de histamina.",
+   "Reducir PGE2 tiende a disminuir la fiebre.",
+   "Menor síntesis de prostaglandinas reduce sensibilización nociceptiva."
+  ]
+ },
+ "robbins-c3-17": {
+  "options": [
+   "Bradicinina",
+   "C5a",
+   "IFN-γ",
+   "IL-1",
+   "Leucotrieno E4"
+  ],
+  "key": 3,
+  "notes": [
+   "Participa en dolor y edema, no es una citocina pirógena.",
+   "Es quimiotáctico y activa leucocitos como parte del complemento.",
+   "Activa principalmente macrófagos; IL-1 es el pirógeno clásico ofrecido.",
+   "IL-1 favorece PGE2 hipotalámica y eleva el punto de ajuste térmico.",
+   "Se asocia con broncoconstricción y permeabilidad."
+  ]
+ },
+ "robbins-c3-18": {
+  "options": [
+   "C1q",
+   "Histamina",
+   "Leucotrieno E4",
+   "Óxido nítrico",
+   "Prostaglandinas"
+  ],
+  "key": 4,
+  "notes": [
+   "Inicia la vía clásica del complemento.",
+   "Es una amina almacenada en gránulos.",
+   "Se sintetiza por la vía de la lipoxigenasa.",
+   "Se forma por óxido nítrico sintasa.",
+   "Aspirina inhibe COX y síntesis de prostaglandinas algógenas."
+  ]
+ },
+ "robbins-c3-19": {
+  "options": [
+   "Complemento",
+   "Fibrina",
+   "Calicreína",
+   "Plasmina",
+   "Trombina"
+  ],
+  "key": 0,
+  "notes": [
+   "C3b opsoniza y C5b-9 lisa membranas bacterianas.",
+   "Forma la malla del coágulo.",
+   "Genera cininas, que aumentan permeabilidad y dolor.",
+   "Degrada fibrina.",
+   "Convierte fibrinógeno en fibrina."
+  ]
+ },
+ "robbins-c3-20": {
+  "options": [
+   "Quimiocina",
+   "Complemento",
+   "Interleucina",
+   "Leucotrieno",
+   "TNF"
+  ],
+  "key": 1,
+  "notes": [
+   "Orienta el movimiento leucocitario, sin formar poros.",
+   "El complejo C5b-9 del complemento es especialmente importante contra Neisseria.",
+   "Transmite señales entre células inmunitarias.",
+   "Es un mediador lipídico y no integra el complejo lítico.",
+   "Puede promover inflamación y muerte celular, pero no forma el poro C5b-C9."
+  ]
+ },
+ "robbins-c3-21": {
+  "options": [
+   "Fibrinosa",
+   "Hemorrágica",
+   "Purulenta",
+   "Esclerosante",
+   "Serosa"
+  ],
+  "key": 4,
+  "notes": [
+   "Se caracteriza por depósito de fibrina sobre la superficie.",
+   "Predominan eritrocitos extravasados.",
+   "Contiene abundantes neutrófilos y detritos.",
+   "Implica fibrosis, no líquido claro poco celular.",
+   "Líquido claro con pocas células es característico de inflamación serosa."
+  ]
+ },
+ "robbins-c3-22": {
+  "options": [
+   "Proliferación fibroblástica",
+   "Gigantes Langhans",
+   "Necrosis licuefactiva",
+   "Infiltrados mononucleares",
+   "Metaplasia escamosa"
+  ],
+  "key": 2,
+  "notes": [
+   "Es parte de la reparación y no explica la digestión del tejido.",
+   "Se observan en inflamación granulomatosa.",
+   "Enzimas de neutrófilos causan licuefacción y formación de pus.",
+   "Sugieren predominio crónico en vez de pus agudo.",
+   "Es sustitución adaptativa de un epitelio por otro."
+  ]
+ },
+ "robbins-c3-23": {
+  "options": [
+   "Inflamación crónica",
+   "Inflamación serosa",
+   "Edema",
+   "Inflamación fibrinosa",
+   "Inflamación supurativa",
+   "Derrame seroso"
+  ],
+  "key": 4,
+  "notes": [
+   "Se asocia con macrófagos y linfocitos predominantes.",
+   "El líquido es relativamente claro y paucicelular.",
+   "Describe acumulación de líquido sin especificar la presencia de pus.",
+   "Se caracteriza por fibrina, aunque puede coexistir con pus.",
+   "Un empiema pleural es inflamación supurativa con pus.",
+   "Un derrame seroso no se define por abundantes neutrófilos y bacterias."
+  ]
+ },
+ "robbins-c3-24": {
+  "options": [
+   "Inflamación crónica",
+   "Fibrosis",
+   "Neoplasia",
+   "Resolución",
+   "Úlceras"
+  ],
+  "key": 3,
+  "notes": [
+   "Es más probable si persiste la causa.",
+   "Predomina ante destrucción extensa o escasa regeneración.",
+   "Es crecimiento clonal y no un desenlace habitual de esta lesión.",
+   "Si el daño es limitado y el tejido se restaura, ocurre resolución.",
+   "Requieren un defecto de superficie con pérdida de tejido."
+  ]
+ },
+ "robbins-c3-25": {
+  "options": [
+   "Absceso",
+   "Necrosis caseosa",
+   "Gangrena",
+   "Queloide",
+   "Úlcera"
+  ],
+  "key": 4,
+  "notes": [
+   "Es una colección localizada de pus.",
+   "Es un patrón de necrosis granular típicamente granulomatosa.",
+   "Describe necrosis extensa, a menudo isquémica.",
+   "Es una cicatriz que rebasa los márgenes de la lesión.",
+   "Se observa pérdida focal del epitelio superficial con excavación del tejido subyacente. La destrucción de la superficie mucosa produce una úlcera."
+  ]
+ },
+ "robbins-c3-26": {
+  "options": [
+   "Formación de abscesos",
+   "Resolución completa",
+   "Inflamación crónica",
+   "Enfisema",
+   "Regeneración tisular"
+  ],
+  "key": 0,
+  "notes": [
+   "La cavidad pulmonar con nivel hidroaéreo indica necrosis licuefactiva y acumulación localizada de pus. S. aureus es una bacteria piógena.",
+   "No dejaría una cavidad con contenido líquido.",
+   "Describe la duración y composición del infiltrado, no la colección cavitada.",
+   "Produce dilatación de espacios aéreos, no una cavidad purulenta.",
+   "Repone células perdidas; no explica el nivel hidroaéreo infeccioso."
+  ]
+ },
+ "robbins-c3-27": {
+  "options": [
+   "NO de macrófagos",
+   "Inmunoglobulinas B",
+   "Prostaglandinas endoteliales",
+   "IFN-γ de T",
+   "Enzimas lisosómicas neutrofílicas"
+  ],
+  "key": 4,
+  "notes": [
+   "Es un mecanismo antimicrobiano; no es una hidrolasa del neutrófilo.",
+   "Opsonizan y neutralizan, no digieren directamente el tejido.",
+   "Modulan el tono vascular.",
+   "Activa macrófagos, pero no licua directamente el tejido.",
+   "Proteasas neutrofílicas licuan tejido en el absceso."
+  ]
+ },
+ "robbins-c3-28": {
+  "options": [
+   "Aguda",
+   "Crónica",
+   "Fibrinosa",
+   "Granulomatosa",
+   "Serosa"
+  ],
+  "key": 1,
+  "notes": [
+   "Suele predominar el componente vascular y neutrofílico.",
+   "Inflamación crónica combina infiltrado mononuclear, daño y reparación.",
+   "Describe el depósito de fibrina.",
+   "Requiere agregados organizados de macrófagos epitelioides, ausentes en la descripción.",
+   "Se caracteriza por líquido relativamente pobre en células."
+  ]
+ },
+ "robbins-c3-29": {
+  "options": [
+   "Eosinófilos",
+   "Mastocitos",
+   "Macrófagos",
+   "Neutrófilos",
+   "Células plasmáticas"
+  ],
+  "key": 2,
+  "notes": [
+   "Se asocian especialmente con helmintos y alergia.",
+   "Liberan mediadores vasoactivos.",
+   "Los macrófagos retiran detritos y secretan factores para angiogénesis y fibrosis.",
+   "Predominan en respuestas piógenas tempranas; la coordinación reparadora recae en macrófagos.",
+   "Secretan anticuerpos."
+  ]
+ },
+ "robbins-c3-30": {
+  "options": [
+   "C3b",
+   "Interferón γ",
+   "IL-1",
+   "Leucotrieno B4",
+   "TNF"
+  ],
+  "key": 1,
+  "notes": [
+   "Opsoniza microorganismos.",
+   "IFN-γ activa macrófagos y favorece células epitelioides y gigantes.",
+   "Favorece fiebre y activación endotelial.",
+   "Recluta sobre todo neutrófilos.",
+   "Ayuda a mantener los granulomas; la señal clásica de Th1 que activa al macrófago es IFN-γ."
+  ]
+ },
+ "robbins-c3-31": {
+  "options": [
+   "Candida albicans",
+   "Citomegalovirus",
+   "Enterobacter aerogenes",
+   "Mycobacterium tuberculosis",
+   "Plasmodium falciparum",
+   "Staphylococcus aureus"
+  ],
+  "key": 3,
+  "notes": [
+   "Puede desencadenar inflamación supurativa o granulomatosa, pero no es la asociación pulmonar clásica buscada.",
+   "Suele producir cambios citopáticos con inclusiones.",
+   "Se asocia más con infección bacteriana aguda supurativa.",
+   "La tuberculosis es causa clásica de inflamación granulomatosa pulmonar.",
+   "Parasita eritrocitos y no es una causa típica de granulomas pulmonares.",
+   "Es característicamente piógeno y puede formar abscesos."
+  ]
+ },
+ "robbins-c3-32": {
+  "options": [
+   "Absceso",
+   "Inflamación crónica",
+   "Granulación exuberante",
+   "Granuloma",
+   "Segunda intención"
+  ],
+  "key": 3,
+  "notes": [
+   "Se esperaría una colección de neutrófilos y pus.",
+   "La categoría es compatible pero inespecífica; aquí hay una estructura alrededor de la sutura.",
+   "Es tejido reparativo con capilares y fibroblastos; difiere del granuloma de cuerpo extraño.",
+   "La sutura actúa como cuerpo extraño y desencadena granuloma.",
+   "Describe cómo cierra una herida abierta, no el nódulo alrededor de la sutura."
+  ]
+ },
+ "robbins-c3-33": {
+  "options": [
+   "Bradicinina",
+   "C5a del complemento",
+   "Interferón γ",
+   "Óxido nítrico",
+   "Prostaglandinas"
+  ],
+  "key": 2,
+  "notes": [
+   "Aumenta el dolor y la permeabilidad.",
+   "Recluta neutrófilos.",
+   "El IFN-γ producido por linfocitos T activa macrófagos y favorece su diferenciación en células epitelioides y gigantes, elementos esenciales de los granulomas.",
+   "Es un producto efector del macrófago activado.",
+   "Son mediadores lipídicos; no son la citocina activadora de Th1."
+  ]
+ },
+ "robbins-c3-34": {
+  "options": [
+   "Factor de Hageman",
+   "IgE",
+   "IL-12",
+   "Óxido nítrico",
+   "Prostaglandinas"
+  ],
+  "key": 4,
+  "notes": [
+   "Es el factor XII de la coagulación.",
+   "Participa en hipersensibilidad inmediata.",
+   "Favorece diferenciación Th1 y producción de IFN-γ; no es un lípido hipotalámico.",
+   "Es una molécula gaseosa y no un prostanoide.",
+   "IL-1/TNF promueven síntesis de PGE2 en el hipotálamo."
+  ]
+ },
+ "robbins-c3-35": {
+  "options": [
+   "Bradicinina",
+   "Histamina",
+   "Leucotrieno B4",
+   "Óxido nítrico",
+   "TNF"
+  ],
+  "key": 4,
+  "notes": [
+   "Provoca dolor y aumento de permeabilidad.",
+   "Es una amina vasoactiva, no una citocina.",
+   "Es un lípido quimiotáctico.",
+   "Es un mediador gaseoso.",
+   "TNF e IL-1 son citocinas que desencadenan fiebre."
+  ]
+ },
+ "robbins-c3-36": {
+  "options": [
+   "Bradicinina",
+   "Proteína C reactiva",
+   "IFN-γ",
+   "Óxido nítrico",
+   "Prostaglandina",
+   "TNF"
+  ],
+  "key": 1,
+  "notes": [
+   "Es una cinina que produce dolor y vasodilatación.",
+   "La PCR se une a componentes microbianos y activa complemento.",
+   "Es una citocina activadora de macrófagos.",
+   "Es un mediador gaseoso de vida corta.",
+   "Es un lípido de señalización, no una proteína opsonizante.",
+   "Es una citocina inflamatoria, no la proteína hepática que reconoce microbios."
+  ]
+ },
+ "robbins-c3-37": {
+  "options": [
+   "Riñón",
+   "Hígado",
+   "Pulmón",
+   "Páncreas",
+   "Bazo"
+  ],
+  "key": 1,
+  "notes": [
+   "Puede compensar por hipertrofia; no es el ejemplo del injerto parcial descrito.",
+   "El hígado presenta gran capacidad de regeneración compensadora.",
+   "El pulmón puede experimentar crecimiento compensador, pero este trasplante parcial por enfermedad metabólica corresponde al hígado.",
+   "Su capacidad regenerativa no explica este ejemplo de resección en un donante vivo.",
+   "No es el órgano metabólico trasplantado en este caso."
+  ]
+ },
+ "robbins-c3-38": {
+  "options": [
+   "Factores de crecimiento fibroblásticos",
+   "Integrinas",
+   "Metaloproteinasas",
+   "Proteoglucanos",
+   "Factores derivados de plaquetas",
+   "Selectinas"
+  ],
+  "key": 0,
+  "notes": [
+   "FGF estimula proliferación de fibroblastos y endotelio en granulación.",
+   "Son receptores de adhesión, no factores de crecimiento solubles.",
+   "Degradan matriz durante el remodelado.",
+   "Son componentes de matriz que pueden retener factores de crecimiento.",
+   "PDGF también favorece reparación y proliferación mesenquimal; la combinación clásica de proliferación fibroblástica y endotelial aquí apunta a FGF.",
+   "Median rodamiento leucocitario."
+  ]
+ },
+ "robbins-c3-39": {
+  "options": [
+   "Colágeno",
+   "Elastina",
+   "Fibronectina",
+   "Integrina",
+   "Laminina"
+  ],
+  "key": 0,
+  "notes": [
+   "La vitamina C permite hidroxilación de prolina/lisina, necesaria para colágeno estable.",
+   "Su entrecruzamiento depende especialmente de lisil oxidasa y cobre.",
+   "Es una glucoproteína adhesiva; no forma la triple hélice descrita.",
+   "Es un receptor transmembrana de matriz.",
+   "Es una glucoproteína de la membrana basal."
+  ]
+ },
+ "robbins-c3-40": {
+  "options": [
+   "Factor de crecimiento epidérmico",
+   "Interleucina 2",
+   "Leucotrieno B4",
+   "Tromboxano A2",
+   "TNF",
+   "Factor de crecimiento endotelial vascular"
+  ],
+  "key": 5,
+  "notes": [
+   "Estimula principalmente proliferación epitelial.",
+   "Favorece expansión de linfocitos T.",
+   "Atrae neutrófilos.",
+   "Promueve vasoconstricción y agregación plaquetaria.",
+   "Puede modular angiogénesis indirectamente; la señal mitógena endotelial clásica es VEGF.",
+   "El tejido de granulación contiene numerosos capilares nuevos. VEGF estimula la proliferación y migración de células endoteliales, promoviendo la angiogénesis."
+  ]
+ },
+ "robbins-c3-41": {
+  "options": [
+   "Cortisol bajo",
+   "Lactato bajo",
+   "Vitamina D baja",
+   "Albúmina alta",
+   "PCR alta",
+   "HbA1c alta"
+  ],
+  "key": 5,
+  "notes": [
+   "Sugeriría insuficiencia suprarrenal, no exposición sostenida a glucosa.",
+   "No resume la glucemia previa.",
+   "Puede afectar salud ósea pero no refleja glucemia.",
+   "No mide glucosilación a lo largo de semanas.",
+   "Se eleva en inflamación y no cuantifica hiperglucemia crónica.",
+   "La diabetes y la hiperglucemia crónica deterioran perfusión y reparación."
+  ]
+ },
+ "robbins-c3-42": {
+  "options": [
+   "1 día",
+   "2–3 días",
+   "4–5 días",
+   "2 semanas",
+   "1 mes"
+  ],
+  "key": 4,
+  "notes": [
+   "Predominan coágulo y respuesta aguda temprana.",
+   "Comienzan a predominar macrófagos; aún no hay cicatriz madura.",
+   "El tejido de granulación es vascular y el colágeno todavía escaso.",
+   "Ya aumenta el colágeno, pero suele persistir mayor celularidad y vascularización.",
+   "El colágeno azul denso y relativamente pocos vasos reflejan cicatrización avanzada. Al primer mes predomina una matriz colágena en remodelación."
+  ]
+ },
+ "robbins-c3-43": {
+  "options": [
+   "Glucoproteínas adhesivas",
+   "Más colágeno",
+   "Inhibición de MMP",
+   "Contracción miofibroblástica",
+   "Menos edema"
+  ],
+  "key": 3,
+  "notes": [
+   "Permiten adhesión, pero no son células capaces de contraer la herida.",
+   "Aporta resistencia; no genera por sí mismo la fuerza contráctil.",
+   "Altera el remodelado, no explica la tracción celular.",
+   "Miofibroblastos con actina contraen bordes en cicatrización secundaria.",
+   "Reduce volumen sin aproximar activamente los bordes."
+  ]
+ },
+ "robbins-c3-44": {
+  "options": [
+   "EGF",
+   "Fibronectina",
+   "Integrina",
+   "PDGF",
+   "Colágeno IV",
+   "VEGF"
+  ],
+  "key": 2,
+  "notes": [
+   "Es un factor soluble de crecimiento.",
+   "Es un ligando extracelular que se une a integrinas.",
+   "Integrinas son receptores transmembrana que unen matriz y citoesqueleto.",
+   "Es una señal de crecimiento, no un receptor de anclaje.",
+   "Es un componente estructural de membrana basal.",
+   "Estimula angiogénesis."
+  ]
+ },
+ "robbins-c3-45": {
+  "options": [
+   "Depósito de colágeno",
+   "Producción VEGF",
+   "Infiltración neutrofílica",
+   "Reepitelización",
+   "Serina proteinasa"
+  ],
+  "key": 0,
+  "notes": [
+   "Glucocorticoides inhiben síntesis de colágeno y reparación.",
+   "Afectaría angiogénesis; se pregunta por depósito de matriz.",
+   "Es reclutamiento inflamatorio, no síntesis de matriz.",
+   "Cubre la superficie mediante migración y proliferación epitelial.",
+   "Una proteasa degrada proteínas; no es el depósito estructural solicitado."
+  ]
+ },
+ "robbins-c3-46": {
+  "options": [
+   "Leucotrieno E4",
+   "Óxido nítrico",
+   "PGI2",
+   "TGF-β",
+   "TNF-α"
+  ],
+  "key": 3,
+  "notes": [
+   "Es un mediador de broncoconstricción.",
+   "Favorece vasodilatación y puede actuar como microbicida.",
+   "La prostaciclina vasodilata e inhibe plaquetas.",
+   "TGF-β es profibrótico, estimula fibroblastos y matriz extracelular.",
+   "Es una citocina inflamatoria; la señal profibrótica prototípica es TGF-β."
+  ]
+ },
+ "robbins-c3-47": {
+  "options": [
+   "Dehiscencia",
+   "Formación de queloide",
+   "Organización",
+   "Resolución",
+   "Cierre secundario"
+  ],
+  "key": 1,
+  "notes": [
+   "Es separación de bordes por falta de resistencia.",
+   "Una producción excesiva de colágeno origina una cicatriz elevada que se extiende más allá de los límites originales de la herida.",
+   "Es sustitución de exudado o trombo por tejido de granulación.",
+   "Restaura la estructura sin exceso cicatricial.",
+   "Describe cicatrización de heridas con pérdida amplia de tejido."
+  ]
+ },
+ "robbins-c3-48": {
+  "options": [
+   "Consistencia",
+   "Eritema",
+   "Edad",
+   "Localización",
+   "Tamaño"
+  ],
+  "key": 1,
+  "notes": [
+   "La induración puede acompañar la lesión, pero el cambio visible de color identifica el rubor.",
+   "Rubor es signo cardinal de inflamación.",
+   "Es un dato demográfico.",
+   "Es un dato anatómico.",
+   "Una medición aislada de diámetro no demuestra tumefacción."
+  ]
+ },
+ "robbins-c3-49": {
+  "options": [
+   "Antibióticos",
+   "Antiinflamatorio",
+   "Vendaje",
+   "Extraer cuerpo extraño",
+   "Incisión y drenaje"
+  ],
+  "key": 3,
+  "notes": [
+   "Tratan microorganismos susceptibles, pero la espina permanece.",
+   "Disminuye la respuesta sin retirar el estímulo.",
+   "Protege la superficie sin eliminar la espina.",
+   "Eliminar la espina elimina estímulo inflamatorio persistente.",
+   "Evacúa pus; la persistencia del cuerpo extraño permite que continúe la reacción."
+  ]
+ },
+ "robbins-c3-50": {
+  "options": [
+   "Metabolitos araquidónicos",
+   "Interleucinas",
+   "Adhesión leucocitaria",
+   "MHC II",
+   "Receptores tipo Toll"
+  ],
+  "key": 4,
+  "notes": [
+   "Son mediadores producidos tras la activación.",
+   "Son señales entre células; no son receptores de patrones.",
+   "Es un proceso posterior al reconocimiento.",
+   "Presenta péptidos a linfocitos T CD4+.",
+   "TLR reconocen PAMP y DAMP y activan inmunidad innata."
+  ]
+ },
+ "robbins-c3-51": {
+  "options": [
+   "Cardiomegalia",
+   "Absceso diverticular",
+   "Cirrosis",
+   "Adenopatías",
+   "Pielonefritis"
+  ],
+  "key": 1,
+  "notes": [
+   "Sugiere enfermedad cardíaca; por sí sola no explica el foco purulento peritoneal.",
+   "Exudado purulento y foco abdominal izquierdo sugieren diverticulitis complicada.",
+   "Puede causar ascitis y predisponer a infección, pero no identifica un foco intraabdominal localizado.",
+   "Los ganglios aumentados son inespecíficos.",
+   "El foco primario es renal y no explica tan directamente una colección contigua al peritoneo."
+  ]
+ },
+ "robbins-c3-52": {
+  "options": [
+   "Retracción endotelial",
+   "Granzimas",
+   "Fagocitosis monocítica",
+   "Migración neutrofílica",
+   "Desgranulación plaquetaria"
+  ],
+  "key": 0,
+  "notes": [
+   "La apertura reversible de uniones endoteliales aumenta permeabilidad.",
+   "Son proteasas citotóxicas, no un cambio de la barrera venular.",
+   "Es ingestión celular, no fuga rápida de plasma.",
+   "Es salida de leucocitos; el líquido puede escapar antes.",
+   "Participa en hemostasia, pero no es el cambio endotelial solicitado."
+  ]
+ },
+ "robbins-c3-53": {
+  "options": [
+   "Baja presión oncótica",
+   "Diapédesis",
+   "Baja presión linfática",
+   "Retención sodio",
+   "Mayor permeabilidad vascular"
+  ],
+  "key": 4,
+  "notes": [
+   "Favorece un trasudado relativamente pobre en proteínas.",
+   "Es paso de leucocitos a través del endotelio; no explica por sí sola la fuga proteica.",
+   "La falla del drenaje linfático es otro mecanismo, distinto de la fuga inflamatoria.",
+   "Favorece expansión de volumen, típicamente sin exudado rico en proteínas.",
+   "La inflamación aumenta permeabilidad y produce exudado rico en proteínas."
+  ]
+ },
+ "robbins-c3-54": {
+  "options": [
+   "C3b",
+   "Integrinas",
+   "Leucotrieno B4",
+   "NADPH oxidasa",
+   "Selectinas"
+  ],
+  "key": 4,
+  "notes": [
+   "Es una opsonina.",
+   "Median principalmente adhesión firme tras el rodamiento.",
+   "Es una señal quimiotáctica.",
+   "Participa en la destrucción oxidativa tras la fagocitosis.",
+   "El libro atribuye el defecto al rodamiento mediado por selectinas."
+  ]
+ },
+ "robbins-c3-55": {
+  "options": [
+   "C3b",
+   "IgM",
+   "IL-1",
+   "NADPH oxidasa",
+   "PGE2"
+  ],
+  "key": 0,
+  "notes": [
+   "C3b recubre bacterias y facilita reconocimiento por fagocitos.",
+   "Activa complemento y favorece opsonización indirecta por C3b.",
+   "Es una citocina pirógena.",
+   "Es una enzima intracelular.",
+   "Modula dolor y fiebre."
+  ]
+ },
+ "robbins-c3-56": {
+  "options": [
+   "Quimiocinas",
+   "Histamina",
+   "PCR",
+   "Prostaglandinas",
+   "TLR"
+  ],
+  "key": 1,
+  "notes": [
+   "Guían migración de leucocitos; la loratadina actúa sobre otro sistema.",
+   "La histamina activa receptores H1 en tejidos nasales. La loratadina reduce esa señal al actuar sobre H1.",
+   "Es una proteína de fase aguda.",
+   "Son derivados lipídicos con receptores distintos.",
+   "Reconocen patrones microbianos y no son la diana de loratadina."
+  ]
+ },
+ "robbins-c3-57": {
+  "options": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5"
+  ],
+  "key": 2,
+  "notes": [
+   "Inicia la vía clásica.",
+   "Su fragmento catalítico integra la convertasa clásica.",
+   "C3 se escinde en C3a y C3b y converge las tres vías.",
+   "Aporta C4b a la convertasa clásica.",
+   "Se escinde después por una C5 convertasa."
+  ]
+ },
+ "robbins-c3-58": {
+  "options": [
+   "Fibrinosa",
+   "Granulomatosa",
+   "Purulenta",
+   "Serosa",
+   "Ulceración"
+  ],
+  "key": 3,
+  "notes": [
+   "Implica abundante fibrina.",
+   "Se caracteriza por agregados de macrófagos epitelioides.",
+   "Predominan neutrófilos y detritos.",
+   "Las ampollas contienen líquido seroso con pocas células.",
+   "Es pérdida de la superficie; una ampolla aún conserva un techo."
+  ]
+ },
+ "robbins-c3-59": {
+  "options": [
+   "Fibrinoso",
+   "Hemorrágico",
+   "Purulento",
+   "Esclerosante",
+   "Seroso"
+  ],
+  "key": 2,
+  "notes": [
+   "Predominaría fibrina, no la colección de pus.",
+   "Predominaría sangre.",
+   "El pus pleural corresponde a empiema o inflamación purulenta.",
+   "Indicaría fibrosis.",
+   "Sería líquido relativamente pobre en células."
+  ]
+ },
+ "robbins-c3-60": {
+  "options": [
+   "CD4+",
+   "Endoteliales",
+   "Macrófagos",
+   "Mastocitos",
+   "Neutrófilos"
+  ],
+  "key": 2,
+  "notes": [
+   "Los T CD4+ coordinan otras células y no derivan de monocitos.",
+   "Forman vasos y no proceden de monocitos circulantes.",
+   "Macrófagos reemplazan neutrófilos y coordinan eliminación y reparación.",
+   "Son células residentes con mediadores preformados.",
+   "Predominan al comienzo y no derivan de monocitos."
+  ]
+ },
+ "robbins-c3-61": {
+  "options": [
+   "C5a",
+   "IFN-γ",
+   "IL-4",
+   "LTA4",
+   "TNF-α"
+  ],
+  "key": 2,
+  "notes": [
+   "Es una señal del complemento, no una citocina Th2.",
+   "Favorece activación clásica de macrófagos y respuestas Th1.",
+   "IL-4 favorece diferenciación Th2 y cambio a IgE. IL-5 es la señal más directa para el desarrollo y activación de eosinófilos.",
+   "Es un intermediario de la síntesis de leucotrienos.",
+   "Favorece inflamación sistémica y activación endotelial."
+  ]
+ },
+ "robbins-c3-62": {
+  "options": [
+   "Leucotrieno E4",
+   "Óxido nítrico",
+   "PGI2",
+   "TGF-β",
+   "TNF-α"
+  ],
+  "key": 3,
+  "notes": [
+   "Se relaciona principalmente con broncoconstricción.",
+   "Es un mediador vasodilatador y microbicida.",
+   "Es prostaciclina, vasodilatadora y antiagregante.",
+   "TGF-β promueve síntesis de matriz y fibrosis.",
+   "Activa inflamación; la inducción intensa de matriz y miofibroblastos apunta a TGF-β."
+  ]
+ },
+ "robbins-c3-63": {
+  "options": [
+   "Inflamación crónica",
+   "Necrosis coagulativa",
+   "Resolución completa",
+   "Cicatriz fibrosa",
+   "Regeneración nodular"
+  ],
+  "key": 3,
+  "notes": [
+   "Puede acompañar lesión persistente, pero no es el resultado reparativo predominante del infarto.",
+   "Es el patrón inicial de muerte isquémica, anterior a la cicatriz.",
+   "Exigiría regeneración suficiente para reponer los cardiomiocitos perdidos.",
+   "El miocardio necrótico se reemplaza por cicatriz de colágeno.",
+   "No es el patrón de reparación del miocardio adulto."
+  ]
+ }
+}

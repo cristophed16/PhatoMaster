@@ -1,0 +1,76 @@
+/* Move only the ink and not the preview mark, controls or focus target. */
+.pm-profile-banner > .pm-cover-reveal-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--profile-cover);
+  pointer-events: none;
+  transform-origin: 72% 48%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-profile-banner > .pm-cover-reveal-art {
+    animation: pm-cover-settle 420ms cubic-bezier(.19,.75,.26,1) both;
+  }
+
+  .pm-fischer-preview-dialog[open]::backdrop {
+    animation: pm-cover-scrim 180ms ease-out both;
+  }
+
+  @keyframes pm-cover-settle {
+    from { transform: scale(1.065); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes pm-cover-scrim {
+    from { opacity: .72; }
+    to { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-fischer-preview-dialog[open][data-fischer] .pm-cover-reveal-art {
+    animation-duration: 520ms;
+  }
+}
+
+.pm-cover-motion-toggle { display: none; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .pm-profile-banner[data-reward-cover=fischer-nocturno] {
+    --profile-cover-effect: url('/profile-covers/fischer-reflejo.svg');
+    --profile-cover-effect-position: center;
+  }
+
+  .pm-profile-banner[data-reward-cover=fischer-nocturno] > .pm-cover-reveal-art:not([data-motion-off])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--profile-cover-effect) var(--profile-cover-effect-position) / auto 100% no-repeat;
+    pointer-events: none;
+  }
+
+  .pm-cover-motion-toggle {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: .55rem;
+  }
+  .pm-fischer-preview-card, .pm-profile-preview { position: relative; }
+  .pm-fischer-preview-card > .pm-cover-motion-toggle,
+  .pm-profile-editor-preview > .pm-cover-motion-toggle {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    z-index: 1;
+    color: #fff9e5;
+    background: #101c27dc;
+    border: 1px solid #fbebc857;
+    border-radius: .6rem;
+  }
+}
+
+/* Match the static cover's right-center, auto 100% crop. */
+.pm-cover-pulse-motion { position: absolute; inset: 0; overflow: hidden; }
+.pm-cover-pulse-motion > svg { position: absolute; height: 100%; width: auto; max-width: none; right: 0; top: 0; }
