@@ -176,4 +176,5 @@
 .pg-detail>.pg-plant{width:100%}
 @media(max-width:600px){
  .pg-detail{grid-template-columns:6.4rem minmax(0,1fr)}
+ .pg-detail-actions{grid-column:1/-1}
 }
