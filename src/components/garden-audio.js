@@ -102,7 +102,8 @@ function note(c,out,t,f,dur,gain){
 function makeLayer(c,{out,send},scene){
  const spec=SCENES[scene]||SCENES.clasico;
  const mix=c.createGain(),amb=c.createGain(),mus=c.createGain();
- mix.gain.setValueAtTime(0,c.currentTime);mix.gain.setTargetAtTime(1,c.currentTime,.8);
+ // Entra cuando el fondo anterior ya se apagó, para que nunca suenen dos a la vez.
+ mix.gain.setValueAtTime(0,c.currentTime);mix.gain.setTargetAtTime(1,c.currentTime+.35,.45);
  amb.gain.value=1;mus.gain.value=.9;
  amb.connect(mix);mus.connect(mix);mix.connect(out);mix.connect(send);
  const stops=spec.beds.map(b=>bed(c,amb,b));
@@ -124,8 +125,9 @@ function makeLayer(c,{out,send},scene){
    amb.gain.setTargetAtTime(sound?1:0,c.currentTime,.4);
   },
   stop(){
-   mix.gain.cancelScheduledValues(c.currentTime);mix.gain.setTargetAtTime(0,c.currentTime,.5);
-   setTimeout(()=>{stops.forEach(s=>s());mix.disconnect();},2600);
+   // Corte rápido: las notas ya programadas se silencian con la capa y se desconectan.
+   mix.gain.cancelScheduledValues(c.currentTime);mix.gain.setTargetAtTime(0,c.currentTime,.07);
+   setTimeout(()=>{stops.forEach(s=>s());mix.disconnect();},450);
   },
  };
 }
