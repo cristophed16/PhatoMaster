@@ -4,7 +4,7 @@
 
 - Al abrir la tienda de fondos suena el ambiente y la música del fondo seleccionado; cambia con transición suave al elegir otro.
 - Icono de nota musical pequeño en la esquina superior derecha de la vista previa: al tocarlo se tacha y silencia la previsualización. La elección se recuerda.
-- Etiqueta dorada diminuta «nuevo» junto al icono durante las tres primeras aperturas o hasta tocarlo.
+- Etiqueta dorada diminuta «nuevo» en la esquina inferior derecha del icono, superpuesta ligeramente, durante las tres primeras aperturas o hasta tocarlo.
 - La previsualización es independiente de los iconos del jardín: suena aunque el jardín esté silenciado y, al cerrar la tienda, el audio vuelve al estado elegido en el jardín.
 
 ## 9 de diciembre de 2026 — Tienda de fondos más estética
