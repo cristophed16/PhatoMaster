@@ -1,5 +1,11 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Racha en las sesiones de estudio
+
+- Las sesiones de estudio muestran «En racha · N» junto a «Capítulo · Pregunta» desde 3 aciertos seguidos, con la misma llama de los duelos: blanca, amarilla, naranja, roja, celeste, azul y morada cada 3 aciertos.
+- La racha cuenta los aciertos consecutivos de la sesión, se corta con un error y se conserva al pausar y reanudar. Se calcula con los intentos ya guardados: no añade datos ni cambia la repetición espaciada.
+- El repaso rápido no la muestra, porque allí no se revela si cada respuesta fue correcta.
+
 ## 9 de diciembre de 2026 — Distribución del jardín
 
 - Cabecera más compacta: los datos pasan a pastillas con icono (fruto, parcelas, agua); en móvil solo icono y número.
