@@ -1,0 +1,30 @@
+/* Mi biblioteca: a reading list, not a dashboard. */
+.pm-library{max-width:860px;margin:auto}
+.pm-library .page-heading{margin-bottom:1rem}
+.pm-lib-sections{display:flex;gap:1rem;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-bottom:.9rem}
+.pm-lib-sections::-webkit-scrollbar{display:none}
+.pm-lib-section{border:0;border-radius:0;background:none;padding:.6rem 0 .55rem;min-height:0;font-size:.82rem;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;gap:.35rem}
+.pm-lib-section:hover{background:none;color:inherit}
+.pm-lib-section[aria-selected=true]{color:var(--green);color:light-dark(var(--green),#cfe8d6);border-bottom-color:currentColor}
+.pm-lib-filters{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-bottom:.8rem}
+.pm-lib-filter-set{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.4rem}
+.pm-lib-filter-set select{width:auto;max-width:12rem;margin:0;padding:.38rem 2rem .38rem .6rem;font-size:.8rem}
+.pm-lib-search{display:flex;align-items:center;gap:.35rem;flex:1 1 12rem;margin:0;color:var(--muted)}
+.pm-lib-search input:not([type=file]){margin:0;padding:.42rem .6rem;font-size:.85rem}
+.pm-lib-list{list-style:none;margin:0;padding:0}
+.pm-lib-row{display:flex;align-items:center;gap:.2rem;border-bottom:1px solid var(--line)}
+.pm-lib-open{flex:1;display:grid;gap:.25rem;justify-items:start;justify-content:start;text-align:left;border:0;border-radius:0;background:none;padding:.85rem .1rem;min-height:0;font-weight:400}
+.pm-lib-open:hover{background:none}
+.pm-lib-open:hover strong{text-decoration:underline;text-underline-offset:3px}
+.pm-lib-open strong{font-size:.92rem;font-weight:550;line-height:1.5;color:inherit}
+.pm-lib-excerpt{font-size:.84rem;color:var(--muted);font-style:italic}
+.pm-lib-open small{font-size:.72rem;color:var(--muted)}
+.pm-lib-empty{font-size:.85rem;color:var(--muted);padding:1.2rem 0}
+.pm-lib-empty .text-button{margin-left:.5rem}
+.pm-lib-more{margin:.8rem 0}
+.pm-lib-back{display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.4rem;font-weight:600}
+.pm-lib-new,.pm-lib-rename{display:flex;align-items:center;gap:.3rem;max-width:24rem;margin:0 0 .4rem}
+.pm-lib-new input:not([type=file]),.pm-lib-rename input:not([type=file]){margin:0;padding:.42rem .6rem;font-size:.85rem}
+.pm-lib-rename{flex:1;padding:.55rem 0}
+.pm-sheet .options .option{cursor:default;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:720px){.pm-lib-filter-set select{flex:1 1 45%;max-width:none}}

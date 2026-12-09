@@ -20,3 +20,6 @@
 .pm-answer-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0}
 .pm-answer-chips .badge{font-size:.7rem;font-weight:600}
 .pm-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.qt-flat{margin-top:.6rem}
+.qt-flat .qt-list{padding:0}
+.qt-flat .qt-panel>.pm-notes{padding-inline:0}

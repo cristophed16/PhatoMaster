@@ -14,6 +14,7 @@ import {isEnam} from '../core/enam.js';
 import {getStudyContent} from '../core/studyContent.js';
 import OptionFeedback from './OptionFeedback.jsx';
 import CaseReasoning from './CaseReasoning.jsx';
+import QuestionTabs from './QuestionTabs.jsx';
 import {getCaseReasoning} from '../core/caseReasoning.js';
 import {ENAM_SIMULATION,isEnamMini,summarizeEnamSimulation} from '../core/studyModes.js';
 import './rapid.css';
@@ -111,8 +112,8 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
       {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
       {!showsOptions&&!preview&&<><p><strong>Tu respuesta:</strong> {letter(a.selected)}. {a.selectedText}</p><p><strong>Clave del banco:</strong> {letter(a.key)}. {a.keyText}</p></>}
       {history&&<p className="small muted">{`${history[0]} de ${history[1]} ${history[1]===1?'intento previo fue correcto':'intentos previos fueron correctos'} en esta pregunta.`}</p>}
-      {q&&<><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={a.key} notes={notes} selected={a.selected}/>}{!isCrimed(q)&&<div className="rapid-comment"><h3>Comentario del libro</h3><p className="small muted">{q.provenance.label}{q.provenance.textRevision>=4?' · Redacción revisada':''}</p><p className="preserve">{displayedComment(q)||'No se dispone de un comentario para esta pregunta.'}</p></div>}
-       {showsOptions&&<OptionFeedback question={q} gradedKey={a.key} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</>}
+      {q&&<QuestionTabs question={q} context="rapid-review" surface={false}><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={a.key} notes={notes} selected={a.selected}/>}{!isCrimed(q)&&<div className="rapid-comment"><h3>Comentario del libro</h3><p className="small muted">{q.provenance.label}{q.provenance.textRevision>=4?' · Redacción revisada':''}</p><p className="preserve">{displayedComment(q)||'No se dispone de un comentario para esta pregunta.'}</p></div>}
+       {showsOptions&&<OptionFeedback question={q} gradedKey={a.key} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</QuestionTabs>}
      </div>}
     </details>
    </li>;
