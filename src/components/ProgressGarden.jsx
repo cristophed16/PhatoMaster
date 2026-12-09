@@ -7,6 +7,7 @@ import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
 import {GARDEN_LORE} from './garden-lore.js';
+import {SPECIALTY_TARGET,specialtyTrackOfPlant} from '../core/specialtyMastery.js';
 
 const beds=[['enam','ENAM'],['crimed','CRIMED'],['library','Otros libros']];
 const count=(n,s,p)=>n+' '+(n===1?s:p);
@@ -24,7 +25,16 @@ function GardenScene(){
  </div>;
 }
 
-const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',singular:'Singular'};
+const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',singular:'Singular',logro:'Logros'};
+// Plantas de logro: no se compran; muestran cuánto falta en su especialidad.
+function EarnGoal({species,wallet}){
+ const track=specialtyTrackOfPlant(species.id),have=Math.min(SPECIALTY_TARGET,wallet.specialties?.[track?.id]||0);
+ return <small className="pg-nursery-goal" aria-label={'Acierta '+SPECIALTY_TARGET+' preguntas distintas de '+(track?.name||'')+'. Llevas '+have+'.'}>
+  <span>{track?.name}</span>
+  <span className="pg-goal-bar" aria-hidden="true"><i style={{width:Math.round(have/SPECIALTY_TARGET*100)+'%'}}/></span>
+  <span>{have}/{SPECIALTY_TARGET} aciertos</span>
+ </small>;
+}
 function Nursery({wallet,onGardenAction}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
@@ -54,13 +64,13 @@ function Nursery({wallet,onGardenAction}){
   </div>
   <ul>{visible.map(s=>{
    const owned=wallet.owned.has(s.id);
-   return <li key={s.id} data-tier={s.tier||'incluida'}>
+   return <li key={s.id} data-tier={s.tier||'incluida'} data-locked={s.earn&&!owned||undefined}>
     <div className="pg-nursery-art"><GardenPlant id={s.id} stage={4} animate={false}/></div>
     <strong>{s.name}</strong>
     {s.tier&&<span className="pg-nursery-tier">{nurseryTiers[s.tier]}</span>}
     <div className="pg-nursery-actions">
      <button type="button" className="pg-preview-trigger" aria-haspopup="dialog" onClick={()=>setPreviewId(s.id)}>Ver leyenda</button>
-     {owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
+     {s.earn?(owned?<small>Ganada</small>:<EarnGoal species={s} wallet={wallet}/>):owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
     </div>
    </li>;
   })}</ul>
@@ -86,7 +96,7 @@ function Nursery({wallet,onGardenAction}){
      <p className="pg-preview-note">Los usos tradicionales son contexto histórico, no una recomendación ni prueba de eficacia.</p>
      <div className="pg-preview-actions">
       <button type="button" className="pg-preview-back" onClick={()=>setPreviewId(null)}>Volver al vivero</button>
-      {wallet.owned.has(preview.id)?<button type="button" disabled className="pg-preview-buy">{preview.price?'En tu colección':'Incluida'}</button>:<button type="button" disabled={!!busy||wallet.balance<preview.price} className="pg-preview-buy" onClick={()=>buy(preview.id)}>{busy===preview.id?'Comprando…':wallet.balance<preview.price?'Te faltan monedas':<><GoldCoin size={20}/><span>Comprar · {preview.price}</span></>}</button>}
+      {preview.earn?<button type="button" disabled className="pg-preview-buy">{wallet.owned.has(preview.id)?'Ganada':Math.min(SPECIALTY_TARGET,wallet.specialties?.[specialtyTrackOfPlant(preview.id)?.id]||0)+'/'+SPECIALTY_TARGET+' aciertos'}</button>:wallet.owned.has(preview.id)?<button type="button" disabled className="pg-preview-buy">{preview.price?'En tu colección':'Incluida'}</button>:<button type="button" disabled={!!busy||wallet.balance<preview.price} className="pg-preview-buy" onClick={()=>buy(preview.id)}>{busy===preview.id?'Comprando…':wallet.balance<preview.price?'Te faltan monedas':<><GoldCoin size={20}/><span>Comprar · {preview.price}</span></>}</button>}
      </div>
     </div>
    </div>}

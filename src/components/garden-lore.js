@@ -115,5 +115,70 @@ export const GARDEN_LORE=Object.freeze({
   legend:'Cada otoño deja caer sus hojas como brasas que se apagan; al volver la primavera, la copa renace. El fénix celebra la capacidad de empezar otra vez.',
   historyLabel:'Historia de la medicina',
   history:'El fénix es una criatura mítica, no una planta medicinal. Los antiguos compendios de materia médica china, como el Shennong Bencao Jing, describían sustancias botánicas reales: distinguir símbolo y remedio también es parte de la historia médica.'
+ },
+ cinchona:{
+  legend:'La quina guarda su remedio en la corteza, no en la flor. Recuerda que lo más valioso del clínico suele estar en lo que no se ve: la escucha, la duda y el criterio.',
+  historyLabel:'Historia de la medicina',
+  history:'Cinchona crece en los bosques andinos. Su corteza llegó a Europa en el siglo XVII como «polvo de los jesuitas» contra las fiebres palúdicas, y en 1820 Pelletier y Caventou aislaron de ella la quinina.'
+ },
+ 'fleming-mushroom':{
+  legend:'Una placa olvidada y un hongo inesperado cambiaron la medicina. Este hongo enseña a mirar dos veces lo que parece un error.',
+  historyLabel:'Historia de la medicina',
+  history:'En 1928, Alexander Fleming observó que un moho, Penicillium, frenaba el crecimiento de estafilococos en un cultivo. Florey, Chain y su equipo convirtieron la penicilina en medicamento en la década de 1940.'
+ },
+ foxglove:{
+  legend:'Sus campanas cuelgan en fila como latidos en una tira de ritmo. La dedalera recuerda que la dosis separa el remedio del veneno.',
+  historyLabel:'Historia de la medicina',
+  history:'En 1785, William Withering publicó su estudio sobre la dedalera (Digitalis purpurea) en la hidropesía. De la digital proceden glucósidos cardiacos como la digoxina. Toda la planta es tóxica.'
+ },
+ lungwort:{
+  legend:'Sus flores cambian de rosa a azul a medida que maduran, como un aliento que se aclara. La pulmonaria habla de respirar hondo y seguir.',
+  historyLabel:'Historia botánica',
+  history:'Pulmonaria officinalis debe su nombre a sus hojas moteadas, que la antigua «doctrina de las signaturas» comparaba con un pulmón. El cambio de color de sus flores se debe a la variación de pH en los pétalos.'
+ },
+ mimosa:{
+  legend:'Basta un roce para que sus hojas se recojan, y poco después vuelven a abrirse. La mimosa recuerda que sentir no es lo mismo que rendirse.',
+  historyLabel:'Historia botánica',
+  history:'Mimosa pudica pliega sus folíolos al tocarla por cambios rápidos de presión de agua en los pulvínulos, en la base de las hojas. A comienzos del siglo XX, Jagadish Chandra Bose registró en ella señales eléctricas.'
+ },
+ 'dragon-tree':{
+  legend:'El drago crece despacio y vive siglos. Su resina roja recuerda que la sangre es la memoria del cuerpo.',
+  historyLabel:'Historia botánica',
+  history:'El drago canario (Dracaena draco) produce una resina roja conocida como «sangre de drago», empleada históricamente como pigmento y barniz. Crece muy lentamente y ramifica después de cada floración.'
+ },
+ chamomile:{
+  legend:'Pequeña y paciente, la manzanilla florece donde otras plantas no se atreven. Su leyenda habla del cuidado que acompaña a cada niño mientras crece.',
+  historyLabel:'Historia de la herbolaria',
+  history:'Matricaria chamomilla se usa desde la Antigüedad en infusión dentro de la tradición herbolaria europea. Ese uso tradicional forma parte de su historia cultural; no equivale por sí solo a eficacia clínica.'
+ },
+ horsetail:{
+  legend:'La cola de caballo ya existía cuando los bosques eran de helechos gigantes. Filtra el agua con la calma de quien ha visto pasar millones de años.',
+  historyLabel:'Historia botánica',
+  history:'Equisetum es un «fósil viviente»: sus parientes formaron bosques en el Carbonífero. Sus tallos acumulan sílice, por lo que antiguamente se usaban para pulir metal y fregar cacharros.'
+ },
+ hepatica:{
+  legend:'Florece al final del invierno, cuando aún queda nieve. La hepática enseña que la recuperación empieza antes de que se note.',
+  historyLabel:'Historia botánica',
+  history:'Hepatica nobilis tiene hojas de tres lóbulos que la «doctrina de las signaturas» asociaba con el hígado, de ahí su nombre. Es de las primeras flores del bosque en primavera.'
+ },
+ 'insulin-plant':{
+  legend:'Sus flores naranjas parecen pequeñas llamas. La planta de la insulina recuerda que el equilibrio se cuida cada día.',
+  historyLabel:'Historia de la herbolaria',
+  history:'Chamaecostus cuspidatus se conoce popularmente como «planta de la insulina» por su uso tradicional en la India. No sustituye a la insulina, descubierta en 1921 por Banting y Best, ni a ningún tratamiento.'
+ },
+ calendula:{
+  legend:'La caléndula sigue al sol durante el día y se cierra al atardecer. Su leyenda habla de la piel como frontera que también sabe sanar.',
+  historyLabel:'Historia de la herbolaria',
+  history:'Su nombre procede del latín calendae, porque florece casi todos los meses. Calendula officinalis se ha empleado en ungüentos tradicionales; ese uso no equivale por sí solo a eficacia clínica.'
+ },
+ peony:{
+  legend:'La peonía tarda en abrirse, pero cuando lo hace llena todo el jardín. Es la flor de la buena esperanza y de lo que crece con paciencia.',
+  historyLabel:'Historia botánica',
+  history:'Su nombre evoca a Peán, el médico de los dioses en la mitología griega. En China se cultiva desde hace más de mil años y se la llamó «reina de las flores».'
+ },
+ 'st-johns-wort':{
+  legend:'Florece en pleno verano, cuando el día es más largo. La hierba de San Juan recuerda que también la mente necesita luz.',
+  historyLabel:'Historia de la medicina',
+  history:'Hypericum perforatum florece hacia el día de San Juan y muestra puntos translúcidos en las hojas, de ahí perforatum. Se ha estudiado en la depresión leve, pero interactúa con muchos fármacos; no sustituye a un tratamiento.'
  }
 });

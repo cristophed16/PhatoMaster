@@ -406,4 +406,5 @@ const phoenix={
  ambient(k){if(k.stage===4)[[50,40,0],[62,30,1.6],[76,34,3.2],[86,44,4.8],[56,52,6.4],[70,22,2.4]].forEach(([x,y,d])=>mote(k,x,y,{color:d%2?'#ffd35a':'#ff8a2a',size:.6,dur:5.5,delay:d,dy:-26,dx:(d%3)-1}));},
 };
 
+export {grow as growBranches,leafTwig};
 export default {olive,jacaranda,magnolia,'copper-maple':copperMaple,ginkgo,baobab,ceibo,willow,'moon-bonsai':moonBonsai,phoenix};

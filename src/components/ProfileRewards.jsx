@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {BookOpen,Check,Download,Eye,Gift,Image,Lock,Sparkles,Trophy} from 'lucide-react';
-import {ACHIEVEMENT_REWARDS,rewardFor} from '../../server/social-profile-shape.js';
+import {ACHIEVEMENT_REWARDS,SPECIALTY_TRACKS,rewardFor} from '../../server/social-profile-shape.js';
 import './profile-rewards.css';
 import './profile-covers.css';
 import './profile-premium-avatars.css';
@@ -66,6 +66,8 @@ export function RewardMilestone({value,dates}){
 
 export function RewardHint({id}){
  const grants=ACHIEVEMENT_REWARDS.filter(r=>r.badge===id);
+ const plant=SPECIALTY_TRACKS.find(t=>'esp-'+t.id===id);
+ if(plant)return <small className="pm-reward-hint"><Gift size={13} aria-hidden="true"/> Recompensa: {plant.plantName} para tu jardín</small>;
  return grants.length?<small className="pm-reward-hint"><Gift size={13} aria-hidden="true"/> Recompensa: {grants.map(r=>r.label).join(' + ')}</small>:null;
 }
 

@@ -6,7 +6,17 @@ import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,WATER_URGENT,cleanGardenHit,g
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
-export const gardenStageLabel=(stage,species)=>species==='sunflower'&&stage===3?'Con capullos':species==='sunflower'&&stage===4?'Girasol adulto':GARDEN_STAGES[stage];
+// Nombres de las fases 3 y 4 cuando la anatomía de la especie no es «flor y fruto».
+const SPECIES_STAGES={
+ sunflower:['Con capullos','Girasol adulto'],
+ 'fleming-mushroom':['Sombreros abriéndose','Colonia madura'],
+ 'dragon-tree':['Ramificado','Drago adulto'],
+ horsetail:['Con verticilos','Con estróbilos'],
+ 'insulin-plant':['Con conos','En flor'],
+ chamomile:['Con botones','En flor'],
+ ...Object.fromEntries(['foxglove','lungwort','mimosa','hepatica','calendula','peony','cinchona','st-johns-wort'].map(id=>[id,['Con capullos','En flor']])),
+};
+export const gardenStageLabel=(stage,species)=>stage>=3&&SPECIES_STAGES[species]?.[stage-3]||GARDEN_STAGES[stage];
 const DAY=WATER_INTERVAL;
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
