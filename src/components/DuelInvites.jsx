@@ -13,7 +13,7 @@ export function useDuelInvites(enabled){
    if(ctl.signal.aborted||pending||document.visibilityState==='hidden')return;
    pending=true;
    try{
-    const r=await fetch('/api/duels',{cache:'no-store',signal:ctl.signal});
+    const r=await fetch('/api/duels?scope=invites',{cache:'no-store',signal:ctl.signal});
     if(r.status===401){if(!ctl.signal.aborted)setInvites([]);return;}
     if(!r.ok)return;
     const next=incomingDuels((await r.json()).duels);

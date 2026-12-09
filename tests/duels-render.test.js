@@ -22,9 +22,11 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
  globalThis.fetch=async(path,init)=>{
   if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100},{id:'pediatria',label:'Pediatría',count:14}],bossTopics:[{id:'mixto',label:'Caso sorpresa',count:2}]});
   if(path==='/api/friends')return Response.json({me:{alias:'Cris'},friends:[{uid:'a',alias:'Alex',social:rivalShared?fischer:null},{uid:'other',alias:'Alex',social:other}]});
-  if(path==='/api/duels'&&init?.method!=='POST')return Response.json({duels:[state,...['victory','defeat','tie','none',undefined].map((result,i)=>({
+  if(path==='/api/duels?scope=active')return Response.json({duels:[state]});
+  if(path==='/api/duels?scope=history')return Response.json({nextCursor:'test-cursor',duels:['victory','defeat','tie','none',undefined].map((result,i)=>({
    ...base,id:'history-'+i,opponent:'Historial '+i,state:'finished',result,
-  }))]});
+  }))});
+  if(path==='/api/duels?scope=history&cursor=test-cursor')return Response.json({nextCursor:null,duels:[{...base,id:'history-6',opponent:'Partida anterior',state:'finished'}]});
   if(init?.method==='POST'){
    const b=JSON.parse(init.body);
    if(b.action==='recover'){
@@ -82,6 +84,10 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
    [...el.querySelectorAll('.duel-list .duel-status-pill')].map(badge=>badge.textContent),
    ['Reto recibido','Victoria','Derrota','Empate','Sin ganador','Terminada']
   );
+  assert.doesNotMatch(el.textContent,/Partida anterior/);
+  await click('Cargar duelos anteriores');
+  assert.match(el.textContent,/Partida anterior/);
+  assert.equal(button('Cargar duelos anteriores'),undefined);
   assert.ok(el.querySelector('.duel-list .duel-status-defeat'));
   assert.ok(el.querySelector('.duel-list .duel-status-victory'));
   assert.equal(el.querySelectorAll('select option').length,15);

@@ -1,3 +1,4 @@
+import {useDuelHistory} from './useDuelHistory.js';
 import {DuelCoinReward} from './GoldCoin.jsx';
 import DuelRewardDialog from './DuelRewardDialog.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -17,17 +18,17 @@ async function request(path='',body,signal){
  if(!r.ok||!obj)throw Error(obj?.error||'No se pudo conectar. Inténtalo de nuevo.');
  return obj;
 }
-export function useGroupRooms(accountId,enabled){
+export function useGroupRooms(accountId,enabled,needsActive=false){
  const [rooms,setRooms]=useState(null);
  const [issue,setIssue]=useState('');
  const current=useRef(0),started=useRef(null);
  const refresh=useCallback(async signal=>{
   const version=++current.current;
   try{
-   const response=await request('',undefined,signal);
-   if(version===current.current&&!signal?.aborted){setRooms({accountId,items:Array.isArray(response.rooms)?response.rooms:[]});setIssue('');}
+   const response=await request('?scope='+(needsActive?'active':'invites'),undefined,signal);
+   if(version===current.current&&!signal?.aborted){setRooms({accountId,needsActive,items:Array.isArray(response.rooms)?response.rooms:[]});setIssue('');}
   }catch(e){if(version===current.current&&!signal?.aborted)setIssue(e.message);}
- },[accountId]);
+ },[accountId,needsActive]);
  useEffect(()=>{
   const ctrl=new AbortController();
   setRooms(null);setIssue('');
@@ -42,9 +43,10 @@ export function useGroupRooms(accountId,enabled){
   window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
   return()=>{ctrl.abort();clearInterval(timer);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};
  },[refresh,enabled]);
- return {rooms:rooms&&rooms.accountId===accountId?rooms.items:null,issue,refresh};
+ return {rooms:rooms&&rooms.accountId===accountId&&rooms.needsActive===needsActive?rooms.items:null,issue,refresh};
 }
-function Lobby({rooms,issue,refresh,open,openFriends}){
+function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
+ const history=useDuelHistory(endpoint,'rooms',rooms!==null||!!issue,accountId);
  const [settings,setSettings]=useState(null),[fetchedFriends,setFetchedFriends]=useState(null);
  const [topic,setTopic]=useState('mixto'),[bank,setBank]=useState('original'),[duration,setDuration]=useState(300),[lives,setLives]=useState(3);
  const [selected,setSelected]=useState([]),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -108,13 +110,25 @@ function Lobby({rooms,issue,refresh,open,openFriends}){
   <section className="panel pg-panel" aria-labelledby="pg-rooms">
    <h2 id="pg-rooms"><Users size={21} aria-hidden="true"/> Retos y partidas grupales</h2>
    {issue&&<p role="status">{issue} <button type="button" className="plain" onClick={()=>refresh()}>Actualizar</button></p>}
-   {!recent.length&&!issue&&<p>{rooms?'Todavía no tienes partidas grupales.':'Cargando salas…'}</p>}
+   {!recent.length&&!issue&&<p>{rooms?'No tienes salas activas.':'Cargando salas…'}</p>}
    {!!recent.length&&<ul className="pg-list">{recent.map(r=><li key={r.id}>
     <button type="button" onClick={()=>open(r.id)}>
      <span><strong>{r.host}</strong><small>{r.topic} · {r.duration/60} min</small></span>
      <b>{r.state==='lobby'&&r.role==='guest'&&r.status==='invited'?'Reto recibido':phases[r.state]}</b>
     </button>
    </li>)}</ul>}
+   <h3>Historial</h3>
+   {history.items.length>0&&<ul className="pg-list">{history.items.map(r=><li key={r.id}>
+    <button type="button" onClick={()=>open(r.id)}>
+     <span><strong>{r.host}</strong><small>{r.topic} · {r.duration/60} min</small></span>
+     <b>{r.state==='lobby'&&r.role==='guest'&&r.status==='invited'?'Reto recibido':phases[r.state]}</b>
+    </button>
+   </li>)}</ul>}
+   {history.loading&&<p role="status">Cargando historial…</p>}
+   {history.error&&<p role="status">{history.error}</p>}
+   {!history.loading&&!history.error&&!history.items.length&&!history.next&&<p>Todavía no tienes partidas finalizadas.</p>}
+   {(history.next||history.error)&&<button type="button" disabled={history.loading} onClick={history.load}>{history.error?'Reintentar carga':'Cargar duelos anteriores'}</button>}
+
   </section>
  </div>;
 }
@@ -122,7 +136,7 @@ function GroupRoom({id,accountId,close,refresh}){
  const [room,setRoom]=useState(null),[loadError,setLoadError]=useState(''),[actionError,setActionError]=useState(''),[busy,setBusy]=useState(false);
  const [now,setNow]=useState(Date.now),[showReward,setShowReward]=useState(false);
  const roomRef=useRef(null),busyRef=useRef(false);
- const pollRef=useRef(null),roomNow=useRef(0),questionTitle=useRef(null),loading=useRef(false);
+ const pollRef=useRef(null),pollNow=useRef(null),roomNow=useRef(0),questionTitle=useRef(null),loading=useRef(false);
  const update=useCallback(data=>{
   const current=roomRef.current;
   if(data.id!==id||current&&(data.version<current.version||data.serverNow<current.serverNow))return;
@@ -142,17 +156,32 @@ function GroupRoom({id,accountId,close,refresh}){
    loading.current=true;
    void reload(ctrl.signal).finally(()=>{loading.current=false;});
   };
+  pollNow.current=tick;
   tick();
-  const poll=setInterval(tick,1500), clock=setInterval(()=>setNow(Date.now()),200);
+  const poll=setInterval(tick,1500);
+  let lastSecond=null;
+  const clock=setInterval(()=>{
+   const current=roomRef.current;
+   if(['finished','cancelled','expired'].includes(current?.state)){clearInterval(clock);return;}
+   if(!current||!['countdown','playing'].includes(current.state))return;
+   const now=Date.now(),anchor=current.state==='countdown'?current.starts:current.ends;
+   const second=Math.ceil((anchor-now+roomNow.current)/1000);
+   if(second!==lastSecond){lastSecond=second;setNow(now);}
+  },200);
   window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
   return()=>{ctrl.abort();clearInterval(poll);clearInterval(clock);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};
  },[reload]);
+ useEffect(()=>{
+  if(room?.state!=='countdown')return;
+  const t=setTimeout(()=>pollNow.current?.(),Math.max(0,room.starts-Date.now()+roomNow.current)+20);
+  return()=>clearTimeout(t);
+ },[room?.state,room?.starts]);
  async function action(name,extra={}){
   if(busyRef.current)return;
   busyRef.current=true;setBusy(true);setActionError('');
   try{
    update(await request('',{action:name,id,...extra},pollRef.current));
-   void refresh();
+   if(name!=='answer')void refresh();
   }catch(e){
    if(!pollRef.current?.aborted){setActionError(e.message);void reload(pollRef.current);}
   }finally{busyRef.current=false;if(!pollRef.current?.aborted)setBusy(false);}
@@ -210,5 +239,5 @@ function GroupRoom({id,accountId,close,refresh}){
  </section>;
 }
 export default function GroupDuels({roomId,accountId,rooms,issue,refresh,open,openFriends}){
- return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} close={()=>{void refresh();open('');}} refresh={refresh}/>:<Lobby key={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
+ return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} close={()=>{void refresh();open('');}} refresh={refresh}/>:<Lobby key={accountId} accountId={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
 }

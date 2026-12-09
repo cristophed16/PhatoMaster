@@ -1,0 +1,461 @@
+{
+  "runtime": "v24.22.3",
+  "engine": "Miniflare local D1 + JSDOM",
+  "runs": 9,
+  "sizes": [
+    10,
+    100,
+    1000,
+    10000
+  ],
+  "results": [
+    {
+      "base": "d20973f",
+      "n": 10,
+      "endpoints": {
+        "soloActive": {
+          "ms": 35.045,
+          "bytes": 5190,
+          "queries": 6,
+          "rowsReturned": 16,
+          "d1RowsRead": 51,
+          "heapDeltaKiB": 1277.586,
+          "items": 11
+        },
+        "groupActive": {
+          "ms": 22.283,
+          "bytes": 1617,
+          "queries": 4,
+          "rowsReturned": 13,
+          "d1RowsRead": 53,
+          "heapDeltaKiB": 779.234,
+          "items": 11
+        }
+      },
+      "ui": {
+        "firstCommit": 46.07,
+        "historyCommit": 46.071,
+        "renderMs": 8.601
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels"
+      ]
+    },
+    {
+      "base": "d20973f",
+      "n": 100,
+      "endpoints": {
+        "soloActive": {
+          "ms": 45.379,
+          "bytes": 9442,
+          "queries": 10,
+          "rowsReturned": 29,
+          "d1RowsRead": 415,
+          "heapDeltaKiB": 1950.844,
+          "items": 20
+        },
+        "groupActive": {
+          "ms": 19.366,
+          "bytes": 5097,
+          "queries": 4,
+          "rowsReturned": 37,
+          "d1RowsRead": 173,
+          "heapDeltaKiB": 920.07,
+          "items": 35
+        }
+      },
+      "ui": {
+        "firstCommit": 75.6,
+        "historyCommit": 75.601,
+        "renderMs": 11.907
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels"
+      ]
+    },
+    {
+      "base": "d20973f",
+      "n": 1000,
+      "endpoints": {
+        "soloActive": {
+          "ms": 52.82,
+          "bytes": 9442,
+          "queries": 10,
+          "rowsReturned": 29,
+          "d1RowsRead": 4015,
+          "heapDeltaKiB": 1925.742,
+          "items": 20
+        },
+        "groupActive": {
+          "ms": 27.375,
+          "bytes": 5097,
+          "queries": 4,
+          "rowsReturned": 37,
+          "d1RowsRead": 173,
+          "heapDeltaKiB": 926.789,
+          "items": 35
+        }
+      },
+      "ui": {
+        "firstCommit": 61.897,
+        "historyCommit": 61.908,
+        "renderMs": 10.097
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels"
+      ]
+    },
+    {
+      "base": "d20973f",
+      "n": 10000,
+      "endpoints": {
+        "soloActive": {
+          "ms": 54.515,
+          "bytes": 9442,
+          "queries": 10,
+          "rowsReturned": 29,
+          "d1RowsRead": 40015,
+          "heapDeltaKiB": 1887.531,
+          "items": 20
+        },
+        "groupActive": {
+          "ms": 22.686,
+          "bytes": 5097,
+          "queries": 4,
+          "rowsReturned": 37,
+          "d1RowsRead": 173,
+          "heapDeltaKiB": 897.641,
+          "items": 35
+        }
+      },
+      "ui": {
+        "firstCommit": 62.124,
+        "historyCommit": 62.125,
+        "renderMs": 9.439
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels"
+      ],
+      "plans": [
+        [
+          "MULTI-INDEX OR",
+          "INDEX 1",
+          "SEARCH d USING INDEX duels_host_recent (host=? AND created>?)",
+          "INDEX 2",
+          "SEARCH d USING INDEX duels_guest_recent (guest=? AND created>?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "SEARCH friendships USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?)"
+        ],
+        [
+          "SCAN friendships"
+        ],
+        [
+          "SEARCH group_duels USING INDEX group_duels_created (created>?)",
+          "SCAN p EXISTS VIRTUAL TABLE INDEX 1:"
+        ]
+      ]
+    },
+    {
+      "base": "75fe85a",
+      "n": 10,
+      "endpoints": {
+        "soloActive": {
+          "ms": 8.476,
+          "bytes": 165,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 13,
+          "heapDeltaKiB": 254.063,
+          "items": 1
+        },
+        "groupActive": {
+          "ms": 7.314,
+          "bytes": 177,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 5,
+          "heapDeltaKiB": 223.219,
+          "items": 1
+        },
+        "soloHistory": {
+          "ms": 8.224,
+          "bytes": 783,
+          "queries": 1,
+          "rowsReturned": 11,
+          "d1RowsRead": 90,
+          "heapDeltaKiB": 381.297,
+          "items": 5
+        },
+        "groupHistory": {
+          "ms": 9.445,
+          "bytes": 786,
+          "queries": 1,
+          "rowsReturned": 10,
+          "d1RowsRead": 21,
+          "heapDeltaKiB": 240.969,
+          "items": 5
+        }
+      },
+      "ui": {
+        "firstCommit": 16.523,
+        "historyCommit": 24.708,
+        "renderMs": 7.952
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels?scope=active",
+        "/api/duels?scope=history"
+      ]
+    },
+    {
+      "base": "75fe85a",
+      "n": 100,
+      "endpoints": {
+        "soloActive": {
+          "ms": 8.608,
+          "bytes": 165,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 13,
+          "heapDeltaKiB": 251.148,
+          "items": 1
+        },
+        "groupActive": {
+          "ms": 8.159,
+          "bytes": 177,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 5,
+          "heapDeltaKiB": 222.664,
+          "items": 1
+        },
+        "soloHistory": {
+          "ms": 9.741,
+          "bytes": 783,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 217,
+          "heapDeltaKiB": 389.594,
+          "items": 5
+        },
+        "groupHistory": {
+          "ms": 8.064,
+          "bytes": 786,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 48,
+          "heapDeltaKiB": 248.789,
+          "items": 5
+        }
+      },
+      "ui": {
+        "firstCommit": 16.724,
+        "historyCommit": 24.607,
+        "renderMs": 6.654
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels?scope=active",
+        "/api/duels?scope=history"
+      ]
+    },
+    {
+      "base": "75fe85a",
+      "n": 1000,
+      "endpoints": {
+        "soloActive": {
+          "ms": 7.836,
+          "bytes": 165,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 13,
+          "heapDeltaKiB": 251.109,
+          "items": 1
+        },
+        "groupActive": {
+          "ms": 7.816,
+          "bytes": 177,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 5,
+          "heapDeltaKiB": 222.453,
+          "items": 1
+        },
+        "soloHistory": {
+          "ms": 7.844,
+          "bytes": 783,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 217,
+          "heapDeltaKiB": 391.844,
+          "items": 5
+        },
+        "groupHistory": {
+          "ms": 8.064,
+          "bytes": 786,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 48,
+          "heapDeltaKiB": 252.578,
+          "items": 5
+        }
+      },
+      "ui": {
+        "firstCommit": 16.409,
+        "historyCommit": 24.481,
+        "renderMs": 6.925
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels?scope=active",
+        "/api/duels?scope=history"
+      ]
+    },
+    {
+      "base": "75fe85a",
+      "n": 10000,
+      "endpoints": {
+        "soloActive": {
+          "ms": 7.13,
+          "bytes": 165,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 13,
+          "heapDeltaKiB": 250.484,
+          "items": 1
+        },
+        "groupActive": {
+          "ms": 7.603,
+          "bytes": 177,
+          "queries": 1,
+          "rowsReturned": 1,
+          "d1RowsRead": 5,
+          "heapDeltaKiB": 222.156,
+          "items": 1
+        },
+        "soloHistory": {
+          "ms": 8.05,
+          "bytes": 783,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 217,
+          "heapDeltaKiB": 391.109,
+          "items": 5
+        },
+        "groupHistory": {
+          "ms": 7.459,
+          "bytes": 786,
+          "queries": 1,
+          "rowsReturned": 24,
+          "d1RowsRead": 48,
+          "heapDeltaKiB": 249.484,
+          "items": 5
+        }
+      },
+      "ui": {
+        "firstCommit": 13.587,
+        "historyCommit": 21.45,
+        "renderMs": 6.212
+      },
+      "clientCalls": [
+        "/api/duels?catalog=1",
+        "/api/friends",
+        "/api/duels?scope=active",
+        "/api/duels?scope=history"
+      ],
+      "plans": [
+        [
+          "MERGE (UNION ALL)",
+          "LEFT",
+          "MERGE (UNION ALL)",
+          "LEFT",
+          "SEARCH duels USING INDEX duels_host_pending_seek (host=? AND created>?)",
+          "SEARCH d USING INDEX sqlite_autoindex_duels_1 (id=?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH fr USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "RIGHT",
+          "SEARCH duels USING INDEX duels_host_active_end (host=? AND ends>?)",
+          "SEARCH d USING INDEX sqlite_autoindex_duels_1 (id=?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH fr USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "RIGHT",
+          "MERGE (UNION ALL)",
+          "LEFT",
+          "SEARCH duels USING INDEX duels_guest_pending_seek (guest=? AND created>?)",
+          "SEARCH d USING INDEX sqlite_autoindex_duels_1 (id=?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH fr USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "RIGHT",
+          "SEARCH duels USING INDEX duels_guest_active_end (guest=? AND ends>?)",
+          "SEARCH d USING INDEX sqlite_autoindex_duels_1 (id=?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH fr USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "CO-ROUTINE m",
+          "COMPOUND QUERY",
+          "LEFT-MOST SUBQUERY",
+          "SEARCH group_duel_members USING INDEX group_member_pending (uid=? AND created>?)",
+          "UNION ALL",
+          "SEARCH group_duel_members USING INDEX group_member_active_end (uid=? AND ends>?)",
+          "SCAN m",
+          "SEARCH d USING INDEX sqlite_autoindex_group_duels_1 (id=?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH f USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "MATERIALIZE page",
+          "MERGE (UNION ALL)",
+          "LEFT",
+          "CO-ROUTINE h",
+          "SEARCH duels USING INDEX duels_host_history_seek (host=?)",
+          "SCAN h",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "RIGHT",
+          "CO-ROUTINE g",
+          "SEARCH duels USING INDEX duels_guest_history_seek (guest=?)",
+          "SCAN g",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "SCAN page",
+          "SEARCH d USING INDEX sqlite_autoindex_duels_1 (id=?)",
+          "SEARCH p USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH f USING INDEX sqlite_autoindex_profiles_1 (uid=?) LEFT-JOIN",
+          "SEARCH fr USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "CO-ROUTINE m",
+          "SEARCH group_duel_members USING INDEX group_member_history (uid=?)",
+          "SCAN m",
+          "SEARCH d USING INDEX sqlite_autoindex_group_duels_1 (id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH f USING COVERING INDEX sqlite_autoindex_friendships_1 (a=? AND b=?)"
+        ]
+      ]
+    }
+  ]
+}

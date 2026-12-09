@@ -31,9 +31,11 @@ test('global solo and group invitations let players pause and resume the same st
    if(path==='/api/sync')return Response.json({version:1,data});
    if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:12}]});
    if(path==='/api/friends')return Response.json({me:{alias:'Jugador'},friends:[]});
-   if(path==='/api/duels')return Response.json({duels:solos});
+   if(path==='/api/duels?scope=invites'||path==='/api/duels?scope=active')return Response.json({duels:solos});
+   if(path==='/api/duels?scope=history')return Response.json({duels:[],nextCursor:null});
    if(path.startsWith('/api/duels?id='))return Response.json({...solo,serverNow:time});
-   if(path==='/api/group-duels'&&opt?.method!=='POST')return Response.json({rooms:groups});
+   if(path==='/api/group-duels?scope=invites'||path==='/api/group-duels?scope=active')return Response.json({rooms:groups});
+   if(path==='/api/group-duels?scope=history')return Response.json({rooms:[],nextCursor:null});
    const detail={...group,serverNow:time,version:0,totalQuestions:12};
    if(path==='/api/group-duels?id='+id)return Response.json(detail);
    if(path==='/api/group-duels'&&opt?.method==='POST'){

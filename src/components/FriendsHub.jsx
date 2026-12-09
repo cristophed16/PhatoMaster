@@ -9,7 +9,7 @@ export default function FriendsHub({data,showDuels,go,invites=[],requestedDuel='
  const [challenged,setChallenged]=useState('');
  const grouped=showDuels&&(requestedDuel==='grupo'||requestedDuel.startsWith('grupo-'));
  const groupId=grouped?requestedDuel.slice(6):'';
- const fallbackGroups=useGroupRooms(accountId,Boolean(accountId&&!groupRooms));
+ const fallbackGroups=useGroupRooms(accountId,Boolean(accountId&&!groupRooms),grouped&&!groupId);
  const groups=groupRooms||fallbackGroups;
  const groupInvites=groups.rooms?.filter(r=>r.state==='lobby'&&r.role==='guest'&&r.status==='invited')||[];
  const openGroup=id=>go('duels',groupRoute(id));

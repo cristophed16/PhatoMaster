@@ -1,3 +1,4 @@
+import {completedOnly,decodeHistoryCursor,projectHistory,soloListQuery,soloTerminal} from './duel-history.js';
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
@@ -359,6 +360,40 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   if(id!=null){if(id.length>64)return fail('Partida no disponible.',404);const row=await find(id);
    if(!row)return fail('Partida no disponible.',404);
    try{const detail=view(row,uid,now,true,await libraryFor(row));return detail?json(detail):uid===row.guest?fail('Partida no disponible.',404):unavailable();}catch{return unavailable();}}
+  const scope=url.searchParams.get('scope');
+  if(scope!==null){
+   if(!['active','invites','history'].includes(scope))return fail('Vista de partidas no disponible.');
+   const cursor=decodeHistoryCursor(url.searchParams.get('cursor'));
+   if(cursor===false||cursor&&scope!=='history')return fail('Página de partidas inválida.');
+   const {results}=await sql(...soloListQuery(scope,uid,now,turnWindow,cursor)).all();
+   if(scope==='invites')return json({duels:results.flatMap(r=>{
+    if(r.v!==deckVersion&&r.v!==2&&r.v!==3)return [];
+    const postal=r.timing===correspondence;
+    if(now>=r.created+(postal?turnWindow:wait)||privateBanks.has(r.bank)&&!r.friendship_active)return [];
+    return [{id:r.id,state:'pending',role:'guest',opponent:r.host_alias||'Jugador 1',duration:r.duration,
+      lives:r.v!==3&&r.lives===5?5:defaultLives,...(postal?{timing:correspondence}:{}),...(r.mode==='boss'?{mode:'boss'}:{})}];
+   })});
+   const libs=new Map();
+   async function project(row){
+    try{
+     const {bank,enamDelegated}=JSON.parse(row.round);
+     let library=null;
+     if(privateBanks.has(bank)){
+      if((uid===row.guest||enamDelegated===true)&&!row.friendship_active)return null;
+      if(!libs.has(bank))libs.set(bank,loadLibrary(env,bank));
+      library=await libs.get(bank);
+     }
+     const d=view(row,uid,now,false,library);
+     if(!d)return null;
+     // Only fields displayed in this list; details and raw answers stay on the server.
+     const {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result}=d;
+     return {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result};
+    }catch{return null;}
+   }
+   if(scope==='active')return json({duels:(await Promise.all(results.map(project))).filter(d=>d&&!soloTerminal.has(d.state))});
+   const {items,nextCursor}=await projectHistory(results,project,completedOnly);
+   return json({duels:items,nextCursor});
+  }
   const {results}=await sql(query+' WHERE (d.host=? OR d.guest=?) AND d.created>? ORDER BY d.created DESC LIMIT 20',uid,uid,now-7*86400000).all();
   return json({duels:(await Promise.all(results.map(async row=>{try{return view(row,uid,now,false,await libraryFor(row));}catch{return null;}}))).filter(Boolean)});
  }

@@ -1,0 +1,16 @@
+# Historial de Duelos: revisión de la migración
+
+**No aplicar ni publicar sin autorización de EDITH.** El cambio parte del código desplegado en Sites v203 y requiere una migración separada antes del Worker/UI. No reconstruye la base, no toca resultados existentes ni incluye una exportación de usuarios.
+
+1. En una copia de prueba aislada, ejecutar en orden las migraciones existentes y `drizzle/0009_duel_history_indexes.sql`. El cambio es aditivo: índices parciales individuales, una tabla derivada de miembros de salas grupales y desencadenadores que la mantienen al crear la sala o cambiar membresía/estado. Las respuestas ordinarias no reescriben la tabla derivada. Las salas ya existentes se rellenan sin modificar las filas fuente.
+2. Antes de autorizar producción, obtener el punto de restauración siguiendo el procedimiento habitual de D1. Verificar esquema real, orden del journal, presupuesto de escritura (hasta ocho filas derivadas por sala más índices), tamaño del backfill y ventana de baja actividad. Para una base grande que no complete la escritura dentro del presupuesto, separar el backfill en tandas y comprobar su integridad **antes** de desplegar el Worker nuevo.
+3. Comprobar que la proyección coincide con `group_duels.players` (usuario, estado, hora, cancelación) y que los recuentos y datos de `duels` y `group_duels` no cambian. Revisar `EXPLAIN QUERY PLAN` en D1 con los cuatro tamaños de historial y las tres vías `active`, `invites` e `history`.
+4. Probar dos cuentas ficticias con ambos bancos y formatos de duelo, sala grupal (invitación, aceptación y revocación de acceso), seguir una partida histórica y completar una revisión, perfil/logros y premios sin doble cobro. El código anterior sigue funcionando con la migración aplicada. El modo de recuperación inicial es volver al Worker anterior y conservar la migración aditiva; no borrar partidos ni aplicar una migración inversa durante un incidente.
+
+## Contrato
+
+- `GET /api/duels?scope=active` / `GET /api/group-duels?scope=active`: partidas potencialmente vigentes, filtradas por estado real de juego y permisos. No consulta el historial.
+- `scope=invites`: solo invitaciones recibidas y vigentes, sin tener que puntuar partidas ni cargar un banco.
+- `scope=history[&cursor=…]`: cinco partidas finalizadas reales por página como máximo, ordenadas por creación e ID descendentes. Las invitaciones expiradas y los retos cancelados siguen en la base y permanecen accesibles mediante su ID con los permisos de siempre, pero no ocupan la página de resultados. El cursor es exclusivo. Si hay demasiadas filas sin acceso, antiguas con banco inaccesible, partidas vigentes o turnos caducados, una página puede contener menos de cinco resultados y ofrecer continuación. El servidor nunca barre sin límite para completar una página.
+- `?id=…`: se conserva la consulta detallada por partida. En vivo no revela la pregunta antes del inicio confirmado por el servidor, ni el historial de respuestas del rival antes de terminar.
+- GET sin alcance conserva el contrato de los clientes antiguos. No se cambió ninguna regla de resultado, comodines, puntuación, recuperación, recompensas, sincronización ni FSRS. Los logros siguen usando su cálculo autoritativo al abrir el perfil; la entrada a Duelos ya no solicita esa recomputación histórica.

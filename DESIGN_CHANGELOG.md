@@ -148,3 +148,5 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 ## Ocultar el menú lateral en un paso
 El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.
+
+- Duelos muestra primero las partidas activas; el historial tiene su propio estado de carga, cinco resultados iniciales y «Cargar duelos anteriores». Las explicaciones se consultan al abrir una partida. La cuenta atrás conserva el reloj del servidor y solicita la primera pregunta al terminar la animación.
