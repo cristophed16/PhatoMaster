@@ -3,19 +3,51 @@
    estado final desde el primer fotograma. */
 .bp{overflow:visible}
 .bp .bp-glow,.bp .bp-mote,.bp .bp-fall{pointer-events:none}
-.bp .bp-fall,.bp .bp-mote{opacity:0}
+.bp .bp-fall,.bp .bp-mote,.bp .bp-drift{opacity:0}
 @media (prefers-reduced-motion:no-preference){
- .bp :is(.bp-sway,.bp-nod,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand){transform-box:view-box;transform-origin:0 0}
+ .bp :is(.bp-w,.bp-sway,.bp-nod,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand,.bp-drift){transform-box:view-box;transform-origin:0 0}
  /* El movimiento ambiental solo corre en la planta en foco: el detalle de la
     parcela, o la que está bajo el puntero o el foco del teclado. Así el jardín
     completo se mantiene fluido aunque tenga decenas de parcelas. */
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-sway{animation:bp-sway var(--bp-d,6s) ease-in-out var(--bp-t,0s) infinite alternate}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-nod{animation:bp-nod calc(var(--bp-d,6s) * .88) ease-in-out var(--bp-t,0s) infinite alternate}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-strand{animation:bp-strand calc(var(--bp-d,6s) * 1.2) ease-in-out var(--bp-t,0s) infinite alternate}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-glow{animation:bp-glow 4.8s ease-in-out var(--bp-t,0s) infinite alternate}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-flicker{animation:bp-flicker 2.6s ease-in-out var(--bp-t,0s) infinite alternate}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-fall{animation:bp-fall var(--bp-f,13s) linear var(--bp-t,0s) infinite}
- :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live] .bp-mote{animation:bp-mote var(--bp-f,7s) ease-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-sway{animation:bp-sway var(--bp-d,6s) ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-nod{animation:bp-nod calc(var(--bp-d,6s) * .88) ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-strand{animation:bp-strand calc(var(--bp-d,6s) * 1.2) ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-glow{animation:bp-glow 4.8s ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-flicker{animation:bp-flicker 2.6s ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-fall{animation:bp-fall var(--bp-f,13s) linear var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-mote{animation:bp-mote var(--bp-f,7s) ease-out var(--bp-t,0s) infinite}
+ /* Ráfaga de viento: las hojas se doblan a favor del viento, rebotan y se
+    asientan. Tronco y maceta no se mueven. */
+ .bp[data-gust][data-live] .bp-w{animation:bp-gust 2.7s cubic-bezier(.33,.05,.3,1) var(--bp-wd,0ms) 1 both}
+ .bp[data-gust][data-live] .bp-w.bp-strand{animation-name:bp-gust-strand;animation-duration:3.2s}
+ .bp[data-gust][data-live] .bp-drift{animation:bp-drift var(--bp-df,4.8s) linear var(--bp-dd,0ms) 1 both}
+ @keyframes bp-gust{
+  0%{transform:none}
+  13%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1)))}
+  26%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * -.32))}
+  41%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * .62))}
+  57%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * -.16))}
+  74%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * .22))}
+  100%{transform:none}
+ }
+ @keyframes bp-gust-strand{
+  0%{transform:none}
+  18%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * -.9)) skewX(calc(var(--bp-gs,1) * -9deg))}
+  38%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * .3)) skewX(calc(var(--bp-gs,1) * 3deg))}
+  58%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * -.45)) skewX(calc(var(--bp-gs,1) * -4deg))}
+  80%{transform:rotate(calc(var(--bp-ga,6deg) * var(--bp-gs,1) * .12)) skewX(1deg)}
+  100%{transform:none}
+ }
+ @keyframes bp-drift{
+  0%{opacity:0;transform:none}
+  5%{opacity:1}
+  20%{transform:translate(calc(var(--bp-dx) * .34),calc(var(--bp-dy) * .06)) rotate(calc(var(--bp-dr) * .22)) scaleX(.35)}
+  40%{transform:translate(calc(var(--bp-dx) * .52),calc(var(--bp-dy) * .3)) rotate(calc(var(--bp-dr) * .45)) scaleX(-.85)}
+  60%{transform:translate(calc(var(--bp-dx) * .8),calc(var(--bp-dy) * .55)) rotate(calc(var(--bp-dr) * .68)) scaleX(.55)}
+  80%{transform:translate(calc(var(--bp-dx) * .9),calc(var(--bp-dy) * .86)) rotate(calc(var(--bp-dr) * .9)) scaleX(-.4)}
+  88%{opacity:1;transform:translate(var(--bp-dx),var(--bp-dy)) rotate(var(--bp-dr)) scale(.9,.45)}
+  100%{opacity:0;transform:translate(var(--bp-dx),var(--bp-dy)) rotate(var(--bp-dr)) scale(.9,.45)}
+ }
  @keyframes bp-sway{from{transform:rotate(calc(var(--bp-a,2deg) * -1))}to{transform:rotate(var(--bp-a,2deg))}}
  @keyframes bp-nod{from{transform:rotate(calc(var(--bp-a,1deg) * -.7))}to{transform:rotate(var(--bp-a,1deg)) translateY(-.18px)}}
  @keyframes bp-strand{from{transform:rotate(calc(var(--bp-a,2deg) * -1)) skewX(-1deg)}to{transform:rotate(var(--bp-a,2deg)) skewX(1deg)}}
@@ -42,5 +74,5 @@
  @keyframes bp-crown{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 }
 @media (prefers-reduced-motion:reduce){
- .bp .bp-fall,.bp .bp-mote{display:none}
+ .bp .bp-fall,.bp .bp-mote,.bp .bp-drift{display:none}
 }

@@ -1,5 +1,12 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Viento en el jardín
+
+- Ráfagas de viento cada 5–10 s que cruzan las plantas visibles de izquierda a derecha. La copa se dobla a favor del viento con un desplazamiento que es nulo en el sustrato y crece con la altura: tronco bajo y maceta quietos, sin inclinar la planta.
+- Las hojas aletean con un rebote amortiguado, más en lo alto de la copa; los sauces barren sus cortinas.
+- Árboles y arbustos sueltan hojas de su propia especie que caen volteando y se posan en el sustrato o la repisa.
+- Cada ráfaga mueve como mucho cinco plantas (siempre la del detalle). 59–60 fps en Chromium sin interfaz durante la ráfaga. Sin ráfagas con movimiento reducido.
+
 ## 9 de diciembre de 2026 — Rediseño botánico
 
 - Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.

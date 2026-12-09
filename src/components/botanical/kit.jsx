@@ -86,11 +86,14 @@ export function renderItems(items,ids){
     {it.marks&&<path d={it.marks} fill="none" stroke={it.hairs?it.light:it.ink} strokeWidth={it.hairs?.22:.32} opacity={it.hairs?.55:.42} strokeLinecap="round"/>}
    </g>;
   }
-  const sway={'--bp-d':(5.2+((it.o*37)%29)/10)+'s','--bp-t':-((it.o*53)%61)/10+'s','--bp-a':(it.sway*2.1).toFixed(2)+'deg','--bp-i':Math.min(it.o,18)};
+  // Ráfaga: la onda cruza la copa de izquierda a derecha y dobla más lo alto.
+  const lift=Math.min(1.5,Math.max(.45,(92-(it.y??80))/42));
+  const sway={'--bp-d':(5.2+((it.o*37)%29)/10)+'s','--bp-t':-((it.o*53)%61)/10+'s','--bp-a':(it.sway*2.1).toFixed(2)+'deg','--bp-i':Math.min(it.o,18),
+   '--bp-ga':(it.sway*6.5*lift).toFixed(2)+'deg','--bp-wd':Math.round(Math.max(0,(it.x??66)-30)*13+(it.o%5)*35)+'ms'};
   if(it.type==='leaf'){
    const g=it.g;
    return <g key={k} transform={'translate('+r(it.x)+' '+r(it.y)+') rotate('+r(it.a)+')'}>
-    <g className="bp-grow-leaf" style={sway}><g className={it.sway&&it.o%3===0?'bp-sway':undefined}>
+    <g className="bp-grow-leaf" style={sway}><g className={it.sway&&it.o%2===0?(it.o%3===0?'bp-w bp-sway':'bp-w'):it.sway&&it.o%3===0?'bp-sway':undefined}>
      <path d={g.outline} fill={it.fill} stroke={it.edge} strokeWidth=".34" strokeLinejoin="round"/>
      <path d={g.outline} fill={'url(#'+ids.sheen+')'}/>
      {it.half&&<path d={g.half} fill={it.under||it.edge} opacity={it.under?.85:.3}/>}
@@ -102,7 +105,7 @@ export function renderItems(items,ids){
    </g>;
   }
   return <g key={k} transform={'translate('+r(it.x)+' '+r(it.y)+')'+(it.a?' rotate('+r(it.a)+')':'')+(it.s!==1?' scale('+r(it.s)+')':'')}>
-   <g className={it.grow==='crown'?'bp-grow-crown':it.grow==='none'?undefined:'bp-grow-leaf'} style={sway}><g className={[it.sway?(it.grow==='crown'?'bp-nod':'bp-sway'):'',it.cls||''].join(' ').trim()||undefined}>{it.render(ids)}</g></g>
+   <g className={it.grow==='crown'?'bp-grow-crown':it.grow==='none'?undefined:'bp-grow-leaf'} style={sway}><g className={[it.sway?(it.grow==='crown'?'bp-w bp-nod':'bp-w bp-sway'):'',it.cls||''].join(' ').trim()||undefined}>{it.render(ids)}</g></g>
   </g>;
  });
 }
