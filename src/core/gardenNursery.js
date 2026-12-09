@@ -1,6 +1,5 @@
 import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {cleanGardenHit,gardenWaterRounds} from './gardenCare.js';
-import {SPECIALTY_TRACKS,earnedSpecialtyPlants,specialtyCounts,specialtyOfTitle} from './specialtyMastery.js';
 
 export const GARDEN_SPECIES=Object.freeze([
  {id:'tomato',name:'Tomatera',price:0,palette:['#147444','#70b541','#ed553a']},
@@ -26,11 +25,9 @@ export const GARDEN_SPECIES=Object.freeze([
  {id:'willow',name:'Sauce de plata',price:270,tier:'singular'},
  {id:'moon-bonsai',name:'Bonsái lunar',price:300,prior:[64],tier:'singular'},
  {id:'phoenix',name:'Fénix de otoño',price:350,tier:'singular'},
- // Especies de logro: no se compran; se ganan con 30 aciertos distintos en su especialidad.
- ...SPECIALTY_TRACKS.map(t=>({id:t.plant,name:t.plantName,price:0,tier:'logro',earn:t.id})),
 ]);
 const byId=new Map(GARDEN_SPECIES.map(s=>[s.id,s]));
-const free=GARDEN_SPECIES.filter(s=>s.price===0&&!s.earn);
+const free=GARDEN_SPECIES.filter(s=>s.price===0);
 const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 
 export function defaultGardenPlant(row){
@@ -129,8 +126,7 @@ export function gardenWallet(data){
  const ledger=normalize(data?.settings?.garden);
  const fromStudy=gardenStudyRewardEntries(data?.attempts);
  const fromDuels=Object.values(ledger.duelEarned||{});
- const counts=specialtyCounts(data);
- const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set([...free.map(x=>x.id),...earnedSpecialtyPlants(counts)]);
+ const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set(free.map(x=>x.id));
  let cursor=0,unlockedBalance=0,spent=0;
  const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
  for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
@@ -139,14 +135,11 @@ export function gardenWallet(data){
   spent+=price;owned.add(id);
  }
  const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
- return {owned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts};
+ return {owned,balance:fromStudy.length+duelTotal-spent,ledger};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;
- if(wallet.owned.has(chosen))return chosen;
- // Sin elección: la parcela de una especialidad luce su planta de logro si ya se ganó.
- const field=specialtyOfTitle(row?.title),earned=field&&SPECIALTY_TRACKS.find(t=>t.id===field)?.plant;
- return earned&&wallet.owned.has(earned)?earned:defaultGardenPlant(row);
+ return wallet.owned.has(chosen)?chosen:defaultGardenPlant(row);
 }
 
 export function editGardenNursery(data,action,keySet,now=Date.now()){
@@ -154,7 +147,7 @@ export function editGardenNursery(data,action,keySet,now=Date.now()){
  const {owned,balance,ledger}=gardenWallet(data);
  const species=byId.get(action.id);
  if(action.kind==='buy'){
-  if(!species?.price||species.earn)throw Error('Esta planta no está a la venta.');
+  if(!species?.price)throw Error('Esta planta no está a la venta.');
   if(owned.has(species.id))return data;
   if(balance<species.price)throw Error('Todavía no tienes suficientes monedas de oro.');
   ledger.bought[species.id]={at:now,price:species.price};

@@ -1,30 +1,5 @@
 # Historial de diseño
 
-## 9 de diciembre de 2026 — Plantas de especialidad
-
-- 13 plantas nuevas que no se compran: cada una se gana al acertar 30 preguntas distintas de una especialidad y llega con un logro de perfil («Especialidades», nivel Plata). Medicina interna: árbol de la quina; Infectología: hongo de Fleming; Cardiología: dedalera (digital); Neumología: pulmonaria; Neurología: mimosa sensitiva; Hematología: drago; Pediatría: manzanilla; Nefrología: cola de caballo; Gastroenterología: hepática; Endocrinología: planta de la insulina; Dermatología: caléndula; Ginecología y obstetricia: peonía; Psiquiatría: hierba de San Juan.
-- Cada una con anatomía, maceta con guiño a su especialidad, cinco fases (semilla, brote, desarrollo, capullos, madurez) y ambiente propio: esporas, resina que gotea, gotas de agua, chispas, pétalos que caen.
-- Vivero: filtro «Logros»; las bloqueadas se ven en sepia con la especialidad y una barra «n/30 aciertos»; las ganadas dicen «Ganada». Una parcela de la especialidad luce su planta automáticamente si el estudiante no eligió otra.
-- Perfil: la medalla del logro es la propia planta y la recompensa dice «<planta> para tu jardín».
-- Capturas: `docs/botanical-redesign/especialidades/`.
-- Animación propia por especie, además del viento y el ambiente: esporas que salen de las láminas (hongo), campanas que oscilan y ECG que se traza en la maceta (dedalera), flores que viran de rosa a azul (pulmonaria), foliolos que se pliegan como al tacto (mimosa), vetas de lava que laten (drago), lígulas que respiran y curva de crecimiento trazada (manzanilla), ondas donde caen las gotas (cola de caballo), tépalos que se abren y cierran (hepática), flores crepé que aletean y celdas de miel que brillan (insulina), capítulos que siguen al sol (caléndula), copas y capullos que se abren (peonía), florecillas por turnos y tira de corteza que cuelga (quina), estambres que laten y sol que brilla (hierba de San Juan). Solo en la planta en foco; 60 fps por planta; nada con movimiento reducido. GIF: `docs/botanical-redesign/especialidades/animaciones.gif`.
-
-## 9 de diciembre de 2026 — Viento en el jardín
-
-- Ráfagas de viento cada 5–10 s que cruzan las plantas visibles de izquierda a derecha. La copa se dobla a favor del viento con un desplazamiento que es nulo en el sustrato y crece con la altura: tronco bajo y maceta quietos, sin inclinar la planta.
-- Las hojas aletean con un rebote amortiguado, más en lo alto de la copa; los sauces barren sus cortinas.
-- Árboles y arbustos sueltan hojas de su propia especie que caen volteando y se posan en el sustrato o la repisa.
-- Cada ráfaga mueve como mucho cinco plantas (siempre la del detalle). 59–60 fps en Chromium sin interfaz durante la ráfaga. Sin ráfagas con movimiento reducido.
-
-## 9 de diciembre de 2026 — Rediseño botánico
-
-- Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.
-- Fases anatómicas por especie: semilla, brote, crecimiento, capullos y adulto. Las reglas de maduración y los identificadores no cambian.
-- Animación orgánica local (hojas, ramillas, pétalos, partículas y brillos) solo en la planta enfocada o en detalle; la planta y la maceta no se inclinan. Sin animación con movimiento reducido.
-- La sed se indica solo con la gota; la planta no cambia de dibujo.
-- Ficha de detalle con la ilustración ampliada y acciones a todo el ancho en móvil.
-- Comparativas en `docs/botanical-redesign/`. Pendiente de aprobación antes de publicar.
-
 ## 8 de diciembre de 2026
 
 - Perfil con portada panorámica, avatar ampliado, título, enfoque, biografía, controles etiquetados y registro de trayectoria.
@@ -127,11 +102,6 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Plantas siempre rectas
 
 - Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.
-
-### Segunda intervención botánica
-
-- Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
-- Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.
 
 ## Barra lateral y valoración FSRS
 

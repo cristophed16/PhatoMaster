@@ -1,13 +1,13 @@
 import encryptedV1 from './crimed-ciphertext.js';
 import encryptedV2 from './crimed-ciphertext-rev2.js';
 import encryptedV3 from './crimed-ciphertext-rev3.js';
-import {isOwnerEmail} from './enam.js';
+import {OWNER_EMAIL} from './enam.js';
 
 const headers={'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'};
 const bytes=text=>Uint8Array.from(atob(text), c=>c.charCodeAt(0));
 export async function crimedRequest(req,env,{uid,email}){
  if(!uid)return Response.json({}, {status:401,headers});
- if(!isOwnerEmail(env,email))return Response.json({}, {status:404,headers});
+ if(email?.toLowerCase()!==OWNER_EMAIL)return Response.json({}, {status:404,headers});
  if(req.method!=='GET')return Response.json({}, {status:405,headers});
  // Keep old clients and existing duel decks on their original revision.
  const revision=new URL(req.url).searchParams.get('revision');

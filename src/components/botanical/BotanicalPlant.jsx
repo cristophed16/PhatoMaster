@@ -25,7 +25,7 @@ function defaultSeed(k){
 
 // Hojas que el viento desprende: copias de hojas reales de la parte alta de la
 // copa, así cada especie suelta su propia hoja (abanico, palma, aguja…).
-const DRIFT={cinchona:3,peony:1,mimosa:1,chamomile:1,calendula:1,'insulin-plant':1,olive:3,jacaranda:3,magnolia:2,'copper-maple':4,ginkgo:4,baobab:2,ceibo:3,willow:3,'moon-bonsai':2,phoenix:3,jade:1,blueberry:2,camellia:2,hydrangea:1,bougainvillea:2,dahlia:1,tomato:1};
+const DRIFT={olive:3,jacaranda:3,magnolia:2,'copper-maple':4,ginkgo:4,baobab:2,ceibo:3,willow:3,'moon-bonsai':2,phoenix:3,jade:1,blueberry:2,camellia:2,hydrangea:1,bougainvillea:2,dahlia:1,tomato:1};
 function addDrift(id,stage,kit){
  const n=Math.round((DRIFT[id]||0)*(stage===2?.5:1));
  if(!n)return;

@@ -175,7 +175,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const [gardenSelection,setGardenSelection]=useState(null),[studyCompletion,setStudyCompletion]=useState(null);
  const gardenBusy=useRef(false);
  const [crimedFailed,setCrimedFailed]=useState(false);
- const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.questions,data?.rapidRuns,reviewClock]);
+ const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.rapidRuns,reviewClock]);
  const profileAchievements=useMemo(()=>[...achievementsFor(profileMetrics),{...DUEL_WINS_BADGE,current:socialAudience?.duelWinsProgress??null,unlocked:socialAudience?.duelWins===true},{...FISCHER_BADGE,current:socialAudience?.fischerProgress??null,unlocked:socialAudience?.fischer===true}],[profileMetrics,socialAudience?.duelWins,socialAudience?.duelWinsProgress,socialAudience?.fischer,socialAudience?.fischerProgress]);
  const rewardDates=useMemo(()=>Object.hasOwn(profileViews,page)?rewardMilestoneDates(data):null,[page,data?.attempts,data?.rapidRuns]);
  const legacyData=useMemo(()=>data?withQuestionScope(data,q=>!isCrimed(q)):null,[data]);

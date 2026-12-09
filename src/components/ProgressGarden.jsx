@@ -1,12 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History} from 'lucide-react';
+import {BarChart3,BookOpen,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
 import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
-import {SPECIALTY_TARGET,specialtyTrackOfPlant} from '../core/specialtyMastery.js';
+import {GARDEN_LORE} from './garden-lore.js';
 
 const beds=[['enam','ENAM'],['crimed','CRIMED'],['library','Otros libros']];
 const count=(n,s,p)=>n+' '+(n===1?s:p);
@@ -24,21 +24,22 @@ function GardenScene(){
  </div>;
 }
 
-const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',singular:'Singular',logro:'Logros'};
-// Plantas de logro: no se compran; muestran cuánto falta en su especialidad.
-function EarnGoal({species,wallet}){
- const track=specialtyTrackOfPlant(species.id),have=Math.min(SPECIALTY_TARGET,wallet.specialties?.[track?.id]||0);
- return <small className="pg-nursery-goal" aria-label={'Acierta '+SPECIALTY_TARGET+' preguntas distintas de '+(track?.name||'')+'. Llevas '+have+'.'}>
-  <span>{track?.name}</span>
-  <span className="pg-goal-bar" aria-hidden="true"><i style={{width:Math.round(have/SPECIALTY_TARGET*100)+'%'}}/></span>
-  <span>{have}/{SPECIALTY_TARGET} aciertos</span>
- </small>;
-}
+const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',singular:'Singular'};
 function Nursery({wallet,onGardenAction}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
  const [filter,setFilter]=useState('all');
+ const [previewId,setPreviewId]=useState(null);
+ const previewDialog=useRef(null);
  const visible=GARDEN_SPECIES.filter(s=>filter==='all'||filter==='owned'&&wallet.owned.has(s.id)||s.tier===filter);
+ const preview=GARDEN_SPECIES.find(s=>s.id===previewId);
+ const lore=preview&&GARDEN_LORE[preview.id];
+ useEffect(()=>{
+  const dialog=previewDialog.current;
+  if(!dialog)return;
+  if(previewId&&!dialog.open)dialog.showModal();
+  else if(!previewId&&dialog.open)dialog.close();
+ },[previewId]);
  async function buy(id){
   if(busy)return;
   setBusy(id);
@@ -53,13 +54,43 @@ function Nursery({wallet,onGardenAction}){
   </div>
   <ul>{visible.map(s=>{
    const owned=wallet.owned.has(s.id);
-   return <li key={s.id} data-tier={s.tier||'incluida'} data-locked={s.earn&&!owned||undefined}>
+   return <li key={s.id} data-tier={s.tier||'incluida'}>
     <div className="pg-nursery-art"><GardenPlant id={s.id} stage={4} animate={false}/></div>
     <strong>{s.name}</strong>
     {s.tier&&<span className="pg-nursery-tier">{nurseryTiers[s.tier]}</span>}
-    {s.earn?(owned?<small>Ganada</small>:<EarnGoal species={s} wallet={wallet}/>):owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
+    <div className="pg-nursery-actions">
+     <button type="button" className="pg-preview-trigger" aria-haspopup="dialog" onClick={()=>setPreviewId(s.id)}>Ver leyenda</button>
+     {owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
+    </div>
    </li>;
   })}</ul>
+  <dialog ref={previewDialog} className="pg-preview-dialog" aria-labelledby="pg-preview-title" onCancel={event=>{event.preventDefault();setPreviewId(null);}} onClose={()=>setPreviewId(null)} onClick={event=>{if(event.target===event.currentTarget)setPreviewId(null);}}>
+   {preview&&lore&&<div className="pg-preview-layout">
+    <div className="pg-preview-art">
+     <button type="button" className="pg-preview-close" aria-label="Cerrar ficha" onClick={()=>setPreviewId(null)}><X size={19} aria-hidden="true"/></button>
+     <span className="pg-preview-overline">FICHA DEL VIVERO</span>
+     <GardenPlant key={'preview-'+preview.id} id={preview.id} stage={4} animate={false}/>
+     <span className="pg-preview-stage">Vista adulta</span>
+    </div>
+    <div className="pg-preview-copy">
+     <span className="pg-preview-kicker">{nurseryTiers[preview.tier]||'Variedad inicial'}</span>
+     <h2 id="pg-preview-title">{preview.name}</h2>
+     <section className="pg-preview-story" aria-labelledby="pg-preview-story-title">
+      <h3 id="pg-preview-story-title"><Leaf size={17} aria-hidden="true"/> Leyenda del jardín</h3>
+      <p>{lore.legend}</p>
+     </section>
+     <section className="pg-preview-history" aria-labelledby="pg-preview-history-title">
+      <h3 id="pg-preview-history-title"><BookOpen size={17} aria-hidden="true"/> {lore.historyLabel}</h3>
+      <p>{lore.history}</p>
+     </section>
+     <p className="pg-preview-note">Los usos tradicionales son contexto histórico, no una recomendación ni prueba de eficacia.</p>
+     <div className="pg-preview-actions">
+      <button type="button" className="pg-preview-back" onClick={()=>setPreviewId(null)}>Volver al vivero</button>
+      {wallet.owned.has(preview.id)?<button type="button" disabled className="pg-preview-buy">{preview.price?'En tu colección':'Incluida'}</button>:<button type="button" disabled={!!busy||wallet.balance<preview.price} className="pg-preview-buy" onClick={()=>buy(preview.id)}>{busy===preview.id?'Comprando…':wallet.balance<preview.price?'Te faltan monedas':<><GoldCoin size={20}/><span>Comprar · {preview.price}</span></>}</button>}
+     </div>
+    </div>
+   </div>}
+  </dialog>
   </>}
  </details>;
 }

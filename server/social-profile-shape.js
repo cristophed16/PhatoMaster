@@ -37,34 +37,11 @@ const tracks=[
   ['Primera ronda perfecta','Trío perfecto','Ocho repasos impecables','Quince plenos','Veinticinco plenos','Cuarenta repasos perfectos','Sesenta rondas sin errores','Noventa plenos','Ciento veinticinco repasos perfectos','Ciento setenta y cinco plenos'],
   v=>'Completa '+n(v)+(v===1?' repaso nuevo':' repasos nuevos')+' con al menos 5 preguntas y sin errores.',{}],
 ];
-// Especialidades: 30 preguntas distintas acertadas de un mismo campo desbloquean
-// un logro y una planta del jardín ligada a ese campo.
-export const SPECIALTY_TARGET=30;
-export const SPECIALTY_TRACKS=Object.freeze([
- ['medicina-interna','Medicina interna','Ojo clínico','cinchona','Árbol de la quina'],
- ['infectologia','Infectología','Cultivo positivo','fleming-mushroom','Hongo de Fleming'],
- ['cardiologia','Cardiología','Ritmo sinusal','foxglove','Dedalera (digital)'],
- ['neumologia','Neumología','Aire libre','lungwort','Pulmonaria'],
- ['neurologia','Neurología','Sinapsis','mimosa','Mimosa sensitiva'],
- ['hematologia','Hematología','Sangre de drago','dragon-tree','Drago'],
- ['pediatria','Pediatría','Curva de crecimiento','chamomile','Manzanilla'],
- ['nefrologia','Nefrología','Filtrado glomerular','horsetail','Cola de caballo'],
- ['gastroenterologia','Gastroenterología','Eje hepático','hepatica','Hepática'],
- ['endocrinologia','Endocrinología','Equilibrio hormonal','insulin-plant','Planta de la insulina'],
- ['dermatologia','Dermatología','Ojo dermatológico','calendula','Caléndula'],
- ['ginecologia','Ginecología y obstetricia','Buena esperanza','peony','Peonía'],
- ['psiquiatria','Psiquiatría','Mente serena','st-johns-wort','Hierba de San Juan'],
-].map(([id,name,label,plant,plantName])=>Object.freeze({id,name,label,plant,plantName})));
-const specialtyIds=new Set(SPECIALTY_TRACKS.map(t=>t.id));
-const specialtyRules=SPECIALTY_TRACKS.map(t=>({id:'esp-'+t.id,label:t.label,description:'Acierta '+SPECIALTY_TARGET+' preguntas distintas de '+t.name+'. Desbloquea '+t.plantName+' en el vivero.',
- key:'specialties.'+t.id,target:SPECIALTY_TARGET,series:'specialty',seriesLabel:'Especialidades',level:3,tier:'Plata',daysRequired:0,plant:t.plant,searchTerms:t.name+' '+t.plantName+' jardín planta'}));
-const metricOf=(metrics,key)=>key.startsWith('specialties.')?metrics?.specialties?.[key.slice(12)]:metrics?.[key];
-
 // Leave early wins accessible, but make advanced badges reward sustained study.
 const daysByLevel=[0,0,28,40,55,75,105,145,200,280];
 const rules=tracks.flatMap(([series,seriesLabel,key,thresholds,labels,description,legacy])=>
  thresholds.map((target,i)=>({id:legacy[target]||series+'-'+(i+1),label:labels[i],description:description(target),key,target,series,seriesLabel,level:i+1,tier:scale[Math.floor(i/2)],
-  daysRequired:(key==='activeDays'||key==='bestStreak')&&target>=daysByLevel[i]?0:daysByLevel[i]}))).concat(specialtyRules);
+  daysRequired:(key==='activeDays'||key==='bestStreak')&&target>=daysByLevel[i]?0:daysByLevel[i]})));
 export const FISCHER_POINTS_THRESHOLD=1500;
 export const FISCHER_BADGE=Object.freeze({
  id:'fischer-64',label:'Odio la medicina',description:`Gana 64 duelos configurados a 10 minutos con cero errores y más de ${String(FISCHER_POINTS_THRESHOLD).replace(/\B(?=(\d{3})+$)/g,'.')} puntos en cada uno.`,
@@ -114,7 +91,7 @@ export function privateProfile(value){
 }
 export function achievementsFor(metrics){
  const studyDays=Math.max(metrics?.activeDays||0,metrics?.bestStreak||0);
- return rules.map(({key,...rule})=>{const current=metricOf(metrics,key)||0;return {...rule,current,studyDays,unlocked:current>=rule.target&&studyDays>=rule.daysRequired};});
+ return rules.map(({key,...rule})=>{const current=metrics?.[key]||0;return {...rule,current,studyDays,unlocked:current>=rule.target&&studyDays>=rule.daysRequired};});
 }
 export const additionalSocialMetrics=['distinctCorrect','activeDays','recovered','strongRuns','perfectRuns'];
 export function validSocialMetrics(me){
@@ -125,15 +102,6 @@ export function validSocialMetrics(me){
  // The added fields are optional on the wire to retain compatibility with older tabs.
  if(m.correct>m.attempts||m.explored>m.attempts||m.bestStreak>m.attempts||m.streak>m.bestStreak||m.asOf<18_000||
     m.distinctCorrect>Math.min(m.explored,m.correct)||m.activeDays>m.attempts||m.recovered>m.distinctCorrect||m.perfectRuns>m.strongRuns||m.strongRuns>m.sessions)return null;
- // Optional per-specialty counts: known keys only, each within distinct correct answers.
- const sp=me.specialties;
- if(sp!==undefined){
-  if(!sp||typeof sp!=='object'||Array.isArray(sp))return null;
-  const entries=Object.entries(sp);
-  if(entries.some(([k,v])=>!specialtyIds.has(k)||!valid(v)||v>m.distinctCorrect))return null;
-  const kept=entries.filter(([,v])=>v>0);
-  if(kept.length)m.specialties=Object.fromEntries(kept.sort(([a],[b])=>a.localeCompare(b)));
- }
  return m;
 }
 export function preserveSocialMilestones(before,next){
@@ -141,15 +109,11 @@ export function preserveSocialMilestones(before,next){
  if(!next||before.attempts>next.attempts)return before;
  const m={...next,bestStreak:Math.max(before.bestStreak,next.bestStreak),sessions:Math.max(before.sessions,next.sessions)};
  for(const key of additionalSocialMetrics)m[key]=Math.max(before[key],next[key]);
- const sp={};
- for(const key of new Set([...Object.keys(before.specialties||{}),...Object.keys(next.specialties||{})]))sp[key]=Math.max(before.specialties?.[key]||0,next.specialties?.[key]||0);
  // Do not let an older client erase the added fields; clamp against the current summary.
  m.distinctCorrect=Math.min(m.distinctCorrect,m.explored,m.correct);
  m.recovered=Math.min(m.recovered,m.distinctCorrect);
  m.strongRuns=Math.min(m.strongRuns,m.sessions);
  m.perfectRuns=Math.min(m.perfectRuns,m.strongRuns);
- for(const key of Object.keys(sp))sp[key]=Math.min(sp[key],m.distinctCorrect);
- if(Object.keys(sp).length)m.specialties=Object.fromEntries(Object.entries(sp).sort(([a],[b])=>a.localeCompare(b)));else delete m.specialties;
  if(before.asOf>next.asOf){m.streak=before.streak;m.asOf=before.asOf;}
  return m;
 }

@@ -98,25 +98,6 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 - La revisión de Chrome en v174 ya mostraba el girasol recto en el jardín y en el cierre cuando aparecía la gota. Esta entrega elimina también las rutas antiguas del arte que podían inclinar cualquier especie y el giro inicial de las hojas.
 - Regresión: mismo SVG con y sin la antigua señal de marchitez en las 23 especies y sus cinco etapas. La animación de hojas conserva solo escala y opacidad.
 
-## Rediseño botánico del vivero y del jardín (9 de diciembre de 2026)
-
-Línea base en `docs/botanical-redesign/before/` (23 especies, fases 0–4 y la antigua variante marchita). Hallazgos sobre el renderizador anterior: tallos y ramas trazados como líneas de grosor constante, bifurcaciones superpuestas, hojas repetidas con el mismo contorno, especies leñosas que compartían arquitectura y cambiaban de color, crecimiento que en varias especies era un escalado de la fase anterior y macetas planas en las que la planta flotaba.
-
-| Área | Hallazgo | Decisión |
-| --- | --- | --- |
-| Troncos y ramas | Líneas rectas o curvas de grosor fijo. | Cintas con estrechamiento, base ensanchada, luz, sombra y marcas de corteza; ramificación recursiva con uniones suaves. |
-| Hojas y flores | Contornos repetidos, pétalos genéricos. | Perfiles paramétricos por especie con nervaduras, dentado, torsión y variación de tono; flores con anatomía propia. |
-| Macetas | Planas, sin integración con el sustrato. | Perspectiva, labio frontal sobre la planta, sustrato texturizado y decoración por especie; la planta queda recortada por el cuerpo de la maceta. |
-| Fases | Escalado de la misma forma. | Semilla, brote propio de cada especie, crecimiento vegetativo, capullos y adulto. |
-| Sed | La primera versión del rediseño dibujaba hojas caídas y tonos de paja. | Retirado al integrar `main`: la sed se indica solo con la gota (criterio de EDITH, #12 y #13). |
-| Detalle en móvil | El selector de planta quedaba truncado al ampliar la ilustración. | Las acciones ocupan todo el ancho por debajo de 600 px. |
-
-Verificación: galería por especie y app con perfil sintético a 320, 390, 768 y 1280 px; tema claro y oscuro; movimiento reducido. No verificado: animación en dispositivos reales y recompensas de sesión en una sesión real. Detalle y puntuaciones en `BOTANICAL_REDESIGN_PROGRESS.md`.
-
-## Jardín botánico
-
-La segunda inspección encontró almohadillas con volumen uniforme, un fénix con silueta floral y un sauce con hebras repetidas. Los cambios se comprobaron en hojas de catálogo y comparativas por especie. El documento BOTANICAL_REDESIGN_PROGRESS.md contiene la auditoría individual, las capturas y los límites de comprobación.
-
 ## Revisión limitada a barra lateral y FSRS
 
 - Se conserva la versión activa de Inicio, Biblioteca y las demás pantallas. La cuenta usada para revisar la barra es ficticia; no se consultaron perfiles ni historial de producción.
@@ -130,6 +111,3 @@ La segunda inspección encontró almohadillas con volumen uniforme, un fénix co
 
 ## Ocultación completa de la navegación
 El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una partida ficticia, en escritorio y a 768 px, la barra oculta ocupa 0 px y la partida sigue visible. En escritorio, Enter vuelve a mostrar la barra completa y el foco vuelve al control original. A 320 px el menú móvil sigue abriendo y cerrando como antes.
-
-## Plantas de especialidad (9 de diciembre de 2026)
-Revisión en galería a 3× por especie y fase, y en la app con un perfil sintético aislado (escritorio 1280 px, móvil 390 px). Corregido tras la primera ronda: mimosa con hojas apelotonadas y pompones diminutos (foliolos más finos, abanico más abierto, pompones ×1,5), manzanilla con flores pequeñas y tallos pelados, capullos de dedalera invisibles en fase 3, flores pequeñas en peonía y quina. Pendiente: no verificado en Safari, Firefox ni en teléfonos reales; tema oscuro sin revisar para estas especies.

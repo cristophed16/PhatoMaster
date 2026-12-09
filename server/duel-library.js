@@ -1,4 +1,4 @@
-import {enamRequest,getOwnerEmail} from './enam.js';
+import {enamRequest,OWNER_EMAIL} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
 import extraEnam from './duel-enam-aspefam-2025.js';
@@ -145,7 +145,7 @@ export async function loadDuelLibrary(env,bank){
  if(existing?.binding===binding)return existing.projection;
  // The owner-only public endpoints themselves remain unchanged. This request is
  // created and consumed in the Worker, never sent to a browser or across a network.
- const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:getOwnerEmail(env)});
+ const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:OWNER_EMAIL});
  if(!res.ok)throw Error('Banco no disponible.');
  const payload=await res.json();
  const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam,...enam2026]}:payload,bank);

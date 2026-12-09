@@ -81,13 +81,3 @@ test('Una figura del tomo restaurada se agrega sin reemplazar imágenes existent
  assert.deepEqual(applyEnamText(q,{...repaired,answer:0}).images,[]);
  assert.deepEqual(applyEnamText(q,{...repaired,provenance:q.provenance}).images,[]);
 });
-
-test('El rol propietario se configura en el servidor y no se asigna si falta el binding',async()=>{
- const worker=(await import('../server/index.js')).default;
- const headers={'oai-authenticated-user-id':'synthetic','oai-authenticated-user-email':'OWNER@example.org'};
- const request=()=>new Request('https://pathomaster.example/api/me',{headers});
- assert.equal((await (await worker.fetch(request(),{})).json()).owner,false);
- assert.equal((await (await worker.fetch(request(),{PATHOMASTER_OWNER_EMAIL:'owner@example.org'})).json()).owner,true);
- const bank=new Request('https://pathomaster.example/api/enam-bank',{headers});
- assert.equal((await worker.fetch(bank,{PATHOMASTER_OWNER_EMAIL:'owner@example.org'})).status,503);
-});
