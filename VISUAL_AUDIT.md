@@ -121,3 +121,7 @@ La segunda inspección encontró almohadillas con volumen uniforme, un fénix co
 
 - Se conserva la versión activa de Inicio, Biblioteca y las demás pantallas. La cuenta usada para revisar la barra es ficticia; no se consultaron perfiles ni historial de producción.
 - Verificado en escritorio: el alias aparece con avatar; el menú plegado mide 72 px y conserva nombres accesibles. A 320 y 768 px no hubo desborde horizontal. Tras un desacierto, 4 no permite «Fácil» y 1 guarda «Otra vez».
+
+## Biblioteca y acceso al historial
+
+- Verifiqué con datos ficticios que Biblioteca presenta los dos bancos por separado, que «Abrir CRIMED» abre el banco correcto y que Mi progreso lleva al historial de repasos. Las rutas guardadas y la práctica rápida permanecen.

@@ -238,3 +238,7 @@
     transition: filter 140ms ease-out;
   }
 }
+
+/* A separate volume; no CRIMED entries are projected into the ENAM index. */
+.shelf-library .shelf-crimed-cover{--cover:#4d365e}
+.shelf-library .shelf-crimed-cover b{font-size:clamp(.88rem,2.8vw,1.18rem);letter-spacing:.015em}

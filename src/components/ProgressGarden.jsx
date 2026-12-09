@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket} from 'lucide-react';
+import {BarChart3,BookOpen,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -54,7 +54,7 @@ function Nursery({wallet,onGardenAction}){
  </details>;
 }
 
-export default function ProgressGarden({rows,onStudy,onLibrary,children,selected,onSelect,wallet,onGardenAction}){
+export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,children,selected,onSelect,wallet,onGardenAction}){
  const [bed,setBed]=useState('all');
  const detail=useRef(null),followDetail=useRef(false);
  const current=rows.find(row=>row.key===selected);
@@ -117,6 +117,6 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
   </section>
   <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p></details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
-  <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{children}</details>
+  <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{onRapidHistory&&<div className="pg-rapid-history"><button type="button" onClick={onRapidHistory}><History size={16} aria-hidden="true"/> Historial de repasos rápidos</button></div>}{children}</details>
  </div>;
 }
