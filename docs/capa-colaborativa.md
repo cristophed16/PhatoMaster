@@ -15,7 +15,10 @@ Valores por defecto en `src/core/features.js`: notas, comentarios y biblioteca a
 
 ## Migraciones
 
-- `drizzle/0009_study_notes.sql`: `question_notes`, `question_marks`, `study_collections`, `study_collection_items`, `note_images`. Solo tablas e índices nuevos (`IF NOT EXISTS`); no altera tablas existentes ni datos.
+- `drizzle/0009_study_notes.sql`: `question_notes`, `question_marks`, `study_collections`, `study_collection_items`, `note_images`.
+- `drizzle/0010_question_comments.sql`: `question_comments`, `comment_votes`, `comment_saves`, `comment_reports`, `question_follows`, `comment_notifications`.
+
+Solo tablas e índices nuevos (`IF NOT EXISTS`); no alteran tablas existentes ni datos.
 
 Aplicar con el flujo habitual de D1 antes de publicar el código que las usa. Si el código se publica sin la migración, las rutas nuevas fallan con 503 y el resto de la app funciona.
 
@@ -50,3 +53,19 @@ Sin los tres pasos de servidor, `/api/notes/image` responde 503 `images-off` y e
 ## «Preguntas marcadas» existentes
 
 En `main` y en `sites/v185` no hay una sección «Preguntas marcadas». Si v190/v191 añadió una, hay que migrar sus marcas a `question_marks(uid, qid, created)` o enlazarla con Mi biblioteca. Este código no borra ni lee ninguna marca anterior.
+
+## Comentarios públicos
+
+- Solo en preguntas universales con id estable: ENAM (`enam-<32 hex>`) y CRIMED (`crimed-2026-…`), regla en `server/public-question.js`. Las preguntas importadas tienen id aleatorio y nunca abren discusión pública.
+- La misma pregunta tiene la misma discusión en estudio, repaso rápido (al ver resultados), Mi biblioteca y revisión de duelos terminados.
+- Duelos: mientras la persona tenga un duelo abierto que contenga esa pregunta (`ends` en el futuro), `/api/comments` responde 423 al leer o publicar. En la app, la pestaña solo existe en la revisión de un duelo terminado. Limitación: un duelo por correspondencia terminado antes de su plazo mantiene la discusión cerrada hasta `ends`.
+- `server/duels.js`: la revisión de un duelo **terminado** incluye ahora `id` de cada pregunta de banco (ENAM o CRIMED) para enlazar su discusión. No cambia preguntas, puntos, monedas ni el desarrollo del duelo.
+- Texto y enlaces https (máximo 5); sin imágenes ni HTML. El cliente lo muestra con elementos React, nunca `innerHTML`.
+- Respuestas de un nivel; quien responde a una respuesta lo hace al comentario raíz. Al publicar se sigue la discusión.
+- Autor: nombre y avatar del perfil social si es visible; si no, el alias de Amigos o «Estudiante». La tarjeta del autor muestra aportes, votos útiles y si es amigo; no expone el perfil privado.
+- Votos «útil» únicos por cuenta (clave primaria); no se vota lo propio. Guardar aportes ajenos.
+- Reportes: inapropiado, científicamente incorrecto o spam; uno por cuenta. Con 3 reportes de cuentas distintas el comentario se oculta a los demás (el autor lo sigue viendo). La cuenta propietaria puede ocultar o mostrar (`moderate`) y eliminar.
+- Antispam: 5 comentarios por minuto, 30 por hora, sin repetir el mismo texto en la misma pregunta durante 10 minutos; entre 2 y 4000 caracteres.
+- Edición y borrado solo por el autor (verificado en el servidor). Borrado lógico: si tiene respuestas queda «Comentario eliminado».
+- Notificaciones: al responder a un comentario ajeno se crea un aviso; `/api/me` (petición que la app ya hace al iniciar) devuelve el número de no leídos con un `count` indexado. Se ve en «Mi biblioteca» del menú y en la sección «Respuestas». No hay sondeo en segundo plano.
+- Paginación de 20; orden por relevancia (útiles, respuestas, fecha), recientes o antiguos.

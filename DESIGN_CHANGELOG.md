@@ -1,5 +1,14 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Comentarios de la comunidad
+
+- Pestaña «Comentarios» entre «Explicación» y «Mis notas», solo en preguntas ENAM y CRIMED (nunca en material importado). Encabezado discreto: «Aportes de la comunidad · no son contenido académico oficial».
+- Campo de una línea que se abre al tocarlo; clasificación opcional en píldoras (Duda clínica, Razonamiento diagnóstico, Perla clínica, Mnemotecnia, Evidencia científica, Posible error en la pregunta); publicar con un icono.
+- Cada aporte: avatar y nombre (abre una tarjeta con aportes y votos útiles), fecha relativa, tipo en versalitas. Acciones en iconos pequeños: útil, responder, guardar, editar, eliminar y una bandera para reportar.
+- Orden: Relevantes, Recientes, Antiguos. Campana para seguir la discusión.
+- Mi biblioteca suma Mis comentarios, Aportes guardados, Discusiones seguidas y Respuestas (con contador también en el menú). En móvil, las secciones no activas muestran solo el icono.
+- Repaso rápido y duelos: pestañas solo al ver resultados o al revisar un duelo terminado.
+
 ## 9 de diciembre de 2026 — Mis notas y Mi biblioteca
 
 - Nueva pestaña «Mis notas» tras responder (estudio, repaso rápido terminado y Mi biblioteca): nota privada por pregunta con negrita, cursiva, listas y enlaces bibliográficos; autoguardado, borrador local si no hay conexión y aviso si otro dispositivo guardó una versión más reciente. «Solo tú la ves».

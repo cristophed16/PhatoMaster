@@ -27,4 +27,5 @@
 .pm-lib-new input:not([type=file]),.pm-lib-rename input:not([type=file]){margin:0;padding:.42rem .6rem;font-size:.85rem}
 .pm-lib-rename{flex:1;padding:.55rem 0}
 .pm-sheet .options .option{cursor:default;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:8px}
-@media(max-width:720px){.pm-lib-filter-set select{flex:1 1 45%;max-width:none}}
+@media(max-width:720px){.pm-lib-filter-set select{flex:1 1 45%;max-width:none}.pm-lib-sections{gap:.9rem}.pm-lib-section:not([aria-selected=true])>span{display:none}}
+.pm-lib-badge{font-size:.62rem;font-weight:800;padding:0 .35rem;border-radius:99px;background:light-dark(#dfead5,#2b4a3c)}

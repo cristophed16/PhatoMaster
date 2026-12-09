@@ -25,10 +25,15 @@ test('answer feedback lives in the options: no redundant ENAM key boxes, explana
    assert.match(html,/Alternativa por alternativa/);
    assert.match(html,/class="panel qt"/);
    assert.match(html,/role="tab"[^>]*aria-selected="true"[^>]*>Explicación</);
-   assert.match(html,/role="tab"[^>]*aria-selected="false"[^>]*>Mis notas</);
+   assert.match(html,/role="tab"[^>]*aria-selected="false"[^>]*>Comentarios<.*role="tab"[^>]*>Mis notas</);
   }
   assert.match(render(1),/class="option  wrong"[^>]*>.*?aria-label="Tu elección, incorrecta"/);
   assert.match(render(1),/role="status">Respuesta incorrecta\. Correcta: A</);
   assert.match(render(0),/role="status">Respuesta correcta</);
+  const imported={...enam,id:crypto.randomUUID(),book:'Mis apuntes',provenance:{kind:'imported'}};
+  const privateHtml=renderToStaticMarkup(React.createElement(Study,{data:{questions:[imported],cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[imported.id],mode:'exam',stage:'feedback',selected:0,attemptId:'fb2',answerText:'',reasoning:''}}));
+  assert.doesNotMatch(privateHtml,/>Comentarios</,'private banks never get a public discussion');
+  assert.match(privateHtml,/>Mis notas</);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Study,{data:{questions:[enam],cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[enam.id],mode:'exam',stage:'options',selected:null,attemptId:'fb3',answerText:'',reasoning:''}})),/role="tab"/,'nothing before answering');
  }finally{await unlink(file).catch(()=>{});}
 });
