@@ -117,7 +117,7 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
      <b>{r.state==='lobby'&&r.role==='guest'&&r.status==='invited'?'Reto recibido':phases[r.state]}</b>
     </button>
    </li>)}</ul>}
-   <h3>Historial</h3>
+   <h3>Últimos duelos</h3>
    {history.items.length>0&&<ul className="pg-list">{history.items.map(r=><li key={r.id}>
     <button type="button" onClick={()=>open(r.id)}>
      <span><strong>{r.host}</strong><small>{r.topic} · {r.duration/60} min</small></span>

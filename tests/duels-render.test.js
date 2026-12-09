@@ -65,6 +65,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(button('Duelos').getAttribute('aria-pressed'),'true');
   assert.equal(el.querySelector('h1').textContent,'Amigos');
   assert.equal(el.querySelector('#duel-lobby-title').textContent,'Arena clínica.');
+  assert.ok([...el.querySelectorAll('h3')].some(heading=>heading.textContent==='Últimos duelos'));
   assert.equal(el.querySelector('.duel-lobby-art').getAttribute('aria-hidden'),'true');
   assert.equal(el.querySelector('select').value,'a');
   assert.equal(button('Enviar reto').disabled,false);

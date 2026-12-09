@@ -205,7 +205,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
    <section className="panel duel-panel duel-lobby-card"><h2><span className="duel-card-icon"><Trophy size={18} aria-hidden="true"/></span> Retos y partidas</h2>
     {activeIssue&&<p role="status">{activeIssue} <button type="button" className="plain" onClick={()=>refreshRef.current?.()}>Actualizar duelos</button></p>}
     {board===null?(!activeIssue&&<p role="status">Cargando duelos activos…</p>):board.length?<ul className="duel-list">{board.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b>{d.opponent||'Partida'}</b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>:<p>No tienes duelos activos.</p>}
-    <h3>Historial</h3>
+    <h3>Últimos duelos</h3>
     {history.items.length>0&&<ul className="duel-list">{history.items.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b>{d.opponent||'Partida'}</b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>}
     {history.loading&&<p role="status">Cargando historial…</p>}
     {history.error&&<p role="status">{history.error}</p>}
