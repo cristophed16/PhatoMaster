@@ -116,3 +116,8 @@ Verificación: galería por especie y app con perfil sintético a 320, 390, 768 
 ## Jardín botánico
 
 La segunda inspección encontró almohadillas con volumen uniforme, un fénix con silueta floral y un sauce con hebras repetidas. Los cambios se comprobaron en hojas de catálogo y comparativas por especie. El documento BOTANICAL_REDESIGN_PROGRESS.md contiene la auditoría individual, las capturas y los límites de comprobación.
+
+## Revisión limitada a barra lateral y FSRS
+
+- Se conserva la versión activa de Inicio, Biblioteca y las demás pantallas. La cuenta usada para revisar la barra es ficticia; no se consultaron perfiles ni historial de producción.
+- Verificado en escritorio: el alias aparece con avatar; el menú plegado mide 72 px y conserva nombres accesibles. A 320 y 768 px no hubo desborde horizontal. Tras un desacierto, 4 no permite «Fácil» y 1 guarda «Otra vez».

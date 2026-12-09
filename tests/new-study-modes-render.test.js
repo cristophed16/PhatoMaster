@@ -10,7 +10,7 @@ import {build} from 'esbuild';
 import {freshState} from '../src/core/storage.js';
 
 test('home launches standalone Pase de visita, gives a safe transfer empty state and records a fresh mixed simulation',async()=>{
- const file='src/App.study-modes-render-test.mjs';
+ const file='src/App.new-study-modes-render-test.mjs';
  const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example'});
  const originals=new Map();
  const set=(k,value)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value,writable:true,configurable:true});};

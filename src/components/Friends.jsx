@@ -69,7 +69,7 @@ function FriendView({friend,close,challenge,remove,busy}){
   </article>
  </dialog>;
 }
-export default function Friends({data,challenge,openProfile,ownProfile,ownAchievements=[]}){
+export default function Friends({data,challenge,openProfile,ownProfile,ownAchievements=[],onAlias}){
  const [state,set]=useState(null),[alias,name]=useState(''),[code,invite]=useState(''),[msg,say]=useState(''),[busy,lock]=useState(false),[filter,setFilter]=useState(''),[selected,select]=useState(null);
  const currentRequest=useRef(0),[opening,setOpening]=useState(null);
  const connected=state?.friends||[],friend=connected.find(f=>f.uid===selected);
@@ -77,7 +77,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
  const attempts=data.attempts.length,correct=data.attempts.filter(a=>a.correct).length,explored=new Set(data.attempts.map(a=>a.questionId)).size;
  const unlocked=ownAchievements.filter(a=>a.unlocked).length;
  const ownName=ownProfile?.name||state?.me?.alias||'Mi perfil';
- async function refresh(){const next=await api();set(next);return next;}
+ async function refresh(){const next=await api();set(next);if(typeof next.me?.alias==='string')onAlias?.(next.me.alias);return next;}
  async function viewFriend(id){
   const request=++currentRequest.current;
   setOpening(id);say('');

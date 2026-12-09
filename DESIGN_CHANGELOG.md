@@ -116,3 +116,9 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
 - Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.
+
+## Barra lateral y valoración FSRS
+
+- Los accesos se agrupan en Estudiar, Mi material y Mi progreso, con Amigos separado. En escritorio se pueden plegar a iconos u ocultar. La cuenta usa su avatar y el nombre configurado, o su alias de Amigos.
+- La práctica mixta muestra una jerarquía más clara y teclas 1–4 para las valoraciones disponibles. Se conservan los cálculos FSRS, las fechas y las restricciones de valoración.
+- La pantalla de Inicio, la Biblioteca y el resto de la versión activa quedan sin cambios.

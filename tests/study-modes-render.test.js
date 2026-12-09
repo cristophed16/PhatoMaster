@@ -33,7 +33,7 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const qs=[missed,revenge,ped,medicine,other];
   let backend=freshState(qs);backend.attempts=[{id:'missed',questionId:first,at:new Date(Date.now()-20000).toISOString(),selected:2,correct:false,written:null,rating:1}];
   set('fetch',async(path,opt)=>{
-   if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false});
+   if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false,alias:'Lucía de prueba'});
    if(path==='/pilot.json')return Response.json(qs);
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
@@ -50,8 +50,17 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const click=async(el)=>{assert.ok(el,'Falta el control');await act(async()=>el.click());};
   const until=async(fn)=>{for(let i=0;i<70&&!fn();i++)await act(async()=>new Promise(r=>setTimeout(r,15)));assert.ok(fn());};
   const btn=(s,part)=>[...document.querySelectorAll(s)].find(b=>b.textContent.includes(part));
+  const sidebar=$('#pm-navigation');
+  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Mi material','Mi progreso']);
+  assert.equal(sidebar.querySelector('.pm-profile-entry strong').textContent,'Lucía de prueba');
+  assert.match($('main h1').textContent,/Tu espacio de estudio/);
+  assert.ok(sidebar.querySelector('[aria-label="Amigos"]'));
+  await click(sidebar.querySelector('[aria-label="Plegar menú lateral"]'));
+  assert.equal($('.app').dataset.pmNavCompact,'true');
+  await click(sidebar.querySelector('[aria-label="Expandir menú lateral"]'));
+  assert.equal($('.app').dataset.pmNavCompact,undefined);
   const progressEntry=btn('.pm-nav-group button','Mi progreso');
-  assert.match(progressEntry.closest('.pm-nav-group').textContent,/Estudio/);
+  assert.match(progressEntry.closest('.pm-nav-group').textContent,/Mi progreso/);
   await click(btn('.pm-mobile-tabs button','Progreso'));
   assert.match($('main h1').textContent,/Jardín del progreso/);
   assert.equal(btn('.pm-mobile-tabs button','Progreso').getAttribute('aria-current'),'page');
