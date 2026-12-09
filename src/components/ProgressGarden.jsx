@@ -42,21 +42,13 @@ function EarnGoal({species,wallet}){
 const coins=n=>n.toLocaleString('es-PE');
 const sceneStatus=(s,wallet)=>s.id===wallet.scene?'eq':wallet.scenes.has(s.id)?'own':wallet.balance>=s.price?'avail':'poor';
 const sceneLabel={eq:'Equipado',own:'Desbloqueado',avail:'500',poor:'500'};
-function SceneShop({wallet,onGardenAction,preview}){
- const dialog=useRef(null);
- const [open,setOpen]=useState(false);
+// Pestaña «Fondos» del vivero: vista previa con sonido, leyenda, cuadrícula y compra con confirmación.
+function ScenesPanel({wallet,onGardenAction,preview}){
  const [sel,setSel]=useState(wallet.scene);
  const [confirm,setConfirm]=useState(false);
  const [busy,setBusy]=useState(false);
  const [wake,setWake]=useState({x:0,y:0,tick:0});
- useEffect(()=>{
-  const d=dialog.current;
-  if(!d)return;
-  if(open&&!d.open)d.showModal();
-  else if(!open&&d.open)d.close();
- },[open]);
  const scene=GARDEN_SCENES.find(s=>s.id===sel)||GARDEN_SCENES[0];
- const equipped=GARDEN_SCENES.find(s=>s.id===wallet.scene)||GARDEN_SCENES[0];
  const status=sceneStatus(scene,wallet);
  async function run(action){
   if(busy)return;
@@ -64,14 +56,6 @@ function SceneShop({wallet,onGardenAction,preview}){
   try{await onGardenAction(action);}finally{setBusy(false);setConfirm(false);}
  }
  return <>
-  <button type="button" className="pg-scenes-open" aria-haspopup="dialog" aria-label={'Cambiar fondo · '+equipped.name} title={'Fondo: '+equipped.name} onClick={()=>{setSel(wallet.scene);setConfirm(false);setOpen(true);}}><Paintbrush size={18} aria-hidden="true"/></button>
-  <dialog ref={dialog} className="pg-scenes-dialog" aria-labelledby="pg-scenes-title" onCancel={event=>{event.preventDefault();setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
-   {open&&<div className="pg-scenes-sheet">
-    <header className="pg-scenes-head">
-     <h2 id="pg-scenes-title">Fondos del jardín</h2>
-     <b className="pg-wallet"><GoldCoin size={22}/><span>{coins(wallet.balance)}<span className="pg-sr"> monedas de oro</span></span></b>
-     <button type="button" className="pg-scenes-close" aria-label="Cerrar fondos" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
-    </header>
     <div className="pg-scenes-stage">
     <button type="button" className="pg-scenes-preview" aria-label={'Despertar el paisaje '+scene.name} onClick={event=>{
      const rect=event.currentTarget.getBoundingClientRect();
@@ -110,13 +94,12 @@ function SceneShop({wallet,onGardenAction,preview}){
      {status==='avail'&&<button type="button" className="pg-scenes-primary" onClick={()=>setConfirm(true)}><GoldCoin size={20}/> Comprar por {scene.price}</button>}
      {status==='poor'&&<><button type="button" className="pg-scenes-primary" disabled>Saldo insuficiente</button><p className="pg-scenes-hint">Te faltan {coins(scene.price-wallet.balance)} monedas. Gánalas respondiendo y repasando.</p></>}
     </div>}
-   </div>}
-  </dialog>
  </>;
 }
-function Nursery({wallet,onGardenAction}){
+function Nursery({wallet,onGardenAction,preview:scenePreview}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
+ const [tab,setTab]=useState('plants');
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);
  const previewDialog=useRef(null),sheet=useRef(null);
@@ -142,14 +125,19 @@ function Nursery({wallet,onGardenAction}){
  }
  const balance=wallet.balance.toLocaleString('es-PE');
  return <>
-  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+' monedas de oro'} title="Vivero" onClick={()=>setOpen(true)}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
+  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+' monedas de oro'} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
   <dialog ref={sheet} className="pg-scenes-dialog pg-nursery-dialog" aria-labelledby="pg-nursery-title" onCancel={event=>{event.preventDefault();if(!previewId)setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
-   {open&&<div className="pg-scenes-sheet pg-nursery">
+   {open&&<div className="pg-scenes-sheet pg-shop">
     <header className="pg-scenes-head">
-     <h2 id="pg-nursery-title">Vivero</h2>
+     <h2 id="pg-nursery-title" className="pg-sr">Vivero</h2>
+     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero">
+      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>setTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
+     </div>
      <b className="pg-wallet" aria-live="polite"><GoldCoin size={22}/><span>{balance}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar vivero" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
+    <div className="pg-shop-panel" id="pg-shop-panel" role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
+    {tab==='scenes'?<ScenesPanel wallet={wallet} onGardenAction={onGardenAction} preview={scenePreview}/>:<div className="pg-nursery">
     <div className="pg-nursery-filter pg-filter" role="group" aria-label="Filtrar plantas">
      {[['all','Todas'],['buy','Disponibles'],['owned','Mías'],['logro','Logros'],['selecta','Selecta'],['reserva','Reserva'],['coleccion','Colección'],['singular','Singular']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
     </div>
@@ -164,6 +152,8 @@ function Nursery({wallet,onGardenAction}){
      </li>;
     })}</ul>
     {!visible.length&&<p className="pg-nursery-empty">Nada por aquí todavía.</p>}
+    </div>}
+    </div>
    </div>}
   </dialog>
   <dialog ref={previewDialog} className="pg-preview-dialog" aria-labelledby="pg-preview-title" onCancel={event=>{event.preventDefault();setPreviewId(null);}} onClose={()=>setPreviewId(null)} onClick={event=>{if(event.target===event.currentTarget)setPreviewId(null);}}>
@@ -239,9 +229,8 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
  return <div className="pg">
   <header className="pg-hero">
    <GardenScene/>
-   <div className="pg-audio" role="group" aria-label="Vivero, fondo y sonido del jardín">
-    <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
-    <SceneShop wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
+   <div className="pg-audio" role="group" aria-label="Vivero y sonido del jardín">
+    <Nursery wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
     <button type="button" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
     <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
    </div>
