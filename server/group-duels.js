@@ -1,3 +1,4 @@
+import {completedOnly,decodeHistoryCursor,groupListQuery,groupTerminal,projectHistory} from './duel-history.js';
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt,hasGardenStreakRewards} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
 import {loadDuelLibrary} from './duel-library.js';
@@ -5,6 +6,7 @@ import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} 
 
 const lobbyTime=60*60*1000, countdown=5000, history=7*86400000;
 const maxPlayers=8, minPlayers=3;
+const initialized=new WeakMap();
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const fail=(error,status=400)=>json({error},status);
 const absent=()=>fail('Sala no disponible.',404);
@@ -115,12 +117,35 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
   }catch{}
   return json({banks});
  }
- await sql(`CREATE TABLE IF NOT EXISTS group_duels (
+ if(req.method==='GET'&&!url.searchParams.has('id')&&url.searchParams.has('scope')){
+  const scope=url.searchParams.get('scope'),cursor=decodeHistoryCursor(url.searchParams.get('cursor')),now=clock();
+  if(!['active','history','invites'].includes(scope)||cursor===false||cursor&&scope!=='history')return fail('Vista de salas inválida.');
+  let results;
+  try{({results}=await sql(...groupListQuery(scope,uid,now,lobbyTime,cursor)).all());}
+  catch(e){if(/no such table: group_duel_members/.test(String(e)))return fail('El historial grupal no está disponible todavía.',503);throw e;}
+  if(scope==='invites')return json({rooms:results.map(r=>({id:r.id,host:r.host_alias||'Anfitrión',state:'lobby',role:'guest',status:'invited',
+   topic:r.topic_label,bank:r.bank,duration:r.duration,lives:r.lives}))});
+  const project=r=>{
+   if(scope==='history'&&!r.visible)return null;
+   try{return summary({...r,players:JSON.parse(r.players),deck:{length:r.deck_count}},uid,now);}catch{return null;}
+  };
+  if(scope==='active')return json({rooms:results.map(project).filter(r=>r&&!groupTerminal.has(r.state))});
+  const {items,nextCursor}=await projectHistory(results,project,completedOnly);
+  return json({rooms:items,nextCursor});
+ }
+ // Legacy installations initialized these lazily; never reissue DDL for every poll in a warm isolate.
+ if(!initialized.has(env.DB)){
+  const ready=(async()=>{
+   await sql(`CREATE TABLE IF NOT EXISTS group_duels (
   id TEXT PRIMARY KEY, host TEXT NOT NULL, created INTEGER NOT NULL, duration INTEGER NOT NULL,
   lives INTEGER NOT NULL, bank TEXT NOT NULL, topic_label TEXT NOT NULL, players TEXT NOT NULL,
   deck TEXT NOT NULL, starts INTEGER, ends INTEGER, cancelled INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL DEFAULT 0
  )`).run();
  await sql('CREATE INDEX IF NOT EXISTS group_duels_created ON group_duels(created)').run();
+  })().catch(e=>{initialized.delete(env.DB);throw e;});
+  initialized.set(env.DB,ready);
+ }
+ await initialized.get(env.DB);
  const find=async id=>parse(await sql('SELECT * FROM group_duels WHERE id=?',id).first());
  const friendsOf=async id=>{
   const {results}=await sql('SELECT CASE WHEN a=? THEN b ELSE a END uid FROM friendships WHERE a=? OR b=?',id,id,id).all();
@@ -134,13 +159,15 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
  const detail=async(row,now)=>details(row,uid,now,state(row,now)==='playing'||state(row,now)==='finished'?await lookupFor(row):null);
  const unavailable=()=>fail('El banco de la sala no está disponible por ahora.',503);
  if(req.method==='GET'){
-  const id=url.searchParams.get('id'),now=clock(),friendships=await friendsOf(uid);
+  const id=url.searchParams.get('id'),now=clock();
   if(id!==null){
    if(!validId(id))return absent();
    const row=await find(id),me=row&&participant(row,uid);
-   if(!me||row.host!==uid&&!friendships.has(row.host)||row.starts!==null&&me.status!=='ready')return absent();
+   if(!me||row.starts!==null&&me.status!=='ready')return absent();
+   if(row.host!==uid&&!await sql('SELECT 1 FROM friendships WHERE a=? AND b=?',...[uid,row.host].sort()).first())return absent();
    try{return json(await detail(row,now));}catch{return unavailable();}
   }
+  const friendships=await friendsOf(uid);
   const {results}=await sql(`SELECT * FROM group_duels WHERE created>? AND EXISTS(
    SELECT 1 FROM json_each(group_duels.players) p WHERE json_extract(p.value,'$.uid')=?
   ) ORDER BY created DESC LIMIT 35`,now-history,uid).all();

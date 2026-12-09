@@ -16,7 +16,8 @@ test('Amigos opens a group room, lets a guest accept, and reveals group comparis
  const prev={window:globalThis.window,document:globalThis.document,fetch:globalThis.fetch,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
  Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
  const base=Date.now(),db=new DatabaseSync(':memory:');let time=base,uid='a';
- db.exec(await readFile('drizzle/0000_friends.sql','utf8'));
+ for(const name of ['0000_friends','0002_duels','0009_duel_history_indexes'])db.exec(await readFile('drizzle/'+name+'.sql','utf8'));
+ db.exec("ALTER TABLE duels ADD COLUMN host_hint TEXT; ALTER TABLE duels ADD COLUMN guest_hint TEXT");
  db.exec("INSERT INTO profiles(uid,alias) VALUES('a','Cris'),('b','Ana'),('c','Leo');INSERT INTO friendships VALUES('a','b'),('a','c')");
  const DB={prepare(q){return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
  const group=(path,init,actor=uid)=>groupDuelRequest(new Request('https://example.org'+path,{...init,headers:{...init?.headers,Origin:'https://example.org'}}),{DB},actor,time);
@@ -25,7 +26,7 @@ test('Amigos opens a group room, lets a guest accept, and reveals group comparis
   if(path.startsWith('/api/group-duels'))return group(path,init);
   if(path==='/api/friends')return Response.json({me:{alias:'Cris'},friends:[{uid:'b',alias:'Ana'},{uid:'c',alias:'Leo'}]});
   if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100}]});
-  if(path==='/api/duels')return Response.json({duels:[]});
+  if(path==='/api/duels?scope=invites'||path==='/api/duels?scope=active'||path==='/api/duels?scope=history')return Response.json({duels:[]});
   throw Error('Ruta no prueba: '+path);
  };
  const el=dom.window.document.querySelector('#app'),root=createRoot(el);

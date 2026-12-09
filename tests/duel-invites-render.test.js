@@ -18,7 +18,8 @@ test('an incoming challenge triggers a dismissible popup and stays in Amigos unt
  const own={...incoming,id:'duel-2',role:'host',opponent:'Beto'};
  const finished={...incoming,id:'duel-3',state:'finished',opponent:'Carlos'};
  globalThis.fetch=async(path,opts)=>{
-  if(path==='/api/duels')return Response.json({duels:inbox});
+  if(path==='/api/duels?scope=invites'||path==='/api/duels?scope=active')return Response.json({duels:inbox});
+  if(path==='/api/duels?scope=history')return Response.json({duels:[],nextCursor:null});
   if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100}]});
   if(path==='/api/friends')return Response.json({me:{alias:'Cris'},friends:[]});
   assert.equal(path,'/api/duels?id=duel-1');

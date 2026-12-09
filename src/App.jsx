@@ -135,7 +135,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   setSocialAudience(result);setSocialUnavailable(false);
   return result;
  }
- async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)||routeRef.current.page==='duels'){
+ async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)){
   const before=audienceRef.current;
   try{
    const response=await socialProfileRequest(undefined,{awards});
@@ -164,7 +164,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const [dismissedDuels,setDismissedDuels]=useState([]),[studyPausedForDuel,setStudyPausedForDuel]=useState(false);
  const socialOnline=Boolean(data&&online&&!fatal);
  const duelInvites=useDuelInvites(socialOnline);
- const groupRooms=useGroupRooms(profileId.current,socialOnline);
+ const groupRooms=useGroupRooms(profileId.current,socialOnline,requestedDuel==='grupo');
  const nextInvite=[...duelInvites,...groupDuelInvites(groupRooms.rooms,groupRoute)].find(invite=>invite.id!==requestedDuel&&!dismissedDuels.includes(invite.id));
  function dismissInvite(id){setDismissedDuels(old=>[...old.slice(-39),id]);}
  function openInvite(id){
