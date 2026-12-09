@@ -45,7 +45,7 @@ async function inActiveDuel(sql,uid,qid,now){
  }catch{return false;}
 }
 export async function questionCommentsRequest(req,env,uid,{owner=false,now=Date.now()}={}){
- if(env.QUESTION_COMMENTS==='off')return reply({error:'collab-off'},503);
+ if(env.QUESTION_COMMENTS!=='on')return reply({error:'collab-off'},503);
  const db=env.DB,sql=(q,...v)=>db.prepare(q).bind(...v),url=new URL(req.url),P=COMMENT_LIMITS.page;
  if(req.method==='GET'){
   const qs=url.searchParams,offset=pageOf(qs.get('cursor'));

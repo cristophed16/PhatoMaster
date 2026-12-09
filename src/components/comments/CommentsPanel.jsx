@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Bell,BellOff,Bookmark,Flag,MessageCircle,Pencil,Send,ThumbsUp,Trash2} from 'lucide-react';
-import {collabRequest} from '../../core/collabApi.js';
+import {collabRequest,listOf} from '../../core/collabApi.js';
 import {ProfileBadge} from '../MyProfile.jsx';
 import NoteViewer from '../notes/NoteViewer.jsx';
 import './comments.css';
@@ -67,7 +67,7 @@ function Comment({c,qid,onChange,onRemove,isReply=false}){
   try{const out=await api({method:'POST',body:{...body,id:c.id}});apply?.(out);}catch(e){setError(e.message);}
  }
  async function loadReplies(cursor){
-  try{const page=await api({query:{replies:c.id,cursor}});setReplies(r=>({items:[...(cursor&&r?r.items:[]),...page.items],cursor:page.cursor}));}catch(e){setError(e.message);}
+  try{const page=listOf(await api({query:{replies:c.id,cursor}}));setReplies(r=>({items:[...(cursor&&r?r.items:[]),...page.items],cursor:page.cursor}));}catch(e){setError(e.message);}
  }
  if(c.removed)return <li className="pm-cmt pm-cmt-removed"><p>Comentario eliminado</p>{renderReplies()}</li>;
  function renderReplies(){
@@ -105,7 +105,7 @@ export default function CommentsPanel({question}){
  const [sort,setSort]=useState('relevance'),[page,setPage]=useState({items:[],cursor:null,loading:true,error:'',following:false});
  async function load(cursor=null){
   setPage(p=>({...p,loading:true,error:''}));
-  try{const out=await api({query:{qid,sort,cursor}});setPage(p=>({items:cursor?[...p.items,...out.items]:out.items,cursor:out.cursor,loading:false,error:'',following:out.following??p.following}));}
+  try{const out=listOf(await api({query:{qid,sort,cursor}}));setPage(p=>({items:cursor?[...p.items,...out.items]:out.items,cursor:out.cursor,loading:false,error:'',following:out.following??p.following}));}
   catch(e){setPage(p=>({...p,loading:false,error:e.body?.error==='duel-active'?'Los comentarios de esta pregunta se abren al terminar tu duelo.':e.message}));}
  }
  useEffect(()=>{load();},[qid,sort]);

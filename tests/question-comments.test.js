@@ -7,7 +7,7 @@ function d1(){
  const db=new DatabaseSync(':memory:');
  for(const m of ['0000_friends','0002_duels','0007_social_profile','0010_question_comments'])db.exec(readFileSync(`drizzle/${m}.sql`,'utf8').replaceAll('--> statement-breakpoint',''));
  const stmt=(q,a)=>{const s=db.prepare(q);return {run:async()=>({meta:s.run(...a)}),first:async()=>s.get(...a)??null,all:async()=>({results:s.all(...a)})};};
- return {db,env:{DB:{prepare(q){return {bind(...a){return stmt(q,a);}};},async batch(ops){return Promise.all(ops.map(o=>o.run()));}}}};
+ return {db,env:{QUESTION_COMMENTS:'on',DB:{prepare(q){return {bind(...a){return stmt(q,a);}};},async batch(ops){return Promise.all(ops.map(o=>o.run()));}}}};
 }
 const origin='https://pm.test',Q='enam-'+'b'.repeat(32),Q2='crimed-2026-mi-55';
 let clock=1_000_000;
@@ -83,6 +83,7 @@ test('reports hide after three accounts; spam and abuse limits',async()=>{
  assert.equal((await post(env,'ana',{action:'post',qid:Q,body:'enlaces '+'https://a.com '.repeat(6)})).status,400);
  assert.equal((await post(env,'ana',{action:'post',qid:Q,body:'clase rara',kind:'otra'})).status,400);
  assert.equal((await get({...env,QUESTION_COMMENTS:'off'},'ana',{qid:Q})).status,503);
+ assert.equal((await get({DB:env.DB},'ana',{qid:Q})).status,503,'off unless explicitly turned on');
 });
 
 test('the discussion stays closed while a duel with that question is open',async()=>{

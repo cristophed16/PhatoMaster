@@ -31,7 +31,7 @@ export default {async fetch(req,env){
   let alias='',notifications=0;
   try{alias=(await sql('SELECT alias FROM profiles WHERE uid=?',uid).first())?.alias||'';}catch{}
   // Unread replies to your comments: one indexed count on a request the app already makes.
-  if(env.QUESTION_COMMENTS!=='off')try{notifications=(await sql('SELECT count(*) n FROM comment_notifications WHERE uid=? AND read=0',uid).first())?.n||0;}catch{}
+  if(env.QUESTION_COMMENTS==='on')try{notifications=(await sql('SELECT count(*) n FROM comment_notifications WHERE uid=? AND read=0',uid).first())?.n||0;}catch{}
   return json({uid,owner:email?.toLowerCase()===OWNER_EMAIL,alias,notifications});
  }
  if(url.pathname==='/api/social-profile')return socialProfileAPI(req,db,uid,()=>readFischerProgress(env,uid),()=>readDuelWinsProgress(env,uid));

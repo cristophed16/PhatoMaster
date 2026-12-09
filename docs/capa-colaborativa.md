@@ -7,7 +7,7 @@ Módulos aislados: si fallan o se apagan, el estudio, FSRS, los bancos, los duel
 | Ámbito | Cómo apagar | Efecto |
 | --- | --- | --- |
 | Todo el despliegue, notas y biblioteca | variable `STUDY_NOTES=off` | `/api/notes` responde 503 `collab-off`; el cliente oculta la pestaña «Mis notas» durante la sesión |
-| Todo el despliegue, comentarios | variable `QUESTION_COMMENTS=off` | `/api/comments` responde 503 `collab-off`; se oculta «Comentarios» |
+| Todo el despliegue, comentarios | **apagados por defecto**. Para encenderlos: `QUESTION_COMMENTS=on` y `window.__PM_FEATURES__={comments:true}` | sin `on`, `/api/comments` responde 503 y no aparece «Comentarios» |
 | Un dispositivo (soporte) | `localStorage['pm-features']='{"notes":false,"comments":false,"library":false}'` | oculta la función solo ahí |
 | Página anfitriona | `window.__PM_FEATURES__={...}` | igual que el anterior para todos |
 
@@ -54,7 +54,10 @@ Sin los tres pasos de servidor, `/api/notes/image` responde 503 `images-off` y e
 
 En `main` y en `sites/v185` no hay una sección «Preguntas marcadas». Si v190/v191 añadió una, hay que migrar sus marcas a `question_marks(uid, qid, created)` o enlazarla con Mi biblioteca. Este código no borra ni lee ninguna marca anterior.
 
-## Comentarios públicos
+## Comentarios públicos (apagados)
+
+Decisión de diciembre de 2026: se publican solo las notas privadas. Los comentarios públicos exigen moderación activa (errores médicos, spam, datos personales), así que el código queda listo pero apagado. La migración 0010 puede aplicarse o no; sin ella y con el interruptor apagado no pasa nada.
+
 
 - Solo en preguntas universales con id estable: ENAM (`enam-<32 hex>`) y CRIMED (`crimed-2026-…`), regla en `server/public-question.js`. Las preguntas importadas tienen id aleatorio y nunca abren discusión pública.
 - La misma pregunta tiene la misma discusión en estudio, repaso rápido (al ver resultados), Mi biblioteca y revisión de duelos terminados.
