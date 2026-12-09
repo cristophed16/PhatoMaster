@@ -5,7 +5,7 @@ const KEYS={music:'pm-garden-music',sound:'pm-garden-sound'};
 const VOLUME=1.6,FX_VOLUME=1.4;
 const listeners=new Set();
 const wanted={active:false,scene:'clasico'};
-let live=null;
+let live=null,previewing=null;
 
 const read=kind=>{try{return localStorage.getItem(KEYS[kind])!=='off';}catch{return true;}};
 export function gardenAudioPrefs(){return {music:read('music'),sound:read('sound')};}
@@ -15,6 +15,7 @@ export function setGardenAudio(kind,on){
  try{localStorage.setItem(KEYS[kind],on?'on':'off');}catch{}
  const prefs=gardenAudioPrefs();
  listeners.forEach(fn=>fn(prefs));
+ if(previewing!==null)return;
  if(!prefs.music&&!prefs.sound)halt();
  else if(wanted.active){if(live?.active)applyMix();else startGardenSound(wanted.scene);}
 }
@@ -192,9 +193,29 @@ export function startGardenSound(scene){
 }
 export function setGardenScene(scene){
  wanted.scene=scene;
- if(live?.active){setLayer(scene);applyMix();}
+ if(live?.active&&previewing===null){setLayer(scene);applyMix();}
 }
-export function stopGardenSound(){wanted.active=false;halt();}
+export function stopGardenSound(){wanted.active=false;previewing=null;halt();}
+// Vista previa de la tienda: suena el fondo que se mira, con música y ambiente,
+// y al terminar vuelve el fondo equipado con las preferencias de siempre.
+export function previewGardenScene(scene){
+ const L=ensure();
+ if(!L)return;
+ previewing=scene;L.active=true;
+ L.ctx.resume().catch(()=>{});
+ setLayer(scene);L.layer.mix(true,true);
+ L.master.gain.cancelScheduledValues(L.ctx.currentTime);
+ L.master.gain.setTargetAtTime(VOLUME,L.ctx.currentTime,.4);
+ if(!L.timer)L.timer=setInterval(tick,1000);
+ tick();
+}
+export function endGardenPreview(){
+ if(previewing===null)return;
+ previewing=null;
+ const prefs=gardenAudioPrefs();
+ if(wanted.active&&(prefs.music||prefs.sound)&&live){setLayer(wanted.scene);applyMix();}
+ else halt();
+}
 export function gardenSfx(kind){
  const play=FX[kind]||FX[ACTION_FX[kind]];
  if(!play||!gardenAudioPrefs().sound)return;
