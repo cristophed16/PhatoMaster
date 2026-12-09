@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Lock,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -41,13 +41,14 @@ function EarnGoal({species,wallet}){
 }
 const coins=n=>n.toLocaleString('es-PE');
 const sceneStatus=(s,wallet)=>s.id===wallet.scene?'eq':wallet.scenes.has(s.id)?'own':wallet.balance>=s.price?'avail':'poor';
-const sceneLabel={eq:'Equipado',own:'Desbloqueado',avail:'500',poor:'500 · sin saldo'};
+const sceneLabel={eq:'Equipado',own:'Desbloqueado',avail:'500',poor:'500'};
 function SceneShop({wallet,onGardenAction,preview}){
  const dialog=useRef(null);
  const [open,setOpen]=useState(false);
  const [sel,setSel]=useState(wallet.scene);
  const [confirm,setConfirm]=useState(false);
  const [busy,setBusy]=useState(false);
+ const [wake,setWake]=useState({x:0,y:0,tick:0});
  useEffect(()=>{
   const d=dialog.current;
   if(!d)return;
@@ -75,17 +76,26 @@ function SceneShop({wallet,onGardenAction,preview}){
      <b className="pg-wallet"><GoldCoin size={22}/><span>{coins(wallet.balance)}<span className="pg-sr"> monedas de oro</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar fondos" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
-    <div className="pg-scenes-preview">
+    <button type="button" className="pg-scenes-preview" aria-label={'Despertar el paisaje '+scene.name} onClick={event=>{
+     const rect=event.currentTarget.getBoundingClientRect();
+     const x=event.clientX?event.clientX-rect.left:rect.width/2;
+     const y=event.clientY?event.clientY-rect.top:rect.height/2;
+     setWake(current=>({x,y,tick:current.tick+1}));
+    }}>
      <GardenBackdrop scene={scene.id}/>
      {preview&&<GardenPlant id={preview.id} stage={preview.stage} animate={false}/>}
      <span className="pg-scenes-tag">Vista previa</span>
-    </div>
+     {wake.tick>0&&<span key={wake.tick} className="pg-scenes-wake" style={{left:wake.x,top:wake.y}} aria-hidden="true"><i/><i/><i/><i/></span>}
+    </button>
+    <blockquote className="pg-scenes-legend" aria-live="polite">
+     <p>{scene.legend}</p>
+    </blockquote>
     <ul className="pg-scenes-grid">{GARDEN_SCENES.map(s=>{
      const st=sceneStatus(s,wallet);
      return <li key={s.id}><button type="button" aria-pressed={sel===s.id} onClick={()=>{setSel(s.id);setConfirm(false);}}>
       <span className="pg-scenes-tile"><GardenBackdrop scene={s.id}/></span>
       <strong>{s.name}</strong>
-      <small data-status={st}>{st==='eq'&&<Check size={13} aria-hidden="true"/>}{st==='avail'&&<GoldCoin size={14}/>}{st==='poor'&&<Lock size={12} aria-hidden="true"/>}{sceneLabel[st]}{st==='avail'&&<span className="pg-sr"> monedas</span>}</small>
+      <small data-status={st}>{st==='eq'&&<Check size={13} aria-hidden="true"/>}{(st==='avail'||st==='poor')&&<GoldCoin size={14}/>}{sceneLabel[st]}{(st==='avail'||st==='poor')&&<span className="pg-sr"> monedas</span>}</small>
      </button></li>;
     })}</ul>
     {confirm?<div className="pg-scenes-confirm" role="group" aria-labelledby="pg-scenes-confirm-title">

@@ -1,5 +1,12 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Tienda de fondos más estética
+
+- Cada fondo tiene una leyenda breve en cursiva bajo la vista previa.
+- Tocar la vista previa «despierta el paisaje»: una onda y cuatro luciérnagas salen del punto tocado (instantáneo con movimiento reducido).
+- Etiqueta «Vista previa» sin píldora; en Crepúsculo pasa a color claro para leerse sobre el cielo oscuro.
+- Las miniaturas sin saldo muestran la moneda y el precio como las disponibles; el aviso «Saldo insuficiente» queda en el botón principal.
+
 ## 9 de diciembre de 2026 — Sonido del jardín
 
 - Ambiente propio por fondo, sintetizado en la app: viento y pájaros (Clásico, Pradera), agua y campanillas (Patio zen), lluvia en el cristal (Invernadero), fuente (Claustro) y grillos (Crepúsculo). Al cambiar de fondo, el sonido cambia con una transición suave.
