@@ -230,7 +230,7 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
   const now=clock(),phase=state(row,now),host=row.host===uid;
   let {starts,ends,cancelled}=row;
   let readyCheck='';
-  let readyArgs=[];
+  let readyArgs=[],answerLookup;
   if(['accept','decline'].includes(b.action)){
    if(host)return fail('Solo los invitados pueden responder al reto.',403);
    if(phase!=='lobby')return fail('La sala ya no admite cambios.',409);
@@ -253,7 +253,7 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
     return fail('Esta pregunta ya no se puede responder.',409);
    const entry=row.deck[b.token];
    if(b.choice<0||b.choice>=entry.opts.length)return fail('Elige una alternativa válida.');
-   let source;try{const lookup=await lookupFor(row);source=lookup(entry.id);}catch{return unavailable();}
+   let source;try{answerLookup=await lookupFor(row);source=answerLookup(entry.id);}catch{return unavailable();}
    if(!source)return unavailable();
    if(clock()>=row.ends)return fail('Se acabó el tiempo.',409);
    me.answers.push(b.choice);
@@ -263,8 +263,14 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
    if(hasGardenStreakRewards(me.gardenGold?.v))Object.assign(me.gardenGold,advanceGardenStreak(me.gardenGold.streak,me.gardenGold.bonus,right));
   }else return fail('Acción no disponible.');
   const memberCheck=friendship.length?' AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)':'';
-  const updated=await sql('UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck,
-   JSON.stringify(row.players),starts,ends,cancelled,row.id,row.version,...friendship,...readyArgs).run();
+  const statement='UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck;
+  const values=[JSON.stringify(row.players),starts,ends,cancelled,row.id,row.version,...friendship,...readyArgs];
+  if(answerLookup){
+   const answered=parse(await sql(statement+' RETURNING *',...values).first());
+   if(!answered)continue;
+   try{return json(details(answered,uid,clock(),answerLookup));}catch{return unavailable();}
+  }
+  const updated=await sql(statement,...values).run();
   if(updated.meta.changes){
    try{return json(await detail(await find(row.id),clock()));}catch{return unavailable();}
   }

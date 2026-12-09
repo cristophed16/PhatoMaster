@@ -541,7 +541,9 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  }
  if(!Number.isInteger(b.choice)||b.choice<0||b.choice>=before.question.options.length||before.question.options[b.choice]===null)return fail('Elige una alternativa disponible.');
  const moves=before.role==='host'?'host_moves':'guest_moves';
- const r=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND "+endCondition, JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).run();
- if(!r.meta.changes)return fail('La pregunta ya fue respondida o la ronda terminó.',409);
- return read();
+ // Return the committed row in the same D1 call. The aliases were already
+ // authorized/read above; no extra profile read blocks the next question.
+ const updated=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND "+endCondition+" RETURNING *",JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).first();
+ if(!updated)return fail('La pregunta ya fue respondida o la ronda terminó.',409);
+ return json(view({...updated,host_alias:row.host_alias,guest_alias:row.guest_alias},uid,clock(),true,library));
 }

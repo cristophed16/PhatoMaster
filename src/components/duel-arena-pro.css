@@ -43,7 +43,7 @@
 .duel-experience .duel-question{box-shadow:0 .2rem .78rem #12343812;border-color:#c3dad7}
 .duel-experience .duel-question legend{border-bottom:1px solid #d7e7e3;padding-bottom:.76rem}
 .duel-experience .duel-answer{background:#f7fbfa}
-.duel-experience .duel-answer-picked,.duel-experience .duel-answer-picked:disabled{background:#d9f1e3;border-color:#438570;color:#164132;opacity:1}
+.duel-experience .duel-answer-picked,.duel-experience .duel-answer-picked:disabled,.pg-room .duel-answer-picked,.pg-room .duel-answer-picked:disabled{background:#d9f1e3;border-color:#438570;color:#164132;opacity:1}
 .duel-experience .duel-result-mast{
  border:1px solid #527b7b;background:radial-gradient(ellipse at right top,#285a5c,transparent 70%),#14333b;
  padding:1.25rem 1.35rem;border-radius:1rem
