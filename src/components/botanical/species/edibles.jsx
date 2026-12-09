@@ -252,7 +252,7 @@ const sunflower={
     k.limb([[p.x,p.y],[p.x+side*5,p.y-6],[hx-side*2,hy+5],[hx,hy]],1.9,{hairs:true,tip:.6,z:1.5});
     heads.push([hx,hy,s===4?.82:.9,side*22]);
    });
-   heads.forEach(([x,y,sc,rot],i)=>k.part(x,y,ids=>sunHead(s===4,sc*(s===4?1:.95),rot+(k.wilted?18:0),ids),{z:3+i*.01,sway:.45}));
+   heads.forEach(([x,y,sc,rot],i)=>k.part(x,y,ids=>sunHead(s===4,sc*(s===4?1:.95),rot,ids),{z:3+i*.01,sway:.45}));
   }
  },
  ambient(k){if(k.stage===4){mote(k,60,18,{color:'#ffe9a0',size:.5,dur:9,delay:2});mote(k,92,34,{color:'#ffe9a0',size:.4,dur:8,delay:5});}},

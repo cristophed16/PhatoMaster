@@ -131,7 +131,8 @@ export function blade({len=10,width=.3,shape='lance',bend=0,twist=1,asym=0,serr=
 }
 
 export function hex(c){
- const v=c.replace('#','');
+ let v=c.replace('#','');
+ if(v.length===3)v=v.replace(/./g,d=>d+d);
  return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16));
 }
 export function mix(a,b,t){

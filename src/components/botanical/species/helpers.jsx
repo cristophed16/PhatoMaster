@@ -15,7 +15,7 @@ export function lin(id,stops,{x1=0,y1=0,x2=1,y2=0}={}){
 export function compound(k,x,y,a,{len=18,pairs=3,leaflet={},w=.9,z=2,depth=0,terminal=1,droop=.12,spread=62,colorStem}={}){
  const bend=(k.rand()-.5)*.25+(Math.cos(a*DEG)>0?droop:-droop);
  const pts=[[x,y]];
- for(let i=1;i<=3;i++){const t=i/3,[px,py]=polar(x,y,a+bend*60*t,len*t);pts.push([px,py+(k.wilted?len*.12*t*t:0)+droop*len*t*t*.5]);}
+ for(let i=1;i<=3;i++){const t=i/3,[px,py]=polar(x,y,a+bend*60*t,len*t);pts.push([px,py+droop*len*t*t*.5]);}
  const rach=k.limb(pts,w,{z:z-.05,tip:.35,flare:.6,color:colorStem});
  for(let i=0;i<pairs;i++){
   const t=.3+.62*i/Math.max(1,pairs-1)*.92,p=rach.at(Math.min(.96,t)),size=(.6+.4*t)*(.85+k.rand()*.3);

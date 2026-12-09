@@ -137,7 +137,7 @@ const copperMaple={
  grow(k){
   const s=k.stage;
   const cols=s===2?[['#6a7a3a','#a4b45a'],['#7a6a34','#b8a050']]:s===3?[['#b8562e','#f2a24a'],['#9a3a24','#e07a3a']]:[['#d84a2a','#ffb04a'],['#b02a24','#f2703a'],['#e8782e','#ffd060']];
-  const cluster=(x,y,n,spread,scale,z)=>{for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2,d=spread*Math.sqrt((i+.5)/n),c=cols[i%cols.length],rot=(k.rand()-.5)*80;k.part(x+Math.cos(a)*d*1.3,y+Math.sin(a)*d*.55,()=>maple(c[0],c[1],scale*(.85+k.rand()*.3)),{z:z+(Math.sin(a)>0?.05:-.05),a:rot,sway:.9,grow:'leaf'});}};
+  const cluster=(x,y,n,spread,scale,z)=>{for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2,d=spread*Math.sqrt((i+.5)/n),c=cols[i%cols.length],rot=(k.rand()-.5)*80,sc=scale*(.85+k.rand()*.3);k.part(x+Math.cos(a)*d*1.3,y+Math.sin(a)*d*.55,()=>maple(c[0],c[1],sc),{z:z+(Math.sin(a)>0?.05:-.05),a:rot,sway:.9,grow:'leaf'});}};
   if(s===1){const st=k.limb([[66,85],[66.6,77],[65.8,70]],1.6,{kind:'wood',tip:.5,color:'#8a4a32'});k.base(66,2);const t=st.tip();k.part(t.x-2,t.y,()=>maple('#9a5a2a','#d8944a',.55),{a:-30});k.part(t.x+2,t.y+1,()=>maple('#8a4a2a','#c8843a',.5),{a:40});return;}
   const H=s===2?.7:1;
   k.base(66,6);
@@ -173,7 +173,7 @@ const ginkgo={
  grow(k){
   const s=k.stage;
   const col=s<=2?['#7aa83a','#9ac24a','#b4d45a']:s===3?['#c8d24a','#a8c03a','#e2d460']:['#ffc928','#f2a91e','#ffe066'];
-  const spur=(x,y,n,sc,z)=>{for(let i=0;i<n;i++){const a=-90+(i-(n-1)/2)*34+(k.rand()-.5)*16;k.part(x,y,()=>fanLeaf(col[i%col.length],sc*(.8+k.rand()*.35)),{z,a:a+90,sway:1,grow:'leaf'});}};
+  const spur=(x,y,n,sc,z)=>{for(let i=0;i<n;i++){const a=-90+(i-(n-1)/2)*34+(k.rand()-.5)*16,ls=sc*(.8+k.rand()*.35);k.part(x,y,()=>fanLeaf(col[i%col.length],ls),{z,a:a+90,sway:1,grow:'leaf'});}};
   if(s===1){const st=k.limb([[66,85],[66.4,77],[65.8,70]],1.6,{kind:'wood',tip:.5});k.base(66,2);const t=st.tip();spur(t.x,t.y,3,.55,2);return;}
   const H=s===2?.68:1;
   k.base(66,5);
@@ -346,7 +346,7 @@ const phoenix={
  grow(k){
   const s=k.stage;
   const pal=s===2?[['#c85a1e','#f2a03a','#7a2a10'],['#a8401a','#e8782a','#6a2010']]:[['#d8401e','#ff9a2a','#7a1a10'],['#ff7a1a','#ffd35a','#8a3010'],['#b82424','#ff6a3a','#5a1010']];
-  const plume=(x,y,a,n,sc,z)=>{for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*26+(k.rand()-.5)*12;const c=pal[i%pal.length];k.part(x,y,()=>feather(c,sc*(.8+k.rand()*.35),'#fff2a0'),{z,a:aa+90,sway:1,grow:'leaf'});}};
+  const plume=(x,y,a,n,sc,z)=>{for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*26+(k.rand()-.5)*12;const c=pal[i%pal.length],fs=sc*(.8+k.rand()*.35);k.part(x,y,()=>feather(c,fs,'#fff2a0'),{z,a:aa+90,sway:1,grow:'leaf'});}};
   if(s===1){const st=k.limb([[66,85],[66.6,78],[65.6,71]],1.8,{kind:'wood',tip:.5,color:'#6a3a2a'});k.base(66,2);const t=st.tip();plume(t.x,t.y,-90,3,.5,2);return;}
   const H=s===2?.7:1;
   k.base(66,6);

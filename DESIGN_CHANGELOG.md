@@ -5,7 +5,7 @@
 - Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.
 - Fases anatómicas por especie: semilla, brote, crecimiento, capullos y adulto. Las reglas de maduración y los identificadores no cambian.
 - Animación orgánica local (hojas, ramillas, pétalos, partículas y brillos) solo en la planta enfocada o en detalle; la planta y la maceta no se inclinan. Sin animación con movimiento reducido.
-- Marchitez con hojas caídas y tonos de paja; la gota de riego se mantiene.
+- La sed se indica solo con la gota; la planta no cambia de dibujo.
 - Ficha de detalle con la ilustración ampliada y acciones a todo el ancho en móvil.
 - Comparativas en `docs/botanical-redesign/`. Pendiente de aprobación antes de publicar.
 
@@ -103,3 +103,11 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Girasol: capullos y maduración
 
 - El girasol equipado muestra capullos cerrados al completar el banco y reserva las tres flores abiertas para la etapa adulta. La cuadrícula, el detalle y el cierre usan el rótulo específico de la etapa. No se modifican cobertura, riego, saldo ni requisitos del repaso.
+
+## Gotita sin inclinar el girasol
+
+- El aviso de riego no cambia la orientación ni el color del dibujo: solo cambia la gotita. Un riego registrado en una versión anterior tampoco abre los capullos si comenzó antes de 24 horas desde que se completó el banco.
+
+## Plantas siempre rectas
+
+- Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.

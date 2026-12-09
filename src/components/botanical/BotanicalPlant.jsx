@@ -5,14 +5,14 @@ import {SPECIES} from './species/index.js';
 import './botanical.css';
 
 const cache=new Map();
-function scene(id,stage,wilted){
- const key=id+'|'+stage+'|'+(wilted?1:0);
+function scene(id,stage){
+ const key=id+'|'+stage;
  if(cache.has(key))return cache.get(key);
  const spec=SPECIES[id];
- const kit=makeKit(id,stage,wilted,spec.palette);
+ const kit=makeKit(id,stage,spec.palette);
  if(stage===0)(spec.seed||defaultSeed)(kit);
  else spec.grow(kit);
- if(stage>=3&&!wilted&&spec.ambient)spec.ambient(kit);
+ if(stage>=3&&spec.ambient)spec.ambient(kit);
  if(cache.size>400)cache.clear();
  cache.set(key,kit.items);
  return kit.items;
@@ -40,18 +40,18 @@ function plantClip(pot){
 }
 export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
 
-export default function BotanicalPlant({id,stage=4,wilted=false,animate=true,ambient=false}){
+export default function BotanicalPlant({id,stage=4,animate=true,ambient=false}){
  const spec=SPECIES[id]||SPECIES.tomato;
  if(!SPECIES[id])id='tomato';
  const raw=useId().replace(/[^a-z0-9_-]/gi,'');
  const ids=useMemo(()=>({u:n=>'bp'+raw+'-'+n,url:n=>'url(#bp'+raw+'-'+n+')',sheen:'bp'+raw+'-sheen'}),[raw]);
- const items=scene(id,stage,!!wilted);
+ const items=scene(id,stage);
  const ref=useRef(null);
  useEffect(()=>observe(ref.current),[]);
  const pot=spec.pot;
  // Los brotes son diminutos; se muestran algo más grandes para que se lean en tarjetas pequeñas.
  const lift=stage===1?'matrix(1.45 0 0 1.45 -29.7 -37.8)':undefined;
- return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-wilted={wilted||undefined} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} viewBox="12 0 108 116" aria-hidden="true" focusable="false">
+ return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} viewBox="12 0 108 116" aria-hidden="true" focusable="false">
   <defs>
    {potDefs(pot,ids)}
    <linearGradient id={ids.sheen} x1="0" x2="1" y1="0" y2="1">
@@ -59,13 +59,12 @@ export default function BotanicalPlant({id,stage=4,wilted=false,animate=true,amb
    </linearGradient>
    <radialGradient id={ids.u('glow')}><stop stopColor="#fff6c8" stopOpacity=".85"/><stop offset=".45" stopColor="#ffe08a" stopOpacity=".28"/><stop offset="1" stopColor="#ffe08a" stopOpacity="0"/></radialGradient>
    {spec.defs?.(ids)}
-   {wilted&&<filter id={ids.u('wilt')} colorInterpolationFilters="sRGB"><feColorMatrix type="saturate" values=".42"/><feColorMatrix values=".92 .1 0 0 .05  .05 .86 0 0 .04  0 .05 .7 0 0  0 0 0 1 0"/></filter>}
    <clipPath id={ids.u('plant')}><path clipRule="evenodd" d={plantClip(pot)}/></clipPath>
   </defs>
-  {spec.backdrop&&stage>=3&&!wilted?spec.backdrop(ids):null}
+  {spec.backdrop&&stage>=3?spec.backdrop(ids):null}
   <PotBack p={pot} ids={ids} id={id}/>
-  <g filter={wilted?ids.url('wilt'):undefined}><g clipPath={ids.url('plant')}><g transform={lift}>{renderItems(items.filter(i=>i.z<5),ids,{wilted})}</g></g></g>
+  <g clipPath={ids.url('plant')}><g transform={lift}>{renderItems(items.filter(i=>i.z<5),ids)}</g></g>
   <PotFront p={pot}/>
-  <g filter={wilted?ids.url('wilt'):undefined} transform={lift}>{renderItems(items.filter(i=>i.z>=5),ids,{wilted})}</g>
+  <g transform={lift}>{renderItems(items.filter(i=>i.z>=5),ids)}</g>
  </svg>;
 }

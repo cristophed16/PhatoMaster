@@ -1,22 +1,20 @@
 import React from 'react';
 import {DEG,blade,mix,polar,r,ribbon,seeded,smooth} from './geom.js';
 
-const STRAW='#b9a35a',DRY='#8d7a45';
-const dry=(c,k=.5)=>mix(c,STRAW,k);
 
 // Taller de dibujo: cada especie describe su anatomía con estas piezas y el
 // lienzo las ordena por profundidad. Nada aquí rota la planta completa.
-export function makeKit(id,stage,wilted,pal){
+export function makeKit(id,stage,pal){
  const rand=seeded(id+'#'+stage);
  const items=[];let order=0;
- const kit={id,stage,wilted,rand,pal,items,
+ const kit={id,stage,rand,pal,items,
   rnd:(a,b)=>a+(b-a)*rand(),
   pick:list=>list[Math.floor(rand()*list.length)],
   // Ramas, tallos y troncos: cinta con hombro, sombra propia, luz y corteza.
   limb(ctrl,w,o={}){
    const rb=ribbon(ctrl,w,{rand,...o});
    const kind=o.kind||'herb';
-   const base=wilted&&kind!=='wood'?dry(o.color||pal.stem,.35):o.color||(kind==='wood'?pal.bark:pal.stem);
+   const base=o.color||(kind==='wood'?pal.bark:pal.stem);
    const marks=[];
    if(kind==='wood'&&w>1.6){
     const n=Math.round(rb.spline.length/(o.barkStep||3.2));
@@ -48,13 +46,11 @@ export function makeKit(id,stage,wilted,pal){
   // Hoja con nervio, media lámina en sombra, brillo y venas secundarias.
   leaf(x,y,a,o={}){
    let ang=a;
-   if(wilted&&!o.rigid){const d=((90-a+540)%360)-180;ang=a+d*(o.droop??.32);}
    const tone=o.tone??rand();
    const tones=o.colors||pal.leaf;
    let fill=tone<.5?mix(tones[0],tones[1],tone*2):mix(tones[1],tones[2],(tone-.5)*2);
    if(o.depth)fill=mix(fill,pal.ink,Math.min(.55,o.depth*.28));
-   if(wilted)fill=dry(fill,o.rigid?.25:.45);
-   const g=blade({...o,len:(o.len||10)*(wilted&&!o.rigid?.94:1)});
+   const g=blade({...o,len:o.len||10});
    const spots=o.spots?Array.from({length:o.spots},()=>{const t=.12+rand()*.7,L=o.len||10;return [t*L,(rand()-.5)*(o.width||.3)*L*1.1*Math.sin(Math.PI*t),.25+rand()*.35];}):null;
    items.push({type:'leaf',spots,spotColor:o.spotColor,z:o.z??2,o:order++,x,y,a:ang,g,fill,edge:o.edge||mix(fill,pal.ink,.6),rib:o.rib||mix(fill,'#f4f7c6',.5),veins:o.veins!==false,half:o.half!==false,gloss:o.gloss,sway:o.sway??1,under:o.under});
   },
@@ -75,7 +71,7 @@ export function makeKit(id,stage,wilted,pal){
 
 const growOrigin=it=>it.type==='limb'?r(it.grow[0])+'px '+r(it.grow[1])+'px':'0px 0px';
 
-export function renderItems(items,ids,{wilted}){
+export function renderItems(items,ids){
  const sorted=[...items].sort((a,b)=>a.z-b.z||a.o-b.o);
  return sorted.map((it,i)=>{
   const k=i;
@@ -90,7 +86,7 @@ export function renderItems(items,ids,{wilted}){
     {it.marks&&<path d={it.marks} fill="none" stroke={it.hairs?it.light:it.ink} strokeWidth={it.hairs?.22:.32} opacity={it.hairs?.55:.42} strokeLinecap="round"/>}
    </g>;
   }
-  const sway={'--bp-d':(5.2+((it.o*37)%29)/10)+'s','--bp-t':-((it.o*53)%61)/10+'s','--bp-a':(it.sway*(wilted?.4:1)*2.1).toFixed(2)+'deg','--bp-i':Math.min(it.o,18)};
+  const sway={'--bp-d':(5.2+((it.o*37)%29)/10)+'s','--bp-t':-((it.o*53)%61)/10+'s','--bp-a':(it.sway*2.1).toFixed(2)+'deg','--bp-i':Math.min(it.o,18)};
   if(it.type==='leaf'){
    const g=it.g;
    return <g key={k} transform={'translate('+r(it.x)+' '+r(it.y)+') rotate('+r(it.a)+')'}>
@@ -119,4 +115,4 @@ export function petals(n,draw,{start=0,spread=360,jitter=0,rand}={}){
  });
 }
 export const leafPath=o=>blade(o);
-export {mix,polar,r,smooth,DEG,dry,DRY};
+export {mix,polar,r,smooth,DEG};
