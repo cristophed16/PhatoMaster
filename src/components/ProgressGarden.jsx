@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,Cherry,ChevronDown,ChevronRight,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -65,11 +65,7 @@ function SceneShop({wallet,onGardenAction,preview}){
   try{await onGardenAction(action);}finally{setBusy(false);setConfirm(false);}
  }
  return <>
-  <div className="pg-scenes-bar">
-   <span className="pg-scenes-thumb"><GardenBackdrop scene={wallet.scene}/></span>
-   <span className="pg-scenes-copy"><strong>Fondo del jardín</strong><small>{equipped.name}</small></span>
-   <button type="button" className="pg-scenes-open" aria-haspopup="dialog" aria-label="Cambiar fondo" title="Cambiar fondo" onClick={()=>{setSel(wallet.scene);setConfirm(false);setOpen(true);}}><Paintbrush size={18} aria-hidden="true"/></button>
-  </div>
+  <button type="button" className="pg-scenes-open" aria-haspopup="dialog" aria-label={'Cambiar fondo · '+equipped.name} title={'Fondo: '+equipped.name} onClick={()=>{setSel(wallet.scene);setConfirm(false);setOpen(true);}}><Paintbrush size={18} aria-hidden="true"/></button>
   <dialog ref={dialog} className="pg-scenes-dialog" aria-labelledby="pg-scenes-title" onCancel={event=>{event.preventDefault();setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
    {open&&<div className="pg-scenes-sheet">
     <header className="pg-scenes-head">
@@ -232,21 +228,23 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
  return <div className="pg">
   <header className="pg-hero">
    <GardenScene/>
-   <div className="pg-audio" role="group" aria-label="Sonido del jardín">
+   <div className="pg-audio" role="group" aria-label="Fondo y sonido del jardín">
+    <SceneShop wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
     <button type="button" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
     <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
    </div>
    <div className="pg-heading"><h1>Jardín del progreso</h1>
-   <p>{rows.length?count(rows.filter(r=>r.stage===4).length,'parcela con fruto','parcelas con fruto')+' · '+count(rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua'):'Aquí crecerán tus especialidades.'}</p></div>
+   {rows.length?<p className="pg-stats">{[['fruit',Cherry,rows.filter(r=>r.stage===4).length,'con fruto','con fruto'],['plots',Sprout,rows.length,'parcela','parcelas'],['water',Droplet,rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua']].filter(([tone,,n])=>tone!=='water'||n).map(([tone,Icon,n,one,many])=><span key={tone} data-tone={tone} title={n+' '+(n===1?one:many)}><Icon size={15} aria-hidden="true"/><b>{n}</b><small> {n===1?one:many}</small></span>)}</p>:<p>Aquí crecerán tus especialidades.</p>}</div>
   </header>
   <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
-  <SceneShop wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
   {rows.length?<><section className="pg-today" aria-labelledby="pg-priority-title">
    <div className="pg-section-title"><Droplet size={20} aria-hidden="true"/><h2 id="pg-priority-title">Qué estudiar hoy</h2></div>
-   {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" onClick={()=>open(row)}>
+   {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" data-tone={row.wilted?'urgent':row.needsWater?'water':'study'} onClick={()=>open(row)}>
+    <i className="pg-today-mark" aria-hidden="true">{row.needsWater?<Droplet size={16}/>:<Sprout size={16}/>}</i>
     <strong>{row.title} <small>{beds.find(([key])=>key===row.bank)?.[1]}</small></strong>
     <span>{row.wilted?'Riego urgente · 3 de 5 aciertos':row.needsWater?'Riego · 3 de 5 aciertos':row.reassess?'Lista para madurar':row.overdue?count(row.overdue,'repaso pendiente','repasos pendientes'):row.topic&&row.errors?row.topic.title:row.stale?'Hace dos semanas o más':'Conviene reforzar'}</span>
     <small>{row.sample>=3?reading(row):row.needsWater?'Necesita agua':'Muestra breve'}</small>
+    <ChevronRight className="pg-today-go" size={18} aria-hidden="true"/>
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
   {current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>

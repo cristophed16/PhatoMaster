@@ -1,5 +1,12 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Distribución del jardín
+
+- Cabecera más compacta: los datos pasan a pastillas con icono (fruto, parcelas, agua); en móvil solo icono y número.
+- El fondo se cambia con un icono de pincel junto a la música y el sonido, en la esquina de la cabecera; desaparece la barra «Fondo del jardín».
+- «Qué estudiar hoy» en tarjetas con marca de color (riego urgente, riego, reforzar) y flecha.
+- «Mis parcelas» en tarjetas: tres columnas en móvil y más por fila en escritorio, sombra de suelo en lugar de la doble línea de estante, nombres largos con guion. La página en móvil pasa de unos 3.600 px a unos 2.500 px de alto.
+
 ## 9 de diciembre de 2026 — Música en la vista previa de fondos
 
 - Al abrir la tienda de fondos suena el ambiente y la música del fondo seleccionado; cambia con transición suave al elegir otro.
