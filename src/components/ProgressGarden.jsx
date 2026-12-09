@@ -7,6 +7,7 @@ import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SCENES,GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
 import GardenBackdrop from './GardenBackdrop.jsx';
+import ScenePreviewSound from './ScenePreviewSound.jsx';
 import {gardenAudioPrefs,gardenSfx,onGardenAudioChange,setGardenAudio,setGardenScene,startGardenSound,stopGardenSound} from './garden-audio.js';
 import {gardenSoundEvent} from '../core/gardenSoundEvents.js';
 const SOUND_SNAPSHOT='pm-garden-sound-snapshot';
@@ -76,6 +77,7 @@ function SceneShop({wallet,onGardenAction,preview}){
      <b className="pg-wallet"><GoldCoin size={22}/><span>{coins(wallet.balance)}<span className="pg-sr"> monedas de oro</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar fondos" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
+    <div className="pg-scenes-stage">
     <button type="button" className="pg-scenes-preview" aria-label={'Despertar el paisaje '+scene.name} onClick={event=>{
      const rect=event.currentTarget.getBoundingClientRect();
      const x=event.clientX?event.clientX-rect.left:rect.width/2;
@@ -87,6 +89,8 @@ function SceneShop({wallet,onGardenAction,preview}){
      <span className="pg-scenes-tag">Vista previa</span>
      {wake.tick>0&&<span key={wake.tick} className="pg-scenes-wake" style={{left:wake.x,top:wake.y}} aria-hidden="true"><i/><i/><i/><i/></span>}
     </button>
+    <ScenePreviewSound scene={scene.id}/>
+    </div>
     <blockquote className="pg-scenes-legend" aria-live="polite">
      <p>{scene.legend}</p>
     </blockquote>
