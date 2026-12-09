@@ -1,5 +1,13 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Mis notas y Mi biblioteca
+
+- Nueva pestaña «Mis notas» tras responder (estudio, repaso rápido terminado y Mi biblioteca): nota privada por pregunta con negrita, cursiva, listas y enlaces bibliográficos; autoguardado, borrador local si no hay conexión y aviso si otro dispositivo guardó una versión más reciente. «Solo tú la ves».
+- Iconos pequeños en la pestaña: marcador (marcar pregunta), carpeta (colecciones, con contador), lápiz y papelera. Sin botones con texto salvo «Escribir una nota».
+- «Mi biblioteca» en el menú lateral (Mi material): Marcadas, Anotaciones y Colecciones. Buscador y un icono de filtros que despliega especialidad, tema, fuente y fecha. Colecciones: crear, renombrar, eliminar (sin perder preguntas ni notas) y una pregunta en varias.
+- Ficha de pregunta de solo lectura con la respuesta marcada, la explicación completa y un icono ▶ para practicarla; no registra intentos.
+- Todo se descarga solo al abrir la pestaña o la sección. Detalles técnicos: `docs/capa-colaborativa.md`.
+
 ## 9 de diciembre de 2026 — Corrección en las propias alternativas
 
 - Se eliminan los cuadros «Coincide / No coincide con la clave ENAM», «La clave ENAM es X», «Respuesta incorrecta / La respuesta correcta es X» y «Compara el dato decisivo del caso con tu razonamiento».

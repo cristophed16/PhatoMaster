@@ -15,12 +15,12 @@ class Contained extends Component{
 
 // Explicación | Comentarios | Mis notas. Only Explicación is rendered eagerly; the other
 // panels are separate chunks that load the first time their tab is opened.
-export default function QuestionTabs({question,context='study',children}){
+export default function QuestionTabs({question,context='study',surface=true,children}){
  const base=useId(),tabs=useRef([]);
  const extras=questionExtras(question,context);
  const [active,setActive]=useState('explanation');
  const items=[{id:'explanation',label:'Explicación'},...extras];
- if(items.length===1)return <div className="panel qt-single">{children}</div>;
+ if(items.length===1)return surface?<div className="panel qt-single">{children}</div>:<>{children}</>;
  const current=items.some(t=>t.id===active)?active:'explanation';
  function onKey(event,index){
   const step={ArrowRight:1,ArrowLeft:-1,Home:-index,End:items.length-1-index}[event.key];
@@ -29,7 +29,7 @@ export default function QuestionTabs({question,context='study',children}){
   const next=(index+step+items.length)%items.length;
   setActive(items[next].id);tabs.current[next]?.focus();
  }
- return <section className="panel qt" aria-label="Explicación y aportes de la pregunta">
+ return <section className={surface?'panel qt':'qt qt-flat'} aria-label="Explicación y aportes de la pregunta">
   <div className="qt-list" role="tablist">
    {items.map((t,i)=><button key={t.id} ref={el=>{tabs.current[i]=el;}} type="button" role="tab" id={`${base}-${t.id}`} aria-controls={`${base}-${t.id}-panel`} aria-selected={current===t.id} tabIndex={current===t.id?0:-1} className="qt-tab" onClick={()=>setActive(t.id)} onKeyDown={e=>onKey(e,i)}>{t.label}</button>)}
   </div>
