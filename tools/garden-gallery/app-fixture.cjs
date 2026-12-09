@@ -14,6 +14,9 @@ function build(){
  const book='Banco de prueba';
  // Capítulo con muchas preguntas para tener monedas: respondido hace 9 días.
  for(let i=0;i<3200;i++){questions.push({id:'coin-'+i,book,chapter:'99',chapterTitle:'Repaso general',options:['A','B'],answer:0});attempts.push({id:'ca-'+i,questionId:'coin-'+i,at:iso(now-9*D+i*1000),correct:true});}
+ // Plantas de logro: 30 aciertos distintos de Infectología la ganan; 12 de
+ // Neumología muestran el progreso en el vivero.
+ for(const [title,ch,n] of [['Infectología','90',30],['Neumología','91',12]])for(let i=0;i<n;i++){const id='sp'+ch+'-'+i;questions.push({id,book,chapter:ch,chapterTitle:title,options:['A','B'],answer:0});attempts.push({id:'spa'+ch+'-'+i,questionId:id,at:iso(now-3*D+i*1000),correct:true});}
  let buyAt=now-8*D;
  for(const [id,price] of Object.entries(prices))bought[id]={at:buyAt++,price};
  // Parcelas: especie y fase objetivo.
@@ -64,7 +67,8 @@ function build(){
  const perf=await page.evaluate(()=>({plants:document.querySelectorAll('.pg-plant').length,nodes:document.querySelectorAll('.pg-plant *').length,overflow:document.documentElement.scrollWidth>innerWidth}));
  await page.locator('.pg-nursery summary').click();
  await page.locator('.pg-nursery svg[data-species]').first().waitFor();
- assert.equal(await page.locator('.pg-nursery svg[data-species]').count(),23);
+ assert.equal(await page.locator('.pg-nursery svg[data-species]').count(),36);
+ assert.equal(await page.locator('.pg-nursery li[data-tier=logro]:not([data-locked])').count(),1);
  await page.locator('.pg-nursery').screenshot({path:out+'/nursery.png'});
  await page.locator('.pg-nursery summary').click();
  await page.locator('.pg-nursery svg[data-species]').first().waitFor({state:'detached'});
