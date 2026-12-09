@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SPECIALTY_TARGET,SPECIALTY_TRACKS,specialtyCounts,specialtyOfQuestion,specialtyOfTitle,earnedSpecialtyPlants} from '../src/core/specialtyMastery.js';
 import {GARDEN_SPECIES,editGardenNursery,gardenWallet,equippedGardenPlant} from '../src/core/gardenNursery.js';
+import {gardenStageLabel} from '../src/core/progressGarden.js';
 import {achievementsFor,validSocialMetrics,preserveSocialMilestones} from '../server/social-profile-shape.js';
 
 const now=Date.parse('2026-12-08T13:00:00Z');
@@ -91,4 +92,15 @@ test('profile achievements unlock at the same 30 and the server keeps only valid
  assert.deepEqual(preserveSocialMilestones(before,older).specialties,{infectologia:30,neumologia:4});
  const grown=validSocialMetrics({...metrics,attempts:42,specialties:{infectologia:31}});
  assert.deepEqual(preserveSocialMilestones(before,grown).specialties,{infectologia:31,neumologia:4},'merged by maximum');
+});
+
+test('specialty plants name their stages by their own anatomy',()=>{
+ assert.equal(gardenStageLabel(3,'foxglove'),'Con capullos');
+ assert.equal(gardenStageLabel(4,'foxglove'),'En flor');
+ assert.equal(gardenStageLabel(4,'fleming-mushroom'),'Colonia madura');
+ assert.equal(gardenStageLabel(4,'horsetail'),'Con estróbilos');
+ assert.equal(gardenStageLabel(2,'peony'),'En crecimiento');
+ assert.equal(gardenStageLabel(3,'sunflower'),'Con capullos');
+ assert.equal(gardenStageLabel(4,'tomato'),'Con fruto');
+ for(const t of SPECIALTY_TRACKS)assert.notEqual(gardenStageLabel(4,t.plant),'Con fruto',t.plant);
 });

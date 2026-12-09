@@ -20,7 +20,7 @@ function build(){
  let buyAt=now-8*D;
  for(const [id,price] of Object.entries(prices))bought[id]={at:buyAt++,price};
  // Parcelas: especie y fase objetivo.
- const plots=[['Cardiología','phoenix',4],['Neumología','moon-bonsai',4],['Pediatría','willow',4],['Ginecología','ceibo',4],['Nefrología','baobab',3],['Gastroenterología','ginkgo',4],['Neurología','copper-maple',2],['Dermatología','magnolia',4,'wilt'],['Endocrinología','hydrangea',4],['Hematología','jacaranda',3],['Infectología','camellia',4],['Reumatología','bougainvillea',1],['Psiquiatría','dahlia',4],['Oftalmología','olive',2],['Oncología','jade',4],['Urología','aloe',3],['Traumatología','iris',4],['Geriatría','tulip',0],['Cirugía','sunflower',3],['Salud pública','blueberry',4],['Bioética','lavender',4],['Farmacología','strawberry',2],['Medicina interna','tomato',4]];
+ const plots=[['Cardiología','phoenix',4],['Neumología','moon-bonsai',4],['Pediatría','willow',4],['Ginecología','ceibo',4],['Nefrología','baobab',3],['Gastroenterología','ginkgo',4],['Neurología','copper-maple',2],['Dermatología','magnolia',4,'wilt'],['Endocrinología','hydrangea',4],['Hematología','jacaranda',3],['Infectología','fleming-mushroom',4,'wilt'],['Reumatología','bougainvillea',1],['Psiquiatría','dahlia',4],['Oftalmología','olive',2],['Oncología','jade',4],['Urología','aloe',3],['Traumatología','iris',4],['Geriatría','tulip',0],['Cirugía','sunflower',3],['Salud pública','blueberry',4],['Bioética','lavender',4],['Farmacología','strawberry',2],['Medicina interna','tomato',4]];
  plots.forEach(([title,sp,stage,flag],c)=>{
   const ch=String(c+1),key='library::'+book+'::'+ch,qs=[];
   for(let i=0;i<6;i++){const q={id:'p'+ch+'-'+i,book,chapter:ch,chapterTitle:title,options:['A','B'],answer:0};questions.push(q);qs.push(q);}
@@ -63,6 +63,10 @@ function build(){
  const renderMs=Date.now()-t0;
  await page.waitForTimeout(1600);
  await page.screenshot({path:out+'/garden.png',fullPage:true});
+ // Planta de logro en una parcela sedienta: se dibuja igual, con la gota.
+ const thirsty=page.locator('.pg-plot',{has:page.locator('svg[data-species=fleming-mushroom]')}).first();
+ assert.equal(await thirsty.locator('.pg-thirst-urgent').count(),1);
+ await thirsty.screenshot({path:out+'/sedienta.png'});
  assert.equal(await page.locator('.pg-nursery svg[data-species]').count(),0);
  const perf=await page.evaluate(()=>({plants:document.querySelectorAll('.pg-plant').length,nodes:document.querySelectorAll('.pg-plant *').length,overflow:document.documentElement.scrollWidth>innerWidth}));
  await page.locator('.pg-nursery summary').click();
@@ -77,6 +81,8 @@ function build(){
  await page.locator('.pg-detail').screenshot({path:out+'/detail.png'});
  const perf2=await page.evaluate(()=>({plants:document.querySelectorAll('.pg-plant').length,nodes:document.querySelectorAll('.pg-plant *').length,overflow:document.documentElement.scrollWidth>innerWidth}));
  const fps=await page.evaluate(()=>new Promise(ok=>{let n=0;const s=performance.now();const f=()=>{n++;performance.now()-s<3000?requestAnimationFrame(f):ok(Math.round(n/3));};requestAnimationFrame(f);}));
+ const running=await page.evaluate(()=>{const by={};for(const an of document.getAnimations()){const el=an.effect?.target,svg=el?.closest?.('svg.bp'),k=(svg?.dataset.species||el?.className?.baseVal||el?.className||'?')+':'+(an.animationName||'');by[k]=(by[k]||0)+1;}return by;});
+ if(process.env.DEBUG)console.log(JSON.stringify(running));
  console.log(JSON.stringify({renderMs,fps,perf,perf2,errors}));
  if(process.env.REWARD){
   await page.goto(base+'tools/garden-gallery/index.html?only=tomato');
