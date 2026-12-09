@@ -6,6 +6,7 @@ import {EnamCover,LibraryEditionSettings,VolumeCoverText,libraryTypeface} from '
 import {rewardFor} from '../../server/social-profile-shape.js';
 
 const normalize=(value='')=>String(value).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es');
+const INDEX_PAGE_SIZE=30;
 const quantity=(n,singular,plural)=>n+' '+(n===1?singular:plural);
 const onFilter=(q,filter)=>filter==='all'||matchesEnamFilter(q,filter)||q.book+'::'+q.chapter===filter;
 const coverage=(questions,answered)=>{
@@ -20,8 +21,11 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
  const layout=presentation?.layout==='catalog'?'catalog':'shelf';
  const type=libraryTypeface(presentation?.type);
  const plate=typeof presentation?.label==='string'?presentation.label.slice(0,36):'';
- const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[selected,setSelected]=useState(null),[r,setR]=useState(null);
- const [indexOpen,setIndexOpen]=useState(false);
+ const [search,setSearch]=useState(''),[filter,setFilterValue]=useState('all'),[selected,setSelected]=useState(null),[r,setR]=useState(null);
+ const [indexOpen,setIndexOpen]=useState(false),[indexPage,setIndexPage]=useState(0);
+ const setFilter=value=>{setFilterValue(value);setIndexPage(0);};
+ const changeSearch=value=>{setSearch(value);setIndexPage(0);};
+ const searchText=useMemo(()=>new WeakMap(),[data.questions]);
  const [appearanceSaving,setAppearanceSaving]=useState(false);
  const [editing,setEditing]=useState(null),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const searchInput=useRef(null),index=useRef(null),editInput=useRef(null),returnTo=useRef(null),detailClose=useRef(null),dialogEl=useRef(null);
@@ -39,9 +43,18 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
   if(!m.has(g.book))m.set(g.book,[]);m.get(g.book).push(g);return m;
  },new Map());
  const qs=useMemo(()=>{
+  if(!indexOpen)return [];
   const terms=normalize(search.trim()).split(/\s+/).filter(Boolean);
-  return data.questions.filter(q=>onFilter(q,filter)&&(!terms.length||terms.every(t=>normalize([q.prompt,q.topic,q.concept,q.book,q.chapterTitle].filter(Boolean).join(' ')).includes(t))));
- },[data.questions,filter,search]);
+  return data.questions.filter(q=>{
+   if(!onFilter(q,filter))return false;
+   if(!terms.length)return true;
+   if(!searchText.has(q))searchText.set(q,normalize([q.prompt,q.topic,q.concept,q.book,q.chapterTitle].filter(Boolean).join(' ')));
+   return terms.every(t=>searchText.get(q).includes(t));
+  });
+ },[data.questions,filter,search,indexOpen,searchText]);
+ const pageCount=Math.ceil(qs.length/INDEX_PAGE_SIZE);
+ const visiblePage=Math.min(indexPage,Math.max(0,pageCount-1));
+ const pageStart=visiblePage*INDEX_PAGE_SIZE;
  const focusedQuestion=selected?data.questions.find(q=>q.id===selected):null;
  const dialog=Boolean(editing||focusedQuestion);
  useEffect(()=>{
@@ -154,15 +167,19 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
   <details className="shelf-section shelf-index" ref={index} open={indexOpen} onToggle={e=>setIndexOpen(e.currentTarget.open)}>
    <summary><Search size={18} aria-hidden="true"/>Buscar preguntas</summary>
    {indexOpen&&<section className="shelf-index-body" aria-label="Índice de preguntas">
-   <div className="shelf-section-title"><span role="status">{quantity(qs.length,'coincidencia','coincidencias')}</span></div>
-   <div className="shelf-filters"><div className="shelf-search"><Search size={19} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar pregunta, tema o concepto…" value={search} onChange={e=>setSearch(e.target.value)}/>
-    {search&&<button type="button" className="shelf-icon" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={()=>{setSearch('');searchInput.current?.focus();}}><X size={17} aria-hidden="true"/></button>}</div>
+   <div className="shelf-section-title"><span role="status">{quantity(qs.length,'coincidencia','coincidencias')}{pageCount>1&&` · ${pageStart+1}–${Math.min(pageStart+INDEX_PAGE_SIZE,qs.length)}`}</span></div>
+   <div className="shelf-filters"><div className="shelf-search"><Search size={19} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar pregunta, tema o concepto…" value={search} onChange={e=>changeSearch(e.target.value)}/>
+    {search&&<button type="button" className="shelf-icon" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={()=>{changeSearch('');searchInput.current?.focus();}}><X size={17} aria-hidden="true"/></button>}</div>
     <select aria-label="Filtrar categoría o capítulo" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toda la biblioteca</option>
      {enamGroups.length>0&&<optgroup label="Categorías ENAM"><option value="enam:all">Todo ENAM</option>{categories.map(c=><option key={c.key} value={c.key}>{c.title}</option>)}</optgroup>}
      {allGroups.length>0&&<optgroup label="Capítulos y especialidades">{allGroups.map(g=><option key={g.key} value={g.key}>{isEnam(g.questions[0])?g.title:g.chapter+'. '+g.title}</option>)}</optgroup>}
     </select></div>
-   {qs.length>0?<ul className="shelf-questions">{qs.slice(0,150).map(q=><li key={q.id}><button type="button" className="shelf-question" onClick={e=>{returnTo.current=e.currentTarget;setSelected(q.id);}}><span className="shelf-ref">{q.chapter}.{q.number}</span><span><strong>{q.prompt.slice(0,145)}{q.prompt.length>145?'…':''}</strong><small>{[q.topic,q.images?.length?'Con imagen':null,q.provenance?.label,data.cards[q.id]?'En práctica':'Nueva'].filter(Boolean).join(' · ')}</small></span><List size={17} aria-hidden="true"/></button></li>)}</ul>:<p className="shelf-empty">No hay preguntas para esta búsqueda.</p>}
-   {qs.length>150&&<p className="shelf-index-limit">Primeras 150 preguntas. Puedes acotar la búsqueda para encontrar el resto.</p>}
+   {qs.length>0?<ul className="shelf-questions">{qs.slice(pageStart,pageStart+INDEX_PAGE_SIZE).map(q=><li key={q.id}><button type="button" className="shelf-question" onClick={e=>{returnTo.current=e.currentTarget;setSelected(q.id);}}><span className="shelf-ref">{q.chapter}.{q.number}</span><span><strong>{q.prompt.slice(0,145)}{q.prompt.length>145?'…':''}</strong><small>{[q.topic,q.images?.length?'Con imagen':null,q.provenance?.label,data.cards[q.id]?'En práctica':'Nueva'].filter(Boolean).join(' · ')}</small></span><List size={17} aria-hidden="true"/></button></li>)}</ul>:<p className="shelf-empty">No hay preguntas para esta búsqueda.</p>}
+   {pageCount>1&&<nav className="shelf-index-pages" aria-label="Páginas del índice">
+    <button type="button" aria-disabled={visiblePage===0} onClick={()=>{if(visiblePage>0)setIndexPage(visiblePage-1);}}>Anterior</button>
+    <span>{visiblePage+1} / {pageCount}</span>
+    <button type="button" aria-disabled={visiblePage+1===pageCount} onClick={()=>{if(visiblePage+1<pageCount)setIndexPage(visiblePage+1);}}>Siguiente</button>
+   </nav>}
    </section>}
   </details>
 

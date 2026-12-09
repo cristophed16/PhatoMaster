@@ -67,7 +67,7 @@
 .shelf-question small{font-size:.78rem;color:var(--shelf-muted);margin-top:.22rem}
 .shelf-ref{color:#355a83;background:#eaf2fc;border-radius:.35rem;font-size:.75rem;padding:.25rem .34rem;max-width:7ch;overflow-wrap:anywhere}
 .shelf-question>svg{color:#50779a;align-self:center}
-.shelf-empty,.shelf-index-limit{margin:.55rem 0;color:var(--shelf-muted);font-size:.88rem}
+.shelf-empty{margin:.55rem 0;color:var(--shelf-muted);font-size:.88rem}
 .shelf-modal-top{display:flex;justify-content:space-between;align-items:start;gap:.4rem;margin-bottom:.65rem}
 .shelf-modal-top h2{margin:0;overflow-wrap:anywhere}
 .shelf-modal-actions{justify-content:flex-end}
@@ -242,3 +242,7 @@
 /* A separate volume; no CRIMED entries are projected into the ENAM index. */
 .shelf-library .shelf-crimed-cover{--cover:#4d365e}
 .shelf-library .shelf-crimed-cover b{font-size:clamp(.88rem,2.8vw,1.18rem);letter-spacing:.015em}
+
+.shelf-index-pages{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.45rem;margin-top:.7rem;color:var(--shelf-muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.shelf-index-pages button{min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.shelf-index-pages button[aria-disabled=true]{opacity:.55;cursor:default}

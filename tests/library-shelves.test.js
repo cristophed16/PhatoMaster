@@ -94,3 +94,39 @@ test('library shelf actions keep the ENAM collection separate and chapter editin
   Object.assign(globalThis,old);await unlink(output);
  }
 });
+
+test('the library index exposes every result in pages of 30 and resets the page when filtering',async()=>{
+ const output='src/components/Library.pagination-test.mjs';
+ await build({entryPoints:['src/components/Library.jsx'],outfile:output,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+ const {default:Library}=await import('../'+output);
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example'});
+ const old={window:globalThis.window,document:globalThis.document,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+ const root=createRoot(document.getElementById('root'));
+ const questions=Array.from({length:161},(_,i)=>({
+  id:'test-'+i,number:i+1,book:'Lote ficticio',chapter:i>=160?'2':'1',chapterTitle:i>=160?'Filtro final':'Banco de prueba',
+  topic:'Tema',concept:'Concepto',prompt:'Enunciado sintético '+(i+1),images:[],provenance:{label:'Prueba'}
+ }));
+ const rows=()=>[...document.querySelectorAll('.shelf-question')];
+ const clickPage=async label=>act(async()=>[...document.querySelectorAll('.shelf-index-pages button')].find(b=>b.textContent===label).click());
+ try{
+  await act(async()=>root.render(React.createElement(Library,{data:{questions,attempts:[],cards:{},settings:{retention:.9}},go(){}})));
+  assert.equal(rows().length,0);
+  await act(async()=>{document.querySelector('.shelf-index').open=true;await new Promise(resolve=>setTimeout(resolve,10));});
+  assert.equal(rows().length,30);
+  for(let i=0;i<5;i++)await clickPage('Siguiente');
+  assert.equal(rows().length,11);assert.match(rows().at(-1).textContent,/sintético 161/);
+  assert.equal(document.querySelector('.shelf-index-pages button:last-child').getAttribute('aria-disabled'),'true');
+  await clickPage('Anterior');assert.match(rows()[0].textContent,/sintético 121/);
+  await act(async()=>{
+   const filter=document.querySelector('.shelf-index select');
+   filter.value='Lote ficticio::2';
+   filter.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  });
+  assert.equal(rows().length,1);assert.match(rows()[0].textContent,/sintético 161/);
+  assert.equal(document.querySelector('.shelf-index-pages'),null);
+ }finally{
+  await act(async()=>root.unmount());
+  dom.window.close();Object.assign(globalThis,old);await unlink(output);
+ }
+});

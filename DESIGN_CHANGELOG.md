@@ -148,3 +148,7 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 ## Ocultar el menú lateral en un paso
 El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.
+
+## Índice escalable de Biblioteca
+
+- «Buscar preguntas» muestra 30 resultados por página, sin ocultar el resto del banco. El filtro y la búsqueda vuelven a la primera página. El recuento indica qué tramo está en pantalla.

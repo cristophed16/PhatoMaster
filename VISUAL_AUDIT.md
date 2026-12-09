@@ -114,3 +114,7 @@ El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una par
 
 ## Plantas de especialidad (9 de diciembre de 2026)
 Revisión en galería a 3× por especie y fase, y en la app con un perfil sintético aislado (escritorio 1280 px, móvil 390 px). Corregido tras la primera ronda: mimosa con hojas apelotonadas y pompones diminutos (foliolos más finos, abanico más abierto, pompones ×1,5), manzanilla con flores pequeñas y tallos pelados, capullos de dedalera invisibles en fase 3, flores pequeñas en peonía y quina. Pendiente: no verificado en Safari, Firefox ni en teléfonos reales; tema oscuro sin revisar para estas especies.
+
+## Rendimiento del índice de Biblioteca
+
+Con 3.254 preguntas ficticias en Chromium a 390, 768 y 1.440 px, se comprobó el límite de 30 filas, búsqueda hasta la última pregunta, navegación entre páginas, detalle, Escape y retorno del foco sin desbordes. El catálogo y el progreso no se tocaron. Mediciones y límites en [Auditoría de rendimiento fuera de Duelos](docs/auditoria-rendimiento-estudio.md).
