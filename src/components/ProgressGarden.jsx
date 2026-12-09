@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Lock,Play,Sprout,ShoppingBasket,History,Paintbrush,Volume2,VolumeX,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Lock,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -7,7 +7,7 @@ import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SCENES,GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
 import GardenBackdrop from './GardenBackdrop.jsx';
-import {gardenSfx,gardenSoundOn,onGardenSoundChange,setGardenScene,setGardenSound,startGardenSound,stopGardenSound} from './garden-audio.js';
+import {gardenAudioPrefs,gardenSfx,onGardenAudioChange,setGardenAudio,setGardenScene,startGardenSound,stopGardenSound} from './garden-audio.js';
 import {gardenSoundEvent} from '../core/gardenSoundEvents.js';
 const SOUND_SNAPSHOT='pm-garden-sound-snapshot';
 import {GARDEN_LORE} from './garden-lore.js';
@@ -176,8 +176,8 @@ function Nursery({wallet,onGardenAction}){
 }
 
 export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,children,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
- const [soundOn,setSoundOn]=useState(gardenSoundOn);
- useEffect(()=>onGardenSoundChange(setSoundOn),[]);
+ const [audio,setAudio]=useState(gardenAudioPrefs);
+ useEffect(()=>onGardenAudioChange(setAudio),[]);
  useEffect(()=>{startGardenSound(wallet.scene);return stopGardenSound;},[]);
  useEffect(()=>{setGardenScene(wallet.scene);},[wallet.scene]);
  const earnedIds=GARDEN_SPECIES.filter(s=>s.earn&&wallet.owned.has(s.id)).map(s=>s.id);
@@ -218,7 +218,10 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
  return <div className="pg">
   <header className="pg-hero">
    <GardenScene/>
-   <button type="button" className="pg-sound" aria-label={soundOn?'Silenciar el jardín':'Activar el sonido del jardín'} title={soundOn?'Silenciar':'Activar sonido'} onClick={()=>setGardenSound(!soundOn)}>{soundOn?<Volume2 size={20} aria-hidden="true"/>:<VolumeX size={20} aria-hidden="true"/>}</button>
+   <div className="pg-audio" role="group" aria-label="Sonido del jardín">
+    <button type="button" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
+    <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
+   </div>
    <div className="pg-heading"><h1>Jardín del progreso</h1>
    <p>{rows.length?count(rows.filter(r=>r.stage===4).length,'parcela con fruto','parcelas con fruto')+' · '+count(rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua'):'Aquí crecerán tus especialidades.'}</p></div>
   </header>

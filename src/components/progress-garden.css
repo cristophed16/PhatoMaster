@@ -303,5 +303,8 @@
 @media(max-width:340px){.pg-scenes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Sonido del jardín */
-.pg button.pg-sound{position:absolute;z-index:3;top:.35rem;right:.35rem;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--pg-inverse);opacity:.72;box-shadow:none}
-.pg button.pg-sound:hover{opacity:1;background:none}
+.pg-audio{position:absolute;z-index:3;top:.3rem;right:.3rem;display:flex}
+.pg .pg-audio button{position:relative;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--pg-inverse);opacity:.72;box-shadow:none}
+.pg .pg-audio button:hover{opacity:1;background:none}
+.pg .pg-audio button[aria-pressed=false]{opacity:.5}
+.pg .pg-audio button[aria-pressed=false]::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1.5px var(--pg-canopy);transform:translate(-50%,-50%) rotate(-45deg)}

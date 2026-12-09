@@ -1,17 +1,27 @@
 // Sonido del jardín: ambiente por fondo, música generativa suave y efectos de acciones.
 // Todo se sintetiza con Web Audio: no hay archivos que descargar ni derechos que gestionar.
-const KEY='pm-garden-sound';
+// Dos interruptores independientes: «music» (melodía) y «sound» (ambiente y efectos).
+const KEYS={music:'pm-garden-music',sound:'pm-garden-sound'};
 const VOLUME=1.6,FX_VOLUME=1.4;
 const listeners=new Set();
 const wanted={active:false,scene:'clasico'};
 let live=null;
 
-export function gardenSoundOn(){try{return localStorage.getItem(KEY)!=='off';}catch{return true;}}
-export function onGardenSoundChange(fn){listeners.add(fn);return()=>listeners.delete(fn);}
-export function setGardenSound(on){
- try{localStorage.setItem(KEY,on?'on':'off');}catch{}
- listeners.forEach(fn=>fn(on));
- if(on){if(wanted.active)startGardenSound(wanted.scene);}else halt();
+const read=kind=>{try{return localStorage.getItem(KEYS[kind])!=='off';}catch{return true;}};
+export function gardenAudioPrefs(){return {music:read('music'),sound:read('sound')};}
+export function onGardenAudioChange(fn){listeners.add(fn);return()=>listeners.delete(fn);}
+export function setGardenAudio(kind,on){
+ if(!KEYS[kind])return;
+ try{localStorage.setItem(KEYS[kind],on?'on':'off');}catch{}
+ const prefs=gardenAudioPrefs();
+ listeners.forEach(fn=>fn(prefs));
+ if(!prefs.music&&!prefs.sound)halt();
+ else if(wanted.active){if(live?.active)applyMix();else startGardenSound(wanted.scene);}
+}
+function applyMix(){
+ const L=live,{music,sound}=gardenAudioPrefs();
+ L?.layer?.mix(music,sound);
+ L?.fx.gain.setTargetAtTime(sound?FX_VOLUME:0,L.ctx.currentTime,.1);
 }
 
 const mtof=m=>440*2**((m-69)/12);
@@ -108,6 +118,10 @@ function makeLayer(c,{out,send},scene){
     at+=rnd(...spec.tempo);
    }
   },
+  mix(music,sound){
+   mus.gain.setTargetAtTime(music?.9:0,c.currentTime,.4);
+   amb.gain.setTargetAtTime(sound?1:0,c.currentTime,.4);
+  },
   stop(){
    mix.gain.cancelScheduledValues(c.currentTime);mix.gain.setTargetAtTime(0,c.currentTime,.5);
    setTimeout(()=>{stops.forEach(s=>s());mix.disconnect();},2600);
@@ -163,12 +177,14 @@ function setLayer(scene){
 }
 export function startGardenSound(scene){
  wanted.active=true;wanted.scene=scene;
- if(!gardenSoundOn())return;
+ const prefs=gardenAudioPrefs();
+ if(!prefs.music&&!prefs.sound)return;
  const L=ensure();
  if(!L)return;
  L.active=true;
  L.ctx.resume().catch(()=>{});
  setLayer(scene);
+ applyMix();
  L.master.gain.cancelScheduledValues(L.ctx.currentTime);
  L.master.gain.setTargetAtTime(VOLUME,L.ctx.currentTime,.6);
  if(!L.timer)L.timer=setInterval(tick,1000);
@@ -176,12 +192,12 @@ export function startGardenSound(scene){
 }
 export function setGardenScene(scene){
  wanted.scene=scene;
- if(live?.active)setLayer(scene);
+ if(live?.active){setLayer(scene);applyMix();}
 }
 export function stopGardenSound(){wanted.active=false;halt();}
 export function gardenSfx(kind){
  const play=FX[kind]||FX[ACTION_FX[kind]];
- if(!play||!gardenSoundOn())return;
+ if(!play||!gardenAudioPrefs().sound)return;
  const L=ensure();
  if(!L)return;
  L.pending=true;

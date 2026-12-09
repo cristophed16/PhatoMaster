@@ -5,7 +5,7 @@
 - Ambiente propio por fondo, sintetizado en la app: viento y pájaros (Clásico, Pradera), agua y campanillas (Patio zen), lluvia en el cristal (Invernadero), fuente (Claustro) y grillos (Crepúsculo). Al cambiar de fondo, el sonido cambia con una transición suave.
 - Música generativa suave en una escala distinta por fondo, sin bucles repetidos.
 - Efectos: monedas al comprar, campanilla al equipar, agua al volver a una parcela regada, brote al crecer una planta y acorde al ganar una planta de logro.
-- Encendido a volumen bajo (unos −32 dB de media) y solo en «Progreso». Se silencia con un icono discreto en la cabecera; la elección se recuerda. Se pausa con la pestaña oculta.
+- Encendido a volumen bajo (unos −32 dB de media) y solo en «Progreso». En la esquina superior derecha, dos iconos independientes: nota musical (música) y altavoz (ambiente y efectos); al apagarlos se tachan y la elección se recuerda. Con ambos apagados el audio se detiene; se pausa con la pestaña oculta.
 - El acceso a los fondos pasa a ser un icono de pincel: lo que puede expresarse con un icono no lleva botón de texto.
 
 ## 9 de diciembre de 2026 — Fondos del jardín
