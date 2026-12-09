@@ -111,3 +111,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Plantas siempre rectas
 
 - Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.
+
+### Segunda intervención botánica
+
+- Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
+- Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.

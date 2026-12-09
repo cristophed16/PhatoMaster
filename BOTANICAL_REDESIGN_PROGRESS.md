@@ -138,3 +138,46 @@ DPR=2 node tools/garden-gallery/app-fixture.cjs /tmp/app 390 844
 ```
 
 Parámetros de la galería: `only`, `size`, `animate=1`, `theme=dark`, `zoom=1`, `st=1,2,3,4,w`, `grid=<fase>`, `cols`, `w=1`.
+
+## Segunda intervención artística · 9 de diciembre de 2026
+
+La revisión partió de las 23 comparativas de la rama y volvió a renderizar las cinco fases de las 23 especies. Las dos rondas usaron Chromium y perfiles aislados. La primera sirvió para contrastar siluetas y encuadre. En la segunda se afinó la lectura del fénix, el sauce, las agujas del bonsái y la cabecera a tamaño móvil.
+
+Las diferencias entre fases 3 y 4 se leen por estructura y madurez. El ceibo joven conserva capullos y una copa más recogida. El adulto ensancha la corona y abre racimos. El sauce joven deja ver más tronco bajo cortinas cortas. El adulto alarga, aclara y densifica las ramas colgantes. El bonsái pasa de cuatro pisos de follaje a cinco, con ramificación secundaria, agujas en abanico y floración blanca.
+
+| Especie | Lectura en la revisión independiente |
+| --- | --- |
+| Tomatera | Tutor, tallo en zigzag y racimos se leen por separado. La estructura sigue identificable a tamaño de tarjeta. |
+| Fresa | Roseta y estolón definen la silueta baja. El rojo de los frutos colgantes permite localizar la madurez con rapidez. |
+| Lavanda | La fase 2 tiene tallos más altos y hojas opuestas visibles. Las fases posteriores conservan espigas de distinto tamaño y densidad. |
+| Girasol | El disco y la posición de las cabezas dominan el adulto. Los capullos de fase 3 siguen cerrados. |
+| Arándano | Las ramas rojizas se distinguen del follaje azul verdoso. La pruina aporta un plano de luz discreto al fruto. |
+| Tulipán granate | El adulto se reconoce por tres copas elevadas sobre hojas basales. En el brote, prima la lectura de la maceta. |
+| Iris cobalto | Las flores crecen por encima del abanico basal. Las barbas amarillas permanecen visibles en la rejilla pequeña. |
+| Aloe de coral | El contraste entre roseta dentada y escapos verticales evita confundirlo con las demás suculentas. |
+| Planta de jade | Hojas gruesas y tronco bifurcado mantienen el peso visual del adulto. Las flores claras acentúan la punta de cada rama. |
+| Olivo | Corteza, torsión y hojas estrechas sostienen su identidad incluso en la fase sin fruto. |
+| Dalia carmesí | Las cabezas tienen una lectura radial compacta. Tres alturas separan las flores y evitan una masa uniforme. |
+| Buganvilla | El aro forma parte de la silueta y permite distinguir brácteas, hojas y soporte. |
+| Camelia de porcelana | El contraste entre hojas oscuras, rosas y esmalte azul separa copa y maceta. |
+| Jacarandá | El tronco delgado sostiene la copa más liviana de los árboles florales. Los bordes lilas dan ritmo a la silueta. |
+| Hortensia celeste | Las cabezas redondas se distinguen por separación y textura de sépalos. Los pedúnculos siguen visibles. |
+| Magnolia rosada | Las flores en copa conservan aire entre ramas. La fase vegetativa es deliberadamente más escultórica. |
+| Arce de cobre | Ramas horizontales y follaje en cobre se distinguen del bonsái lunar. Las sámaras son más legibles en el detalle. |
+| Ginkgo dorado | Los abanicos bilobulados son distinguibles en ampliación y su dorado forma la señal dominante de madurez. |
+| Baobab esmeralda | La base en botella mantiene el centro de gravedad. La copa baja y las flores colgantes dejan visible el tronco. |
+| Ceibo coral | Se abrieron la copa adulta y los racimos maduros. En fase 3 predominan los capullos y queda más hueco entre grupos. |
+| Sauce de plata | Las ramillas arqueadas usan hojas alternas con extremos finos. Las cortinas más largas, plateadas y densas identifican al adulto. |
+| Bonsái lunar | Los antiguos discos se sustituyeron por mechones de agujas, una capa posterior en sombra y pequeñas ramas de soporte visibles. |
+| Fénix de otoño | Alas con plumas primarias y secundarias, cuello, cresta, pico y cola. La postura se construye con ramas y ninguna transformación inclina el árbol. |
+
+La cabecera reutiliza ilustraciones del motor botánico. En escritorio presenta tres especies; en móvil, el ceibo y el bonsái aparecen detrás del grabado de invernadero y dejan espacio al título. El vivero usa la apertura nativa de `details` para montar el catálogo solo mientras se muestra. Las flores cabecean en su inserción, las hojas oscilan en su peciolo y las ramillas colgantes se arquean localmente. Las reglas de crecimiento, sed y compra siguen en los módulos existentes.
+
+Las capturas actualizadas están en `docs/botanical-redesign/after`, `compare` y `app`. La comparación conserva los originales de `before`. La revisión visual refleja Chromium en un entorno aislado. La fluidez y el estado táctil en dispositivos iOS y Android reales quedan pendientes.
+
+### Verificación de la segunda intervención
+
+- `npm test`: 211 pruebas aprobadas. `npm run build`: correcto, con el aviso de tamaño de Vite.
+- `app/mobile-recompensa.png` muestra el cierre de una sesión sintética de una pregunta. Se marcó la opción correcta, se guardó el intento y la pantalla de recompensas mostró el avance de semilla a brote y la moneda ganada.
+- Vivero en el mismo perfil sintético: 0 plantas montadas al estar cerrado, 23 al abrirlo y 0 al cerrarlo otra vez. En ventanas de 390, 768 y 1280 px la página no desbordó horizontalmente. La prueba móvil sin otros navegadores de captura concurrentes registró 60 fps con el vivero cerrado. Esa cifra mide una sesión local y no se extrapola a teléfonos físicos.
+- Para reproducir la captura de recompensas, usar el servidor de Vite y ejecutar `REWARD=1 node tools/garden-gallery/app-fixture.cjs /tmp/app 390 844`. Con Chromium del sistema se puede pasar `CHROMIUM_PATH=/usr/bin/chromium`.

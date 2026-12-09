@@ -242,13 +242,13 @@ const ceibo={
   const s=k.stage;
   const tri=(x,y,a,sc,z)=>{for(const d of [-38,0,38])k.leaf(x,y,a+d,{len:(d?5.2:6.2)*sc,width:.38,shape:'ovate',twist:.7,bend:(k.rand()-.5)*.2,z,depth:z<1.5?.7:0,stalk:.08});};
   if(s===1){const st=k.limb([[66,85],[65.6,78],[66.6,71]],1.8,{kind:'wood',tip:.5});k.base(66,2);const t=st.tip();tri(t.x,t.y,-90,.7,2);return;}
-  const H=s===2?.68:1;
+  const H=s===2?.68:s===3?.88:1;
   k.base(66,6);
   const trunk=k.limb([[67,86],[62,77],[70,68],[63,58],[67,84-34*H]].slice(0,s===2?4:5),7.4*H,{kind:'wood',tip:.5,flare:.7,barkStep:1.6,wobble:.12});
   const t=trunk.tip();
-  const ends=grow(k,t.x,t.y+1,-90,6*H,4.2*H,{depth:s===2?1:2,bend:26,split:d=>d===0?[[.7,-70,2.8,.7],[.8,-30,2.4,.66],[.85,26,2.4,.66],[.8,66,2.8,.7]]:[[.55,-36,.6,.62],[1,24,.55,.55]]});
+  const ends=grow(k,t.x,t.y+1,-90,6*H,4.2*H,{depth:s===2?1:2,bend:18,split:d=>d===0?(s===4?[[.53,-73,3.35,.72],[.67,-41,2.7,.65],[.87,19,2.36,.61],[.67,66,3.1,.7],[.95,-8,1.35,.46]]:[[.7,-63,2.55,.7],[.8,-23,2.25,.66],[.85,26,2.25,.66],[.8,58,2.55,.7]]):[[.55,-36,.6,.62],[1,24,.55,.55]]});
   ends.forEach(({limb,inner})=>{for(let i=0;i<(inner?1:3);i++){const p=limb.at(.4+i*.3);tri(p.x,p.y,p.a+(i%2?40:-40),.9*H+.1,k.rand()<.35?.9:2);}});
-  if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{const p=limb.tip();const n=s===3?3:5;k.part(p.x,p.y,ids=><g><path d={'M0 0q'+(n*.5)+' '+(n*1.6)+' 0 '+(n*3.2)} stroke="#6a4a2a" strokeWidth=".35" fill="none"/>{Array.from({length:n},(_,j)=>{const t=j/n,side=j%2?1:-1,sc=.78-t*.32;return <g key={j} transform={'translate('+r(Math.sin(t*3)*n*.25+side*.5)+' '+r(j*3.2)+') rotate('+(side*58-8)+') scale('+r(sc)+')'}>{ceiboFlower(ids,s===4?j<n-1:j<2)}</g>;})}</g>,{z:3,sway:.4,a:-10+i*7});});
+  if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{const p=limb.tip();const n=s===3?3:5;k.part(p.x,p.y,ids=><g><path d={'M0 0q'+(n*.5)+' '+(n*1.6)+' 0 '+(n*3.2)} stroke="#6a4a2a" strokeWidth=".35" fill="none"/>{Array.from({length:n},(_,j)=>{const t=j/n,side=j%2?1:-1,sc=.78-t*.32;return <g key={j} transform={'translate('+r(Math.sin(t*3)*n*.25+side*.5)+' '+r(j*3.2)+') rotate('+(side*58-8)+') scale('+r(sc)+')'}>{ceiboFlower(ids,s===4?j<n-1:j===0&&i%2===0)}</g>;})}</g>,{z:3,sway:.4,a:-10+i*7});});
  },
  ambient(k){if(k.stage===4){fall(k,54,36,ids=>ceiboFlower(ids,true),{dur:14,delay:6,dx:-6,dy:46,rot:180});mote(k,80,32,{color:'#ffc2a0',size:.45,dur:8,delay:3});}},
 };
@@ -256,11 +256,19 @@ const ceibo={
 /* ───────── Sauce de plata ─────────
    Tronco arqueado y ramas que lloran en cortinas de ramillas finas con hojas
    estrechas plateadas; amentos sedosos y destellos de luz en la copa. */
-function strand(len,c,seed){
- const pts=[];const l=[];
- for(let i=0;i<=8;i++){const t=i/8;pts.push([Math.sin(t*2+seed)*1.2*t,t*len]);}
- for(let i=0;i<=8;i++){const [x,y]=pts[i];for(const sd of [-1,1])l.push(<ellipse key={i+'-'+sd} cx={r(x+sd*.55)} cy={r(y+.6)} rx={i?'.42':'.32'} ry={i?'1.7':'1.2'} transform={'rotate('+(-sd*22)+' '+r(x+sd*.55)+' '+r(y+.6)+')'} fill={(i+(sd>0?1:0))%2?c[0]:c[1]} stroke={c[2]} strokeWidth=".12"/>);}
- return <g><path d={smooth(pts)} stroke={c[2]} strokeOpacity=".7" strokeWidth=".3" fill="none"/>{l}</g>;
+function strand(len,colors,seed){
+ const points=Array.from({length:10},(_,i)=>{
+  const t=i/9;
+  return [Math.sin(t*2.7+seed)*2.15*t,t*len];
+ });
+ return <g>
+  <path d={smooth(points)} stroke={colors[2]} strokeWidth=".37" fill="none"/>
+  {points.slice(1).map(([x,y],i)=>{
+   const side=(i+Math.round(seed*4))%2?1:-1;
+   return <path key={i} transform={`translate(${r(x)} ${r(y)}) scale(${side} 1)`}
+    d="M0 0q1.3 .22 1.6 2.98Q.27 2.27 0 0Z" fill={colors[i%3===0?1:0]} stroke={colors[2]} strokeWidth=".16"/>;
+  })}
+ </g>;
 }
 const willow={
  tier:'singular',
@@ -270,15 +278,15 @@ const willow={
  seed(k){seedMound(k,<g><path d="M66 85V79.6" stroke="#8a8a6a" strokeWidth="1.2" strokeLinecap="round"/><path d="M66 80.6l2.4-1.8" stroke="#8ab89a" strokeWidth=".7" strokeLinecap="round"/></g>);},
  grow(k){
   const s=k.stage;
-  const cols=s===4?['#9ccab0','#d8eee0','#5f8a74']:['#6f9a80','#a6cdb2','#3f6a54'];
+  const cols=s===4?['#8fb8a2','#e0eee0','#4c7769']:['#6f9a80','#a6cdb2','#3f6a54'];
   const curtain=(x,y,n,len,z)=>{for(let i=0;i<n;i++){const ox=(i-(n-1)/2)*1.6+(k.rand()-.5),L=len*(.75+k.rand()*.4),sd=k.rand()*3;k.part(x+ox,y+(k.rand()-.5)*2,()=>strand(L,cols,sd),{z:z+(i%2?.02:-.02),sway:.9,cls:'bp-strand',grow:'leaf'});}};
   if(s===1){const st=k.limb([[66,85],[66.4,77],[65.6,71]],1.5,{kind:'wood',tip:.5,color:'#8a8a6a'});k.base(66,2);const t=st.tip();curtain(t.x,t.y,3,7,2);return;}
-  const H=s===2?.7:1;
+  const H=s===2?.7:s===3?.88:1;
   k.base(66,6);
   const trunk=k.limb([[64,86],[62,74],[67,62],[66,84-42*H]],7.6*H,{kind:'wood',tip:.4,flare:.7,barkStep:1.8});
   const t=trunk.tip();
   const ends=grow(k,t.x,t.y+2,-90,6*H,4.4*H,{depth:s===2?1:2,bend:10,sag:.5,split:d=>d===0?[[.8,-74,3.2,.7],[.85,-36,2.8,.66],[.85,34,2.8,.66],[.8,72,3.2,.7]]:[[.6,-30,.6,.6],[1,26,.55,.55]]});
-  ends.forEach(({limb,inner})=>{const p=limb.tip();curtain(p.x,p.y,inner?3:6,(s===2?22:36)*H+((p.y-20)*.25),k.rand()<.4?.9:2.2);});
+  ends.forEach(({limb,inner})=>{const p=limb.tip();curtain(p.x,p.y,inner?2:s===4?6:4,(s===2?18:s===3?25:37)*H+(p.y-20)*.25,k.rand()<.4?.9:2.2);});
   if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{const p=limb.at(.7);k.part(p.x,p.y+2,()=><g><path d="M0 0q.6 2 0 4" stroke="#8a8a6a" strokeWidth=".3" fill="none"/><ellipse cy="5.6" rx="1" ry="2.4" fill={s===4?'#f4f2d8':'#d8dcc4'} stroke="#a8a888" strokeWidth=".2"/></g>,{z:3,sway:.7});});
  },
  ambient(k){if(k.stage===4){[[46,40,1],[86,44,4],[62,28,6],[76,56,8]].forEach(([x,y,d])=>mote(k,x,y,{color:'#ffffff',size:.5,dur:7,delay:d,dy:-12}));}},
@@ -288,9 +296,24 @@ const willow={
    Tronco en S con madera muerta plateada (jin), almohadillas de follaje en
    nube, flores lunares que brillan y una luna creciente detrás de la copa. */
 function pad(c,w,h,seed){
- const tufts=[];
- for(let i=0;i<18;i++){const a=i*2.4+seed,d=Math.sqrt((i+.5)/18),x=Math.cos(a)*d*w,y=Math.sin(a)*d*h-h*.2;tufts.push(<ellipse key={i} cx={r(x)} cy={r(y)} rx={r(w*.32)} ry={r(h*.42)} fill={c[i%3]} stroke={c[3]} strokeWidth=".2"/>);}
- return <g><ellipse cy={r(h*.35)} rx={r(w*1.05)} ry={r(h*.55)} fill={c[3]} opacity=".55"/>{tufts.sort((a,b)=>a.props.cy-b.props.cy)}</g>;
+ const clusters=Array.from({length:13},(_,i)=>{
+  const a=i*2.399+seed,d=Math.sqrt((i+.5)/13);
+  return {x:Math.cos(a)*d*w,y:Math.sin(a)*d*h-h*.23,size:.87+(i%4)*.13};
+ }).sort((a,b)=>a.y-b.y);
+ return <g strokeLinecap="round">
+  <path d={`M${r(-w*.93)} ${r(h*.45)}Q0 ${r(h*1.35)} ${r(w*.9)} ${r(h*.18)}`} fill="none" stroke={c[3]} strokeWidth=".65"/>
+  {clusters.map(({x,y,size},i)=>{
+   const d=Array.from({length:7},(_,j)=>{
+    const angle=(-166+j*21+(i%3)*4)*DEG,len=(1.55+(j*7+i*3)%8*.21)*size;
+    return `M0 0q${r(Math.cos(angle)*len*.42)} ${r(Math.sin(angle)*len*.26)} ${r(Math.cos(angle)*len)} ${r(Math.sin(angle)*len)}`;
+   }).join('');
+   return <g key={i} transform={`translate(${r(x)} ${r(y)})`}>
+    <path d="M0 0q-.75 1.3-1.6 1.9" fill="none" stroke={c[3]} strokeWidth=".48"/>
+    <path d={d} fill="none" stroke={c[i<6?3:i%3]} strokeWidth=".63"/>
+    <path d={d} fill="none" stroke={c[2]} strokeOpacity={i<6?.16:.48} strokeWidth=".24" transform="translate(-.15 -.25)"/>
+   </g>;
+  })}
+ </g>;
 }
 const moonBonsai={
  tier:'singular',
@@ -304,19 +327,23 @@ const moonBonsai={
   const s=k.stage;
   const cols=s===2?['#2f6a5a','#3f8a72','#6ab494','#1f4a40']:['#2f7a6a','#4aa088','#8ed2b0','#1a4a40'];
   if(s===1){const st=k.limb([[66,85],[64.6,80],[67,75],[65.6,71]],2,{kind:'wood',tip:.5});k.base(66,2);const t=st.tip();k.part(t.x,t.y,()=>pad(cols,4,2.4,1),{z:2,grow:'leaf',sway:.4});return;}
-  const H=s===2?.72:1;
+  const H=s===2?.72:s===3?.88:1;
   k.base(64,6);
   // Tronco en S, con jin plateado que acompaña la madera viva.
   const tr=k.limb([[62,86],[57,78],[64,70],[74,64],[70,54],[62,48],[66,84-46*H]].slice(0,s===2?5:7),8.4*H,{kind:'wood',tip:.4,flare:.8,barkStep:1.5,color:'#6a6058'});
   k.limb([[63,84],[59,78],[65,71],[73,65]],2.2*H,{kind:'wood',tip:.3,flare:0,z:1.05,color:'#e6e4dc',shade:'#a8a49a',light:'#ffffff',ink:'#8a8478'});
-  const pads=s===2?[[.55,-1,16,5],[.95,1,10,4]]:[[.32,-1,24,6],[.5,1,20,5.4],[.72,-1,18,5],[.88,1,14,4.6],[1,0,0,5]];
+  const pads=s===2?[[.55,-1,16,5],[.95,1,10,4]]:s===3?[[.4,-1,19,3.6],[.61,1,16,3.1],[.84,-1,12,2.9],[1,0,0,3.4]]:[[.28,-1,26,4.7],[.45,1,23,4.3],[.68,-1,18,3.9],[.82,1,15,3.5],[1,0,0,3.9]];
   const tops=[];
   pads.forEach(([t,side,L,ph],i)=>{
    const p=tr.at(t);
    let e=[p.x,p.y];
    if(L){const br=k.limb([[p.x,p.y],polar(p.x,p.y,side>0?-30:-150,L*.5*H),[...polar(p.x,p.y,side>0?-8:-172,L*H)].map((v,j)=>j?v+3:v)],p.w*.55,{kind:'wood',tip:.4,z:1.04});const tt=br.tip();e=[tt.x,tt.y];}
    const w=(L?L*.55:9)*H+3;
-   k.part(e[0],e[1]-ph*.4,()=>pad(cols,w,ph*H,i),{z:2+i*.01,sway:.35,grow:'leaf'});
+   for(const side of [-1,0,1]){
+    const tuft=[e[0]+side*w*.55,e[1]-ph*(side?.82:1.25)];
+    k.limb([e,[e[0]+side*w*.32,e[1]-ph*.27],tuft],.77,{kind:'wood',tip:.23,z:1.1});
+    k.part(tuft[0],tuft[1],()=>pad(cols,w*(side?.53:.65),ph*H*.66,i+side),{z:2+i*.01+(side?.02:0),sway:.38,grow:'leaf'});
+   }
    tops.push([e[0],e[1]-ph*.8,w]);
   });
   if(s>=3)tops.forEach(([x,y,w],i)=>{for(let j=0;j<(s===3?2:3);j++){const ox=(j-1)*w*.5;k.part(x+ox,y-(j%2)*1.4,ids=>s===3?<circle r=".9" fill="#dfe8f2" stroke="#8aa0b8" strokeWidth=".2"/>:<g><circle r="3.4" fill={ids.url('glow')} className="bp-glow" opacity=".8"/>{[0,72,144,216,288].map(a=><path key={a} transform={'rotate('+a+')'} d={petalD(2,.6,'round')} fill="#f4f8ff" stroke="#9ab4d8" strokeWidth=".18"/>)}<circle r=".5" fill="#ffe8a0"/></g>,{z:3,sway:.25});}});
@@ -354,9 +381,27 @@ const phoenix={
   // Grietas de brasa.
   k.raw(<g key="cracks" className="bp-flicker"><path d={'M64 82l1.4-5-1 -4 2-5M66.6 '+r(84-20*H)+'l-1 4 1.4 3'} fill="none" stroke="#ffb02a" strokeWidth=".8" strokeLinecap="round"/><path d={'M64 82l1.4-5-1 -4 2-5'} fill="none" stroke="#fff2a0" strokeWidth=".3" strokeLinecap="round"/></g>,1.2);
   const t=tr.tip();
-  const ends=grow(k,t.x,t.y+2,-90,6*H,4.6*H,{depth:s===2?1:2,bend:16,split:d=>d===0?[[.7,-66,3,.7],[.8,-28,2.6,.66],[.8,26,2.6,.66],[.7,64,3,.7]]:[[.55,-34,.6,.62],[1,24,.55,.55]]});
-  ends.forEach(({limb,inner})=>{const p=limb.tip();plume(p.x,p.y,p.a*.5-45,inner?2:4,(.9*H+.15),k.rand()<.3?.9:2);if(!inner){const q=limb.at(.5);plume(q.x,q.y,q.a-30,2,.7*H+.1,1.8);}});
-  if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{if(i%2)return;const p=limb.tip();k.part(p.x,p.y-3,ids=>s===3?<ellipse rx="1.3" ry="2" fill="#ffb02a" stroke="#8a2a10" strokeWidth=".2"/>:<g><circle r="4" fill={ids.url('fire')} className="bp-glow"/>{[0,60,120,180,240,300].map(a=><g key={a} transform={'rotate('+a+')'}>{feather(['#fff2a0','#ffd35a','#c8501a'],.32,'#fff')}</g>)}<circle r=".9" fill="#fff8d0"/></g>,{z:3,sway:.3});});
+  // The trunk opens into a raised pair of wing limbs, with a crest and trailing fan.
+  for(const side of [-1,1]){
+   const shoulder=[t.x+side*7*H,t.y-2*H],elbow=[t.x+side*20*H,t.y-11*H],tip=[t.x+side*(s===4?35:29)*H,t.y-(s===4?24:19)*H+side*2.6];
+   const wing=k.limb([[t.x,t.y+5],shoulder,elbow,tip],3.5*H,{kind:'wood',tip:.32,barkStep:2.1});
+   for(let i=0;i<6;i++){
+    const q=wing.at(.30+i*.13),angle=side>0?-23-i*7:-157+i*7;
+    plume(q.x,q.y,angle,i<2?2:3,(.79+i*.073)*H,1.9+i*.04);
+    if(s===4&&i<4)plume(q.x,q.y,side>0?68:112,2,(.54+i*.04)*H,1.7);
+   }
+  }
+  const neck=k.limb([[t.x,t.y+4],[t.x+3*H,t.y-6*H],[t.x+1.5*H,t.y-18*H]],2.3*H,{kind:'wood',tip:.38,z:1.4});
+  const crown=neck.tip();
+  plume(crown.x-.5,crown.y+1,-118,s===4?4:2,.65*H,2.7);
+  if(s>=3)k.part(crown.x,crown.y,ids=><g>
+   <path d="M-2.8 5.4c.8-2.2-.3-3.7-1-6.1-.8-2.9 1.8-4.8 4.4-4.1 1.5.4 2.7 1.5 3.6 2.4l3.2 1.3-2.7 1.6-.2 1.6-1.5-1.2C.7 2.5 1.5 4.4-.3 6.8Z" fill={ids.url('ember')} stroke="#682619" strokeWidth=".5"/>
+   <path d="M-.9-2.5q2.1-.2 3.1 .9" stroke="#fff0ae" strokeWidth=".45" fill="none"/>
+   <circle cx="1.35" cy="-1.05" r=".55" fill="#412225"/>
+  </g>,{z:3,sway:.35,s:s===4?1:.75});
+  else plume(crown.x,crown.y,-78,2,.55*H,2.9);
+  for(let i=0;i<(s===4?5:3);i++)plume(t.x-2,t.y+5,114+i*14,1,(1.16-i*.08)*H,1.55+i*.03);
+
  },
  ambient(k){if(k.stage===4)[[50,40,0],[62,30,1.6],[76,34,3.2],[86,44,4.8],[56,52,6.4],[70,22,2.4]].forEach(([x,y,d])=>mote(k,x,y,{color:d%2?'#ffd35a':'#ff8a2a',size:.6,dur:5.5,delay:d,dy:-26,dx:(d%3)-1}));},
 };

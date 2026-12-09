@@ -12,29 +12,21 @@ const count=(n,s,p)=>n+' '+(n===1?s:p);
 const reading=(row)=>row.sample>=3?row.errors+' de '+row.sample+' con error':row.sample?'Muestra breve · '+row.errors+'/'+row.sample+' con error':'Sin respuestas recientes';
 
 function GardenScene(){
- return <svg className="pg-landscape" viewBox="0 0 560 260" aria-hidden="true" focusable="false">
-  <g fill="none" stroke="currentColor" strokeWidth="1">
-   <path opacity=".30" d="M155 230V130C155 67 211 29 302 29s146 38 146 101v100M171 230V131C171 76 220 43 302 43s130 33 130 88v99M302 43v188M221 61v170M383 61v170M171 124h261M171 179h261M101 231h393M121 239h350"/>
-   <path opacity=".24" d="M156 118l66-52m-65 74l65-53m163-12l43 37m-46-17l46 34M196 230l104-55 106 55m-73-28l-51 28"/>
-   <circle opacity=".37" cx="305" cy="118" r="59"/><path opacity=".37" d="M305 48v8m0 124v8m-70-70h8m124 0h8"/>
-  </g>
-  <g className="pg-header-plant" stroke="#203d33" strokeWidth="1.5" strokeLinejoin="round">
-   <path fill="none" stroke="#b7cb91" strokeWidth="3" d="M299 201c-14-45-6-86 24-120m-29 91c-18-20-30-30-52-34m59 50c21-17 32-22 57-29m-56-35c17-14 31-18 47-17"/>
-   <path fill="#89bb45" d="M299 176c-12-35-36-48-68-43 13 26 39 41 68 43Z"/>
-   <path fill="#429353" d="M301 189c11-28 34-40 65-33-14 25-38 37-65 33Z"/>
-   <path fill="#9cce50" d="M302 127c5-23 28-33 53-25-10 17-29 27-53 25Z"/>
-   <path fill="#61a742" d="M296 151c-24-17-32-35-27-57 21 12 31 31 27 57Z"/>
-   <path fill="#b8d651" d="M313 98c-2-22 8-36 27-42 1 17-10 33-27 42Z"/>
-   <path fill="none" stroke="#d5dfa5" d="M299 176l-57-37m61 48l54-27m-54-33l42-20m-51 42l-20-46m40-6l22-35"/>
-   <path fill="#bb6738" d="M266 201h69l-9 31c-15 5-36 5-51 0Z"/><ellipse fill="#4f2f28" cx="300" cy="201" rx="34.5" ry="6"/>
-   <path fill="none" stroke="#b7cb91" strokeWidth="2" d="m299 201-4-14"/>
-  </g>
- </svg>;
+ return <div className="pg-landscape" aria-hidden="true">
+  <svg viewBox="0 0 530 260" focusable="false">
+   <path d="M64 233h421M113 233v-78a147 103 0 0 1 294 0v78M132 233v-76a128 86 0 0 1 256 0v76M260 52v181M113 151h294M99 245h315" fill="none" stroke="currentColor" opacity=".36"/>
+   <path d="M149 231 260 158l111 73M186 231l74-48 74 48" fill="none" stroke="currentColor" opacity=".24"/>
+  </svg>
+  <div className="pg-header-specimen pg-header-lavender"><GardenPlant id="lavender" stage={4} animate={false}/></div>
+  <div className="pg-header-specimen pg-header-ceibo"><GardenPlant id="ceibo" stage={4} animate={false}/></div>
+  <div className="pg-header-specimen pg-header-bonsai"><GardenPlant id="moon-bonsai" stage={4} animate={false}/></div>
+ </div>;
 }
 
 const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',singular:'Singular'};
 function Nursery({wallet,onGardenAction}){
  const [busy,setBusy]=useState(null);
+ const [open,setOpen]=useState(false);
  const [filter,setFilter]=useState('all');
  const visible=GARDEN_SPECIES.filter(s=>filter==='all'||filter==='owned'&&wallet.owned.has(s.id)||s.tier===filter);
  async function buy(id){
@@ -42,8 +34,9 @@ function Nursery({wallet,onGardenAction}){
   setBusy(id);
   try{await onGardenAction({kind:'buy',id});}finally{setBusy(null);}
  }
- return <details className="pg-nursery">
+ return <details className="pg-nursery" onToggle={event=>setOpen(event.currentTarget.open)}>
   <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/><span>{wallet.balance.toLocaleString('es-PE')}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b><ChevronDown className="pg-disclosure-icon pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
+  {open&&<>
   <p>Estudio: +1 por tu primer acierto en cada pregunta. Duelos: +1 por acierto y +1 extra cada 3 seguidos. La partida debe terminar y al menos dos personas deben responder.</p>
   <div className="pg-nursery-filter pg-filter" role="group" aria-label="Ver variedades del vivero">
    {[['all','Todas'],...Object.entries(nurseryTiers),['owned','Mis plantas']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
@@ -57,6 +50,7 @@ function Nursery({wallet,onGardenAction}){
     {owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
    </li>;
   })}</ul>
+  </>}
  </details>;
 }
 

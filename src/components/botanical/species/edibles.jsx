@@ -158,9 +158,19 @@ const lavender={
    }
   };
   if(s===1){tuft(66,6,8,70,2);return;}
-  tuft(56,s===2?10:14,s===2?14:15,110,2);
-  tuft(76,s===2?10:14,s===2?14:15,110,2);
-  tuft(66,s===2?12:16,s===2?17:18,90,2.1);
+  tuft(56,s===2?10:14,s===2?18:15,110,2);
+  tuft(76,s===2?10:14,s===2?18:15,110,2);
+  tuft(66,s===2?12:16,s===2?24:18,90,2.1);
+  if(s===2){
+   for(let i=0;i<7;i++){
+    const x=56+i*3.35,a=-110+i*6.5,L=(26-Math.abs(i-3)*2)*(.93+k.rand()*.14);
+    const stem=k.limb([[x,84.5],polar(x,84,a+8,L*.55),polar(x,84,a,L)],.82,{z:1.7,color:'#829d80',tip:.34});
+    for(const t of [.46,.68,.87]){
+     const p=stem.at(t);
+     for(const side of [-1,1])k.leaf(p.x,p.y,p.a+side*37,{len:4.8-t*1.9,width:.13,shape:'linear',veins:false,z:2.25,sway:.72});
+    }
+   }
+  }
   if(s>=3){
    const n=s===3?9:15;
    for(let i=0;i<n;i++){

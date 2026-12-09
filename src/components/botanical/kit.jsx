@@ -102,7 +102,7 @@ export function renderItems(items,ids){
    </g>;
   }
   return <g key={k} transform={'translate('+r(it.x)+' '+r(it.y)+')'+(it.a?' rotate('+r(it.a)+')':'')+(it.s!==1?' scale('+r(it.s)+')':'')}>
-   <g className={it.grow==='crown'?'bp-grow-crown':it.grow==='none'?undefined:'bp-grow-leaf'} style={sway}><g className={[it.sway?'bp-sway':'',it.cls||''].join(' ').trim()||undefined}>{it.render(ids)}</g></g>
+   <g className={it.grow==='crown'?'bp-grow-crown':it.grow==='none'?undefined:'bp-grow-leaf'} style={sway}><g className={[it.sway?(it.grow==='crown'?'bp-nod':'bp-sway'):'',it.cls||''].join(' ').trim()||undefined}>{it.render(ids)}</g></g>
   </g>;
  });
 }

@@ -34,7 +34,7 @@ function build(){
 }
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch();
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
  const ctx=await browser.newContext({viewport:{width:+W,height:+Hh},deviceScaleFactor:+(process.env.DPR||1),reducedMotion:process.env.REDUCED?'reduce':'no-preference'});
  await ctx.route('**/api/**',route=>{
   const u=route.request().url();
@@ -42,6 +42,7 @@ function build(){
   return route.fulfill({status:404,json:{}});
  });
  const page=await ctx.newPage();
+ const assert=require('node:assert/strict');
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'tools/garden-gallery/index.html?only=tomato');
  await page.evaluate(state=>new Promise((ok,ko)=>{
@@ -59,15 +60,48 @@ function build(){
  const renderMs=Date.now()-t0;
  await page.waitForTimeout(1600);
  await page.screenshot({path:out+'/garden.png',fullPage:true});
+ assert.equal(await page.locator('.pg-nursery svg[data-species]').count(),0);
  const perf=await page.evaluate(()=>({plants:document.querySelectorAll('.pg-plant').length,nodes:document.querySelectorAll('.pg-plant *').length,overflow:document.documentElement.scrollWidth>innerWidth}));
  await page.locator('.pg-nursery summary').click();
- await page.waitForTimeout(500);
+ await page.locator('.pg-nursery svg[data-species]').first().waitFor();
+ assert.equal(await page.locator('.pg-nursery svg[data-species]').count(),23);
  await page.locator('.pg-nursery').screenshot({path:out+'/nursery.png'});
+ await page.locator('.pg-nursery summary').click();
+ await page.locator('.pg-nursery svg[data-species]').first().waitFor({state:'detached'});
  await page.locator('.pg-plot').first().click();
  await page.waitForTimeout(1400);
  await page.locator('.pg-detail').screenshot({path:out+'/detail.png'});
  const perf2=await page.evaluate(()=>({plants:document.querySelectorAll('.pg-plant').length,nodes:document.querySelectorAll('.pg-plant *').length,overflow:document.documentElement.scrollWidth>innerWidth}));
  const fps=await page.evaluate(()=>new Promise(ok=>{let n=0;const s=performance.now();const f=()=>{n++;performance.now()-s<3000?requestAnimationFrame(f):ok(Math.round(n/3));};requestAnimationFrame(f);}));
  console.log(JSON.stringify({renderMs,fps,perf,perf2,errors}));
+ if(process.env.REWARD){
+  await page.goto(base+'tools/garden-gallery/index.html?only=tomato');
+  const [sample]=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../../public/pilot.json'),'utf8'));
+  await page.evaluate(questionFixture=>new Promise((ok,reject)=>{
+   const request=indexedDB.open('pathomaster-v1',1);
+   request.onerror=()=>reject(request.error);
+   request.onsuccess=()=>{
+    const db=request.result,tx=db.transaction(['state','draft'],'readwrite'), state=tx.objectStore('state');
+    const req=state.get('main');
+    req.onsuccess=()=>{
+     const data=req.result,question=data.questions.find(q=>q.chapterTitle==='Geriatría');
+     Object.assign(question,{...questionFixture,id:question.id,book:question.book,chapter:question.chapter,chapterTitle:question.chapterTitle});
+     state.put(data,'main');
+     tx.objectStore('draft').put({queue:[question.id],index:0,mode:'exam',stage:'options',attemptId:'botanical-test-attempt',seconds:0},'current');
+    };
+    tx.oncomplete=()=>{db.close();ok();};tx.onerror=()=>reject(tx.error);
+   };
+  }),sample);
+  await page.goto(base+'#estudio');
+  await page.locator('.options button.option').nth(sample.answer).click({timeout:8000});
+  await page.getByRole('button',{name:'Terminar sesión'}).click();
+  await page.getByRole('heading',{name:'Recompensas del repaso'}).waitFor();
+  const rewards=page.locator('.session-garden');
+  await rewards.locator('[data-species=tulip][data-stage="1"]').waitFor();
+  await page.waitForTimeout(1100);
+  await rewards.screenshot({path:out+'/recompensa.png'});
+  assert.equal(await rewards.locator('[data-grow]').count(),1);
+ }
+ assert.deepEqual(errors,[]);
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

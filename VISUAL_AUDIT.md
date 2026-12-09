@@ -112,3 +112,7 @@ Línea base en `docs/botanical-redesign/before/` (23 especies, fases 0–4 y la 
 | Detalle en móvil | El selector de planta quedaba truncado al ampliar la ilustración. | Las acciones ocupan todo el ancho por debajo de 600 px. |
 
 Verificación: galería por especie y app con perfil sintético a 320, 390, 768 y 1280 px; tema claro y oscuro; movimiento reducido. No verificado: animación en dispositivos reales y recompensas de sesión en una sesión real. Detalle y puntuaciones en `BOTANICAL_REDESIGN_PROGRESS.md`.
+
+## Jardín botánico
+
+La segunda inspección encontró almohadillas con volumen uniforme, un fénix con silueta floral y un sauce con hebras repetidas. Los cambios se comprobaron en hojas de catálogo y comparativas por especie. El documento BOTANICAL_REDESIGN_PROGRESS.md contiene la auditoría individual, las capturas y los límites de comprobación.
