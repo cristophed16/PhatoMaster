@@ -1,7 +1,7 @@
 import {gardenRoundOptions} from './core/gardenCare.js';
 import {sessionGardenRewards} from './core/sessionGardenRewards.js';
 import StudyCompletion from './components/StudyCompletion.jsx';
-import {gardenWallet,editGardenNursery,addGardenDuelRewards} from './core/gardenNursery.js';
+import {gardenWallet,editGardenNursery,addGardenDuelRewards,addStudyStars,gardenStarRewardEntries,studyStarSessionId} from './core/gardenNursery.js';
 import ProgressGarden from './components/ProgressGarden.jsx';
 import {buildProgressGarden,gardenStudyQueue} from './core/progressGarden.js';
 import {setErrorReason} from './core/errorReasons.js';
@@ -558,7 +558,12 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   return {page:session?.clinicalRevenge?'home':session?.errorReview?(fromCrimed?'crimed-errors':'errors'):(fromCrimed?'crimed':'home')};
  };
  const finishStudy=attemptIds=>{
-  setStudyCompletion({report:sessionGardenRewards(data,{attemptIds}),target:leaveStudyRoute(),mode:session.mode,bank:session.scopeBank});
+  const ids=[...new Set(attemptIds||[])],starId=studyStarSessionId(ids),target=leaveStudyRoute(),mode=session.mode,bank=session.scopeBank;
+  const latest=starId?addStudyStars(data,{id:starId,at:Date.now(),ids}):data;
+  if(latest!==data)commit(latest).catch(e=>notify('No se pudieron guardar las estrellas: '+e.message));
+  const report=sessionGardenRewards(latest,{attemptIds});
+  const star=starId?gardenStarRewardEntries(latest.settings?.garden?.studyStars,latest.attempts).find(e=>e.id===starId):null;
+  setStudyCompletion({report:report&&{...report,...(star?{stars:star.stars,starCoins:star.coins,starTotal:star.total}:{})},target,mode,bank});
   setSession(null);go('study-complete','',true);
  };
  const acceptStudyCompletion=()=>{

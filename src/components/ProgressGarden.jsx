@@ -125,7 +125,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  }
  const balance=wallet.balance.toLocaleString('es-PE');
  return <>
-  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+' monedas de oro'} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
+  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+(wallet.balance===1?' moneda de oro':' monedas de oro')} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
   <dialog ref={sheet} className="pg-scenes-dialog pg-nursery-dialog" aria-labelledby="pg-nursery-title" onCancel={event=>{event.preventDefault();if(!previewId)setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
    {open&&<div className="pg-scenes-sheet pg-shop">
     <header className="pg-scenes-head">
@@ -282,6 +282,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Duelos:</strong> por cada acierto.</span></li>
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Racha en duelos:</strong> extra cada 3 aciertos seguidos.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+3</span><span><strong>Estrellas:</strong> al terminar una sesión de 5 preguntas o más, una moneda por estrella: ★★★ todas bien, ★★ 70 %, ★ 50 %.</span></li>
    </ul>
    <p className="pg-coins-note">Las monedas de un duelo se suman cuando la partida termina y al menos dos personas responden.</p>
   </details>

@@ -1,5 +1,13 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Estrellas al terminar una sesión de estudio
+
+- Al terminar una sesión aparecen 0 a 3 estrellas: ★★★ todas correctas, ★★ al menos el 70 %, ★ al menos el 50 %, ninguna por debajo.
+- Las metas se redondean a favor del jugador: hacia abajo, salvo que el decimal supere 0,51 (5 preguntas: 70 % = 3,5 → 3 aciertos, 50 % = 2,5 → 2; 7 preguntas: 70 % = 4,9 → 5).
+- Una moneda extra por estrella (+3, +2, +1) en sesiones de 5 preguntas o más. Se guarda en `settings.garden.studyStars` (solo los intentos de la sesión); estrellas y monedas se recalculan con los intentos sincronizados, un intento no cuenta en dos sesiones y la fusión entre dispositivos conserva ambas.
+- «Cómo ganar monedas» del jardín añade las estrellas.
+- La etiqueta «nuevo» del icono de música pasa al borde inferior del icono, centrada y ligeramente superpuesta, en amarillo claro de moneda.
+
 ## 9 de diciembre de 2026 — Racha en las sesiones de estudio
 
 - Las sesiones de estudio muestran «En racha · N» junto a «Capítulo · Pregunta» desde 3 aciertos seguidos, con la misma llama de los duelos: blanca, amarilla, naranja, roja, celeste, azul y morada cada 3 aciertos.
