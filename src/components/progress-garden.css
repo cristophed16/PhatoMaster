@@ -374,10 +374,7 @@
 .pg-nursery-open>span{display:inline-flex;align-items:center;gap:.18rem;font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums;color:#f6e6ae}
 .pg-nursery-dialog .pg-nursery{border:0;border-radius:0;background:none;padding:1rem}
 .pg-nursery-dialog{width:min(44rem,calc(100vw - 1rem))}
-.pg .pg-nursery-dialog .pg-nursery-info{display:grid;place-items:center;width:2.2rem;height:2.75rem;padding:0;border:0;background:none;color:var(--pg-muted);box-shadow:none;margin-inline-end:auto}
-.pg .pg-nursery-dialog .pg-nursery-info[aria-expanded=true]{color:var(--pg-focus)}
 .pg-nursery-dialog .pg-scenes-head h2{flex:none}
-.pg-nursery .pg-nursery-rules{margin:0;padding:.5rem .7rem;border-radius:.5rem;background:var(--pg-card);font-size:.84rem;color:var(--pg-muted)}
 .pg-nursery .pg-nursery-filter{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.3rem;padding-bottom:.1rem}
 .pg-nursery .pg-nursery-filter::-webkit-scrollbar{display:none}
 .pg .pg-nursery .pg-nursery-filter button{flex:none;min-height:2.25rem;padding:.25rem .7rem;border:1px solid var(--pg-line);border-radius:999px;font-size:.8rem}
@@ -401,3 +398,12 @@
 .pg-today-mark .pg-plant{width:118%;height:118%;max-width:none;margin-bottom:-12%}
 .pg-today-drop{position:absolute;right:.15rem;top:.15rem;padding:2px;border-radius:50%;background:var(--pg-paper);color:var(--pg-drop,#087489);z-index:2}
 .pg-today button[data-tone=urgent] .pg-today-drop{color:var(--pg-urgent,#a04b18)}
+
+/* Cómo ganar monedas: dentro de «Cómo crecen las plantas». */
+.pg-key h3.pg-coins-title{display:flex;align-items:center;gap:.45rem;margin:1rem 0 .5rem;font-size:1rem}
+.pg-key ul.pg-coins{display:grid;gap:.4rem;margin:0 0 .55rem}
+.pg-key .pg-coins li{display:flex;align-items:center;gap:.65rem;padding:.45rem .6rem;border-radius:.6rem;background:var(--pg-card);color:var(--pg-ink)}
+.pg-coin-gain{flex:none;display:inline-flex;align-items:center;gap:.22rem;min-width:3.4rem;padding:.15rem .5rem .15rem .3rem;border-radius:999px;background:#f2d27a40;box-shadow:inset 0 0 0 1px #c9a24a80;color:#6b4a0e;font-weight:800;font-variant-numeric:tabular-nums}
+:root[data-pm-theme=dark] .pg-coin-gain{color:#f6e6ae}
+@media(prefers-color-scheme:dark){:root:not([data-pm-theme=light]) .pg-coin-gain{color:#f6e6ae}}
+.pg-key p.pg-coins-note{font-size:.84rem}

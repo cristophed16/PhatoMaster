@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,Check,Info,Cherry,ChevronDown,ChevronRight,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,Cherry,ChevronDown,ChevronRight,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -117,7 +117,6 @@ function SceneShop({wallet,onGardenAction,preview}){
 function Nursery({wallet,onGardenAction}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
- const [rules,setRules]=useState(false);
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);
  const previewDialog=useRef(null),sheet=useRef(null);
@@ -148,11 +147,9 @@ function Nursery({wallet,onGardenAction}){
    {open&&<div className="pg-scenes-sheet pg-nursery">
     <header className="pg-scenes-head">
      <h2 id="pg-nursery-title">Vivero</h2>
-     <button type="button" className="pg-nursery-info" aria-expanded={rules} aria-controls="pg-nursery-rules" aria-label="Cómo ganar monedas" title="Cómo ganar monedas" onClick={()=>setRules(!rules)}><Info size={17} aria-hidden="true"/></button>
      <b className="pg-wallet" aria-live="polite"><GoldCoin size={22}/><span>{balance}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar vivero" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
-    {rules&&<p id="pg-nursery-rules" className="pg-nursery-rules">+1 por tu primer acierto en cada pregunta · Duelos: +1 por acierto y +1 cada 3 seguidos.</p>}
     <div className="pg-nursery-filter pg-filter" role="group" aria-label="Filtrar plantas">
      {[['all','Todas'],['buy','Disponibles'],['owned','Mías'],['logro','Logros'],['selecta','Selecta'],['reserva','Reserva'],['coleccion','Colección'],['singular','Singular']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
     </div>
@@ -290,7 +287,15 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p></details>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas y cómo ganar monedas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p>
+   <h3 className="pg-coins-title"><GoldCoin size={20}/> Cómo ganar monedas</h3>
+   <ul className="pg-coins">
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Duelos:</strong> por cada acierto.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Racha en duelos:</strong> extra cada 3 aciertos seguidos.</span></li>
+   </ul>
+   <p className="pg-coins-note">Las monedas de un duelo se suman cuando la partida termina y al menos dos personas responden.</p>
+  </details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
   <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{onRapidHistory&&<div className="pg-rapid-history"><button type="button" onClick={onRapidHistory}><History size={16} aria-hidden="true"/> Historial de repasos rápidos</button></div>}{children}</details>
  </div>;
