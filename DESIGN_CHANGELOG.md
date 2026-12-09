@@ -122,3 +122,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 - Los accesos se agrupan en Estudiar, Mi material y Mi progreso, con Amigos separado. En escritorio se pueden plegar a iconos u ocultar. La cuenta usa su avatar y el nombre configurado, o su alias de Amigos.
 - La práctica mixta muestra una jerarquía más clara y teclas 1–4 para las valoraciones disponibles. Se conservan los cálculos FSRS, las fechas y las restricciones de valoración.
 - La pantalla de Inicio, la Biblioteca y el resto de la versión activa quedan sin cambios.
+
+## CRIMED en Biblioteca
+
+- CRIMED aparece como un banco independiente dentro de Biblioteca, con su propio acceso y sin cambiar permisos, preguntas ni progreso. Se elimina su entrada duplicada del menú lateral.
+- El historial de repaso rápido se abre desde Mi progreso → Ver estadísticas e historial. Se elimina el acceso lateral; el modo de estudio y los resultados guardados siguen disponibles.

@@ -71,7 +71,12 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
   assert.match(document.querySelector('.study').textContent,/Primera razón/);
   assert.match(document.querySelector('.study').textContent,/Cuarta razón/);
   assert.ok(document.querySelector('.study a[href^="https://uroweb.org"]'));
-  await click([...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('CRIMED')));
+  assert.equal(document.querySelector('#pm-primary-nav [aria-label="CRIMED"]'),null);
+  assert.equal(document.querySelector('#pm-primary-nav [aria-label="Repaso rápido"]'),null);
+  await click(document.querySelector('#pm-primary-nav [aria-label="Biblioteca"]'));
+  assert.match(document.querySelector('.shelf-crimed').textContent,/301 preguntas · Banco independiente/);
+  await click(button(document.querySelector('main'),'Abrir CRIMED'));
+  assert.equal(document.querySelector('#pm-primary-nav [aria-current="page"]').getAttribute('aria-label'),'Biblioteca');
   await click([...document.querySelectorAll('main button')].find(b=>b.textContent.includes('Errores de CRIMED')));
   assert.equal(document.querySelector('main h1').textContent,'Errores de CRIMED');
   assert.match(document.querySelector('main').textContent,/Repasar errores de hoy \(1\)/);

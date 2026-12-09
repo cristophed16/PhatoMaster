@@ -190,3 +190,6 @@
  .pg-detail{grid-template-columns:6.4rem minmax(0,1fr)}
  .pg-detail-actions{grid-column:1/-1}
 }
+
+.pg-rapid-history{padding:.65rem .85rem 0}
+.pg-rapid-history button{min-height:2.75rem;text-align:start}

@@ -1,5 +1,5 @@
 import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
-import {ChartNoAxesColumnIncreasing,List,Pencil,Plus,Search,Share2,X} from 'lucide-react';
+import {BookOpen,ChartNoAxesColumnIncreasing,List,Pencil,Plus,Search,Share2,X} from 'lucide-react';
 import {categoriesIn,isEnam,matchesEnamFilter} from '../core/enam.js';
 import {answeredQuestionIds,groups,retrievability} from '../core/scheduler.js';
 import {EnamCover,LibraryEditionSettings,VolumeCoverText,libraryTypeface} from './LibraryAppearance.jsx';
@@ -14,7 +14,7 @@ const coverage=(questions,answered)=>{
 };
 const toneFor=(g)=>isEnam(g.questions[0])?'enam':['ink','plum','pine','clay'][Array.from(g.book||g.title).reduce((n,s)=>n+s.codePointAt(0),0)%4];
 
-export default function Library({data,configure,go,commit,commitAppearance,notify,share,theme}){
+export default function Library({data,configure,go,commit,commitAppearance,notify,share,theme,crimedCount=null}){
  const themeLabel=rewardFor('library',theme)?.label;
  const presentation=themeLabel?data.settings.libraryPresentation?.[theme]:null;
  const layout=presentation?.layout==='catalog'?'catalog':'shelf';
@@ -127,6 +127,14 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
      <button type="button" aria-expanded={showEnam} aria-controls={showEnam?'enam-shelves':undefined} onClick={()=>setFilter(showEnam?'all':'enam:all')}>{showEnam?'Ver toda la biblioteca':'Explorar ENAM'}</button></div>
    </div>
   </section>}
+  {crimedCount!==null&&<section className="shelf-enam shelf-crimed" aria-labelledby="shelf-crimed-heading">
+   <div className="shelf-enam-cover shelf-crimed-cover" aria-hidden="true">
+    <div className="shelf-enam-cover-copy"><BookOpen size={28}/><b>CRIMED</b><span>Banco 2026</span></div>
+   </div>
+   <div className="shelf-enam-meta"><h2 id="shelf-crimed-heading">CRIMED</h2><p>{crimedCount>0?quantity(crimedCount,'pregunta','preguntas')+' · Banco independiente':'Banco independiente'}</p>
+    <div className="shelf-enam-actions"><button type="button" onClick={()=>go('crimed')}>Abrir CRIMED</button></div>
+   </div>
+  </section>}
   {showEnam&&<section id="enam-shelves" className="shelf-section" aria-labelledby="enam-shelves-title">
    <div className="shelf-section-title"><h2 id="enam-shelves-title">{currentCategory?.title||'Especialidades ENAM'}</h2>
     {categoryProgress&&<span>{categoryProgress.pct} % respondido{categoryProgress.complete?' · Completado':''}</span>}
@@ -141,7 +149,7 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
     <h2>{book}</h2><div className="shelf-volumes">{volumes.map(card)}</div>
    </div>)}
   </section>}
-  {enamGroups.length===0&&otherGroups.length===0&&<p className="shelf-empty">Tu estante está vacío. Usa «Añadir material» para incorporar tu primer capítulo.</p>}
+  {enamGroups.length===0&&otherGroups.length===0&&crimedCount===null&&<p className="shelf-empty">Tu estante está vacío. Usa «Añadir material» para incorporar tu primer capítulo.</p>}
 
   <details className="shelf-section shelf-index" ref={index} open={indexOpen} onToggle={e=>setIndexOpen(e.currentTarget.open)}>
    <summary><Search size={18} aria-hidden="true"/>Buscar preguntas</summary>
