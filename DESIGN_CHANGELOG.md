@@ -1,5 +1,12 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Música grabada en cada fondo del jardín
+
+- La música generada por notas se sustituye por una grabación real por fondo, todas con licencia CC0 de OpenGameArt (autores y enlaces en `public/garden-music/CREDITOS.md`): Clásico «Gnosia Parks and Gardens» (Tozan), Patio zen «Tyhosi Garden 3» (Tozan), Invernadero «Forget Me Not» (Kistol), Claustro botánico «The Bard's Tale» (RandomMind), Crepúsculo «Yoiyami Core Theme – Deep Blue Ambient Piano» (Yoiyami) y Pradera suave «Meadow Thoughts» (Écrivain).
+- AAC 64 kbps estéreo, volumen igualado (−19 a −22 LUFS y ganancia por pieza), fundidos en el bucle; 6,7 MB en total.
+- No entran en la caché sin conexión: cada pieza se descarga solo al escuchar su fondo.
+- Un único reproductor: al cambiar de fondo la pieza anterior se apaga en ~0,3 s antes de que entre la nueva. La nota musical la apaga; el altavoz sigue controlando ambiente y efectos, que siguen siendo sintetizados.
+
 ## 9 de diciembre de 2026 — Estrellas al terminar una sesión de estudio
 
 - Al terminar una sesión aparecen 0 a 3 estrellas: ★★★ todas correctas, ★★ al menos el 70 %, ★ al menos el 50 %, ninguna por debajo.
