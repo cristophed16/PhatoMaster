@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,Cherry,ChevronDown,ChevronRight,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
@@ -35,29 +35,20 @@ const nurseryTiers={selecta:'Selecta',reserva:'Reserva',coleccion:'Colección',s
 function EarnGoal({species,wallet}){
  const track=specialtyTrackOfPlant(species.id),have=Math.min(SPECIALTY_TARGET,wallet.specialties?.[track?.id]||0);
  return <small className="pg-nursery-goal" aria-label={'Acierta '+SPECIALTY_TARGET+' preguntas distintas de '+(track?.name||'')+'. Llevas '+have+'.'}>
-  <span>{track?.name}</span>
+  <span>{track?.name} · {have}/{SPECIALTY_TARGET}</span>
   <span className="pg-goal-bar" aria-hidden="true"><i style={{width:Math.round(have/SPECIALTY_TARGET*100)+'%'}}/></span>
-  <span>{have}/{SPECIALTY_TARGET} aciertos</span>
  </small>;
 }
 const coins=n=>n.toLocaleString('es-PE');
 const sceneStatus=(s,wallet)=>s.id===wallet.scene?'eq':wallet.scenes.has(s.id)?'own':wallet.balance>=s.price?'avail':'poor';
 const sceneLabel={eq:'Equipado',own:'Desbloqueado',avail:'500',poor:'500'};
-function SceneShop({wallet,onGardenAction,preview}){
- const dialog=useRef(null);
- const [open,setOpen]=useState(false);
+// Pestaña «Fondos» del vivero: vista previa con sonido, leyenda, cuadrícula y compra con confirmación.
+function ScenesPanel({wallet,onGardenAction,preview}){
  const [sel,setSel]=useState(wallet.scene);
  const [confirm,setConfirm]=useState(false);
  const [busy,setBusy]=useState(false);
  const [wake,setWake]=useState({x:0,y:0,tick:0});
- useEffect(()=>{
-  const d=dialog.current;
-  if(!d)return;
-  if(open&&!d.open)d.showModal();
-  else if(!open&&d.open)d.close();
- },[open]);
  const scene=GARDEN_SCENES.find(s=>s.id===sel)||GARDEN_SCENES[0];
- const equipped=GARDEN_SCENES.find(s=>s.id===wallet.scene)||GARDEN_SCENES[0];
  const status=sceneStatus(scene,wallet);
  async function run(action){
   if(busy)return;
@@ -65,18 +56,6 @@ function SceneShop({wallet,onGardenAction,preview}){
   try{await onGardenAction(action);}finally{setBusy(false);setConfirm(false);}
  }
  return <>
-  <div className="pg-scenes-bar">
-   <span className="pg-scenes-thumb"><GardenBackdrop scene={wallet.scene}/></span>
-   <span className="pg-scenes-copy"><strong>Fondo del jardín</strong><small>{equipped.name}</small></span>
-   <button type="button" className="pg-scenes-open" aria-haspopup="dialog" aria-label="Cambiar fondo" title="Cambiar fondo" onClick={()=>{setSel(wallet.scene);setConfirm(false);setOpen(true);}}><Paintbrush size={18} aria-hidden="true"/></button>
-  </div>
-  <dialog ref={dialog} className="pg-scenes-dialog" aria-labelledby="pg-scenes-title" onCancel={event=>{event.preventDefault();setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
-   {open&&<div className="pg-scenes-sheet">
-    <header className="pg-scenes-head">
-     <h2 id="pg-scenes-title">Fondos del jardín</h2>
-     <b className="pg-wallet"><GoldCoin size={22}/><span>{coins(wallet.balance)}<span className="pg-sr"> monedas de oro</span></span></b>
-     <button type="button" className="pg-scenes-close" aria-label="Cerrar fondos" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
-    </header>
     <div className="pg-scenes-stage">
     <button type="button" className="pg-scenes-preview" aria-label={'Despertar el paisaje '+scene.name} onClick={event=>{
      const rect=event.currentTarget.getBoundingClientRect();
@@ -115,17 +94,22 @@ function SceneShop({wallet,onGardenAction,preview}){
      {status==='avail'&&<button type="button" className="pg-scenes-primary" onClick={()=>setConfirm(true)}><GoldCoin size={20}/> Comprar por {scene.price}</button>}
      {status==='poor'&&<><button type="button" className="pg-scenes-primary" disabled>Saldo insuficiente</button><p className="pg-scenes-hint">Te faltan {coins(scene.price-wallet.balance)} monedas. Gánalas respondiendo y repasando.</p></>}
     </div>}
-   </div>}
-  </dialog>
  </>;
 }
-function Nursery({wallet,onGardenAction}){
+function Nursery({wallet,onGardenAction,preview:scenePreview}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
+ const [tab,setTab]=useState('plants');
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);
- const previewDialog=useRef(null);
- const visible=GARDEN_SPECIES.filter(s=>filter==='all'||filter==='owned'&&wallet.owned.has(s.id)||s.tier===filter);
+ const previewDialog=useRef(null),sheet=useRef(null);
+ const visible=GARDEN_SPECIES.filter(s=>filter==='all'||(filter==='owned'?wallet.owned.has(s.id):filter==='buy'?!wallet.owned.has(s.id)&&!s.earn&&s.price>0:s.tier===filter));
+ useEffect(()=>{
+  const d=sheet.current;
+  if(!d)return;
+  if(open&&!d.open)d.showModal();
+  else if(!open&&d.open)d.close();
+ },[open]);
  const preview=GARDEN_SPECIES.find(s=>s.id===previewId);
  const lore=preview&&GARDEN_LORE[preview.id];
  useEffect(()=>{
@@ -139,25 +123,39 @@ function Nursery({wallet,onGardenAction}){
   setBusy(id);
   try{await onGardenAction({kind:'buy',id});}finally{setBusy(null);}
  }
- return <details className="pg-nursery" onToggle={event=>setOpen(event.currentTarget.open)}>
-  <summary><ShoppingBasket size={19} aria-hidden="true"/><span>Vivero</span><b className="pg-wallet" aria-live="polite"><GoldCoin size={24}/><span>{wallet.balance.toLocaleString('es-PE')}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b><ChevronDown className="pg-disclosure-icon pg-nursery-chevron" size={16} aria-hidden="true"/></summary>
-  {open&&<>
-  <p>Estudio: +1 por tu primer acierto en cada pregunta. Duelos: +1 por acierto y +1 extra cada 3 seguidos. La partida debe terminar y al menos dos personas deben responder.</p>
-  <div className="pg-nursery-filter pg-filter" role="group" aria-label="Ver variedades del vivero">
-   {[['all','Todas'],...Object.entries(nurseryTiers),['owned','Mis plantas']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
-  </div>
-  <ul>{visible.map(s=>{
-   const owned=wallet.owned.has(s.id);
-   return <li key={s.id} data-tier={s.tier||'incluida'} data-locked={s.earn&&!owned||undefined}>
-    <div className="pg-nursery-art"><GardenPlant id={s.id} stage={4} animate={false}/></div>
-    <strong>{s.name}</strong>
-    {s.tier&&<span className="pg-nursery-tier">{nurseryTiers[s.tier]}</span>}
-    <div className="pg-nursery-actions">
-     <button type="button" className="pg-preview-trigger" aria-haspopup="dialog" onClick={()=>setPreviewId(s.id)}>Ver leyenda</button>
-     {s.earn?(owned?<small>Ganada</small>:<EarnGoal species={s} wallet={wallet}/>):owned?<small>{s.price?'En tu colección':'Incluida'}</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'Comprando…':<><GoldCoin size={21}/><span>{s.price}</span></>}</button>}
+ const balance=wallet.balance.toLocaleString('es-PE');
+ return <>
+  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+' monedas de oro'} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
+  <dialog ref={sheet} className="pg-scenes-dialog pg-nursery-dialog" aria-labelledby="pg-nursery-title" onCancel={event=>{event.preventDefault();if(!previewId)setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
+   {open&&<div className="pg-scenes-sheet pg-shop">
+    <header className="pg-scenes-head">
+     <h2 id="pg-nursery-title" className="pg-sr">Vivero</h2>
+     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero">
+      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>setTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
+     </div>
+     <b className="pg-wallet" aria-live="polite"><GoldCoin size={22}/><span>{balance}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b>
+     <button type="button" className="pg-scenes-close" aria-label="Cerrar vivero" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
+    </header>
+    <div className="pg-shop-panel" id="pg-shop-panel" role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
+    {tab==='scenes'?<ScenesPanel wallet={wallet} onGardenAction={onGardenAction} preview={scenePreview}/>:<div className="pg-nursery">
+    <div className="pg-nursery-filter pg-filter" role="group" aria-label="Filtrar plantas">
+     {[['all','Todas'],['buy','Disponibles'],['owned','Mías'],['logro','Logros'],['selecta','Selecta'],['reserva','Reserva'],['coleccion','Colección'],['singular','Singular']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
     </div>
-   </li>;
-  })}</ul>
+    <ul>{visible.map(s=>{
+     const owned=wallet.owned.has(s.id);
+     return <li key={s.id} data-tier={s.tier||'incluida'} data-locked={s.earn&&!owned||undefined}>
+      <button type="button" className="pg-nursery-art" aria-haspopup="dialog" aria-label={'Ver ficha de '+s.name} title="Ver ficha" onClick={()=>setPreviewId(s.id)}><GardenPlant id={s.id} stage={4} animate={false}/></button>
+      <strong>{s.name}</strong>
+      <div className="pg-nursery-actions">
+       {s.earn?(owned?<small className="pg-nursery-own"><Check size={14} aria-hidden="true"/>Ganada</small>:<EarnGoal species={s} wallet={wallet}/>):owned?<small className="pg-nursery-own"><Check size={14} aria-hidden="true"/>Tuya</small>:<button type="button" disabled={!!busy||wallet.balance<s.price} onClick={()=>buy(s.id)} aria-label={'Comprar '+s.name+' por '+s.price+' monedas de oro'}>{busy===s.id?'…':<><GoldCoin size={17}/><span>{s.price}</span></>}</button>}
+      </div>
+     </li>;
+    })}</ul>
+    {!visible.length&&<p className="pg-nursery-empty">Nada por aquí todavía.</p>}
+    </div>}
+    </div>
+   </div>}
+  </dialog>
   <dialog ref={previewDialog} className="pg-preview-dialog" aria-labelledby="pg-preview-title" onCancel={event=>{event.preventDefault();setPreviewId(null);}} onClose={()=>setPreviewId(null)} onClick={event=>{if(event.target===event.currentTarget)setPreviewId(null);}}>
    {preview&&lore&&<div className="pg-preview-layout">
     <div className="pg-preview-art">
@@ -185,8 +183,7 @@ function Nursery({wallet,onGardenAction}){
     </div>
    </div>}
   </dialog>
-  </>}
- </details>;
+ </>;
 }
 
 export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,children,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
@@ -232,21 +229,22 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
  return <div className="pg">
   <header className="pg-hero">
    <GardenScene/>
-   <div className="pg-audio" role="group" aria-label="Sonido del jardín">
+   <div className="pg-audio" role="group" aria-label="Vivero y sonido del jardín">
+    <Nursery wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
     <button type="button" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
     <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
    </div>
    <div className="pg-heading"><h1>Jardín del progreso</h1>
-   <p>{rows.length?count(rows.filter(r=>r.stage===4).length,'parcela con fruto','parcelas con fruto')+' · '+count(rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua'):'Aquí crecerán tus especialidades.'}</p></div>
+   {rows.length?<p className="pg-stats">{[['fruit',Cherry,rows.filter(r=>r.stage===4).length,'con fruto','con fruto'],['plots',Sprout,rows.length,'parcela','parcelas'],['water',Droplet,rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua']].filter(([tone,,n])=>tone!=='water'||n).map(([tone,Icon,n,one,many])=><span key={tone} data-tone={tone} title={n+' '+(n===1?one:many)}><Icon size={15} aria-hidden="true"/><b>{n}</b><small> {n===1?one:many}</small></span>)}</p>:<p>Aquí crecerán tus especialidades.</p>}</div>
   </header>
-  <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
-  <SceneShop wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
   {rows.length?<><section className="pg-today" aria-labelledby="pg-priority-title">
    <div className="pg-section-title"><Droplet size={20} aria-hidden="true"/><h2 id="pg-priority-title">Qué estudiar hoy</h2></div>
-   {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" onClick={()=>open(row)}>
+   {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" data-tone={row.wilted?'urgent':row.needsWater?'water':'study'} onClick={()=>open(row)}>
+    <i className="pg-today-mark" aria-hidden="true"><GardenPlant stage={row.stage} id={equippedGardenPlant(row,wallet)} animate={false}/>{row.needsWater&&<Droplet className="pg-today-drop" size={13}/>}</i>
     <strong>{row.title} <small>{beds.find(([key])=>key===row.bank)?.[1]}</small></strong>
     <span>{row.wilted?'Riego urgente · 3 de 5 aciertos':row.needsWater?'Riego · 3 de 5 aciertos':row.reassess?'Lista para madurar':row.overdue?count(row.overdue,'repaso pendiente','repasos pendientes'):row.topic&&row.errors?row.topic.title:row.stale?'Hace dos semanas o más':'Conviene reforzar'}</span>
     <small>{row.sample>=3?reading(row):row.needsWater?'Necesita agua':'Muestra breve'}</small>
+    <ChevronRight className="pg-today-go" size={18} aria-hidden="true"/>
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
   {current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
@@ -278,7 +276,15 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p></details>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Cómo crecen las plantas y cómo ganar monedas <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: ninguna pregunta.</li><li>Brote: primeras respuestas.</li><li>En crecimiento: al menos la mitad del banco.</li><li>En flor o con capullos, según la planta: todas respondidas.</li><li>Con fruto: aprobaste el repaso del mismo banco, iniciado al menos 24 h después de completarlo. Meta: 3 de 5 aciertos (60 % si el banco es más corto).</li></ol><p>La gotita aparece 24 horas después de sembrar o del último riego aprobado. Para quitarla, acierta al menos 3 de 5 en «Regar». A las 72 horas la gotita cambia de color y la parcela sube en las recomendaciones. No pierdes lo avanzado.</p>
+   <h3 className="pg-coins-title"><GoldCoin size={20}/> Cómo ganar monedas</h3>
+   <ul className="pg-coins">
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Duelos:</strong> por cada acierto.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Racha en duelos:</strong> extra cada 3 aciertos seguidos.</span></li>
+   </ul>
+   <p className="pg-coins-note">Las monedas de un duelo se suman cuando la partida termina y al menos dos personas responden.</p>
+  </details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
   <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{onRapidHistory&&<div className="pg-rapid-history"><button type="button" onClick={onRapidHistory}><History size={16} aria-hidden="true"/> Historial de repasos rápidos</button></div>}{children}</details>
  </div>;
