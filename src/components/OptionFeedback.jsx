@@ -32,28 +32,32 @@ function KeyAssessment({question,assessment,gradedKey}){
   <small>{gradedKey===assessment.supported?'Se califica con la alternativa respaldada. La clave impresa queda como referencia.':studyAnswer(question)!==question.answer?'Este intento se guardó con la clave impresa. Desde ahora se califica con la alternativa respaldada.':'El puntaje conserva la clave original del ENAM.'}</small>
  </aside>;
 }
-export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question)}){
+// compact: las alternativas ya están marcadas arriba (estudio), así que solo se listan las que tienen explicación y sin etiquetas repetidas.
+export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question),compact=false}){
  const titleId=useId();
  if(!isEnam&&!notes.some(Boolean))return null;
  const evidence=question.provenance?.optionEvidence,assessment=isEnam?keyAssessmentFor(question):null;
  const crimed=isCrimed(question);
  const sources=Array.isArray(question.provenance?.optionSources)?question.provenance.optionSources.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
- return <section className="panel option-feedback" aria-labelledby={titleId}>
+ const explained=i=>Boolean(notes[i]||clinicalContext(question.options[i]));
+ const shown=question.options.map((_,i)=>i).filter(i=>!compact||explained(i));
+ if(compact&&!shown.length&&!assessment&&!sources.length)return null;
+ return <section className={compact?'panel option-feedback compact':'panel option-feedback'} aria-labelledby={titleId}>
   <h2 id={titleId}>Alternativa por alternativa</h2>
   {assessment&&<KeyAssessment question={question} assessment={assessment} gradedKey={gradedKey}/>}
   <ol className="option-feedback-list">
-   {question.options.map((option,i)=>{
+   {shown.map(i=>{const option=question.options[i];
     const keyed=i===gradedKey,chosen=i===selected,reason=notes[i], context=!reason&&clinicalContext(option);
     const optionCitations=question.provenance?.optionCitations?.[i];
     const citations=Array.isArray(optionCitations)?optionCitations.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
     return <li className={keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'} key={i}>
      <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+i)}</span><strong>{option}</strong></div>
-     {(keyed||chosen)&&<div className="answer-note-labels">
+     {!compact&&(keyed||chosen)&&<div className="answer-note-labels">
       {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span>}
       {chosen&&<span className={keyed?"badge":"badge red"}>Tu elección</span>}
      </div>}
      {reason?<><p>{reason}</p>
-      {citations.length>0?<div className="answer-citations"><small>Fuente:</small>{citations.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</div>:<small>{evidence?.[i]==='book'?'Basada en el comentario del libro':evidence?.[i]==='didactic'?'Explicación didáctica':'Nota de estudio'}</small>}
+      {citations.length>0?<div className="answer-citations"><small>Fuente:</small>{citations.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</div>:evidence?.[i]==='book'||evidence?.[i]==='didactic'||!compact?<small>{evidence?.[i]==='book'?'Basada en el comentario del libro':evidence?.[i]==='didactic'?'Explicación didáctica':'Nota de estudio'}</small>:null}
      </>:context?<><p>{context.text}</p><small>Contexto clínico · <a href={context.url} target="_blank" rel="noreferrer">{context.title}</a></small></>:null}
     </li>;
    })}
