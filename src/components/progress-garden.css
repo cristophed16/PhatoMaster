@@ -21,7 +21,13 @@
 .pg-heading{position:relative;z-index:2;padding:clamp(1.3rem,4vw,3.2rem);max-width:35rem}
 .pg-heading h1{color:inherit;font-size:clamp(2rem,4.8vw,4.3rem);letter-spacing:-.035em;line-height:1.03;text-wrap:balance}
 .pg-heading p{margin-top:.8rem;color:#e5e7ce;font-size:.95rem;font-variant-numeric:tabular-nums}
-.pg-landscape{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(61%,37rem);color:#dce7a5;max-height:115%;overflow:visible}
+.pg-landscape{position:absolute;inset:0 0 0 auto;width:min(60%,36rem);color:#dec995;pointer-events:none}
+.pg-landscape>svg{position:absolute;inset:0;width:100%;height:100%}
+.pg-header-specimen{position:absolute;bottom:9%;display:grid;place-items:end center}
+.pg-header-specimen>.pg-plant{width:100%;max-width:none;display:block}
+.pg-header-lavender{right:64%;width:22%;bottom:8%}
+.pg-header-ceibo{right:28%;width:45%;bottom:12%}
+.pg-header-bonsai{right:4%;width:34%;bottom:8%}
 .pg-section-title{display:flex;align-items:center;gap:.6rem}
 .pg-section-title svg{flex:none}
 .pg-today{display:grid;gap:.65rem}
@@ -69,9 +75,12 @@
 .pg-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:600px){
  .pg-hero{min-height:12rem;align-items:end}
- .pg-heading{padding:1.1rem 1.25rem;max-width:17rem}
+ .pg-heading{padding:1.1rem 0 1.1rem 1.25rem;max-width:min(65%,17rem)}
  .pg-heading h1{text-wrap:initial}
- .pg-landscape{width:85%;right:-5%;opacity:.68;top:38%}
+ .pg-landscape{width:70%;right:-4%;opacity:.74;top:auto;height:100%}
+ .pg-header-ceibo{width:54%;right:26%;bottom:19%}
+ .pg-header-bonsai{width:40%;bottom:14%}
+ .pg-header-lavender{display:none}
  .pg-hero::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#203f33 0%,#203f33cf 31%,transparent 84%)}
  .pg-bed ul{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pg-detail{grid-template-columns:3.6rem minmax(0,1fr)}
@@ -173,3 +182,11 @@
 
 .pg-water{color:var(--pg-drop,#087489)}
 .pg-water-urgent{color:var(--pg-urgent,#a04b18)}
+
+/* Rediseño botánico: el detalle muestra la planta a tamaño de ilustración. */
+.pg-detail{grid-template-columns:clamp(7rem,15vw,10.5rem) minmax(0,1fr) auto}
+.pg-detail>.pg-plant{width:100%}
+@media(max-width:600px){
+ .pg-detail{grid-template-columns:6.4rem minmax(0,1fr)}
+ .pg-detail-actions{grid-column:1/-1}
+}

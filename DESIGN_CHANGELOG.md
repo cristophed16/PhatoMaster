@@ -1,5 +1,14 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Rediseño botánico
+
+- Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.
+- Fases anatómicas por especie: semilla, brote, crecimiento, capullos y adulto. Las reglas de maduración y los identificadores no cambian.
+- Animación orgánica local (hojas, ramillas, pétalos, partículas y brillos) solo en la planta enfocada o en detalle; la planta y la maceta no se inclinan. Sin animación con movimiento reducido.
+- La sed se indica solo con la gota; la planta no cambia de dibujo.
+- Ficha de detalle con la ilustración ampliada y acciones a todo el ancho en móvil.
+- Comparativas en `docs/botanical-redesign/`. Pendiente de aprobación antes de publicar.
+
 ## 8 de diciembre de 2026
 
 - Perfil con portada panorámica, avatar ampliado, título, enfoque, biografía, controles etiquetados y registro de trayectoria.
@@ -102,3 +111,8 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 ## Plantas siempre rectas
 
 - Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.
+
+### Segunda intervención botánica
+
+- Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
+- Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.
