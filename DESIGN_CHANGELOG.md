@@ -7,6 +7,7 @@
 - Vivero: filtro «Logros»; las bloqueadas se ven en sepia con la especialidad y una barra «n/30 aciertos»; las ganadas dicen «Ganada». Una parcela de la especialidad luce su planta automáticamente si el estudiante no eligió otra.
 - Perfil: la medalla del logro es la propia planta y la recompensa dice «<planta> para tu jardín».
 - Capturas: `docs/botanical-redesign/especialidades/`.
+- Animación propia por especie, además del viento y el ambiente: esporas que salen de las láminas (hongo), campanas que oscilan y ECG que se traza en la maceta (dedalera), flores que viran de rosa a azul (pulmonaria), foliolos que se pliegan como al tacto (mimosa), vetas de lava que laten (drago), lígulas que respiran y curva de crecimiento trazada (manzanilla), ondas donde caen las gotas (cola de caballo), tépalos que se abren y cierran (hepática), flores crepé que aletean y celdas de miel que brillan (insulina), capítulos que siguen al sol (caléndula), copas y capullos que se abren (peonía), florecillas por turnos y tira de corteza que cuelga (quina), estambres que laten y sol que brilla (hierba de San Juan). Solo en la planta en foco; 60 fps por planta; nada con movimiento reducido. GIF: `docs/botanical-redesign/especialidades/animaciones.gif`.
 
 ## 9 de diciembre de 2026 — Viento en el jardín
 

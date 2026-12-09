@@ -73,6 +73,9 @@ const flemingMushroom={
   mote(k,61,44,{color:'#dffff2',size:.5,dur:9,delay:0,dx:-4,dy:-26});
   mote(k,73,53,{color:'#fff3d6',size:.45,dur:8,delay:3,dx:5,dy:-24});
   if(k.stage===4){mote(k,55,60,{color:'#dffff2',size:.4,dur:10,delay:6,dx:-6,dy:-22});mote(k,80,64,{color:'#bff5e4',size:.4,dur:9,delay:4.5,dx:4,dy:-24});}
+  // Soplo de esporas: una nube breve que sale de las láminas.
+  const puff=(x,y,d)=>k.part(x,y,()=><g>{[[-5,-3],[-3,-6],[0,-7],[3,-6],[5,-3],[-1.5,-4],[2,-2.5]].map(([dx,dy],i)=><circle key={i} className="bp-puff" r={i%2?.35:.5} fill={i%3?'#e6fff4':'#9ef0d4'} style={{'--bp-x':dx+'px','--bp-y':dy+'px','--bp-t':-(d+i*.08)+'s'}}/>)}</g>,{z:19,sway:0,grow:'none'});
+  if(k.stage===4){puff(58,42,0);puff(76,51.6,3.4);puff(48,59.6,5.2);}else puff(68,57,1);
  },
 };
 
@@ -97,7 +100,7 @@ const foxglove={
  tier:'logro',
  palette:{ink:'#2a2236',stem:'#6e8a52',leaf:['#46663e','#6e8e56','#a9c088'],seed:'#6a4a2a',soil:['#2a1a12','#4f3626','#74563a']},
  pot:{rx:15,bx:11,h:21,bulge:1.6,band:2,colors:['#3e2246','#80508e','#d0aed8'],rim:'#b08abc',ink:'#2a1632',top:'bark',
-  decor:(ids,g)=><g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={'M'+(g.L)+' 95.6h7.4l1.2-1.4 1 1.4h1.6l.9 2.2 1.4-9.2 1.6 11 1.2-4h2.8l1.4-2 1.2 2h'+(g.rx*2-21)} stroke="#f0d27a" strokeWidth=".6"/><path d={'M'+(g.L+1)+' 89q'+(g.rx-1)+' 2.6 '+(2*g.rx-2)+' 0'} stroke="#e6c8ee" strokeWidth=".35" opacity=".6"/></g>},
+  decor:(ids,g)=><g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={'M'+(g.L)+' 95.6h7.4l1.2-1.4 1 1.4h1.6l.9 2.2 1.4-9.2 1.6 11 1.2-4h2.8l1.4-2 1.2 2h'+(g.rx*2-21)} stroke="#f0d27a" strokeWidth=".6"/><path className="bp-trace" pathLength="100" d={'M'+(g.L)+' 95.6h7.4l1.2-1.4 1 1.4h1.6l.9 2.2 1.4-9.2 1.6 11 1.2-4h2.8l1.4-2 1.2 2h'+(g.rx*2-21)} stroke="#fff6c8" strokeWidth=".7"/><path d={'M'+(g.L+1)+' 89q'+(g.rx-1)+' 2.6 '+(2*g.rx-2)+' 0'} stroke="#e6c8ee" strokeWidth=".35" opacity=".6"/></g>},
  defs:ids=><>
   {lin(ids.u('fx-bell'),[[0,'#5a1a5e'],[.45,'#a4409a'],[.85,'#de7cc4'],[1,'#f2a8dc']])}
   {lin(ids.u('fx-bud'),[[0,'#4e7a3e'],[.6,'#7a6a6a'],[1,'#b0609e']])}
@@ -123,7 +126,8 @@ const foxglove={
     const t=.32+.64*i/(nb-1),p=sp.at(t),side=i%3===1?-1:1,open=i<nOpen;
     const L=open?(big-i*.28)*(.94+k.rand()*.12):Math.max(2.2,(nOpen?4.2:5.2)-(i-nOpen)*.3);
     const a=open?(side>0?62:118)+(k.rand()-.5)*12:(t>.86?(side>0?-48:-132):(side>0?28:152));
-    k.part(p.x+side*.9,p.y,ids=>bell(ids,L,open),{z:z+.1+(side>0?.02:0)+i*.001,a,sway:.35});
+    const sw=-(i*.55)+'s';
+    k.part(p.x+side*.9,p.y,ids=>open?<g className="bp-pend" style={{'--bp-t':sw}}>{bell(ids,L,open)}</g>:bell(ids,L,open),{z:z+.1+(side>0?.02:0)+i*.001,a,sway:.35});
    }
   };
   spike(66,84-62*H,1,2.6,14,s===4?8:0,3,7.4);
@@ -143,11 +147,11 @@ const foxglove={
    Hojas elípticas salpicadas de plata, como alvéolos, y cimas colgantes de
    flores que se abren rosas y viran a azul violeta en la misma rama. */
 const LUNG=[['#ec8fba','#9e4676'],['#a68ce2','#5a3e9a'],['#6aa0f2','#2e4e9a']];
-function lungFlower(c,open){
+function lungFlower(c,open,t=0){
  if(!open)return <g><path d="M0 1.6C-1 .6-1.1-1.4 0-2.4 1.1-1.4 1-.6 0 1.6Z" fill={c[0]} stroke={c[1]} strokeWidth=".22"/><path d="M-.9 1.4q.9.8 1.8 0" stroke="#5a7a3e" strokeWidth=".5" fill="none"/></g>;
  return <g>
   <path d="M-.7 2.8L-.9.3h1.8l-.2 2.5Z" fill="#7a9a5a" stroke="#3e5a2e" strokeWidth=".2"/>
-  {[0,1,2,3,4].map(i=><path key={i} transform={'rotate('+(i*72-90)+')'} d={petalD(2.5,.56,'round')} fill={c[0]} stroke={c[1]} strokeWidth=".2"/>)}
+  {[0,1,2,3,4].map(i=><path key={i} className="bp-shift" style={{'--bp-t':-t+'s'}} transform={'rotate('+(i*72-90)+')'} d={petalD(2.5,.56,'round')} fill={c[0]} stroke={c[1]} strokeWidth=".2"/>)}
   {[0,1,2,3,4].map(i=><path key={'v'+i} transform={'rotate('+(i*72-90)+')'} d="M.7 0h1.3" stroke="#fff" strokeWidth=".22" opacity=".45"/>)}
   <circle r=".65" fill="#fff4f8" opacity=".9"/><circle r=".26" fill={c[1]}/>
  </g>;
@@ -156,7 +160,7 @@ const lungwort={
  tier:'logro',
  palette:{ink:'#1f2c36',stem:'#5f7a4e',leaf:['#2f5a3e','#4e7d52','#86a872'],seed:'#3a2a1e',soil:['#221a14','#463626','#685238']},
  pot:{rx:20,bx:15,h:13,bulge:2.2,band:0,cb:2,colors:['#4a5a6e','#8a9eb4','#d4e0ec'],rim:'#b4c4d6',ink:'#2a3646',top:'moss',
-  decor:(ids,g)=><g fill="none" stroke="#eef4fa" strokeWidth=".38" opacity=".55">{[[55,90.6],[61,92.4],[71,92.2],[77,90.4]].map(([x,y],i)=><g key={i}>{[[0,0],[1.4,.6],[.2,1.5],[-1.2,.9],[-.9,-.7],[1.1,-.9]].map(([a,b],j)=><circle key={j} cx={r(x+a)} cy={r(y+b)} r=".8"/>)}<path d={'M'+x+' '+(y+2)+'v3'}/></g>)}<path d={'M66 94.4v2.4M66 96.8l-6.4-4.4M66 96.8l6.4-4.6'} strokeWidth=".5"/></g>},
+  decor:(ids,g)=><g fill="none" stroke="#eef4fa" strokeWidth=".38" opacity=".55" className="bp-flicker">{[[55,90.6],[61,92.4],[71,92.2],[77,90.4]].map(([x,y],i)=><g key={i}>{[[0,0],[1.4,.6],[.2,1.5],[-1.2,.9],[-.9,-.7],[1.1,-.9]].map(([a,b],j)=><circle key={j} cx={r(x+a)} cy={r(y+b)} r=".8"/>)}<path d={'M'+x+' '+(y+2)+'v3'}/></g>)}<path d={'M66 94.4v2.4M66 96.8l-6.4-4.4M66 96.8l6.4-4.6'} strokeWidth=".5"/></g>},
  defs:()=>null,
  seed(k){seedMound(k,<g>{[[63.4,84.2],[65.4,83.6],[67.4,84],[69,84.6]].map(([x,y],i)=><g key={i}><ellipse cx={x} cy={y} rx=".9" ry=".6" fill="#3a2a1e" stroke="#1a120c" strokeWidth=".2"/><ellipse cx={x-.5} cy={y} rx=".3" ry=".25" fill="#e8dcc0"/></g>)}</g>);},
  grow(k){
@@ -175,7 +179,8 @@ const lungwort={
     const fx=tx+dx,fy=ty+dy-1.2;
     k.limb([[tx,ty],[fx,fy]],.42,{tip:.8,z:2.55,color:'#6a7a4e'});
     const open=s===4&&i<5,c=open?LUNG[(i+j)%3]:LUNG[0];
-    k.part(fx,fy,()=>lungFlower(c,open),{z:2.6+i*.01,a:dx*7,sway:.4});
+    const lt=((i+j)%3)*3.7+i*.4;
+    k.part(fx,fy,()=>lungFlower(c,open,lt),{z:2.6+i*.01,a:dx*7,sway:.4});
    });
   });
  },
@@ -226,8 +231,8 @@ const mimosa={
    const e=polar(x,y,a,6.4*sz);
    k.limb([[x,y],[(x+e[0])/2,(y+e[1])/2-.4],e],.55,{z:z-.05,tip:.7,color:'#9a5a48'});
    [-40,-13,13,40].forEach((j,i)=>{
-    const L=10.5*sz*(Math.abs(j)>20?.84:1)*(.92+k.rand()*.14),c=mix(k.pal.leaf[0],k.pal.leaf[2],.15+k.rand()*.5),ang=a+(fold?j*.35:j)+(k.rand()-.5)*6,edge=mix(c,'#1a3020',.55);
-    k.part(e[0],e[1],()=><g><path d={'M0 0L'+r(L)+' 0'} stroke="#6a5a3a" strokeWidth=".22"/><path d={pinnaD(L,14,fold)} fill={c} stroke={edge} strokeWidth=".12"/></g>,{z:z+i*.002,a:ang,sway:.5,grow:'leaf'});
+    const ft=-(((x*7+y*3)%9)+i*.12).toFixed(2)+'s',L=10.5*sz*(Math.abs(j)>20?.84:1)*(.92+k.rand()*.14),c=mix(k.pal.leaf[0],k.pal.leaf[2],.15+k.rand()*.5),ang=a+(fold?j*.35:j)+(k.rand()-.5)*6,edge=mix(c,'#1a3020',.55);
+    k.part(e[0],e[1],()=><g><path d={'M0 0L'+r(L)+' 0'} stroke="#6a5a3a" strokeWidth=".22"/><path className={fold?undefined:'bp-fold'} style={{'--bp-t':ft}} d={pinnaD(L,14,fold)} fill={c} stroke={edge} strokeWidth=".12"/></g>,{z:z+i*.002,a:ang,sway:.5,grow:'leaf'});
    });
   };
   if(s===1){
@@ -279,7 +284,7 @@ const dragonTree={
  tier:'logro',
  palette:{ink:'#26221c',bark:'#b0a894',stem:'#7a8a6a',leaf:['#356458','#5a8a7a','#9ebca8'],seed:'#d86a2a',soil:['#1a1410','#3a2a20','#5a4232']},
  pot:{rx:19,bx:14,h:16,bulge:2.8,band:1.4,colors:['#1a181a','#3c383a','#766e72'],rim:'#5a5456',ink:'#0c0a0c',top:'pebble',pebble:'#4a4446',
-  decor:(ids,g)=><g fill="none" strokeLinecap="round"><path d={'M'+(g.L+3)+' 88.6l3 2.6 1.6-.8 2.6 3.4 3-1.2M75 87.8l-1.6 3 2 1.6-.6 3.2 2.4 2.4M60 100l1.4-2.4 3 .4M81 92.6l2.6 1.6'} stroke="#c8301e" strokeWidth=".7"/><path d={'M'+(g.L+3)+' 88.6l3 2.6 1.6-.8 2.6 3.4 3-1.2M75 87.8l-1.6 3 2 1.6-.6 3.2 2.4 2.4'} stroke="#ffb070" strokeWidth=".25"/></g>},
+  decor:(ids,g)=><g fill="none" strokeLinecap="round"><path d={'M'+(g.L+3)+' 88.6l3 2.6 1.6-.8 2.6 3.4 3-1.2M75 87.8l-1.6 3 2 1.6-.6 3.2 2.4 2.4M60 100l1.4-2.4 3 .4M81 92.6l2.6 1.6'} stroke="#c8301e" strokeWidth=".7"/><path className="bp-flicker" d={'M'+(g.L+3)+' 88.6l3 2.6 1.6-.8 2.6 3.4 3-1.2M75 87.8l-1.6 3 2 1.6-.6 3.2 2.4 2.4'} stroke="#ffb070" strokeWidth=".25"/></g>},
  defs:ids=><>
   {sphere(ids.u('dt-berry'),'#e8782a',{k:.5})}
   <radialGradient id={ids.u('dt-glow')}><stop stopColor="#ff5a4a" stopOpacity=".6"/><stop offset="1" stopColor="#ff5a4a" stopOpacity="0"/></radialGradient>
@@ -332,9 +337,9 @@ function featherD(L,seed){
 const DOME=Array.from({length:11},(_,i)=>{const a=i*137.5*DEG,d=Math.sqrt(i/11)*1.2;return [Math.cos(a)*d,Math.sin(a)*d*.8-.6];});
 function daisy(ids,sz,open){
  if(!open)return <g transform={'scale('+sz+')'}><path d="M-1.6.6Q-1.8-1.8 0-2.2 1.8-1.8 1.6.6Z" fill={ids.url('ch-dome')} stroke="#7a8a2a" strokeWidth=".2"/><path d="M-1.7.5q1.7.8 3.4 0" stroke="#6a8a3a" strokeWidth=".6" fill="none"/></g>;
- return <g transform={'scale('+sz+')'}><g transform="scale(1 .84)">
+ return <g transform={'scale('+sz+')'}><g transform="scale(1 .84)"><g className="bp-bloom" style={{'--bp-t':-(sz*7%6).toFixed(2)+'s'}}>
   {Array.from({length:15},(_,i)=>{const a=i*24+(i%2?5:-3);return <path key={i} transform={'rotate('+a+')'} d={petalD(i%3?3.7:3.3,.24,'petal',{notch:.35,bend:(i%2?.06:-.04)})} fill="#fffdf7" stroke="#c4bca6" strokeWidth=".18"/>;})}
- </g>
+ </g></g>
   <ellipse cy="-.5" rx="1.75" ry="1.55" fill={ids.url('ch-dome')} stroke="#a8781a" strokeWidth=".2"/>
   {DOME.map(([x,y],i)=><circle key={i} cx={r(x)} cy={r(y)} r=".2" fill="#d8920e" opacity=".8"/>)}
   <ellipse cx="-.6" cy="-1.3" rx=".55" ry=".35" fill="#fff6c0" opacity=".7"/>
@@ -344,7 +349,7 @@ const chamomile={
  tier:'logro',
  palette:{ink:'#26301e',stem:'#7a9a5a',leaf:['#5a8a46','#7eac5a','#b2d27e'],seed:'#a88a5a',soil:['#2a1e14','#54402c','#7c6244']},
  pot:{rx:16,bx:12,h:16,bulge:2,band:1.6,colors:['#c4b494','#f2e8d4','#fffdf6'],rim:'#f6efdf',ink:'#8a7a5c',top:'plain',
-  decor:(ids,g)=><g fill="none" strokeLinecap="round"><path d={'M'+(g.L+2.4)+' 88v12'} stroke="#8a7a5c" strokeWidth=".35"/>{[0,1,2,3,4,5].map(i=><path key={i} d={'M'+(g.L+2.4)+' '+(88.6+i*2)+'h'+(i%2?1:1.8)} stroke="#8a7a5c" strokeWidth=".3"/>)}<path d={'M'+(g.L+5)+' 99.4C59 99 62 96.6 66 94.4S74 90.8 79 90.2'} stroke="#7ab0d8" strokeWidth=".6"/><path d={'M'+(g.L+5)+' 100.6C60 100 63 98.4 67 96.6S75 93.6 80 93.2'} stroke="#e8a0b4" strokeWidth=".45" strokeDasharray=".9 .6"/></g>},
+  decor:(ids,g)=><g fill="none" strokeLinecap="round"><path d={'M'+(g.L+2.4)+' 88v12'} stroke="#8a7a5c" strokeWidth=".35"/>{[0,1,2,3,4,5].map(i=><path key={i} d={'M'+(g.L+2.4)+' '+(88.6+i*2)+'h'+(i%2?1:1.8)} stroke="#8a7a5c" strokeWidth=".3"/>)}<path d={'M'+(g.L+5)+' 99.4C59 99 62 96.6 66 94.4S74 90.8 79 90.2'} stroke="#7ab0d8" strokeWidth=".6"/><path className="bp-trace" pathLength="100" d={'M'+(g.L+5)+' 99.4C59 99 62 96.6 66 94.4S74 90.8 79 90.2'} stroke="#e6f4ff" strokeWidth=".7"/><path d={'M'+(g.L+5)+' 100.6C60 100 63 98.4 67 96.6S75 93.6 80 93.2'} stroke="#e8a0b4" strokeWidth=".45" strokeDasharray=".9 .6"/></g>},
  defs:ids=><>
   <radialGradient id={ids.u('ch-dome')} cx=".4" cy=".3" r=".8"><stop stopColor="#fff2a0"/><stop offset=".55" stopColor="#f2c22a"/><stop offset="1" stopColor="#c48a0e"/></radialGradient>
  </>,
@@ -419,7 +424,9 @@ const horsetail={
   if(k.stage<3)return;
   const drop=()=><path d="M0-1.2C.7 0 .9.6 0 1.2-.9.6-.7 0 0-1.2Z" fill="#c4ecff" stroke="#4a8aa8" strokeWidth=".15"/>;
   fall(k,56,44,drop,{dur:9,delay:0,dx:0,dy:38,rot:0});
-  if(k.stage===4){fall(k,76,40,drop,{dur:10,delay:4,dx:0,dy:42,rot:0});fall(k,64,34,drop,{dur:11,delay:7,dx:0,dy:48,rot:0});mote(k,68,30,{color:'#e6f8ff',size:.4,dur:8,delay:2,dx:2,dy:-14});}
+  const ripple=(x,d)=>k.part(x,84.6,()=><ellipse className="bp-ripple" style={{'--bp-t':-d+'s'}} rx="2.6" ry=".7" fill="none" stroke="#d6f2f8" strokeWidth=".3"/>,{z:4.7,sway:0,grow:'none'});
+  ripple(56,0);ripple(62.5,1.6);
+  if(k.stage===4){ripple(76,.8);ripple(69,2.4);fall(k,76,40,drop,{dur:10,delay:4,dx:0,dy:42,rot:0});fall(k,64,34,drop,{dur:11,delay:7,dx:0,dy:48,rot:0});mote(k,68,30,{color:'#e6f8ff',size:.4,dur:8,delay:2,dx:2,dy:-14});}
  },
 };
 
@@ -441,9 +448,9 @@ function hepLeaf(ids,s,c,fs){
 }
 function hepFlower(ids,open,sz,col){
  if(!open)return <g transform={'scale('+sz+')'}><path d="M0 0C-1.4-.4-1.6-3-.2-4.2 1.4-3 1.4-.4 0 0Z" fill={ids.url(col)} stroke="#2a2a6a" strokeWidth=".22"/>{[-1,0,1].map(i=><path key={i} d={'M0 .2Q'+(i*1.6)+' -.6 '+(i*1.1)+' -2'} stroke="#4a7a3a" strokeWidth=".8" fill="none" strokeLinecap="round"/>)}</g>;
- return <g transform={'scale('+sz+')'}><g transform="scale(1 .86)">
+ return <g transform={'scale('+sz+')'}><g transform="scale(1 .86)"><g className="bp-bloom" style={{'--bp-t':col==='hp-blue'?'-1.2s':col==='hp-pink'?'-3.6s':'-2.4s'}}>
   {Array.from({length:7},(_,i)=><path key={i} transform={'rotate('+(i*51.4-90)+')'} d={petalD(3.8,.4,'tepal',{bend:(i%2?.05:-.05)})} fill={ids.url(col)} stroke="#2a2a6a" strokeWidth=".2"/>)}
-  {Array.from({length:7},(_,i)=><path key={'v'+i} transform={'rotate('+(i*51.4-90)+')'} d="M.8 0h2.2" stroke="#fff" strokeWidth=".2" opacity=".35"/>)}
+  {Array.from({length:7},(_,i)=><path key={'v'+i} transform={'rotate('+(i*51.4-90)+')'} d="M.8 0h2.2" stroke="#fff" strokeWidth=".2" opacity=".35"/>)}</g>
   {Array.from({length:14},(_,i)=>{const a=i*25.7*DEG;return <g key={'s'+i}><path d={'M0 0L'+r(Math.cos(a)*1.4)+' '+r(Math.sin(a)*1.4)} stroke="#f4f2ff" strokeWidth=".14"/><circle cx={r(Math.cos(a)*1.45)} cy={r(Math.sin(a)*1.45)} r=".2" fill="#fff"/></g>;})}
   <circle r=".7" fill="#a8c868" stroke="#5a7a3a" strokeWidth=".15"/>
  </g></g>;
@@ -492,7 +499,7 @@ const hepatica={
    arrugadas. Maceta de miel con celdas hexagonales. */
 function insCone(ids,open,sz){
  return <g transform={'scale('+sz+')'}>
-  {open&&[[-150,1.2],[-28,1],[-96,1.1]].map(([a,s],i)=><g key={i} transform={'translate(0 -2.4) rotate('+a+') scale('+s+')'}><path d={petalD(4.2,.48,'round',{wave:.22})} fill={ids.url('ip-fl')} stroke="#a8400a" strokeWidth=".22"/><path d="M.6 0q1.6-.3 3 .2" stroke="#ffe0a0" strokeWidth=".3" fill="none" opacity=".7"/></g>)}
+  {open&&[[-150,1.2],[-28,1],[-96,1.1]].map(([a,s],i)=><g key={i} transform={'translate(0 -2.4) rotate('+a+') scale('+s+')'}><g className="bp-pend" style={{'--bp-t':-(i*1.3)+'s'}}><path d={petalD(4.2,.48,'round',{wave:.22})} fill={ids.url('ip-fl')} stroke="#a8400a" strokeWidth=".22"/><path d="M.6 0q1.6-.3 3 .2" stroke="#ffe0a0" strokeWidth=".3" fill="none" opacity=".7"/></g></g>)}
   <ellipse cy="-2.4" rx="2" ry="3" fill="#3e6a32" stroke="#1e3a1a" strokeWidth=".25"/>
   {[[-4.4,0],[-3.4,-.9],[-3.4,.9],[-2.2,0],[-2,-1.4],[-2,1.4],[-1,-.7],[-1,.7],[0,-1.3],[0,0],[0,1.3]].map(([y,x],i)=><path key={i} d={'M'+r(x-.75)+' '+r(y+.2)+'Q'+r(x)+' '+r(y-.9)+' '+r(x+.75)+' '+r(y+.2)+'Z'} fill={i<3?'#8ab05a':'#5a8a46'} stroke="#c84a3a" strokeWidth=".18"/>)}
  </g>;
@@ -501,7 +508,7 @@ const insulinPlant={
  tier:'logro',
  palette:{ink:'#26221a',stem:'#7a6a3a',leaf:['#2a6236','#468a46','#8ab85a'],seed:'#8a5a2a',soil:['#2a1c10','#4e3620','#74543a']},
  pot:{rx:17,bx:13,h:18,bulge:2,band:2,colors:['#84520e','#d0962e','#ffe29a'],rim:'#e8b656',ink:'#583808',top:'bark',
-  decor:()=><g fill="none" stroke="#7a4a0a" strokeWidth=".38" opacity=".55">{[[58,91],[62.2,93.4],[66.4,91],[70.6,93.4],[74.8,91],[62.2,98.2],[66.4,95.8],[70.6,98.2],[58,95.8],[74.8,95.8]].map(([x,y],i)=><path key={i} d={'M'+(x-2.1)+' '+y+'l1.05-1.8h2.1l1.05 1.8-1.05 1.8h-2.1Z'} fill={i===4?'#ffe29a':'none'} fillOpacity=".5"/>)}</g>},
+  decor:()=><g fill="none" stroke="#7a4a0a" strokeWidth=".38" opacity=".55">{[[58,91],[62.2,93.4],[66.4,91],[70.6,93.4],[74.8,91],[62.2,98.2],[66.4,95.8],[70.6,98.2],[58,95.8],[74.8,95.8]].map(([x,y],i)=><path key={i} className={i===4||i===6?'bp-twinkle':undefined} style={{'--bp-t':-i*.4+'s'}} d={'M'+(x-2.1)+' '+y+'l1.05-1.8h2.1l1.05 1.8-1.05 1.8h-2.1Z'} fill={i===4||i===6?'#ffe29a':'none'} fillOpacity=".6"/>)}</g>},
  defs:ids=><>{lin(ids.u('ip-fl'),[[0,'#d85a0e'],[.6,'#ff9a2a'],[1,'#ffd27a']])}</>,
  seed(k){seedMound(k,<g>{[[64,84],[66.4,83.4],[68.4,84.2]].map(([x,y],i)=><path key={i} d={'M'+(x-.9)+' '+y+'l.9-.9.9.9-.9.9Z'} fill="#4a2a1a" stroke="#1e1008" strokeWidth=".2"/>)}</g>);},
  grow(k){
@@ -541,11 +548,11 @@ const insulinPlant={
 function calFlower(ids,sz,open){
  if(!open)return <g transform={'scale('+sz+')'}><path d="M0 .8C-2 .4-2.4-2.4-.8-3.4h1.6C2.4-2.4 2 .4 0 .8Z" fill="#5e8a3e" stroke="#2e4a22" strokeWidth=".22"/><path d="M-.7-3.2Q0-4.6.7-3.2" fill="#ff9a2a" stroke="#b8500a" strokeWidth=".2"/>{[-1.2,0,1.2].map(x=><path key={x} d={'M'+x+' .4L'+(x*.7)+' -2.6'} stroke="#3e6a2e" strokeWidth=".22"/>)}</g>;
  const ring=(n,len,id,off,key)=>Array.from({length:n},(_,i)=><g key={key+i} transform={'rotate('+(i*360/n+off)+')'}><path d={petalD(len*(i%3?1:.92),.2,'petal',{notch:.42})} fill={ids.url(id)} stroke="#9a3a0a" strokeWidth=".18"/><path d={'M'+r(len*.2)+' 0h'+r(len*.62)} stroke="#ffe2a0" strokeWidth=".2" opacity=".55"/></g>);
- return <g transform={'scale('+sz+')'}><g transform="scale(1 .86)">
+ return <g transform={'scale('+sz+')'}><g transform="scale(1 .86)"><g className="bp-turn" style={{'--bp-t':-(sz*11%9).toFixed(2)+'s'}}>
   {ring(17,5.2,'cal-r2',0,'a')}{ring(14,4.3,'cal-r1',7,'b')}{ring(10,3,'cal-r1',15,'c')}
   <circle r="1.9" fill={ids.url('cal-disc')} stroke="#5a2006" strokeWidth=".22"/>
   {Array.from({length:9},(_,i)=>{const a=i*40*DEG;return <circle key={'d'+i} cx={r(Math.cos(a)*1.25)} cy={r(Math.sin(a)*1.25)} r=".22" fill="#ffb040"/>;})}
- </g></g>;
+ </g></g></g>;
 }
 const calendula={
  tier:'logro',
@@ -589,13 +596,13 @@ const calendula={
    copas de pétalos fruncidos con estambres dorados. Porcelana rosa. */
 const PEONY_RINGS=[[9,7.2,0,'pe-1'],[8,6.2,20,'pe-2'],[7,4.8,8,'pe-2'],[6,3.4,30,'pe-3']];
 function peonyFlower(ids,open,sz){
- if(!open)return <g transform={'scale('+sz+')'}>
+ if(!open)return <g transform={'scale('+sz+')'}><g className="bp-bloom" style={{'--bp-t':'-2s'}}>
   <circle cy="-2.6" r="2.8" fill={ids.url('pe-bud')} stroke="#7a1a3a" strokeWidth=".25"/>
   <path d="M-2.4-1.4Q-2.8 1.2 0 .8 2.8 1.2 2.4-1.4" fill="#4e7a3e" stroke="#2a4a22" strokeWidth=".22"/>
   <path d="M-2.6-.6q-2 .4-2.4-1.6M2.6-.6q2 .4 2.4-1.6" fill="none" stroke="#5a8a46" strokeWidth=".7" strokeLinecap="round"/>
   <ellipse cx="-.9" cy="-3.6" rx=".8" ry=".5" fill="#fff" opacity=".35"/>
- </g>;
- return <g transform={'scale('+sz+')'}>
+ </g></g>;
+ return <g transform={'scale('+sz+')'}><g className="bp-bloom" style={{'--bp-t':-(sz*13%6).toFixed(2)+'s'}}>
   {PEONY_RINGS.map(([n,len,off,id],ri)=>Array.from({length:n},(_,i)=>{
    const a=-90+(i-(n-1)/2)*(ri===0?32:ri===3?26:28)+off*.2;
    return <g key={ri+'-'+i} transform={'translate(0 '+r(-ri*.9)+') rotate('+r(a)+')'}><path d={petalD(len*(i%2?1:.92),.62,'round',{wave:.2,bend:(i%2?.06:-.06)})} fill={ids.url(id)} stroke="#a83a62" strokeWidth=".2"/></g>;
@@ -604,7 +611,7 @@ function peonyFlower(ids,open,sz){
   {[-1.6,-.8,0,.8,1.6,-1.2,1.2].map((x,i)=><circle key={i} cx={x} cy={-4.4-(i%3)*.45} r=".32" fill="#f2c02a"/>)}
   <path d="M-3.2-2.6Q0-1.4 3.2-2.6Q2-6.4 0-6.4-2-6.4-3.2-2.6Z" fill={ids.url('pe-3')} stroke="#a83a62" strokeWidth=".2"/>
   <path d="M-2-2.6Q0-3.8 2-2.6M-1.4-4Q0-4.8 1.4-4" fill="none" stroke="#b84a72" strokeWidth=".22" opacity=".7"/>
- </g>;
+ </g></g>;
 }
 const peony={
  tier:'logro',
@@ -657,11 +664,11 @@ const PANICLE=Array.from({length:13},(_,i)=>{const row=Math.floor(Math.sqrt(i*1.
 function panicle(ids,open,sz){
  return <g transform={'scale('+sz+')'}>
   <path d={PANICLE.map(([x,y])=>'M0 0Q'+r(x*.3)+' '+r(y*.6)+' '+r(x)+' '+r(y)).join('')} stroke="#7a4a3a" strokeWidth=".2" fill="none"/>
-  {PANICLE.map(([x,y,a],i)=>open&&i%4!==3?<g key={i} transform={'translate('+r(x)+' '+r(y)+') rotate('+r(a)+')'}>
+  {PANICLE.map(([x,y,a],i)=>open&&i%4!==3?<g key={i} transform={'translate('+r(x)+' '+r(y)+') rotate('+r(a)+')'}><g className="bp-bloom" style={{'--bp-t':-(i*.9)+'s'}}>
    <path d="M-.35 1.6L-.3 0h.6l.05 1.6Z" fill="#e88aa8" stroke="#a84a6a" strokeWidth=".12"/>
    {[0,1,2,3,4].map(j=><g key={j} transform={'rotate('+(j*72-90)+')'}><path d={petalD(1.2,.42,'round')} fill="#fff0f4" stroke="#e08aa8" strokeWidth=".12"/><circle cx="1.25" r=".12" fill="#ffffff"/></g>)}
    <circle r=".22" fill="#d84a7a"/>
-  </g>:<ellipse key={i} cx={r(x)} cy={r(y)} rx=".4" ry=".75" fill={ids.url('cq-bud')} stroke="#a84a6a" strokeWidth=".12" transform={'rotate('+r(a)+' '+r(x)+' '+r(y)+')'}/>)}
+  </g></g>:<ellipse key={i} cx={r(x)} cy={r(y)} rx=".4" ry=".75" fill={ids.url('cq-bud')} stroke="#a84a6a" strokeWidth=".12" transform={'rotate('+r(a)+' '+r(x)+' '+r(y)+')'}/>)}
  </g>;
 }
 const cinchona={
@@ -678,7 +685,7 @@ const cinchona={
   const H=s===2?.64:s===3?.9:1;
   const trunk=k.limb([[66,86.5],[64.6,76],[67,66],[65.6,84-34*H]],6.6*H+.8,{kind:'wood',tip:.45,flare:.6,barkStep:1.6});
   k.base(66,6);
-  if(s>=3){const p=trunk.at(.38);k.part(p.x,p.y,()=><g><path d="M-1 -3.4Q.2-1 -.4 2.6L.9 2.2Q1.4-1 .4-3.4Z" fill="#d89a5a" stroke="#6a3a1a" strokeWidth=".2"/><path d="M.4-3.4q1.8.6 2.4 2.2-.6-.2-1.4-.4" fill="#a85a32" stroke="#5a2a12" strokeWidth=".2"/></g>,{z:1.3,sway:0,grow:'leaf'});}
+  if(s>=3){const p=trunk.at(.38);k.part(p.x,p.y-3.4,()=><g className="bp-pend"><g transform="translate(0 3.4)"><path d="M-1 -3.4Q.2-1 -.4 2.6L.9 2.2Q1.4-1 .4-3.4Z" fill="#d89a5a" stroke="#6a3a1a" strokeWidth=".2"/><path d="M.4-3.4q1.8.6 2.4 2.2-.6-.2-1.4-.4" fill="#a85a32" stroke="#5a2a12" strokeWidth=".2"/></g></g>,{z:1.3,sway:0,grow:'leaf'});}
   const top=trunk.tip(),ends=[];
   for(const [a,l] of [[-128,19],[-90,15],[-52,19]])growBranches(k,top.x,top.y,a,l*H,3.4*H,{depth:s===2?1:2,bend:14,jitter:10,split:d=>d===0?[[.55,-26,.66,.6],[1,18,.56,.5]]:[[.7,-24,.6,.6],[1,16,.5,.5]]},0,ends);
   ends.forEach(({limb,inner})=>pairs(limb,inner?1:3,leaf,inner?.6:.25));
@@ -707,8 +714,8 @@ function sjFlower(ids,sz,open){
  if(!open)return <g transform={'scale('+sz+')'}><path d="M0 .6C-1.2 0-1.3-2.4 0-3.4 1.3-2.4 1.2 0 0 .6Z" fill={ids.url('sj-bud')} stroke="#8a5a0a" strokeWidth=".2"/>{[[-.4,-1.6],[.3,-2.4],[.4,-.8]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r=".16" fill="#2a1a0a"/>)}<path d="M-.9.4l-.5-1M.9.4l.5-1" stroke="#4a7a2e" strokeWidth=".4" strokeLinecap="round"/></g>;
  return <g transform={'scale('+sz+')'}><g transform="scale(1 .9)">
   {[0,1,2,3,4].map(i=><g key={i} transform={'rotate('+(i*72-82)+')'}><path d={petalD(3.9,.42,'obovate',{asym:.35})} fill={ids.url('sj-p')} stroke="#b07a0a" strokeWidth=".2"/><circle cx="3.4" cy="-.9" r=".17" fill="#2a1a0a"/><circle cx="3.7" cy="-.3" r=".14" fill="#2a1a0a"/></g>)}
-  <path d={STAMEN.map(([x,y])=>'M0 0L'+r(x)+' '+r(y)).join('')} stroke="#f6c62a" strokeWidth=".14"/>
-  {STAMEN.map(([x,y],i)=><circle key={i} cx={r(x)} cy={r(y)} r=".19" fill={i%4?'#f2901a':'#ffd24a'}/>)}
+  <g className="bp-bloom" style={{'--bp-t':-(sz*17%6).toFixed(2)+'s'}}><path d={STAMEN.map(([x,y])=>'M0 0L'+r(x)+' '+r(y)).join('')} stroke="#f6c62a" strokeWidth=".14"/>
+  {STAMEN.map(([x,y],i)=><circle key={i} cx={r(x)} cy={r(y)} r=".19" fill={i%4?'#f2901a':'#ffd24a'}/>)}</g>
   <circle r=".5" fill="#8ab84a"/>
  </g></g>;
 }
@@ -716,7 +723,7 @@ const stJohnsWort={
  tier:'logro',
  palette:{ink:'#24261a',stem:'#8a5a3a',leaf:['#3e6a36','#5e8a46','#9ab866'],seed:'#3a2a1a',soil:['#22180e','#44321e','#6a5034']},
  pot:{rx:16,bx:12,h:17,bulge:1.8,band:1.6,colors:['#55557a','#9a98b8','#dcdaf0'],rim:'#c0bed8',ink:'#30304a',top:'pebble',pebble:'#e6e2f0',
-  decor:()=><g fill="none" stroke="#f2d06a" strokeLinecap="round" opacity=".8"><path d="M61.6 96.4a4.4 4.4 0 0 1 8.8 0" strokeWidth=".55"/>{[-60,-30,0,30,60].map(a=><path key={a} transform={'rotate('+a+' 66 96.4)'} d="M66 90.6v-1.6" strokeWidth=".45"/>)}<path d="M56 98.4q5 1.4 10 0t10 0" strokeWidth=".4" stroke="#e6e2f0"/></g>},
+  decor:()=><g fill="none" stroke="#f2d06a" strokeLinecap="round" opacity=".8"><path d="M61.6 96.4a4.4 4.4 0 0 1 8.8 0" strokeWidth=".55"/>{[-60,-30,0,30,60].map((a,i)=><path key={a} className="bp-twinkle" style={{'--bp-t':-i*.45+'s'}} transform={'rotate('+a+' 66 96.4)'} d="M66 90.6v-1.6" strokeWidth=".45"/>)}<path d="M56 98.4q5 1.4 10 0t10 0" strokeWidth=".4" stroke="#e6e2f0"/></g>},
  defs:ids=><>
   {lin(ids.u('sj-p'),[[0,'#e8a20a'],[.6,'#ffd21e'],[1,'#fff07a']])}
   {sphere(ids.u('sj-bud'),'#f2b81a',{k:.5})}

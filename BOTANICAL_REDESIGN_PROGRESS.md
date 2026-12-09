@@ -200,6 +200,8 @@ Las capturas actualizadas están en `docs/botanical-redesign/after`, `compare` y
 
 **Dibujo**: `src/components/botanical/species/specialty.jsx` (13 especies). Revisión visual: 2 rondas sobre todas las fases, 3 sobre la mimosa.
 
+**Animaciones propias**: clases `bp-bloom`, `bp-pend`, `bp-fold`, `bp-shift`, `bp-trace`, `bp-ripple`, `bp-puff`, `bp-turn` y `bp-twinkle` en `botanical.css`, con la misma condición que el ambiente (planta en foco, visible, sin ráfaga) y desactivadas con movimiento reducido. Medido: 60 fps con una planta en ambiente; las 13 a la vez en la galería bajan a 23 fps, caso que no ocurre en la app.
+
 **Pruebas**: `tests/specialty-plants.test.js` (mapeo, distintas vs repeticiones, 29/30, no comprables, equipado automático, logros y validación del servidor). La prueba de render cubre las 36 especies × 5 fases. `tools/garden-gallery/app-fixture.cjs` comprueba 36 especies en el vivero y una planta de logro ganada.
 
 **Pendiente**
