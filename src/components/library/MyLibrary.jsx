@@ -1,30 +1,13 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useMemo,useState} from 'react';
 import {ArrowLeft,Bookmark,FolderOpen,NotebookPen,Pencil,Search,SlidersHorizontal,Trash2} from 'lucide-react';
 import {collabRequest} from '../../core/collabApi.js';
 import {featureEnabled} from '../../core/features.js';
-import {plainExcerpt} from '../../core/noteFormat.js';
-import {DATE_RANGES,filterLibrary,filterOptions,questionMeta} from '../../core/libraryFilters.js';
+import {DATE_RANGES,filterOptions} from '../../core/libraryFilters.js';
 import {librarySections} from './library-sections.js';
 import QuestionSheet from './QuestionSheet.jsx';
+import {PagedQuestions,usePagedList} from './library-lists.jsx';
 import './my-library.css';
 
-const dateText=ms=>ms?new Date(ms).toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'}):'';
-// One paginated list (marks, notes, a collection, comments…). Pages load on demand.
-function usePagedList(request,key){
- const [state,setState]=useState({items:[],cursor:null,loading:true,error:''});
- const live=useRef(0);
- async function load(cursor=null){
-  const ticket=++live.current;
-  setState(s=>({...s,loading:true,error:''}));
-  try{
-   const page=await request(cursor);
-   if(ticket!==live.current)return;
-   setState(s=>({items:cursor?[...s.items,...page.items]:page.items,cursor:page.cursor||null,loading:false,error:''}));
-  }catch(e){if(ticket===live.current)setState(s=>({...s,loading:false,error:e.message}));}
- }
- useEffect(()=>{setState({items:[],cursor:null,loading:true,error:''});load();},[key]);
- return {...state,more:()=>state.cursor&&load(state.cursor),reload:()=>load(),setItems:items=>setState(s=>({...s,items}))};
-}
 const notesApi=options=>collabRequest('/api/notes',{feature:'library',...options});
 
 function Filters({items,byId,value,onChange}){
@@ -40,28 +23,6 @@ function Filters({items,byId,value,onChange}){
    <select aria-label="Fecha" value={value.range} onChange={e=>set({range:e.target.value})}>{DATE_RANGES.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
   </div>}
  </div>;
-}
-export function QuestionRow({q,item,onOpen,extra}){
- const meta=questionMeta(q);
- return <li className="pm-lib-row">
-  <button type="button" className="pm-lib-open" disabled={!q} onClick={()=>onOpen(item.qid)}>
-   <strong>{q?plainExcerpt(q.prompt,150):'Pregunta no disponible en este dispositivo'}</strong>
-   {item.excerpt&&<span className="pm-lib-excerpt">{plainExcerpt(item.excerpt,140)}</span>}
-   <small>{[meta?.source,meta?.specialty,dateText(item.updated??item.created)].filter(Boolean).join(' · ')}</small>
-  </button>
-  {extra}
- </li>;
-}
-function PagedQuestions({list,byId,filters,onOpen,empty,rowExtra}){
- const shown=useMemo(()=>filterLibrary(list.items,byId,filters),[list.items,byId,filters]);
- if(list.error&&!list.items.length)return <p className="pm-lib-empty" role="alert">{list.error}<button type="button" className="text-button" onClick={list.reload}>Reintentar</button></p>;
- if(!list.loading&&!list.items.length)return <p className="pm-lib-empty">{empty}</p>;
- return <>
-  <ul className="pm-lib-list">{shown.map(item=><QuestionRow key={item.qid+(item.id||'')} q={byId.get(item.qid)} item={item} onOpen={onOpen} extra={rowExtra?.(item)}/>)}</ul>
-  {!list.loading&&list.items.length>0&&!shown.length&&<p className="pm-lib-empty">Nada coincide con los filtros en lo cargado.</p>}
-  {list.loading&&<p className="qt-loading" role="status">Cargando…</p>}
-  {list.cursor&&!list.loading&&<button type="button" className="text-button pm-lib-more" onClick={list.more}>Cargar más</button>}
- </>;
 }
 function Marks(props){
  const list=usePagedList(cursor=>notesApi({query:{list:'marks',cursor}}),'marks');
@@ -102,7 +63,7 @@ const BASE_SECTIONS=[
  {id:'notes',label:'Anotaciones',Icon:NotebookPen,Component:Notes},
  {id:'collections',label:'Colecciones',Icon:FolderOpen,Component:Collections},
 ];
-export default function MyLibrary({data,onPractice,notify}){
+export default function MyLibrary({data,onPractice,notify,replies=0,onRepliesRead}){
  const byId=useMemo(()=>new Map(data.questions.map(q=>[q.id,q])),[data.questions]);
  const sections=useMemo(()=>[...BASE_SECTIONS,...librarySections()],[]);
  const everyQuestion=useMemo(()=>data.questions.map(q=>({qid:q.id})),[data.questions]);
@@ -114,10 +75,9 @@ export default function MyLibrary({data,onPractice,notify}){
  return <section className="pm-library">
   <div className="page-heading"><h1>Mi biblioteca</h1></div>
   <div className="pm-lib-sections" role="tablist" aria-label="Secciones de Mi biblioteca">
-   {sections.map(s=><button key={s.id} type="button" role="tab" aria-selected={s.id===current.id} className="pm-lib-section" onClick={()=>setSection(s.id)}><s.Icon size={15} aria-hidden="true"/><span>{s.label}</span></button>)}
+   {sections.map(s=><button key={s.id} type="button" role="tab" aria-selected={s.id===current.id} aria-label={s.label} title={s.label} className="pm-lib-section" onClick={()=>setSection(s.id)}><s.Icon size={15} aria-hidden="true"/><span>{s.label}</span>{s.id==='replies'&&replies>0&&<small className="pm-lib-badge">{replies}</small>}</button>)}
   </div>
   <Filters items={everyQuestion} byId={byId} value={filters} onChange={setFilters}/>
-  <div className="pm-lib-body"><current.Component key={current.id} byId={byId} filters={filters} onOpen={setSheet} notify={notify}/></div>
+  <div className="pm-lib-body"><current.Component key={current.id} byId={byId} filters={filters} onOpen={setSheet} notify={notify} onRepliesRead={onRepliesRead}/></div>
  </section>;
 }
-export {Filters,PagedQuestions,usePagedList};

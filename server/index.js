@@ -8,6 +8,7 @@ import {enamRequest,OWNER_EMAIL} from './enam.js';
 import {syncRequest} from './sync.js';
 import {crimedRequest} from './crimed.js';
 import {studyNotesRequest} from './study-notes.js';
+import {questionCommentsRequest} from './question-comments.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export default {async fetch(req,env){
  const url=new URL(req.url);
@@ -22,13 +23,16 @@ export default {async fetch(req,env){
  if(url.pathname==='/api/sync')return syncRequest(req,env,uid);
  if(url.pathname==='/api/sync-progress')return syncRequest(req,env,uid,{progress:true});
  if(url.pathname==='/api/notes'||url.pathname==='/api/notes/image')return studyNotesRequest(req,env,uid).catch(()=>json({error:'Las notas no están disponibles ahora. Puedes seguir estudiando.'},503));
+ if(url.pathname==='/api/comments')return questionCommentsRequest(req,env,uid,{owner:email?.toLowerCase()===OWNER_EMAIL}).catch(()=>json({error:'Los comentarios no están disponibles ahora. Puedes seguir estudiando.'},503));
  if(url.pathname==='/api/group-duels')return groupDuelRequest(req,env,uid,undefined,{owner:email?.toLowerCase()===OWNER_EMAIL});
  if(url.pathname==='/api/duels')return duelRequest(req,env,uid,undefined,{owner:email?.toLowerCase()===OWNER_EMAIL});
  const db=env.DB, sql=(s,...v)=>db.prepare(s).bind(...v);
  if(url.pathname==='/api/me'){
-  let alias='';
+  let alias='',notifications=0;
   try{alias=(await sql('SELECT alias FROM profiles WHERE uid=?',uid).first())?.alias||'';}catch{}
-  return json({uid,owner:email?.toLowerCase()===OWNER_EMAIL,alias});
+  // Unread replies to your comments: one indexed count on a request the app already makes.
+  if(env.QUESTION_COMMENTS!=='off')try{notifications=(await sql('SELECT count(*) n FROM comment_notifications WHERE uid=? AND read=0',uid).first())?.n||0;}catch{}
+  return json({uid,owner:email?.toLowerCase()===OWNER_EMAIL,alias,notifications});
  }
  if(url.pathname==='/api/social-profile')return socialProfileAPI(req,db,uid,()=>readFischerProgress(env,uid),()=>readDuelWinsProgress(env,uid));
  if(url.pathname!=='/api/friends')return json({},404);

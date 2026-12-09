@@ -189,7 +189,7 @@ function view(row,uid,now,detail=false,library=null){
    .sort((a,b)=>a.order-b.order).map(({order,...item})=>item);
   out.review=Array.from({length},(_,i)=>{
    const e=entries[i],q=questionFor(e,library);
-   const item={prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
+   const item={...(library&&typeof e.i==='string'?{id:e.i}:{}),prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
    if(out.comparison)item.opponentSelected=choices[other].get(i)??null;
    if(newRules){
     item.points=item.selected===null?null:item.selected===item.answer?correctPoints(assists[role],i):0;
