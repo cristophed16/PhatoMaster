@@ -1,7 +1,7 @@
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt,hasGardenStreakRewards} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
 import {loadDuelLibrary} from './duel-library.js';
-import {progressiveEntries} from './duel-difficulty.js';
+import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} from './duel-difficulty.js';
 
 const lobbyTime=60*60*1000, countdown=5000, history=7*86400000;
 const maxPlayers=8, minPlayers=3;
@@ -169,9 +169,21 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{owner=false,loadLib
   if(!topicName)return fail('Elige un tema disponible para la sala.');
   const lookup=i=>library?library.byId.get(i):questions[i];
   const pool=library?library.idsFor(topic):questionIndices(topic);
-  const deck=progressiveEntries(pool,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),shuffle:shuffled})
+  const now=clock();
+  const {results:prior}=await sql(`SELECT starts,players,deck FROM group_duels
+   WHERE created>=? AND starts<=? AND cancelled=0 AND bank=? AND EXISTS(
+    SELECT 1 FROM json_each(group_duels.players) p WHERE json_extract(p.value,'$.uid') IN (${inList})
+    AND json_extract(p.value,'$.status')='ready' AND json_array_length(p.value,'$.answers')>0
+   ) ORDER BY created DESC,id DESC LIMIT ?`,now-duelHistoryDays*86400000,now,bank,...ids,duelHistoryLimit).all();
+  const recent=new Map();
+  for(const row of prior)try{
+   const players=JSON.parse(row.players),entries=JSON.parse(row.deck);
+   const seen=Math.max(0,...players.filter(p=>p.status==='ready'&&ids.includes(p.uid)).map(p=>p.answers.length));
+   for(const entry of entries.slice(0,seen))recordDuelExposure(recent,entry.id,row.starts);
+  }catch{/* Ignore unreadable history; keep the currently selected bank available. */}
+  const deck=progressiveEntries(pool,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),recent,shuffle:shuffled})
    .map(({i,level})=>({id:i,level,opts:shuffled(lookup(i).options.map((_,idx)=>idx))}));
-  const now=clock(),id=crypto.randomUUID();
+  const id=crypto.randomUUID();
   const players=ids.map(id=>({uid:id,alias:names.get(id),status:id===uid?'ready':'invited',answers:[],correct:0,errors:0,gardenGold:{v:gardenGoldVersion,streak:0,bonus:0}}));
   const checks=friends.map(()=>'(a=? AND b=?)').join(' OR ');
   const row=await sql(`INSERT INTO group_duels(id,host,created,duration,lives,bank,topic_label,players,deck)

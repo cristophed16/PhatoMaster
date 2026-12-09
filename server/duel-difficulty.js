@@ -19,24 +19,29 @@ export function reasoningWeight(question){
  return weight+Math.min(stem.length,500)/1500;
 }
 
-export function progressiveEntries(ids,lookup,{limit=40,previousFirst,shuffle}){
+export const duelHistoryDays=30, duelHistoryLimit=16;
+export function recordDuelExposure(recent,id,at){
+ if(id!==undefined&&(!recent.has(id)||recent.get(id)<at))recent.set(id,at);
+}
+export function progressiveEntries(ids,lookup,{limit=40,previousFirst,recent=new Map(),shuffle}){
+ const rotate=section=>shuffle(section).sort((a,b)=>(recent.get(a.i)??-Infinity)-(recent.get(b.i)??-Infinity));
  const ranked=shuffle(ids).map(i=>({i,weight:reasoningWeight(lookup(i))})).sort((a,b)=>a.weight-b.weight);
  const n=ranked.length;
  const cutOne=Math.max(1,Math.ceil(n/3)),cutTwo=Math.max(cutOne,Math.ceil(2*n/3));
  const sections=n<3?ranked.map(row=>[row]):[ranked.slice(0,cutOne),ranked.slice(cutOne,cutTwo),ranked.slice(cutTwo)];
  const size=Math.min(n,limit);
  const counts=sections.map((_,i)=>Math.floor(size/sections.length)+(i<size%sections.length?1:0));
- const groups=sections.map((section,i)=>shuffle(section).slice(0,counts[i]));
+ const groups=sections.map((section,i)=>rotate(section).slice(0,counts[i]));
  // A short section never suppresses available material in a neighboring stage.
  let remaining=size-groups.reduce((sum,g)=>sum+g.length,0);
  for(let j=0;j<sections.length&&remaining>0;j++){
-  const spare=sections[j].filter(e=>!groups[j].some(g=>g.i===e.i)).slice(0,remaining);
+  const spare=rotate(sections[j]).filter(e=>!groups[j].some(g=>g.i===e.i)).slice(0,remaining);
   groups[j].push(...spare);remaining-=spare.length;
  }
  const first=groups[0];
  if(first?.length&&first[0].i===previousFirst){
   if(first.length>1)[first[0],first[1]]=[first[1],first[0]];
-  else{const replacement=sections[0].find(e=>e.i!==previousFirst);if(replacement)first[0]=replacement;}
+  else{const replacement=rotate(sections[0]).find(e=>e.i!==previousFirst);if(replacement)first[0]=replacement;}
  }
  return groups.flatMap((group,i)=>group.map(e=>({i:e.i,level:i+1})));
 }
