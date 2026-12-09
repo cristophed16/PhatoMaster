@@ -1,8 +1,12 @@
-// Sonido del jardín: ambiente por fondo, música generativa suave y efectos de acciones.
-// Todo se sintetiza con Web Audio: no hay archivos que descargar ni derechos que gestionar.
-// Dos interruptores independientes: «music» (melodía) y «sound» (ambiente y efectos).
+// Sonido del jardín: ambiente por fondo, música grabada por fondo y efectos de acciones.
+// El ambiente y los efectos se sintetizan con Web Audio. La música son grabaciones CC0
+// (public/garden-music, ver CREDITOS.md) que se descargan solo al escuchar cada fondo.
+// Dos interruptores independientes: «music» (grabación) y «sound» (ambiente y efectos).
 const KEYS={music:'pm-garden-music',sound:'pm-garden-sound'};
-const VOLUME=1.6,FX_VOLUME=1.4;
+const VOLUME=1.6,FX_VOLUME=1.4,MUSIC_VOLUME=.3;
+// Ganancia por pieza para igualar volúmenes (medidos en LUFS al codificar).
+const MUSIC={clasico:1.2,zen:1.13,invernadero:.92,claustro:.93,crepusculo:.88,pradera:1.16};
+const musicSrc=scene=>'/garden-music/'+(MUSIC[scene]?scene:'clasico')+'.m4a';
 const listeners=new Set();
 const wanted={active:false,scene:'clasico'};
 let live=null,previewing=null;
@@ -21,7 +25,8 @@ export function setGardenAudio(kind,on){
 }
 function applyMix(){
  const L=live,{music,sound}=gardenAudioPrefs();
- L?.layer?.mix(music,sound);
+ L?.layer?.mix(sound);
+ if(L)setMusic(L,L.scene,music);
  L?.fx.gain.setTargetAtTime(sound?FX_VOLUME:0,L.ctx.currentTime,.1);
 }
 
@@ -79,49 +84,29 @@ const EV={
  chime:(c,o,t)=>{const f=mtof(pick([79,81,84,86,88]));for(const [m,g] of [[1,.026],[2.76,.01],[5.4,.005]])tone(c,o,t,{f:f*m,dur:rnd(2,3),gain:g,attack:.003});},
  crickets:(c,o,t)=>{const f=rnd(4200,4700),n=3+Math.floor(rnd(0,3));for(let i=0;i<n;i++)tone(c,o,t+i*.05,{f,dur:.03,gain:.01});},
 };
-// Cada fondo: lecho de ruido filtrado (viento, agua, lluvia), sucesos y una escala para la música.
+// Cada fondo: lecho de ruido filtrado (viento, agua, lluvia) y sucesos breves.
 const SCENES={
- clasico:{beds:[{freq:480,gain:.05,lfo:.07,depth:.6}],events:[['chirp',6,14]],scale:[60,62,64,67,69,72,74],tempo:[2.6,4.6]},
- zen:{beds:[{type:'bandpass',freq:1300,q:.9,gain:.07,white:true,lfo:.35,depth:.5},{type:'bandpass',freq:520,q:1,gain:.05,lfo:.2,depth:.4}],events:[['chime',9,20],['drip',1.5,4]],scale:[62,65,67,69,72,74,77],tempo:[3,5.2]},
- invernadero:{beds:[{type:'highpass',freq:2600,gain:.05,white:true,lfo:.1,depth:.3}],events:[['drip',.12,.5],['chirp',14,28]],scale:[57,60,62,64,67,69,72],tempo:[2.8,4.8]},
- claustro:{beds:[{type:'bandpass',freq:850,q:.7,gain:.08,white:true,lfo:.25,depth:.35}],events:[['chirp',5,12],['chime',18,36]],scale:[55,59,62,64,67,71,74],tempo:[2.8,5]},
- crepusculo:{beds:[{freq:340,gain:.045,lfo:.05,depth:.6}],events:[['crickets',.6,1.6],['crickets',.9,2.2]],scale:[50,53,55,57,60,62,65],tempo:[3.6,6]},
- pradera:{beds:[{freq:900,gain:.05,lfo:.09,depth:.7}],events:[['chirp',3,7],['song',8,16]],scale:[64,67,69,71,74,76,79],tempo:[2.4,4.2]},
+ clasico:{beds:[{freq:480,gain:.05,lfo:.07,depth:.6}],events:[['chirp',6,14]]},
+ zen:{beds:[{type:'bandpass',freq:1300,q:.9,gain:.07,white:true,lfo:.35,depth:.5},{type:'bandpass',freq:520,q:1,gain:.05,lfo:.2,depth:.4}],events:[['chime',9,20],['drip',1.5,4]]},
+ invernadero:{beds:[{type:'highpass',freq:2600,gain:.05,white:true,lfo:.1,depth:.3}],events:[['drip',.12,.5],['chirp',14,28]]},
+ claustro:{beds:[{type:'bandpass',freq:850,q:.7,gain:.08,white:true,lfo:.25,depth:.35}],events:[['chirp',5,12],['chime',18,36]]},
+ crepusculo:{beds:[{freq:340,gain:.045,lfo:.05,depth:.6}],events:[['crickets',.6,1.6],['crickets',.9,2.2]]},
+ pradera:{beds:[{freq:900,gain:.05,lfo:.09,depth:.7}],events:[['chirp',3,7],['song',8,16]]},
 };
-function note(c,out,t,f,dur,gain){
- const g=c.createGain(),lp=c.createBiquadFilter();
- lp.type='lowpass';lp.frequency.value=1600;
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(gain,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- for(const [m,type,amt] of [[1,'triangle',1],[2,'sine',.22],[.5,'sine',.3]]){
-  const o=c.createOscillator(),og=c.createGain();
-  o.type=type;o.frequency.value=f*m;o.detune.value=rnd(-4,4);og.gain.value=amt;
-  o.connect(og).connect(lp);o.start(t);o.stop(t+dur+.1);
- }
- lp.connect(g).connect(out);
-}
 function makeLayer(c,{out,send},scene){
  const spec=SCENES[scene]||SCENES.clasico;
- const mix=c.createGain(),amb=c.createGain(),mus=c.createGain();
+ const mix=c.createGain(),amb=c.createGain();
  // Entra cuando el fondo anterior ya se apagó, para que nunca suenen dos a la vez.
  mix.gain.setValueAtTime(0,c.currentTime);mix.gain.setTargetAtTime(1,c.currentTime+.35,.45);
- amb.gain.value=1;mus.gain.value=.9;
- amb.connect(mix);mus.connect(mix);mix.connect(out);mix.connect(send);
+ amb.gain.value=1;
+ amb.connect(mix);mix.connect(out);mix.connect(send);
  const stops=spec.beds.map(b=>bed(c,amb,b));
  const next=spec.events.map(([,,b])=>c.currentTime+rnd(.5,b));
- let at=c.currentTime+rnd(.6,1.6),idx=Math.floor(spec.scale.length/2),count=0;
  return {
   until(T){
    spec.events.forEach(([kind,a,b],i)=>{while(next[i]<T){EV[kind](c,amb,next[i]);next[i]+=rnd(a,b);}});
-   while(at<T){
-    idx=Math.max(0,Math.min(spec.scale.length-1,idx+pick([-2,-1,-1,1,1,2])));
-    note(c,mus,at,mtof(spec.scale[idx]),rnd(2.6,4),.045);
-    if(Math.random()<.3)note(c,mus,at+.02,mtof(spec.scale[Math.min(spec.scale.length-1,idx+2)]),rnd(2.6,3.6),.028);
-    if(count++%4===0)note(c,mus,at,mtof(spec.scale[0]-12),5.5,.035);
-    at+=rnd(...spec.tempo);
-   }
   },
-  mix(music,sound){
-   mus.gain.setTargetAtTime(music?.9:0,c.currentTime,.4);
+  mix(sound){
    amb.gain.setTargetAtTime(sound?1:0,c.currentTime,.4);
   },
   stop(){
@@ -130,6 +115,42 @@ function makeLayer(c,{out,send},scene){
    setTimeout(()=>{stops.forEach(s=>s());mix.disconnect();},450);
   },
  };
+}
+
+// Música grabada: un único reproductor, así que nunca suenan dos piezas a la vez.
+// Al cambiar de fondo la pieza anterior se apaga en ~0,3 s y solo entonces entra la nueva.
+function player(L){
+ if(L.music)return L.music;
+ const el=new Audio();
+ el.loop=true;el.preload='none';
+ const g=L.ctx.createGain();g.gain.value=0;
+ L.ctx.createMediaElementSource(el).connect(g).connect(L.master);
+ return L.music={el,g,scene:null,want:null,timer:null};
+}
+function setMusic(L,scene,on){
+ const M=on&&scene?player(L):L.music;
+ if(!M)return;
+ const t=L.ctx.currentTime;
+ M.want=on&&scene?scene:null;
+ clearTimeout(M.timer);
+ if(!M.want){
+  M.g.gain.cancelScheduledValues(t);M.g.gain.setTargetAtTime(0,t,.12);
+  M.timer=setTimeout(()=>{if(!M.want)M.el.pause();},600);
+  return;
+ }
+ const level=MUSIC_VOLUME*(MUSIC[M.want]||1);
+ if(M.scene===M.want){
+  if(M.el.paused)M.el.play().catch(()=>{});
+  M.g.gain.cancelScheduledValues(t);M.g.gain.setTargetAtTime(level,t,.5);
+  return;
+ }
+ M.g.gain.cancelScheduledValues(t);M.g.gain.setTargetAtTime(0,t,.07);
+ M.timer=setTimeout(()=>{
+  if(!M.want)return;
+  M.el.pause();M.scene=M.want;M.el.src=musicSrc(M.want);
+  M.el.play().catch(()=>{});
+  M.g.gain.setTargetAtTime(MUSIC_VOLUME*(MUSIC[M.want]||1),L.ctx.currentTime+.1,.6);
+ },M.scene?320:0);
 }
 
 const FX={
@@ -151,11 +172,17 @@ function ensure(){
  fx.gain.value=FX_VOLUME;fx.connect(ctx.destination);fx.connect(send);
  live={ctx,master,send,fx,layer:null,scene:null,timer:null,active:false};
  // Los navegadores solo dejan sonar tras un gesto: el primero que llegue reanuda el audio.
- const unlock=()=>{if(live.active||live.pending)ctx.resume().catch(()=>{});};
+ // En iPhone la grabación también necesita ese gesto para empezar.
+ const unlock=()=>{
+  if(live.active||live.pending)ctx.resume().catch(()=>{});
+  const M=live.music;
+  if(M?.want&&M.scene===M.want&&M.el.paused)M.el.play().catch(()=>{});
+ };
  for(const type of ['pointerdown','keydown','touchend'])addEventListener(type,unlock,{passive:true});
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)ctx.suspend().catch(()=>{});
-  else if(live.active)ctx.resume().catch(()=>{});
+  const M=live.music;
+  if(document.hidden){ctx.suspend().catch(()=>{});M?.el.pause();}
+  else if(live.active){ctx.resume().catch(()=>{});if(M?.want&&M.scene===M.want)M.el.play().catch(()=>{});}
  });
  return live;
 }
@@ -169,6 +196,7 @@ function halt(){
  L.active=false;
  clearInterval(L.timer);L.timer=null;
  L.master.gain.setTargetAtTime(0,L.ctx.currentTime,.25);
+ setMusic(L,null,false);
  setTimeout(()=>{if(L.active)return;L.layer?.stop();L.layer=null;L.scene=null;L.ctx.suspend().catch(()=>{});},900);
 }
 function setLayer(scene){
@@ -205,7 +233,7 @@ export function previewGardenScene(scene){
  if(!L)return;
  previewing=scene;L.active=true;
  L.ctx.resume().catch(()=>{});
- setLayer(scene);L.layer.mix(true,true);
+ setLayer(scene);L.layer.mix(true);setMusic(L,scene,true);
  L.master.gain.cancelScheduledValues(L.ctx.currentTime);
  L.master.gain.setTargetAtTime(VOLUME,L.ctx.currentTime,.4);
  if(!L.timer)L.timer=setInterval(tick,1000);
