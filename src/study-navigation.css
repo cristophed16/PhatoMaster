@@ -12,17 +12,6 @@
 .pm-redesign .pm-sidebar-identity .pm-profile-entry{flex:1;min-width:0;gap:.55rem;text-align:start}
 .pm-sidebar-identity .pm-profile-entry>span:last-child{min-width:0}
 .pm-sidebar-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pm-redesign .pm-hide-rail{display:none}
-@media(min-width:721px){
- .pm-redesign[data-pm-nav-compact=true]:not([data-pm-nav-hidden=true])>.main-shell{margin-inline-start:4.5rem}
- .pm-redesign[data-pm-nav-compact=true]>.sidebar{inline-size:4.5rem;padding-inline:.56rem;padding-block-start:2.4rem}
- .pm-redesign[data-pm-nav-compact=true] :is(.sidebar .brand,.sidebar nav button,.pm-sidebar-identity .pm-profile-entry){justify-content:center;padding-inline:0}
- .pm-redesign[data-pm-nav-compact=true] .sidebar :is(.brand>span,.sidebar-label,nav button>span,.pm-profile-entry>span:last-child:not(:first-child)){display:none}
- .pm-redesign[data-pm-nav-compact=true] #pm-primary-nav{gap:.5rem}
- .pm-redesign[data-pm-nav-compact=true] #pm-primary-nav button small{position:absolute;inset-block-start:.1rem;inset-inline-end:.08rem;padding:0 .2rem;min-width:1rem}
- .pm-redesign[data-pm-nav-compact=true] .pm-sidebar-identity{flex-direction:column}
- .pm-redesign[data-pm-nav-compact=true] .pm-hide-rail{display:grid;place-items:center;justify-self:center;min-width:2.75rem;min-height:2.75rem;padding:0}
-}
 @media(max-width:720px){
  .pm-redesign #pm-primary-nav{gap:.6rem}
 }

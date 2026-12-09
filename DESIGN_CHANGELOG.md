@@ -136,3 +136,6 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 - El historial de repaso rápido se abre desde Mi progreso → Ver estadísticas e historial. Se elimina el acceso lateral; el modo de estudio y los resultados guardados siguen disponibles.
 
 - Se retira «Importar material» del menú lateral. Biblioteca → «+» sigue abriendo el importador y Biblioteca queda marcada como sección activa.
+
+## Ocultar el menú lateral en un paso
+El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.

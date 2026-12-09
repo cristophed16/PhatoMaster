@@ -63,10 +63,14 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   await click($('button[aria-label="Atrás en PathoMaster"]'));
   await until(()=>dom.window.location.hash==='#biblioteca');
 
-  await click(sidebar.querySelector('[aria-label="Plegar menú lateral"]'));
-  assert.equal($('.app').dataset.pmNavCompact,'true');
-  await click(sidebar.querySelector('[aria-label="Expandir menú lateral"]'));
+  await click(sidebar.querySelector('[aria-label="Ocultar menú lateral"]'));
+  assert.equal($('.app').dataset.pmNavHidden,'true');
   assert.equal($('.app').dataset.pmNavCompact,undefined);
+  const showSidebar=$('[aria-label="Mostrar menú lateral"]');
+  assert.equal(document.activeElement,showSidebar);
+  await click(showSidebar);
+  assert.equal($('.app').dataset.pmNavHidden,undefined);
+  assert.equal(document.activeElement,sidebar.querySelector('[aria-label="Ocultar menú lateral"]'));
   const progressEntry=btn('.pm-nav-group button','Mi progreso');
   assert.match(progressEntry.closest('.pm-nav-group').textContent,/Mi progreso/);
   await click(btn('.pm-mobile-tabs button','Progreso'));

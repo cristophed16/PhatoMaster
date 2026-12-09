@@ -127,3 +127,6 @@ La segunda inspección encontró almohadillas con volumen uniforme, un fénix co
 - Verifiqué con datos ficticios que Biblioteca presenta los dos bancos por separado, que «Abrir CRIMED» abre el banco correcto y que Mi progreso lleva al historial de repasos. Las rutas guardadas y la práctica rápida permanecen.
 
 - Comprobación de navegación: «+» abre el importador sin entrada lateral duplicada; «Atrás» vuelve a Biblioteca.
+
+## Ocultación completa de la navegación
+El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una partida ficticia, en escritorio y a 768 px, la barra oculta ocupa 0 px y la partida sigue visible. En escritorio, Enter vuelve a mostrar la barra completa y el foco vuelve al control original. A 320 px el menú móvil sigue abriendo y cerrando como antes.

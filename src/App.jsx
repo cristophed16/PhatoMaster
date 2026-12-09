@@ -38,7 +38,7 @@ import React,{useState,useEffect,useRef,useMemo} from 'react';
 import ErrorBank from './components/ErrorBank.jsx';
 import {errorBankQueue,getErrorBank} from './core/errorBank.js';
 import {recurringConfusions} from './core/recurringConfusions.js';
-import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,Minus,X,Users,Ellipsis,Timer,Swords,Moon,Sun} from 'lucide-react';
+import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun} from 'lucide-react';
 import {selectProfile,loadState,freshState,saveState,loadDraft,saveDraft} from './core/storage.js';
 import {buildNewQueue,buildRepeatQueue,answeredQuestions,unansweredQuestions,groups} from './core/scheduler.js';
 import Study from './components/Study.jsx';
@@ -79,13 +79,13 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   try{window.localStorage.setItem(THEME_KEY,next);}catch{}
  }
  const [leavingSession,setLeavingSession]=useState(false),[accountAlias,setAccountAlias]=useState('');
- const [sidebarHidden,setSidebarHidden]=useState(false),[sidebarCompact,setSidebarCompact]=useState(false);
+ const [sidebarHidden,setSidebarHidden]=useState(false);
  const sidebarClose=useRef(null),sidebarOpen=useRef(null),focusSidebarToggle=useRef(false);
  useEffect(()=>{
   if(!focusSidebarToggle.current)return;
   focusSidebarToggle.current=false;
   (sidebarHidden?sidebarOpen:sidebarClose).current?.focus({preventScroll:true});
- },[sidebarHidden,sidebarCompact]);
+ },[sidebarHidden]);
  function toggleSidebar(hidden){
   focusSidebarToggle.current=true;
   setMobile(false);
@@ -580,16 +580,15 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const navigationProfile={...profile,name:profile.name?.trim()||accountAlias.trim()};
  const activeNav=key=>page===key||(key==='friends'&&page==='duels')||(key==='library'&&['crimed','crimed-errors','import'].includes(page))||(key==='stats'&&['rapid-results','rapid-complete'].includes(page));
  const navButton=([key,label,Icon])=><button type="button" key={key} title={label} aria-label={label} aria-current={activeNav(key)?'page':undefined} className={activeNav(key)?'active':''} onClick={()=>go(key)}><Icon size={19} aria-hidden="true"/><span>{label}</span>{key==='library'&&<small aria-hidden="true">{legacyData.questions.length}</small>}{key==='errors'&&errorCount>0&&<small aria-hidden="true">{errorCount}</small>}{key==='friends'&&duelInvites.length>0&&<small aria-hidden="true">{duelInvites.length}</small>}</button>;
- return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={sidebarHidden||undefined} data-pm-nav-compact={sidebarCompact||undefined} data-pm-drawer={mobile||undefined}>
+ return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={sidebarHidden||undefined} data-pm-drawer={mobile||undefined}>
  <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus();}}>Saltar al contenido</a>
  <aside id="pm-navigation" className={`sidebar ${mobile?'open':''}`}>
  <a className="brand" href="#" aria-label="PathoMaster, inicio" onClick={e=>{e.preventDefault();go('home');}}><img src="/icon.svg" alt=""/><span>PathoMaster<small>COMPRENDE Y RECUERDA</small></span></a>
- {!sidebarHidden&&<button ref={sidebarClose} type="button" className="plain pm-sidebar-toggle" aria-label={sidebarCompact?'Expandir menú lateral':'Plegar menú lateral'} title={sidebarCompact?'Expandir menú lateral':'Plegar menú lateral'} aria-expanded={!sidebarCompact} aria-controls="pm-primary-nav" onClick={()=>setSidebarCompact(!sidebarCompact)}>{sidebarCompact?<PanelLeftOpen size={15} aria-hidden="true"/>:<PanelLeftClose size={15} aria-hidden="true"/>}</button>}
+ {!sidebarHidden&&<button ref={sidebarClose} type="button" className="plain pm-sidebar-toggle" aria-label="Ocultar menú lateral" title="Ocultar menú lateral" aria-expanded="true" aria-controls="pm-navigation" onClick={()=>toggleSidebar(true)}><PanelLeftClose size={15} aria-hidden="true"/></button>}
  <nav id="pm-primary-nav" aria-label="Navegación principal">{navGroups.map(([title,keys])=><div className="pm-nav-group" key={keys[0]}>{title&&<span className="sidebar-label">{title}</span>}{keys.map(key=>nav.find(n=>n[0]===key)).map(navButton)}</div>)}</nav>
  <div className="sidebar-bottom">
  <nav className="pm-sidebar-settings" aria-label="Ajustes">{nav.filter(n=>n[0]==='settings').map(navButton)}</nav>
  <div className="pm-sidebar-identity"><button type="button" className="profile pm-profile-entry" title={profileName} aria-label={'Mi perfil'+(navigationProfile.name?': '+profileName:'')} aria-current={Object.hasOwn(profileViews,page)?'page':undefined} onClick={()=>go('profile')}><ProfileBadge value={navigationProfile}/><span><strong>{profileName}</strong></span></button></div>
- {sidebarCompact&&<button type="button" className="plain pm-hide-rail" onClick={()=>toggleSidebar(true)} title="Ocultar menú lateral" aria-label="Ocultar menú lateral"><Minus size={16} aria-hidden="true"/></button>}
  </div></aside>
  {mobile&&<button className="scrim" aria-label="Cerrar menú" onClick={()=>setMobile(false)}/>}
  <div className="main-shell"><header className="topbar"><button className="mobile-toggle plain" aria-label={mobile?'Cerrar menú':'Abrir menú'} aria-expanded={mobile} aria-controls="pm-navigation" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="pm-top-location">{sidebarHidden&&<button ref={sidebarOpen} type="button" className="plain pm-sidebar-toggle" aria-label="Mostrar menú lateral" title="Mostrar menú lateral" aria-expanded="false" aria-controls="pm-navigation" onClick={()=>toggleSidebar(false)}><PanelLeftOpen size={15} aria-hidden="true"/></button>}{(page!=='home'||route.depth>0)&&<button type="button" className="plain pm-history-back" onClick={back} aria-label="Atrás en PathoMaster" title="Atrás en PathoMaster"><ArrowLeft size={17} aria-hidden="true"/><span>Atrás</span></button>}<span className="breadcrumb"><b>{(page==='sharing'?'Compartir biblioteca':page==='profile'?'Mi perfil':page==='duels'?'Duelos':extraPageTitles[page]||nav.find(n=>n[0]===page)?.[1])||(page==='crimed-errors'?'Errores de CRIMED':'Sesión de estudio')}</b></span></div><div className="pm-account-tools"><button type="button" className="pm-theme-toggle" aria-label="Modo nocturno" aria-pressed={darkMode} title={darkMode?'Cambiar a modo claro':'Cambiar a modo nocturno'} onClick={()=>changeAppearance(darkMode?'light':'dark')}>{darkMode?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button><div className="connection" title={online?syncStatus:'Sin conexión · guardado local'} aria-label={online?syncStatus:'Sin conexión · guardado local'}>{online?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{online?syncStatus:'Sin conexión · guardado local'}</span></div><button type="button" className="pm-profile-mobile" aria-label="Mi perfil" onClick={()=>go('profile')}><ProfileBadge value={profile}/></button></div></header><main id="main" ref={main} tabIndex={-1}>
