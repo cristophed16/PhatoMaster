@@ -32,12 +32,12 @@ export const GARDEN_SPECIES=Object.freeze([
 const byId=new Map(GARDEN_SPECIES.map(s=>[s.id,s]));
 // Fondos del jardín: se compran con las mismas monedas y se equipan en la tarjeta de la planta activa.
 export const GARDEN_SCENES=Object.freeze([
- {id:'clasico',name:'Clásico',price:0,tint:null},
- {id:'zen',name:'Patio zen',price:500,tint:'#c9bc9e'},
- {id:'invernadero',name:'Invernadero',price:500,tint:'#8fb59e'},
- {id:'claustro',name:'Claustro botánico',price:500,tint:'#cc9a74'},
- {id:'crepusculo',name:'Crepúsculo',price:500,tint:'#6c5f93'},
- {id:'pradera',name:'Pradera suave',price:500,tint:'#9ec086'},
+ {id:'clasico',name:'Clásico',price:0,tint:null,legend:'Al alba, una voz antigua despierta bajo la tierra. «Echa raíces sin prisa», susurra, y el jardín abre sus puertas.'},
+ {id:'zen',name:'Patio zen',price:500,tint:'#c9bc9e',legend:'La luna se inclina sobre el estanque. En cada onda viaja un deseo que solo florece cuando el corazón guarda silencio.'},
+ {id:'invernadero',name:'Invernadero',price:500,tint:'#8fb59e',legend:'Tras los cristales duerme un amanecer eterno. Las hojas lo recuerdan y, al rozarlas, encienden la noche con su fulgor.'},
+ {id:'claustro',name:'Claustro botánico',price:500,tint:'#cc9a74',legend:'Bajo los arcos, la fuente pronuncia nombres perdidos. Quien escucha descubre que cada semilla guarda una pequeña memoria.'},
+ {id:'crepusculo',name:'Crepúsculo',price:500,tint:'#6c5f93',legend:'Cuando el cielo viste su manto violeta, luciérnagas abren un sendero. Síguelas: al final aguarda un jardín que aún no tiene nombre.'},
+ {id:'pradera',name:'Pradera suave',price:500,tint:'#9ec086',legend:'El viento recorre la hierba y deja un secreto en cada flor. Ninguna raíz se inclina; todas conocen el camino de regreso.'},
 ]);
 const sceneById=new Map(GARDEN_SCENES.map(s=>[s.id,s]));
 const scenePurchase=(id,r)=>{const scene=sceneById.get(id);return scene?.price&&validTime(r?.at)&&r.price===scene.price?{at:r.at,price:r.price}:null;};
