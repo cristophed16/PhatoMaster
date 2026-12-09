@@ -190,3 +190,21 @@ Las capturas actualizadas están en `docs/botanical-redesign/after`, `compare` y
 - Galería: `window.__blow()` dispara una ráfaga para capturas.
 - Medido: 13 fps con las 23 especies sacudidas a la vez; con el límite de cinco, 59–60 fps en escritorio y móvil. Movimiento reducido: ninguna ráfaga.
 - No verificado: Safari y Firefox (el filtro de desplazamiento es SVG estándar, pero no se probó), teléfonos reales.
+
+## Plantas de especialidad (rama `feature/specialty-plants`)
+
+**Lógica**
+- `server/social-profile-shape.js`: `SPECIALTY_TRACKS` (13), `SPECIALTY_TARGET=30`, reglas `esp-<id>` en la serie «Especialidades». `validSocialMetrics` acepta `specialties` opcional (claves conocidas, cada valor ≤ `distinctCorrect`); `preserveSocialMilestones` las combina por máximo.
+- `src/core/specialtyMastery.js`: capítulo → especialidad (CRIMED por su título de especialidad), conteo de preguntas distintas acertadas.
+- `src/core/gardenNursery.js`: especies `tier:'logro'`, precio 0, `earn`; se poseen al llegar a 30; no se pueden comprar; la parcela de la especialidad las equipa si no hay elección.
+
+**Dibujo**: `src/components/botanical/species/specialty.jsx` (13 especies). Revisión visual: 2 rondas sobre todas las fases, 3 sobre la mimosa.
+
+**Animaciones propias**: clases `bp-bloom`, `bp-pend`, `bp-fold`, `bp-shift`, `bp-trace`, `bp-ripple`, `bp-puff`, `bp-turn` y `bp-twinkle` en `botanical.css`, con la misma condición que el ambiente (planta en foco, visible, sin ráfaga) y desactivadas con movimiento reducido. Medido: 60 fps con una planta en ambiente; las 13 a la vez en la galería bajan a 23 fps, caso que no ocurre en la app.
+
+**Pruebas**: `tests/specialty-plants.test.js` (mapeo, distintas vs repeticiones, 29/30, no comprables, equipado automático, logros y validación del servidor). La prueba de render cubre las 36 especies × 5 fases. `tools/garden-gallery/app-fixture.cjs` comprueba 36 especies en el vivero y una planta de logro ganada.
+
+**Pendiente**
+- Revisión de EDITH: toca criterios de logros y métricas (su área).
+- Tema oscuro, Safari/Firefox y teléfonos reales sin comprobar.
+- Las preguntas de capítulos sin especialidad reconocible (Cirugía, Transversales) no cuentan para ninguna planta.

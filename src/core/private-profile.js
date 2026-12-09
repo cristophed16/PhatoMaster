@@ -1,4 +1,5 @@
 export {DUEL_WINS_BADGE,FISCHER_BADGE,privateProfile,achievementsFor} from '../../server/social-profile-shape.js';
+import {specialtyCounts} from './specialtyMastery.js';
 export const signoutReturn='/?sesion=cerrada';
 export const signoutHref='/signout-with-chatgpt?return_to='+encodeURIComponent(signoutReturn);
 
@@ -35,7 +36,8 @@ export function studyMetrics(data,now=Date.now()){
   if(5*right>=4*run.answers.length)strongRuns++;
   if(right===run.answers.length)perfectRuns++;
  }
- return {attempts:history.length,correct,explored:seen.size,streak,bestStreak,sessions:runs.length,asOf,distinctCorrect:solved.size,activeDays:days.size,recovered,strongRuns,perfectRuns};
+ const specialties=specialtyCounts(data);
+ return {attempts:history.length,correct,explored:seen.size,streak,bestStreak,sessions:runs.length,asOf,distinctCorrect:solved.size,activeDays:days.size,recovered,strongRuns,perfectRuns,...(Object.keys(specialties).length?{specialties}:{})};
 }
 export async function socialProfileRequest(body,{awards=false}={}){
  const r=await fetch('/api/social-profile'+(!body&&awards?'?logros=1':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});

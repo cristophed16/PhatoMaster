@@ -68,10 +68,14 @@ test('collection trees cost their displayed amount and unlock independently of s
  assert.equal(next.attempts,s.attempts);
 });
 
-test('catalogue offers 20 distinct unlockables in ascending price from 50, plus the three starters',()=>{
+test('catalogue offers 20 distinct unlockables in ascending price from 50, plus the three starters and 13 specialty plants',()=>{
  const priced=GARDEN_SPECIES.filter(s=>s.price);
- assert.equal(GARDEN_SPECIES.length,23);
- assert.equal(new Set(GARDEN_SPECIES.map(s=>s.id)).size,23);
+ assert.equal(GARDEN_SPECIES.length,36);
+ assert.equal(new Set(GARDEN_SPECIES.map(s=>s.id)).size,36);
+ const earned=GARDEN_SPECIES.filter(s=>s.earn);
+ assert.equal(earned.length,13);
+ assert.ok(earned.every(s=>s.price===0&&s.tier==='logro'));
+ assert.equal(GARDEN_SPECIES.filter(s=>s.price===0&&!s.earn).length,3);
  assert.equal(priced.length,20);
  assert.equal(priced[0].price,50);
  assert.ok(priced.every((s,i)=>i===0||s.price>priced[i-1].price));

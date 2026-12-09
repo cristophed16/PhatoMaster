@@ -158,6 +158,16 @@
 }
 .pg-nursery li button:disabled{opacity:1;color:var(--pg-muted);background:transparent;border-color:var(--pg-line)}
 .pg-nursery-filter{margin:.45rem 0 .85rem}
+/* Plantas de logro: marco de medalla; bloqueadas, en sepia hasta ganarlas. */
+.pg-nursery li[data-tier=logro] .pg-nursery-art::before{
+ content:"";position:absolute;inset:4% 12% 9%;z-index:0;border:1px solid #b08a3a;border-radius:50% 50% .4rem .4rem;
+ background:radial-gradient(ellipse at 50% 45%,#e8c86a38,var(--pg-card) 72%);box-shadow:inset 0 0 0 2px var(--pg-paper),inset 0 0 0 3px #b08a3a55
+}
+.pg-nursery li[data-tier=logro] .pg-nursery-tier{font-weight:700;color:#8a6420}
+.pg-nursery li[data-locked] .pg-nursery-art .pg-plant{filter:saturate(.25) sepia(.35) brightness(1.02);opacity:.72}
+.pg-nursery li small.pg-nursery-goal{display:grid;gap:.22rem;justify-items:center;min-height:2.75rem;font-size:.74rem;line-height:1.15;width:100%}
+.pg-goal-bar{display:block;width:min(100%,6.5rem);height:.32rem;border-radius:1rem;background:var(--pg-line);overflow:hidden}
+.pg-goal-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c89a3a,#e8c86a)}
 .pg-nursery li[data-tier=singular] .pg-nursery-art::before{
  content:"";position:absolute;inset:2% 7% 6%;z-index:0;border:1px solid #b88943;
  border-radius:43% 43% .45rem .45rem;background:radial-gradient(ellipse at 50% 38%,#c49f5847,var(--pg-card) 75%);
