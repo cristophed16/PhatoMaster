@@ -3,6 +3,10 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import GardenPlant from '../../src/components/GardenPlant.jsx';
+import {blow} from '../../src/components/botanical/BotanicalPlant.jsx';
+// Permite disparar una ráfaga desde Playwright.
+window.__blow=(s=1.1)=>document.querySelectorAll('.bp').forEach(el=>blow(el,s));
+window.__blowOne=blow;
 import {GARDEN_SPECIES} from '../../src/core/gardenNursery.js';
 import {gardenStageLabel} from '../../src/core/progressGarden.js';
 import '../../src/components/progress-garden.css';

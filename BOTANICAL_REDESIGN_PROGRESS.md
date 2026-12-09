@@ -181,3 +181,12 @@ Las capturas actualizadas están en `docs/botanical-redesign/after`, `compare` y
 - `app/mobile-recompensa.png` muestra el cierre de una sesión sintética de una pregunta. Se marcó la opción correcta, se guardó el intento y la pantalla de recompensas mostró el avance de semilla a brote y la moneda ganada.
 - Vivero en el mismo perfil sintético: 0 plantas montadas al estar cerrado, 23 al abrirlo y 0 al cerrarlo otra vez. En ventanas de 390, 768 y 1280 px la página no desbordó horizontalmente. La prueba móvil sin otros navegadores de captura concurrentes registró 60 fps con el vivero cerrado. Esa cifra mide una sesión local y no se extrapola a teléfonos físicos.
 - Para reproducir la captura de recompensas, usar el servidor de Vite y ejecutar `REWARD=1 node tools/garden-gallery/app-fixture.cjs /tmp/app 390 844`. Con Chromium del sistema se puede pasar `CHROMIUM_PATH=/usr/bin/chromium`.
+
+## Viento (rama `feature/botanical-wind`)
+
+- `BotanicalPlant.jsx`: planificador de ráfagas (máximo cinco plantas visibles por ráfaga), flexión de la copa con `feDisplacementMap` y un mapa en degradado vertical (nulo en el sustrato), y hojas desprendidas que copian hojas reales de la parte alta de la copa (`DRIFT`).
+- `kit.jsx`: variables `--bp-ga` (amplitud según altura) y `--bp-wd` (retardo según posición, la onda cruza la copa). Una de cada dos hojas aletea.
+- `botanical.css`: `bp-gust`, `bp-gust-strand`, `bp-drift`; la animación ambiental se pausa durante la ráfaga.
+- Galería: `window.__blow()` dispara una ráfaga para capturas.
+- Medido: 13 fps con las 23 especies sacudidas a la vez; con el límite de cinco, 59–60 fps en escritorio y móvil. Movimiento reducido: ninguna ráfaga.
+- No verificado: Safari y Firefox (el filtro de desplazamiento es SVG estándar, pero no se probó), teléfonos reales.
