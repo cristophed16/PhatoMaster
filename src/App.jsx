@@ -365,6 +365,8 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
      setData(current=>!current||saved.revision>=current.revision?saved:current);
      void syncNow();
      if(action.kind==='buy')notify('Planta añadida a tu colección.');
+     if(action.kind==='buy-scene')notify('Fondo desbloqueado. Ya puedes equiparlo.');
+     if(action.kind==='equip-scene')notify('Fondo equipado en tu jardín.');
      return true;
     }catch(e){if(!/Los datos cambiaron en otra pestaña/.test(e.message))throw e;}
    }

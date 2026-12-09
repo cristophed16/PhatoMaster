@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {BarChart3,BookOpen,ChevronDown,Droplet,Flower2,Leaf,Play,Sprout,ShoppingBasket,History,X} from 'lucide-react';
+import {BarChart3,BookOpen,Check,ChevronDown,Droplet,Flower2,Leaf,Lock,Play,Sprout,ShoppingBasket,History,X} from 'lucide-react';
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
 import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
-import {GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
+import {GARDEN_SCENES,GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
+import GardenBackdrop from './GardenBackdrop.jsx';
 import {GARDEN_LORE} from './garden-lore.js';
 import {SPECIALTY_TARGET,specialtyTrackOfPlant} from '../core/specialtyMastery.js';
 
@@ -34,6 +35,72 @@ function EarnGoal({species,wallet}){
   <span className="pg-goal-bar" aria-hidden="true"><i style={{width:Math.round(have/SPECIALTY_TARGET*100)+'%'}}/></span>
   <span>{have}/{SPECIALTY_TARGET} aciertos</span>
  </small>;
+}
+const coins=n=>n.toLocaleString('es-PE');
+const sceneStatus=(s,wallet)=>s.id===wallet.scene?'eq':wallet.scenes.has(s.id)?'own':wallet.balance>=s.price?'avail':'poor';
+const sceneLabel={eq:'Equipado',own:'Desbloqueado',avail:'500',poor:'500 · sin saldo'};
+function SceneShop({wallet,onGardenAction,preview}){
+ const dialog=useRef(null);
+ const [open,setOpen]=useState(false);
+ const [sel,setSel]=useState(wallet.scene);
+ const [confirm,setConfirm]=useState(false);
+ const [busy,setBusy]=useState(false);
+ useEffect(()=>{
+  const d=dialog.current;
+  if(!d)return;
+  if(open&&!d.open)d.showModal();
+  else if(!open&&d.open)d.close();
+ },[open]);
+ const scene=GARDEN_SCENES.find(s=>s.id===sel)||GARDEN_SCENES[0];
+ const equipped=GARDEN_SCENES.find(s=>s.id===wallet.scene)||GARDEN_SCENES[0];
+ const status=sceneStatus(scene,wallet);
+ async function run(action){
+  if(busy)return;
+  setBusy(true);
+  try{await onGardenAction(action);}finally{setBusy(false);setConfirm(false);}
+ }
+ return <>
+  <div className="pg-scenes-bar">
+   <span className="pg-scenes-thumb"><GardenBackdrop scene={wallet.scene}/></span>
+   <span className="pg-scenes-copy"><strong>Fondo del jardín</strong><small>{equipped.name}</small></span>
+   <button type="button" aria-haspopup="dialog" onClick={()=>{setSel(wallet.scene);setConfirm(false);setOpen(true);}}>Cambiar fondo</button>
+  </div>
+  <dialog ref={dialog} className="pg-scenes-dialog" aria-labelledby="pg-scenes-title" onCancel={event=>{event.preventDefault();setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
+   {open&&<div className="pg-scenes-sheet">
+    <header className="pg-scenes-head">
+     <h2 id="pg-scenes-title">Fondos del jardín</h2>
+     <b className="pg-wallet"><GoldCoin size={22}/><span>{coins(wallet.balance)}<span className="pg-sr"> monedas de oro</span></span></b>
+     <button type="button" className="pg-scenes-close" aria-label="Cerrar fondos" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
+    </header>
+    <div className="pg-scenes-preview">
+     <GardenBackdrop scene={scene.id}/>
+     {preview&&<GardenPlant id={preview.id} stage={preview.stage} animate={false}/>}
+     <span className="pg-scenes-tag">Vista previa</span>
+    </div>
+    <ul className="pg-scenes-grid">{GARDEN_SCENES.map(s=>{
+     const st=sceneStatus(s,wallet);
+     return <li key={s.id}><button type="button" aria-pressed={sel===s.id} onClick={()=>{setSel(s.id);setConfirm(false);}}>
+      <span className="pg-scenes-tile"><GardenBackdrop scene={s.id}/></span>
+      <strong>{s.name}</strong>
+      <small data-status={st}>{st==='eq'&&<Check size={13} aria-hidden="true"/>}{st==='avail'&&<GoldCoin size={14}/>}{st==='poor'&&<Lock size={12} aria-hidden="true"/>}{sceneLabel[st]}{st==='avail'&&<span className="pg-sr"> monedas</span>}</small>
+     </button></li>;
+    })}</ul>
+    {confirm?<div className="pg-scenes-confirm" role="group" aria-labelledby="pg-scenes-confirm-title">
+     <p id="pg-scenes-confirm-title"><strong>¿Comprar {scene.name}?</strong> Se descontarán {scene.price} monedas.</p>
+     <p className="pg-scenes-balance">Saldo <span>{coins(wallet.balance)} → {coins(wallet.balance-scene.price)}</span></p>
+     <div className="pg-scenes-actions">
+      <button type="button" autoFocus onClick={()=>setConfirm(false)}>Cancelar</button>
+      <button type="button" className="pg-scenes-primary" disabled={busy} onClick={()=>run({kind:'buy-scene',id:scene.id})}>{busy?'Comprando…':'Comprar'}</button>
+     </div>
+    </div>:<div className="pg-scenes-actions">
+     {status==='eq'&&<button type="button" className="pg-scenes-primary" disabled><Check size={16} aria-hidden="true"/> Equipado en tu jardín</button>}
+     {status==='own'&&<button type="button" className="pg-scenes-primary" disabled={busy} onClick={()=>run({kind:'equip-scene',id:scene.id})}>Equipar {scene.name}</button>}
+     {status==='avail'&&<button type="button" className="pg-scenes-primary" onClick={()=>setConfirm(true)}><GoldCoin size={20}/> Comprar por {scene.price}</button>}
+     {status==='poor'&&<><button type="button" className="pg-scenes-primary" disabled>Saldo insuficiente</button><p className="pg-scenes-hint">Te faltan {coins(scene.price-wallet.balance)} monedas. Gánalas respondiendo y repasando.</p></>}
+    </div>}
+   </div>}
+  </dialog>
+ </>;
 }
 function Nursery({wallet,onGardenAction}){
  const [busy,setBusy]=useState(null);
@@ -112,6 +179,8 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
  const priorities=gardenPriorities(rows);
  const bedsWithPlants=beds.filter(([key])=>rows.some(row=>row.bank===key));
  const groups=bed==='all'?bedsWithPlants:bedsWithPlants.filter(([key])=>key===bed);
+ const showcase=current||[...rows].sort((a,b)=>b.stage-a.stage)[0];
+ const tint=GARDEN_SCENES.find(s=>s.id===wallet.scene)?.tint;
  function open(row){
   if(current?.key===row.key){detail.current?.focus({preventScroll:true});detail.current?.scrollIntoView({block:'nearest'});return;}
   followDetail.current=true;onSelect(row.key);
@@ -129,6 +198,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
    <p>{rows.length?count(rows.filter(r=>r.stage===4).length,'parcela con fruto','parcelas con fruto')+' · '+count(rows.filter(r=>r.needsWater).length,'necesita agua','necesitan agua'):'Aquí crecerán tus especialidades.'}</p></div>
   </header>
   <Nursery wallet={wallet} onGardenAction={onGardenAction}/>
+  <SceneShop wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
   {rows.length?<><section className="pg-today" aria-labelledby="pg-priority-title">
    <div className="pg-section-title"><Droplet size={20} aria-hidden="true"/><h2 id="pg-priority-title">Qué estudiar hoy</h2></div>
    {priorities.length?<ul>{priorities.map(row=><li key={row.key}><button type="button" onClick={()=>open(row)}>
@@ -138,7 +208,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
   {current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
-   <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} id={equippedGardenPlant(current,wallet)} ambient/>
+   <div className="pg-stage"><GardenBackdrop scene={wallet.scene}/><GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} id={equippedGardenPlant(current,wallet)} ambient/></div>
    <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} respondidas {current.needsWater&&<span className={current.wilted?'pg-water pg-water-urgent':'pg-water'}><Droplet size={15} aria-hidden="true"/><span className="pg-sr">{current.wilted?'Riego urgente':'Necesita agua'}</span></span>}</p>
     {current.sample>0&&<p>{reading(current)}{current.topic&&<> · {current.topic.title}{current.commonReason&&' («'+reasonLabel(current.commonReason)+'»)'}</>}</p>}
     {current.needsWater&&<p>Acierta al menos 3 de 5 para regarla.</p>}
@@ -151,7 +221,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
     <button type="button" className="primary pg-study" onClick={()=>onStudy(current.key)}><Play size={16} aria-hidden="true"/>{current.needsWater?'Regar':current.reassess?'Repasar para madurar':current.covered?'Repasar':'Empezar'}</button>
    </div>
   </section>}
-  <section className="pg-field" aria-labelledby="pg-field-title">
+  <section className="pg-field" aria-labelledby="pg-field-title" style={tint?{'--pg-scene-tint':tint}:undefined}>
    <header className="pg-field-top"><div className="pg-section-title"><Sprout size={20} aria-hidden="true"/><h2 id="pg-field-title">Mis parcelas</h2></div>
     {bedsWithPlants.length>1&&<div className="pg-filter" role="group" aria-label="Filtrar por banco">{[['all','Todos'],...bedsWithPlants].map(([key,label])=><button type="button" key={key} aria-pressed={bed===key} onClick={()=>setBed(key)}>{label}</button>)}</div>}
    </header>

@@ -1,5 +1,12 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Fondos del jardín
+
+- Cinco fondos ilustrados a 500 monedas (Patio zen, Invernadero, Claustro botánico, Crepúsculo, Pradera suave) más el Clásico gratuito. El detalle vive en los bordes y un halo deja el centro en calma detrás de la maceta.
+- La tarjeta de la planta activa muestra la escena equipada; el texto sigue en la superficie crema. «Mis parcelas» solo gana una franja de 3 px con el tono del fondo.
+- Selector en una hoja sobre «Progreso»: vista previa con la planta activa, estados Equipado, Desbloqueado, 500 y Saldo insuficiente, y confirmación antes de cobrar.
+- Las compras de fondos comparten saldo y orden cronológico con las plantas y se fusionan entre dispositivos; gana el último fondo equipado.
+
 ## 9 de diciembre de 2026 — Plantas de especialidad
 
 - 13 plantas nuevas que no se compran: cada una se gana al acertar 30 preguntas distintas de una especialidad y llega con un logro de perfil («Especialidades», nivel Plata). Medicina interna: árbol de la quina; Infectología: hongo de Fleming; Cardiología: dedalera (digital); Neumología: pulmonaria; Neurología: mimosa sensitiva; Hematología: drago; Pediatría: manzanilla; Nefrología: cola de caballo; Gastroenterología: hepática; Endocrinología: planta de la insulina; Dermatología: caléndula; Ginecología y obstetricia: peonía; Psiquiatría: hierba de San Juan.

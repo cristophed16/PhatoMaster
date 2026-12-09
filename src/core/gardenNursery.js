@@ -30,6 +30,17 @@ export const GARDEN_SPECIES=Object.freeze([
  ...SPECIALTY_TRACKS.map(t=>({id:t.plant,name:t.plantName,price:0,tier:'logro',earn:t.id})),
 ]);
 const byId=new Map(GARDEN_SPECIES.map(s=>[s.id,s]));
+// Fondos del jardín: se compran con las mismas monedas y se equipan en la tarjeta de la planta activa.
+export const GARDEN_SCENES=Object.freeze([
+ {id:'clasico',name:'Clásico',price:0,tint:null},
+ {id:'zen',name:'Patio zen',price:500,tint:'#c9bc9e'},
+ {id:'invernadero',name:'Invernadero',price:500,tint:'#8fb59e'},
+ {id:'claustro',name:'Claustro botánico',price:500,tint:'#cc9a74'},
+ {id:'crepusculo',name:'Crepúsculo',price:500,tint:'#6c5f93'},
+ {id:'pradera',name:'Pradera suave',price:500,tint:'#9ec086'},
+]);
+const sceneById=new Map(GARDEN_SCENES.map(s=>[s.id,s]));
+const scenePurchase=(id,r)=>{const scene=sceneById.get(id);return scene?.price&&validTime(r?.at)&&r.price===scene.price?{at:r.at,price:r.price}:null;};
 const free=GARDEN_SPECIES.filter(s=>s.price===0&&!s.earn);
 const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 
@@ -75,7 +86,24 @@ function normalize(x){
  for(const [key,p] of Object.entries(x?.potted||{}).slice(0,1000))
   if(/^(enam|crimed|library)::/.test(key)&&key.length<=512&&validTime(p?.at)&&(p.id===null||byId.has(p.id)))potted[key]={id:p.id,at:p.at};
  const duelEarned=duelCoins(x?.duelEarned);
- return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{})};
+ const scenes=normalizeScenes(x?.scenes);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{})};
+}
+function normalizeScenes(x){
+ const bought={};
+ for(const [id,r] of Object.entries(x?.bought||{})){const proof=scenePurchase(id,r);if(proof)bought[id]=proof;}
+ const e=x?.equipped,equipped=sceneById.has(e?.id)&&validTime(e?.at)?{id:e.id,at:e.at}:null;
+ return Object.keys(bought).length||equipped?{bought,...(equipped?{equipped}:{})}:null;
+}
+function mergeScenes(a,b){
+ const bought={};
+ for(const id of [...new Set([...Object.keys(a?.bought||{}),...Object.keys(b?.bought||{})])].sort()){
+  const l=a?.bought?.[id],r=b?.bought?.[id];
+  bought[id]=!r||l&&l.at>=r.at?l:r;
+ }
+ const l=a?.equipped,r=b?.equipped;
+ const equipped=!r||l&&(l.at>r.at||l.at===r.at&&l.id>=r.id)?l:r;
+ return normalizeScenes({bought,equipped});
 }
 export function mergeGardenNursery(a,b){
  if(!a&&!b)return undefined;
@@ -90,7 +118,8 @@ export function mergeGardenNursery(a,b){
   potted[key]=!r||l&&(l.at>r.at||l.at===r.at&&String(l.id)>String(r.id))?l:r;
  }
  const duelEarned=mergeDuelCoins(left.duelEarned,right.duelEarned);
- return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{})};
+ const scenes=mergeScenes(left.scenes,right.scenes);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{})};
 }
 
 export function addGardenDuelRewards(data,rewards){
@@ -132,14 +161,20 @@ export function gardenWallet(data){
  const counts=specialtyCounts(data);
  const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set([...free.map(x=>x.id),...earnedSpecialtyPlants(counts)]);
  let cursor=0,unlockedBalance=0,spent=0;
- const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
- for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
+ const scenes=new Set(['clasico']);
+ const receipts=[
+  ...Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)})),
+  ...Object.entries(ledger.scenes?.bought||{}).map(([id,record])=>({id:'scene:'+id,scene:id,...record})),
+ ];
+ for(const {id,scene,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
   while(cursor<earnedAt.length&&earnedAt[cursor].at<=at)unlockedBalance+=earnedAt[cursor++].coins;
   if(unlockedBalance-spent<price)continue; // Deterministic after concurrent purchases; never an overdraft.
-  spent+=price;owned.add(id);
+  spent+=price;
+  if(scene)scenes.add(scene);else owned.add(id);
  }
+ const chosen=ledger.scenes?.equipped?.id;
  const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
- return {owned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts};
+ return {owned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts,scenes,scene:scenes.has(chosen)?chosen:'clasico'};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;
@@ -151,7 +186,7 @@ export function equippedGardenPlant(row,wallet){
 
 export function editGardenNursery(data,action,keySet,now=Date.now()){
  if(!validTime(now))throw Error('Fecha no válida.');
- const {owned,balance,ledger}=gardenWallet(data);
+ const {owned,balance,ledger,scenes,scene}=gardenWallet(data);
  const species=byId.get(action.id);
  if(action.kind==='buy'){
   if(!species?.price||species.earn)throw Error('Esta planta no está a la venta.');
@@ -164,6 +199,17 @@ export function editGardenNursery(data,action,keySet,now=Date.now()){
   const previous=ledger.potted[action.key];
   if(previous?.id===action.id)return data;
   ledger.potted[action.key]={id:action.id,at:Math.max(now,(previous?.at??-1)+1)};
+ }else if(action.kind==='buy-scene'){
+  const backdrop=sceneById.get(action.id);
+  if(!backdrop?.price)throw Error('Este fondo no está a la venta.');
+  if(scenes.has(backdrop.id))return data;
+  if(balance<backdrop.price)throw Error('Todavía no tienes suficientes monedas de oro.');
+  ledger.scenes={...ledger.scenes,bought:{...ledger.scenes?.bought,[backdrop.id]:{at:now,price:backdrop.price}}};
+ }else if(action.kind==='equip-scene'){
+  if(!scenes.has(action.id))throw Error('Primero desbloquea este fondo.');
+  if(scene===action.id)return data;
+  const previous=ledger.scenes?.equipped;
+  ledger.scenes={bought:ledger.scenes?.bought||{},equipped:{id:action.id,at:Math.max(now,(previous?.at??-1)+1)}};
  }else throw Error('Acción desconocida.');
  return {...data,settings:{...data.settings,garden:mergeGardenNursery(ledger,null)}};
 }
