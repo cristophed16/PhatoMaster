@@ -1,5 +1,14 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Corrección en las propias alternativas
+
+- Se eliminan los cuadros «Coincide / No coincide con la clave ENAM», «La clave ENAM es X», «Respuesta incorrecta / La respuesta correcta es X» y «Compara el dato decisivo del caso con tu razonamiento».
+- La alternativa correcta se marca en verde con ✓ y, en el ENAM, una etiqueta mínima «Clave ENAM» (o «Respaldada» si la evidencia respalda otra) dentro de la propia alternativa; la elegida incorrecta, en rojo con ✕. Los lectores de pantalla oyen «Respuesta correcta» o «Respuesta incorrecta. Correcta: X».
+- Las señales de confianza quedan como etiquetas pequeñas: «Error con alta confianza», «Acierto inseguro · posible azar».
+- Imagen posterior, pistas del caso, «Alternativa por alternativa» y el comentario bibliográfico forman una sola tarjeta con separadores finos (antes, tarjetas sueltas). Las advertencias de clave discutible se conservan.
+- Base para las pestañas Explicación | Comentarios | Mis notas: solo aparecen cuando esas funciones están activas (interruptores en `src/core/features.js`); sin ellas no hay botones vacíos.
+- Ya no se desplaza la página al responder.
+
 ## 9 de diciembre de 2026 — Música grabada en cada fondo del jardín
 
 - La música generada por notas se sustituye por una grabación real por fondo, todas con licencia CC0 de OpenGameArt (autores y enlaces en `public/garden-music/CREDITOS.md`): Clásico «Gnosia Parks and Gardens» (Tozan), Patio zen «Tyhosi Garden 3» (Tozan), Invernadero «Forget Me Not» (Kistol), Claustro botánico «The Bard's Tale» (RandomMind), Crepúsculo «Yoiyami Core Theme – Deep Blue Ambient Piano» (Yoiyami) y Pradera suave «Meadow Thoughts» (Écrivain).
