@@ -67,7 +67,7 @@ test('library shelf actions keep the ENAM collection separate and chapter editin
   assert.equal(updated.attempts,progress.attempts);assert.equal(updated.cards,progress.cards);
   await click(button('Ver preguntas de Exploración física'));
   assert.equal(document.querySelectorAll('.shelf-question').length,1);
-  assert.match(document.querySelector('.shelf-question').textContent,/Respondida/);
+  assert.match(document.querySelector('.shelf-question').textContent,/En práctica/);
   await click(document.querySelector('.shelf-customize summary'));
   const settings=document.querySelector('.shelf-customize form');
   assert.equal(settings.elements.namedItem('libraryType').value,'edition');

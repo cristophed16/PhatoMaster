@@ -44,14 +44,14 @@ test('global solo and group invitations let players pause and resume the same st
   });
   root=createRoot(document.querySelector('#root'));
   await act(async()=>root.render(React.createElement(App)));
-  for(let i=0;i<80&&!document.querySelector('.pm-today');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
-  assert.ok(document.querySelector('.pm-today'));
+  for(let i=0;i<80&&!document.querySelector('.pm-study-home');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.ok(document.querySelector('.pm-study-home'));
   const button=(ctx,re)=>[...ctx.querySelectorAll('button')].find(b=>re.test(b.textContent.trim()));
   const click=async el=>{assert.ok(el);await act(async()=>el.click());};
   const refresh=async()=>act(async()=>window.dispatchEvent(new window.Event('focus')));
   const popup=()=>document.querySelector('.duel-invite-popup');
   Date.now=()=>time;
-  const home=document.querySelector('.pm-today');
+  const home=document.querySelector('.pm-study-home');
   await click(button(home,/^Repaso rápido/));
   await click(button(document.querySelector('[role=dialog]'),/^Comenzar/));
   await click(document.querySelector('.rapid-option'));

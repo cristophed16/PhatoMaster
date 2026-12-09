@@ -28,7 +28,6 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   set('fetch',async(path,opt)=>{
    if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false});
    if(path==='/pilot.json')return Response.json(base);
-   if(path==='/api/sync-progress')return Response.json({data:null,version:null});
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
     return Response.json({version:1,data:backend});
@@ -37,11 +36,11 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   });
   root=createRoot(document.querySelector('#root'));
   await act(async()=>root.render(React.createElement(App)));
-  for(let i=0;i<80&&!document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
-  assert.ok(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]'));
+  for(let i=0;i<80&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
   const named=(container,re)=>[...container.querySelectorAll('button')].find(b=>re.test((b.getAttribute('aria-label')||b.textContent).trim()));
   const click=async el=>{assert.ok(el);await act(async()=>el.click());};
-  const home=()=>document.querySelector('.pm-today');
+  const home=()=>document.querySelector('.pm-study-home');
   const dialog=()=>document.querySelector('[role="dialog"]');
   await click(named(home(),/^Pase de visita/));
   assert.equal(dom.window.location.hash,'#pase-de-visita');
@@ -71,8 +70,8 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   assert.equal(dom.window.location.hash,'#repaso-rapido');
   assert.match(document.body.textContent,/Pediatría/);
   assert.match(document.body.textContent,/Cirugía General/);
-  for(let i=0;i<100&&!document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
-  assert.ok(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]'));
+  for(let i=0;i<100&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const [key,descriptor] of originals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];

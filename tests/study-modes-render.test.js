@@ -33,9 +33,8 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const qs=[missed,revenge,ped,medicine,other];
   let backend=freshState(qs);backend.attempts=[{id:'missed',questionId:first,at:new Date(Date.now()-20000).toISOString(),selected:2,correct:false,written:null,rating:1}];
   set('fetch',async(path,opt)=>{
-   if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false});
+   if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false,alias:'Lucía de prueba'});
    if(path==='/pilot.json')return Response.json(qs);
-   if(path==='/api/sync-progress')return Response.json({data:null,version:null});
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
     return Response.json({version:1,data:backend});
@@ -44,20 +43,29 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   });
   root=createRoot(document.querySelector('#root'));
   await act(async()=>root.render(React.createElement(App)));
-  for(let i=0;i<70&&!document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]');i++)await act(async()=>new Promise(r=>setTimeout(r,15)));
-  assert.ok(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]'));
+  for(let i=0;i<70&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>new Promise(r=>setTimeout(r,15)));
+  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
   const $=s=>document.querySelector(s);
   const body=()=>document.body.textContent;
   const click=async(el)=>{assert.ok(el,'Falta el control');await act(async()=>el.click());};
   const until=async(fn)=>{for(let i=0;i<70&&!fn();i++)await act(async()=>new Promise(r=>setTimeout(r,15)));assert.ok(fn());};
   const btn=(s,part)=>[...document.querySelectorAll(s)].find(b=>b.textContent.includes(part));
+  const sidebar=$('#pm-navigation');
+  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Mi material','Mi progreso']);
+  assert.equal(sidebar.querySelector('.pm-profile-entry strong').textContent,'Lucía de prueba');
+  assert.match($('main h1').textContent,/Tu espacio de estudio/);
+  assert.ok(sidebar.querySelector('[aria-label="Amigos"]'));
+  await click(sidebar.querySelector('[aria-label="Plegar menú lateral"]'));
+  assert.equal($('.app').dataset.pmNavCompact,'true');
+  await click(sidebar.querySelector('[aria-label="Expandir menú lateral"]'));
+  assert.equal($('.app').dataset.pmNavCompact,undefined);
   const progressEntry=btn('.pm-nav-group button','Mi progreso');
   assert.match(progressEntry.closest('.pm-nav-group').textContent,/Mi progreso/);
   await click(btn('.pm-mobile-tabs button','Progreso'));
   assert.match($('main h1').textContent,/Jardín del progreso/);
   assert.equal(btn('.pm-mobile-tabs button','Progreso').getAttribute('aria-current'),'page');
   await click(btn('.pm-mobile-tabs button','Inicio'));
-  await click(btn('.pm-today-modes button','Revancha clínica'));
+  await click(btn('.pm-desk-challenge-paths button','Revancha clínica'));
   assert.match($('[role="dialog"]').textContent,/Hay 1 caso nuevo/);
   await click(btn('[role="dialog"] button','Comenzar revancha'));
   assert.match($('.study').textContent,/Caso alternativo/);
@@ -67,7 +75,7 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   await click(btn('.study button','Terminar sesión'));
   assert.match($('.session-garden').textContent,/Recompensas del repaso.*Otras plantas por cuidar/);
   await click(btn('.rapid-done-actions button','Aceptar'));
-  await click(btn('.pm-today-modes button','Simulacro ENAM'));
+  await click(btn('.pm-desk-challenge-paths button','Simulacro ENAM'));
   assert.match($('[role="dialog"]').textContent,/2 de 2 preguntas nuevas/);
   await click(btn('[role="dialog"] button','Comenzar simulacro'));
   assert.ok($('.rapid-study [role="timer"]'));

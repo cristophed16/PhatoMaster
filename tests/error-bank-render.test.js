@@ -41,8 +41,8 @@ test('the home shortcut starts today’s chosen error, grading persists it, and 
   const click=async e=>{assert.ok(e);await act(async()=>e.click());};
   const body=()=>document.body.textContent;
   await act(async()=>root.render(React.createElement(App)));
-  await waitFor(()=>find('Mi banco de errores'));
-  await click(find('Mi banco de errores'));
+  await waitFor(()=>find('Revisar errores'));
+  await click(find('Revisar errores'));
   assert.match(body(),/Corrige los errores de hoy/);
   assert.match(body(),/Repasar errores de hoy \(1\)/);
   assert.ok(find('Hacer repaso programado').disabled);

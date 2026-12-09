@@ -117,8 +117,7 @@ Verificación: galería por especie y app con perfil sintético a 320, 390, 768 
 
 La segunda inspección encontró almohadillas con volumen uniforme, un fénix con silueta floral y un sauce con hebras repetidas. Los cambios se comprobaron en hojas de catálogo y comparativas por especie. El documento BOTANICAL_REDESIGN_PROGRESS.md contiene la auditoría individual, las capturas y los límites de comprobación.
 
-## Inicio, Biblioteca y repaso
+## Revisión limitada a barra lateral y FSRS
 
-- Comparé el Inicio anterior y el nuevo con cuentas sintéticas. Comprobé el escritorio en claro y nocturno; Inicio y Biblioteca se probaron a 320 y 768 px sin desplazamiento horizontal.
-- Recorrí 310 preguntas ficticias hasta la página 13, encontré la última por término sin tildes y recuperé el índice desde un resultado vacío. En la barra compacta abren Biblioteca y Amigos; el estado vacío de Amigos lleva el foco al formulario.
-- Comprobé los estados de sincronización correcta y de progreso pendiente en el entorno aislado. En práctica mixta, tras un error, 4 no aplica «Fácil» y 1 guarda «Otra vez». No se usaron cuentas ni historial de producción.
+- Se conserva la versión activa de Inicio, Biblioteca y las demás pantallas. La cuenta usada para revisar la barra es ficticia; no se consultaron perfiles ni historial de producción.
+- Verificado en escritorio: el alias aparece con avatar; el menú plegado mide 72 px y conserva nombres accesibles. A 320 y 768 px no hubo desborde horizontal. Tras un desacierto, 4 no permite «Fácil» y 1 guarda «Otra vez».
