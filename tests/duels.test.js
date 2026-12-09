@@ -10,13 +10,14 @@ function setup(){
  for(const f of ['0000_friends','0001_sync','0002_duels','0003_duel_moves','0004_duel_wildcard'])db.exec(readFileSync('drizzle/'+f+'.sql','utf8'));
  for(const [uid,alias] of [['a','Cris'],['b','Rival'],['c','Invitado ajeno']])db.prepare('INSERT INTO profiles(uid,alias) VALUES(?,?)').run(uid,alias);
  db.exec("INSERT INTO friendships VALUES('a','b')");
- const DB={prepare(q){return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
+ const statements=[];
+ const DB={prepare(q){statements.push(q);return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
  const createRequest=(b,path='',origin='https://example.org',uid)=>new Request('https://example.org/api/duels'+path,{method:b?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...(uid?{'oai-authenticated-user-id':uid}:{})},body:b?JSON.stringify(b):undefined});
  const call=(uid,time,b,path='',origin,scope)=>duelRequest(createRequest(b,path,origin,uid),{DB},uid,time,scope);
  const correct=(id,t)=>{const e=JSON.parse(db.prepare('SELECT round FROM duels WHERE id=?').get(id).round).entries[t];return e.opts.indexOf(questions[e.i].answer);};
  const open=async(time=1000)=>{const r=await call('a',time,{action:'create',friend:'b',duration:60});assert.equal(r.status,201);return (await r.json()).id;};
  const play=async(time=1000)=>{const id=await open(time);const result=await call('b',time,{action:'accept',id});assert.equal(result.status,200);return id;};
- return {db,DB,createRequest,call,correct,open,play};
+ return {db,DB,createRequest,call,correct,open,play,statements};
 }
 async function assertLobbyResult(call,id,time,hostResult,guestResult){
  for(const [uid,expected] of [['a',hostResult],['b',guestResult]]){
@@ -601,4 +602,21 @@ test('new classic duels deprioritize questions answered by the invited player as
  const nextA=await (await call('a',71001,null,'?id='+next)).json();
  const nextB=await (await call('b',71001,null,'?id='+next)).json();
  assert.deepEqual(nextA.question,nextB.question);
+});
+
+test('answer POST returns only the next active question with two database statements for the host',async()=>{
+ const {db,call,correct,play,statements}=setup();const id=await play();
+ statements.length=0;
+ const response=await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)});
+ assert.equal(response.status,200);
+ const next=await response.json();
+ assert.equal(next.self.correct,1);assert.equal(next.question.token,1);
+ assert.deepEqual(Object.keys(next.question).filter(k=>k!=='questionId'),['token','prompt','options','level']);
+ assert.equal(next.review,undefined);assert.equal(next.timeline,undefined);
+ assert.equal(next.question.answer,undefined);assert.equal(next.question.explanation,undefined);
+ assert.equal(statements.length,2);
+ assert.match(statements[0],/^SELECT/);assert.match(statements[1],/^UPDATE.* RETURNING \*/);
+ assert.equal((await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)})).status,409);
+ assert.equal((await call('a',99999,{action:'answer',id,token:1,choice:correct(id,1)})).status,409);
+ db.close();
 });

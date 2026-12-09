@@ -13,7 +13,7 @@ const letters='ABCD';
 const statusText={ready:'Listo',invited:'Pendiente',declined:'No participa'};
 const clockText=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 async function request(path='',body,signal){
- const r=await fetch(endpoint+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',signal});
+ const r=await fetch(endpoint+path,body?{method:'POST',priority:body.action==='answer'?'high':'auto',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',signal});
  const obj=await r.json().catch(()=>null);
  if(!r.ok||!obj)throw Error(obj?.error||'No se pudo conectar. Inténtalo de nuevo.');
  return obj;
@@ -135,6 +135,7 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
 function GroupRoom({id,accountId,close,refresh}){
  const [room,setRoom]=useState(null),[loadError,setLoadError]=useState(''),[actionError,setActionError]=useState(''),[busy,setBusy]=useState(false);
  const [now,setNow]=useState(Date.now),[showReward,setShowReward]=useState(false);
+ const [picked,setPicked]=useState(null),[feedback,setFeedback]=useState(null),feedbackTimer=useRef(null);
  const roomRef=useRef(null),busyRef=useRef(false);
  const pollRef=useRef(null),pollNow=useRef(null),roomNow=useRef(0),questionTitle=useRef(null),loading=useRef(false);
  const update=useCallback(data=>{
@@ -144,8 +145,8 @@ function GroupRoom({id,accountId,close,refresh}){
   roomNow.current=Date.now()-data.serverNow;setNow(Date.now());
  },[id]);
  const reload=useCallback(async signal=>{
-  try{update(await request('?id='+encodeURIComponent(id),undefined,signal));}
-  catch(e){if(!signal?.aborted)setLoadError(e.message);}
+  try{const next=await request('?id='+encodeURIComponent(id),undefined,signal);if(!signal?.aborted&&!busyRef.current)update(next);}
+  catch(e){if(!signal?.aborted&&!busyRef.current)setLoadError(e.message);}
  },[id,update]);
  useEffect(()=>{
   const ctrl=new AbortController();
@@ -169,7 +170,7 @@ function GroupRoom({id,accountId,close,refresh}){
    if(second!==lastSecond){lastSecond=second;setNow(now);}
   },200);
   window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
-  return()=>{ctrl.abort();clearInterval(poll);clearInterval(clock);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};
+  return()=>{ctrl.abort();clearInterval(poll);clearInterval(clock);clearTimeout(feedbackTimer.current);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};
  },[reload]);
  useEffect(()=>{
   if(room?.state!=='countdown')return;
@@ -177,14 +178,27 @@ function GroupRoom({id,accountId,close,refresh}){
   return()=>clearTimeout(t);
  },[room?.state,room?.starts]);
  async function action(name,extra={}){
-  if(busyRef.current)return;
+  const before=roomRef.current,answering=name==='answer';
+  if(busyRef.current||answering&&before?.question?.token!==extra.token)return;
   busyRef.current=true;setBusy(true);setActionError('');
+  const display=pollRef.current;
+  if(answering){setPicked(extra.choice);setFeedback(null);clearTimeout(feedbackTimer.current);}
+  let recheck=false;
   try{
-   update(await request('',{action:name,id,...extra},pollRef.current));
-   if(name!=='answer')void refresh();
+   const next=await request('',{action:name,id,...extra},answering?undefined:display);
+   if(display?.aborted)return;
+   update(next);
+   if(answering&&next.self){
+    const correct=next.self.correct>before.self.correct;
+    setFeedback({version:next.version,correct});
+    feedbackTimer.current=setTimeout(()=>setFeedback(null),1550);
+   }else if(!answering)void refresh();
   }catch(e){
-   if(!pollRef.current?.aborted){setActionError(e.message);void reload(pollRef.current);}
-  }finally{busyRef.current=false;if(!pollRef.current?.aborted)setBusy(false);}
+   if(!display?.aborted){setActionError(e.message);recheck=true;}
+  }finally{
+   busyRef.current=false;
+   if(!display?.aborted){setBusy(false);setPicked(null);if(recheck)void reload(display);}
+  }
  }
  const ready=room?.players.filter(p=>p.status==='ready').length||0,winners=room?.ranking?.filter(p=>p.rank===1&&!p.eliminated)||[];
  const elapsedNow=now-roomNow.current;
@@ -213,10 +227,14 @@ function GroupRoom({id,accountId,close,refresh}){
     {room.role==='host'&&ready<3&&<p>Se necesitan 3 jugadores listos para empezar.</p>}
    </>}
    {room.state==='countdown'&&<p role="status">Prepárate. Juegan {ready}.</p>}
+   {(room.state==='playing'||feedback)&&<div className="duel-feedback-lane" aria-live="polite" aria-atomic="true">
+    {picked!==null&&<span className="duel-feedback-chip">Enviando…</span>}
+    {feedback&&<span className="duel-feedback-chip" data-feedback={feedback.correct?'correct':'incorrect'} key={feedback.version}>{feedback.correct?'Acierto · +100 pts':'Perdiste una vida'}</span>}
+   </div>}
    {room.state==='playing'&&<>
     <div className="pg-stats"><span><Heart size={17} aria-hidden="true"/> {Math.max(0,room.lives-room.self.errors)} vidas</span><span>{room.self.correct*100} pts</span><span>{room.self.answered}/{room.totalQuestions}</span></div>
-    {question&&seconds>0?<fieldset className="pg-question" key={question.token}><legend ref={questionTitle} tabIndex={-1}>{question.prompt}</legend>
-     {question.options.map((option,i)=><button type="button" className="duel-answer" key={i} disabled={busy} onClick={()=>action('answer',{token:question.token,choice:i})}><span>{letters[i]}</span><span className="pg-answer-text">{option}</span></button>)}
+    {question&&seconds>0?<fieldset className="pg-question" key={question.token} aria-busy={picked!==null}><legend ref={questionTitle} tabIndex={-1}>{question.prompt}</legend>
+     {question.options.map((option,i)=><button type="button" className={'duel-answer'+(picked===i?' duel-answer-picked':'')} key={i} disabled={busy} onClick={()=>action('answer',{token:question.token,choice:i})}><span>{letters[i]}</span><span className="pg-answer-text">{option}</span></button>)}
     </fieldset>:<p role="status">{room.self.eliminated?'Agotaste tus vidas. Verás las respuestas cuando cierre la partida.':seconds===0?'Tiempo cumplido. Calculando resultados…':'Ya terminaste. Esperando a los demás.'}</p>}
    </>}
    {room.state==='finished'&&room.ranking&&<>
