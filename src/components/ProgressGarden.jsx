@@ -93,7 +93,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,children,selected
    </button></li>)}</ul>:<p>{rows.some(row=>row.covered)?'Por ahora no hay temas prioritarios. Puedes seguir sembrando.':'Responde tus primeras preguntas para que aparezcan sugerencias.'}</p>}
   </section>
   {current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
-   <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} wilted={current.wilted} id={equippedGardenPlant(current,wallet)}/>
+   <GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} wilted={current.wilted} id={equippedGardenPlant(current,wallet)} ambient/>
    <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} respondidas {current.needsWater&&<span className="pg-water"><Droplet size={13} aria-hidden="true"/>{current.wilted?'Riego urgente':'Necesita agua'}</span>}</p>
     {current.sample>0&&<p>{reading(current)}{current.topic&&<> · {current.topic.title}{current.commonReason&&' («'+reasonLabel(current.commonReason)+'»)'}</>}</p>}
     {current.needsWater&&<p>Acierta al menos 3 de 5 para regarla.</p>}

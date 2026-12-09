@@ -40,7 +40,7 @@ function plantClip(pot){
 }
 export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
 
-export default function BotanicalPlant({id,stage=4,wilted=false,animate=true}){
+export default function BotanicalPlant({id,stage=4,wilted=false,animate=true,ambient=false}){
  const spec=SPECIES[id]||SPECIES.tomato;
  if(!SPECIES[id])id='tomato';
  const raw=useId().replace(/[^a-z0-9_-]/gi,'');
@@ -49,7 +49,7 @@ export default function BotanicalPlant({id,stage=4,wilted=false,animate=true}){
  const ref=useRef(null);
  useEffect(()=>observe(ref.current),[]);
  const pot=spec.pot;
- return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-wilted={wilted||undefined} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} viewBox="0 0 132 116" aria-hidden="true" focusable="false">
+ return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-wilted={wilted||undefined} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} viewBox="0 0 132 116" aria-hidden="true" focusable="false">
   <defs>
    {potDefs(pot,ids)}
    <linearGradient id={ids.sheen} x1="0" x2="1" y1="0" y2="1">

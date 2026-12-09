@@ -18,7 +18,14 @@ const pickStages=q.get('st')?.split(',');
 const stages=pickStages?allStages.filter(([s,w])=>pickStages.includes(w?'w':String(s))):allStages;
 document.documentElement.dataset.pmTheme=dark?'dark':'light';
 document.body.style.cssText='margin:0;font:13px system-ui;background:'+(dark?'#1b2822':'#f2efe2')+';color:'+(dark?'#eee':'#203d32');
+function Grid(){
+ const st=+(q.get('grid'));
+ return <div className="pg" data-row="grid" style={{padding:'12px',display:'grid',gridTemplateColumns:'repeat('+(q.get('cols')||6)+','+size+')',gap:'10px 12px',width:'max-content'}}>
+  {list.map(s=><figure key={s.id} style={{margin:0,display:'grid',justifyItems:'center'}}><div className="pg-vignette" style={{width:size}}><GardenPlant id={s.id} stage={st} wilted={q.get('w')==='1'} animate={animate}/></div><figcaption style={{fontSize:'11px'}}>{s.name}</figcaption></figure>)}
+ </div>;
+}
 function App(){
+ if(q.get('grid'))return <Grid/>;
  return <div className={'pg'+(q.get('zoom')?' zoom':'')} style={{padding:'12px',gap:'6px'}}>
   {list.map(s=><section key={s.id} data-row={s.id} style={{display:'grid',gridTemplateColumns:'8rem repeat('+stages.length+','+size+')',alignItems:'end',gap:'6px',borderBottom:'1px solid #c9c4a8',paddingBottom:'4px'}}>
    <strong style={{alignSelf:'center'}}>{s.name}<br/><small style={{fontWeight:400}}>{s.tier||'incluida'} · {s.id}</small></strong>

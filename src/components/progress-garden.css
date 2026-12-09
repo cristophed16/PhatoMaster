@@ -170,3 +170,10 @@
 :root[data-pm-theme=dark] .pg{--pg-drop:#79dceb;--pg-urgent:#ffd18a}
 
 .pg-thirst-urgent{color:var(--pg-urgent,#a04b18);fill:color-mix(in srgb,currentColor 24%,transparent)}
+
+/* Rediseño botánico: el detalle muestra la planta a tamaño de ilustración. */
+.pg-detail{grid-template-columns:clamp(7rem,15vw,10.5rem) minmax(0,1fr) auto}
+.pg-detail>.pg-plant{width:100%}
+@media(max-width:600px){
+ .pg-detail{grid-template-columns:6.4rem minmax(0,1fr)}
+}

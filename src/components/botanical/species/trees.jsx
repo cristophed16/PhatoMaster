@@ -101,7 +101,7 @@ const magnolia={
  tier:'coleccion',
  palette:{ink:'#2e2a2a',bark:'#9a9690',stem:'#7a7468',leaf:['#3f6a3a','#5e8c4c','#9ec27a'],seed:'#c8402e',soil:['#2b1b12','#55382a','#7c5a3c']},
  pot:{rx:18,bx:14,h:18,bulge:1.8,band:0,colors:['#bdb6ac','#f4f0e8','#ffffff'],rim:'#f8f6f2',ink:'#8a8478',top:'moss',
-  decor:(ids,g)=><g fill="none" stroke="#3a3430" strokeLinecap="round"><path d="M52 100c4-3 6-7 7-11m-3.6 6.6c-1.6-.4-2.6-1.8-2.8-3.4M59 89c1.4-.4 2.6.2 3.2 1.2" strokeWidth=".45"/>{[[62.4,90.6],[52.6,91.4]].map(([x,y],i)=><path key={i} d={'M'+x+' '+y+'c-1.2-1.6-.4-3 .6-3.2 1 .2 1.6 1.6.4 3.2Z'} fill="#e6a2c2" stroke="#a2507a" strokeWidth=".3"/>)}</g>},
+  decor:(ids,g)=><g fill="none" strokeLinecap="round"><path d="M50 99.5c5-1 9-4.5 12-9.5 1.4-2.4 3.6-3.6 6-3.8m-9.4 7.4c-1.8-.2-3-1.2-3.4-2.8m7.2-1.6c1.6.4 2.6 1.4 3 2.8" stroke="#4a4038" strokeWidth=".45"/>{[[68.4,86.2,-20],[53,91.4,-40],[65.6,93.6,30]].map(([x,y,a],i)=><path key={i} transform={'rotate('+a+' '+x+' '+y+')'} d={'M'+x+' '+y+'c-1.1-1.5-.8-3.2 0-4 .8.8 1.1 2.5 0 4Z'} fill="#e6a2c2" stroke="#a2507a" strokeWidth=".25"/>)}</g>},
  defs:ids=><>{lin(ids.u('mag-f'),[[0,'#b2386e'],[.5,'#ec8db8'],[1,'#fff0f6']])}{lin(ids.u('mag-b'),[[0,'#8a2a58'],[.6,'#d36a9c'],[1,'#f8cfe2']])}</>,
  seed(k){seedMound(k,<g>{[[64.6,84],[67.4,84.2]].map(([x,y],i)=><ellipse key={i} cx={x} cy={y} rx="1.5" ry="1.1" fill="#d8402e" stroke="#7a1a12" strokeWidth=".3"/>)}<circle cx="64.2" cy="83.6" r=".35" fill="#fff" opacity=".6"/></g>);},
  grow(k){
@@ -298,7 +298,7 @@ const moonBonsai={
  pot:{rx:22,bx:21,h:9,bulge:0,band:0,cb:0,feet:true,lip:1,colors:['#14283e','#28507a','#6a98c8'],rim:'#3a6a9a',ink:'#0a1626',top:'moss',
   decor:(ids,g)=><g><path d={'M'+(g.L+1)+' 86.2h'+(2*g.rx-2)} stroke="#c8d8ff" strokeWidth=".3" opacity=".6"/><circle cx="66" cy="89.6" r="1.6" fill="none" stroke="#e8d68a" strokeWidth=".4"/><circle cx="66.6" cy="89.2" r="1.3" fill="#28507a"/></g>},
  defs:ids=><radialGradient id={ids.u('moon')}><stop stopColor="#ffffff"/><stop offset=".5" stopColor="#e6f2ff"/><stop offset="1" stopColor="#9ec8ff" stopOpacity=".2"/></radialGradient>,
- backdrop:ids=><g><circle cx="100" cy="18" r="13" fill={ids.url('moon')} opacity=".5" className="bp-glow"/><path d="M103 9.6a8.4 8.4 0 1 0 0 16.8 6.6 6.6 0 1 1 0-16.8Z" fill="#f2dc8c" stroke="#b89a48" strokeWidth=".4"/><circle cx="88" cy="8" r=".5" fill="#c9b26a"/><circle cx="113" cy="30" r=".4" fill="#c9b26a"/></g>,
+ backdrop:ids=><g><circle cx="100" cy="18" r="13" fill={ids.url('moon')} opacity=".5" className="bp-glow"/><path d="M103 9.6a8.4 8.4 0 1 0 0 16.8 6.6 6.6 0 1 1 0-16.8Z" fill="#e8c860" stroke="#9a7a30" strokeWidth=".45"/><path d="M98.4 13.6a6.6 6.6 0 0 0 0 8.8" fill="none" stroke="#fff6cf" strokeWidth=".5" opacity=".8"/><circle cx="88" cy="8" r=".5" fill="#c9b26a"/><circle cx="113" cy="30" r=".4" fill="#c9b26a"/></g>,
  seed(k){seedMound(k,<g><ellipse cx="66" cy="84" rx="1.6" ry="1.2" fill="#d8e6f2" stroke="#6a8aa8" strokeWidth=".3"/><circle cx="66" cy="84" r="3" fill="#cfe4ff" opacity=".25"/></g>);},
  grow(k){
   const s=k.stage;

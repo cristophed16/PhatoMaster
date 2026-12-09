@@ -94,7 +94,7 @@ export function renderItems(items,ids,{wilted}){
   if(it.type==='leaf'){
    const g=it.g;
    return <g key={k} transform={'translate('+r(it.x)+' '+r(it.y)+') rotate('+r(it.a)+')'}>
-    <g className="bp-grow-leaf" style={sway}><g className={it.sway?'bp-sway':undefined}>
+    <g className="bp-grow-leaf" style={sway}><g className={it.sway&&it.o%3===0?'bp-sway':undefined}>
      <path d={g.outline} fill={it.fill} stroke={it.edge} strokeWidth=".34" strokeLinejoin="round"/>
      <path d={g.outline} fill={'url(#'+ids.sheen+')'}/>
      {it.half&&<path d={g.half} fill={it.under||it.edge} opacity={it.under?.85:.3}/>}

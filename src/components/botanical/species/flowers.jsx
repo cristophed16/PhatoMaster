@@ -23,7 +23,7 @@ const tulip={
  tier:'selecta',
  palette:{ink:'#203a32',stem:'#6e9a6a',leaf:['#4d7f6e','#71a08a','#a6c7ad'],seed:'#c9a06a',soil:['#2a1a11','#553829','#7c5a3c']},
  pot:{rx:17,bx:12,h:19,bulge:2.6,band:1.6,colors:['#a39c8d','#efebdf','#fffdf5'],rim:'#f4f1e8',ink:'#6e6a60',top:'plain',
-  decor:(ids,g)=><g fill="none" stroke="#2b4fa8" strokeLinecap="round"><path d="M52 92q14 4 28 0" strokeWidth=".9"/><path d="M58 99c0-3 3-4 4-2 1-3 4-2 4 1m4 1c0-3 3-4 4-2" strokeWidth=".7"/><path d="M62 95.5c1-1.5 3-1.5 4 0 1-1.5 3-1.5 4 0" strokeWidth=".55" opacity=".8"/>{[54,78].map(x=><circle key={x} cx={x} cy="97" r=".8" fill="#2b4fa8"/>)}</g>},
+  decor:(ids,g)=><g fill="none" stroke="#2b4fa8" strokeLinecap="round"><path d={'M'+g.L+' 89.6q'+g.rx+' 3.4 '+(2*g.rx)+' 0'} strokeWidth=".8"/><path d={'M'+(g.L+1)+' 99q'+(g.rx-1)+' 2.6 '+(2*g.rx-2)+' 0'} strokeWidth=".5"/>{[55,60.5,66,71.5,77].map((x,i)=><path key={x} d={'M'+x+' 96.6c-1.2-1.4-1-3 0-3.6 1 .6 1.2 2.2 0 3.6Z'} fill="#2b4fa8" stroke="none" opacity={i%2?.6:.9}/>)}</g>},
  defs:ids=><>{lin(ids.u('tul-f'),[[0,'#5a0820'],[.45,'#b3173d'],[.85,'#e5395c'],[1,'#ff7590']])}{lin(ids.u('tul-b'),[[0,'#3d0616'],[.5,'#8a1232'],[1,'#c8284c']])}{lin(ids.u('tul-bud'),[[0,'#3f7c4e'],[.55,'#7a8a45'],[1,'#c8304e']])}</>,
  seed(k){seedMound(k,<g><path d="M66 79.5c-2.8 2-4.8 4-4.4 5.6.4 1.4 8.4 1.4 8.8 0 .4-1.6-1.6-3.6-4.4-5.6Z" fill="#c9a06a" stroke="#7a5432" strokeWidth=".35"/><path d="M66 79.5c-.8 1.8-1 3.6-.4 5.6m1.6-5c1 1.4 1.4 3 1.2 4.8" fill="none" stroke="#8d6440" strokeWidth=".3"/><path d="M66 79.6c.2-1 .6-1.6 1.2-1.8" stroke="#6b8a4e" strokeWidth=".6" fill="none"/></g>);},
  grow(k){
