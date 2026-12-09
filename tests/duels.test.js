@@ -587,3 +587,18 @@ test('settled duels count every correct answer and a coin for each complete bloc
  db.prepare("UPDATE duels SET round=json_set(round,'$.gardenGold',2) WHERE id=?").run(id);
  assert.deepEqual(await (await gardenRewardsRequest(req,{DB},'a',67000)).json(),{rewards:[{id:'solo:'+id,at:1000,coins:9,v:2}],next:null});
 });
+
+test('new classic duels deprioritize questions answered by the invited player as well as the host',async()=>{
+ const {call,db,play,correct,open}=setup();
+ const first=await play();
+ const prior=JSON.parse(db.prepare('SELECT round FROM duels WHERE id=?').get(first).round);
+ for(let t=0;t<3;t++)assert.equal((await call('b',6100,{action:'answer',id:first,token:t,choice:correct(first,t)})).status,200);
+ const next=await open(66001);
+ const fresh=JSON.parse(db.prepare('SELECT round FROM duels WHERE id=?').get(next).round);
+ const seen=new Set(prior.entries.slice(0,3).map(e=>e.i));
+ assert.ok(fresh.entries.every(e=>!seen.has(e.i)));
+ assert.equal((await call('b',66001,{action:'accept',id:next})).status,200);
+ const nextA=await (await call('a',71001,null,'?id='+next)).json();
+ const nextB=await (await call('b',71001,null,'?id='+next)).json();
+ assert.deepEqual(nextA.question,nextB.question);
+});

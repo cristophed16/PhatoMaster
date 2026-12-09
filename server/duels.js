@@ -1,7 +1,7 @@
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
-import {progressiveEntries} from './duel-difficulty.js';
+import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} from './duel-difficulty.js';
 import {loadDuelLibrary} from './duel-library.js';
 import {kinds,skipDistance,wildcardEvents,playOrder,activeWildcard,wildcardStock,clinicalCue,discardedOptions} from './duel-wildcards.js';
 import {questions, deckVersion, duelCatalog, questionIndices} from './duel-bank.js';
@@ -19,7 +19,7 @@ const fail=(error,status=400)=>json({error},status);
 const parse=(row)=>({deck:JSON.parse(row.round),host:JSON.parse(row.host_answers),guest:JSON.parse(row.guest_answers)});
 const rand=n=>{const u=new Uint32Array(1),max=2**32-(2**32%n);do{crypto.getRandomValues(u)}while(u[0]>=max);return u[0]%n};
 function shuffled(arr){arr=[...arr];for(let i=arr.length-1;i>0;i--){const j=rand(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr;}
-function newDeck(topic,previousFirst,compare,bank,library,duration,mode,wildcards){
+function newDeck(topic,previousFirst,compare,bank,library,duration,mode,wildcards,recent){
  if(mode==='boss'){
   const cases=bossCases.filter(c=>topic==='mixto'||c.topic===topic),fresh=cases.filter(c=>c.id!==previousFirst);
   const c=shuffled(fresh.length?fresh:cases)[0];
@@ -29,7 +29,7 @@ function newDeck(topic,previousFirst,compare,bank,library,duration,mode,wildcard
  const ids=library?library.idsFor(topic):questionIndices(topic);
  const lookup=i=>library?library.byId.get(i):questions[i];
  const limit=Math.min(maxLibrary,Math.max(9,Math.ceil(duration/15)));
- const order=progressiveEntries(ids,lookup,{limit,previousFirst,shuffle:shuffled});
+ const order=progressiveEntries(ids,lookup,{limit,previousFirst,recent,shuffle:shuffled});
  return {v:library?2:deckVersion,topic,bank,topicLabel:library?.topics.find(t=>t.id===topic)?.label,compare,progressive:true,...(wildcards?{wildcardRules:2}:{}),
   entries:order.map(({i,level})=>({i,level,opts:shuffled(lookup(i).options.map((_,o)=>o))}))};
 }
@@ -367,6 +367,31 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  let b;try{b=JSON.parse(raw)}catch{return fail('Solicitud inválida.')}
  now=clock();
  if(!b||typeof b!=='object')return fail('Solicitud inválida.');
+ // Reuse existing duel records. Only the participants' answered questions
+ // (or those explicitly seen via a wildcard) affect the next draw.
+ async function recentClassicQuestions(people,bank){
+  const recent=new Map();
+  const {results}=await sql(`SELECT host,guest,starts,round,host_answers,guest_answers,host_hint,guest_hint FROM duels
+   WHERE created>=? AND starts<=? AND cancelled=0
+   AND COALESCE(json_extract(round,'$.bank'),'original')=?
+   AND COALESCE(json_extract(round,'$.mode'),'classic')='classic'
+   AND ((host IN (?,?) AND json_array_length(host_answers)>0) OR (guest IN (?,?) AND json_array_length(guest_answers)>0))
+   ORDER BY created DESC,id DESC LIMIT ?`,
+   now-duelHistoryDays*86400000,now,bank,...people,...people,duelHistoryLimit).all();
+  for(const prior of results)try{
+   const {deck,host,guest}=parse(prior);
+   if(deck.v!==2&&deck.v!==deckVersion)continue;
+   for(const [side,answers] of [['host',host],['guest',guest]]){
+    if(!people.includes(prior[side]))continue;
+    const events=deck.wildcardRules===2?wildcardEvents(prior[side+'_hint']):[];
+    const order=playOrder(deck.entries.length,events);
+    for(const i of [...order.slice(0,answers.length),...events.map(event=>event.token)]){
+     recordDuelExposure(recent,deck.entries[i]?.i,prior.starts);
+    }
+   }
+  }catch{/* A single unreadable historical deck does not prevent a new match. */}
+  return recent;
+ }
  async function invite(friend,duration,topic,previousFirst,legacyRematch=false,bank='original',mode='classic',timing='live',lives=defaultLives){
   if(![3,5].includes(lives)||mode==='boss'&&lives!==defaultLives)return fail('Elige 3 o 5 vidas. Caso jefe tiene 3 vidas.');
   if(!['live',correspondence].includes(timing)||timing===correspondence&&(duration!==turnSeconds||mode!=='classic'))return fail('Por correspondencia se juegan preguntas del banco y cada turno dura 10 minutos.');
@@ -382,7 +407,8 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   }
   if(!(mode==='boss'?bossTopics:(library?.topics||duelCatalog)).some(t=>t.id===topic)&&!(legacyRematch&&mode==='classic'&&bank==='original'&&topic==='basicas'))return fail('Elige un tema disponible.');
   const id=crypto.randomUUID(),[a,c]=[uid,friend].sort();
-  const deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true);
+  const recent=mode==='classic'?await recentClassicQuestions([uid,friend],bank):undefined;
+  const deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true,recent);
   deck.lives=lives;
   deck.gardenGold=gardenGoldVersion;
   if(bank==='enam'&&!owner)deck.enamDelegated=true;

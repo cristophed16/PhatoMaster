@@ -150,3 +150,15 @@ test('group rewards retain official rankings and add a coin for each complete st
  db.prepare('UPDATE group_duels SET players=? WHERE id=?').run(JSON.stringify(previous),id);
  assert.deepEqual(await get('a',ends),{rewards:[{id:'group:'+id,at:1000,coins:5}],next:null});
 });
+
+test('the next group deck skips recent questions answered by a returning guest when the pool permits',async()=>{
+ const {db,call,open,correct}=setup();
+ const room=await open();
+ const starting=JSON.parse(db.prepare('SELECT deck FROM group_duels WHERE id=?').get(room.id).deck);
+ assert.equal((await call('b',room.starts,{action:'answer',id:room.id,token:0,choice:correct(room.id,0)})).status,200);
+ const r=await call('a',room.ends+1,{action:'create',friends:['b','c'],duration:60,lives:3});
+ assert.equal(r.status,201);
+ const next=await r.json();
+ const deck=JSON.parse(db.prepare('SELECT deck FROM group_duels WHERE id=?').get(next.id).deck);
+ assert.ok(deck.every(e=>e.id!==starting[0].id));
+});
