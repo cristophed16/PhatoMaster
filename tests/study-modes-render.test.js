@@ -55,6 +55,14 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   assert.equal(sidebar.querySelector('.pm-profile-entry strong').textContent,'Lucía de prueba');
   assert.match($('main h1').textContent,/Tu espacio de estudio/);
   assert.ok(sidebar.querySelector('[aria-label="Amigos"]'));
+  assert.equal(sidebar.querySelector('[aria-label="Importar material"]'),null);
+  await click(sidebar.querySelector('[aria-label="Biblioteca"]'));
+  await click($('main [aria-label="Añadir material"]'));
+  assert.equal(dom.window.location.hash,'#importar');
+  assert.equal(sidebar.querySelector('[aria-current="page"]').getAttribute('aria-label'),'Biblioteca');
+  await click($('button[aria-label="Atrás en PathoMaster"]'));
+  await until(()=>dom.window.location.hash==='#biblioteca');
+
   await click(sidebar.querySelector('[aria-label="Plegar menú lateral"]'));
   assert.equal($('.app').dataset.pmNavCompact,'true');
   await click(sidebar.querySelector('[aria-label="Expandir menú lateral"]'));

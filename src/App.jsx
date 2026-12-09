@@ -48,7 +48,7 @@ import Evidence,{scienceTitle} from './components/Evidence.jsx';
 import Library from './components/Library.jsx';
 import Preferences from './components/Preferences.jsx';
 const nav=[['home','Mi espacio',LayoutDashboard],['library','Biblioteca',BookOpen],['crimed','CRIMED',FileQuestion],['import','Importar material',Upload],['stats','Mi progreso',Sprout],['rapid-results','Repaso rápido',Timer],['errors','Mi banco de errores',RotateCcw],['friends','Amigos',Users],['settings','Ajustes y respaldo',Settings]];
-const navGroups=[['Estudiar',['home']],['Mi material',['library','import']],['Mi progreso',['stats','errors']],[null,['friends']]];
+const navGroups=[['Estudiar',['home']],['Mi material',['library']],['Mi progreso',['stats','errors']],[null,['friends']]];
 const profileViews={profile:'overview','profile-shop':'shop','profile-edit':'edit','profile-privacy':'privacy','profile-awards':'awards'};
 const extraPageTitles={evidence:scienceTitle,'ward-round':'Pase de visita','profile-shop':'Tienda','profile-edit':'Editar perfil','profile-privacy':'Privacidad','profile-awards':'Logros','rapid-complete':'Repaso guardado','study-complete':'Práctica completada'};
 const singleEnamChapter=(data,key)=>({...data,questions:data.questions.filter(q=>isEnam(q)&&(q.book+'::'+q.chapter)===key)});
@@ -578,7 +578,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const errorRecord=errorBank.records.find(r=>r.id===session?.queue?.[session.index]);
  const profileName=profile.name?.trim()||accountAlias.trim()||'Mi perfil';
  const navigationProfile={...profile,name:profile.name?.trim()||accountAlias.trim()};
- const activeNav=key=>page===key||(key==='friends'&&page==='duels')||(key==='library'&&['crimed','crimed-errors'].includes(page))||(key==='stats'&&['rapid-results','rapid-complete'].includes(page));
+ const activeNav=key=>page===key||(key==='friends'&&page==='duels')||(key==='library'&&['crimed','crimed-errors','import'].includes(page))||(key==='stats'&&['rapid-results','rapid-complete'].includes(page));
  const navButton=([key,label,Icon])=><button type="button" key={key} title={label} aria-label={label} aria-current={activeNav(key)?'page':undefined} className={activeNav(key)?'active':''} onClick={()=>go(key)}><Icon size={19} aria-hidden="true"/><span>{label}</span>{key==='library'&&<small aria-hidden="true">{legacyData.questions.length}</small>}{key==='errors'&&errorCount>0&&<small aria-hidden="true">{errorCount}</small>}{key==='friends'&&duelInvites.length>0&&<small aria-hidden="true">{duelInvites.length}</small>}</button>;
  return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={sidebarHidden||undefined} data-pm-nav-compact={sidebarCompact||undefined} data-pm-drawer={mobile||undefined}>
  <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus();}}>Saltar al contenido</a>

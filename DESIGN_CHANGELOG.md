@@ -127,3 +127,5 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - CRIMED aparece como un banco independiente dentro de Biblioteca, con su propio acceso y sin cambiar permisos, preguntas ni progreso. Se elimina su entrada duplicada del menú lateral.
 - El historial de repaso rápido se abre desde Mi progreso → Ver estadísticas e historial. Se elimina el acceso lateral; el modo de estudio y los resultados guardados siguen disponibles.
+
+- Se retira «Importar material» del menú lateral. Biblioteca → «+» sigue abriendo el importador y Biblioteca queda marcada como sección activa.

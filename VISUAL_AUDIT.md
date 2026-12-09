@@ -125,3 +125,5 @@ La segunda inspección encontró almohadillas con volumen uniforme, un fénix co
 ## Biblioteca y acceso al historial
 
 - Verifiqué con datos ficticios que Biblioteca presenta los dos bancos por separado, que «Abrir CRIMED» abre el banco correcto y que Mi progreso lleva al historial de repasos. Las rutas guardadas y la práctica rápida permanecen.
+
+- Comprobación de navegación: «+» abre el importador sin entrada lateral duplicada; «Atrás» vuelve a Biblioteca.
