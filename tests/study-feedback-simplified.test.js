@@ -23,6 +23,10 @@ test('answer feedback lives in the options: no redundant ENAM key boxes, explana
    assert.match(html,/Comentario médico del libro\./);
    assert.match(html,/Razón del distractor B\./);
    assert.match(html,/Alternativa por alternativa/);
+   const notes=html.slice(html.indexOf('option-feedback'),html.indexOf('</ol>',html.indexOf('option-feedback')));
+   assert.equal((notes.match(/<li class="answer-note/g)||[]).length,2,'only explained options are repeated below');
+   assert.doesNotMatch(notes,/Tu elección|answer-note-labels|Nota de estudio/,'no labels already shown in the options');
+   assert.match(html,/class="pm-saved"|Programa tu siguiente repaso/);
    assert.match(html,/class="panel qt"/);
    assert.match(html,/role="tab"[^>]*aria-selected="true"[^>]*>Explicación</);
    assert.match(html,/role="tab"[^>]*aria-selected="false"[^>]*>Comentarios<.*role="tab"[^>]*>Mis notas</);

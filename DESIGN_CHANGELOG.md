@@ -1,5 +1,13 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Estudio sin repeticiones
+
+- «Alternativa por alternativa» en el estudio solo repite las alternativas que tienen explicación, con una línea fina de color (verde la clave, rojo tu error) en lugar de tarjetas. Sin las etiquetas «Clave ENAM», «Tu elección» ni «Nota de estudio», que ya están en las alternativas. Repaso rápido, Mi biblioteca y duelos conservan la lista completa porque allí no se ven las alternativas.
+- La fuente del comentario del libro pasa de cuadro a una línea pequeña bajo el título.
+- Tras guardar, «Programa tu siguiente repaso» y «Progreso guardado» se reducen a una fila: icono, fecha del próximo repaso y «Siguiente caso». El aviso sigue leyéndose con lector de pantalla.
+- «Motivo del error»: chips más bajos con ratón; en pantallas táctiles conservan 44 px.
+- Móvil (390 px), pregunta sin notas por alternativa: de 2300 a 1648 px de alto tras responder.
+
 ## 9 de diciembre de 2026 — Comentarios de la comunidad
 
 - Pestaña «Comentarios» entre «Explicación» y «Mis notas», solo en preguntas ENAM y CRIMED (nunca en material importado). Encabezado discreto: «Aportes de la comunidad · no son contenido académico oficial».

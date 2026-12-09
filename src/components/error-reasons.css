@@ -6,3 +6,4 @@
 .pm-error-reason button[aria-pressed=true],.eb-reason-filter button[aria-pressed=true]{background:light-dark(#e7f1e9,var(--status-hit-fill));color:light-dark(#244f3c,var(--status-hit-text));border-color:light-dark(#8baa94,var(--status-hit-line))}
 .pm-error-reason p{margin:.5rem 0 0}
 .eb-reason-filter{margin:.5rem 0 .9rem}
+@media (pointer:fine){.pm-error-reason button{min-block-size:2rem;padding:.3rem .7rem;font-size:.8rem;font-weight:500}.pm-error-reason legend{font-size:.85rem}}
