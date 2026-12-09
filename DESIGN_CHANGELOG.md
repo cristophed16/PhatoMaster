@@ -7,6 +7,7 @@
 - Una moneda extra por estrella (+3, +2, +1) en sesiones de 5 preguntas o más. Se guarda en `settings.garden.studyStars` (solo los intentos de la sesión); estrellas y monedas se recalculan con los intentos sincronizados, un intento no cuenta en dos sesiones y la fusión entre dispositivos conserva ambas.
 - «Cómo ganar monedas» del jardín añade las estrellas.
 - Al cambiar de fondo (en la vista previa o al equiparlo) el sonido anterior se corta en una fracción de segundo antes de que entre el nuevo: nunca suenan dos fondos a la vez.
+- Vivero más suave: se abre deslizándose (desde abajo en móvil), el indicador de pestaña se desliza entre Plantas y Fondos, el contenido entra de lado según la dirección, la hoja mantiene la misma altura y las pestañas quedan fijas arriba al desplazarse. Sin animaciones con movimiento reducido.
 - La etiqueta «nuevo» del icono de música pasa al borde inferior del icono, centrada y ligeramente superpuesta, en amarillo claro de moneda.
 
 ## 9 de diciembre de 2026 — Racha en las sesiones de estudio

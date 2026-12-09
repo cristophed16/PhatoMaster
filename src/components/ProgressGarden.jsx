@@ -100,6 +100,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
  const [tab,setTab]=useState('plants');
+ const switchTab=key=>{if(key===tab)return;setTab(key);sheet.current?.scrollTo?.({top:0,behavior:'smooth'});};
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);
  const previewDialog=useRef(null),sheet=useRef(null);
@@ -130,13 +131,13 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
    {open&&<div className="pg-scenes-sheet pg-shop">
     <header className="pg-scenes-head">
      <h2 id="pg-nursery-title" className="pg-sr">Vivero</h2>
-     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero">
-      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>setTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
+     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero" data-tab={tab}>
+      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>switchTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
      </div>
      <b className="pg-wallet" aria-live="polite"><GoldCoin size={22}/><span>{balance}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar vivero" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
-    <div className="pg-shop-panel" id="pg-shop-panel" role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
+    <div className="pg-shop-panel" id="pg-shop-panel" key={tab} data-from={tab==='scenes'?'right':'left'} role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
     {tab==='scenes'?<ScenesPanel wallet={wallet} onGardenAction={onGardenAction} preview={scenePreview}/>:<div className="pg-nursery">
     <div className="pg-nursery-filter pg-filter" role="group" aria-label="Filtrar plantas">
      {[['all','Todas'],['buy','Disponibles'],['owned','Mías'],['logro','Logros'],['selecta','Selecta'],['reserva','Reserva'],['coleccion','Colección'],['singular','Singular']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
