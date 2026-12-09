@@ -3,9 +3,9 @@
    estado final desde el primer fotograma. */
 .bp{overflow:visible}
 .bp .bp-glow,.bp .bp-mote,.bp .bp-fall{pointer-events:none}
-.bp .bp-fall,.bp .bp-mote,.bp .bp-drift{opacity:0}
+.bp .bp-fall,.bp .bp-mote,.bp .bp-drift,.bp .bp-puff,.bp .bp-ripple,.bp .bp-trace{opacity:0}
 @media (prefers-reduced-motion:no-preference){
- .bp :is(.bp-w,.bp-sway,.bp-nod,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand,.bp-drift){transform-box:view-box;transform-origin:0 0}
+ .bp :is(.bp-w,.bp-sway,.bp-nod,.bp-glow,.bp-mote,.bp-fall,.bp-flicker,.bp-strand,.bp-drift,.bp-bloom,.bp-pend,.bp-fold,.bp-ripple,.bp-puff,.bp-turn){transform-box:view-box;transform-origin:0 0}
  /* El movimiento ambiental solo corre en la planta en foco: el detalle de la
     parcela, o la que está bajo el puntero o el foco del teclado. Así el jardín
     completo se mantiene fluido aunque tenga decenas de parcelas. */
@@ -16,6 +16,27 @@
  :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-flicker{animation:bp-flicker 2.6s ease-in-out var(--bp-t,0s) infinite alternate}
  :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-fall{animation:bp-fall var(--bp-f,13s) linear var(--bp-t,0s) infinite}
  :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-mote{animation:bp-mote var(--bp-f,7s) ease-out var(--bp-t,0s) infinite}
+ /* Plantas de logro: cada especie tiene un gesto propio. Las flores respiran
+    desde su centro, las campanas oscilan desde su pedicelo, la mimosa pliega
+    sus foliolos, la pulmonaria vira de rosa a azul y algunas macetas laten. */
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-bloom{animation:bp-bloom 6.4s ease-in-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-pend{animation:bp-pend 3.6s ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-fold{animation:bp-fold 9s ease-in-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-shift{animation:bp-shift 11s ease-in-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-trace{opacity:1;stroke-dasharray:100;animation:bp-trace 3.8s linear var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-ripple{animation:bp-ripple 3.2s ease-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-puff{animation:bp-puff 7s ease-out var(--bp-t,0s) infinite}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-turn{animation:bp-turn 9s ease-in-out var(--bp-t,0s) infinite alternate}
+ :is(.bp[data-ambient],:is(.pg-plot,.pg-nursery-art,.session-garden-pot):is(:hover,:focus-visible) .bp)[data-live]:not([data-gust]) .bp-twinkle{animation:bp-twinkle 2.2s ease-in-out var(--bp-t,0s) infinite alternate}
+ @keyframes bp-bloom{0%,100%{transform:scale(.93)}50%{transform:scale(1.04)}}
+ @keyframes bp-pend{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+ @keyframes bp-fold{0%,52%,100%{transform:scaleY(1)}60%,78%{transform:scaleY(.18)}}
+ @keyframes bp-shift{0%,100%{fill:#ec8fba}40%{fill:#a68ce2}70%{fill:#6aa0f2}}
+ @keyframes bp-trace{0%{stroke-dashoffset:100}45%,62%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+ @keyframes bp-ripple{0%{transform:scale(.2);opacity:0}12%{opacity:.85}100%{transform:scale(1.7);opacity:0}}
+ @keyframes bp-puff{0%,68%{transform:translate(0,0);opacity:0}73%{opacity:.95}100%{transform:translate(var(--bp-x,0),var(--bp-y,-6px));opacity:0}}
+ @keyframes bp-turn{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+ @keyframes bp-twinkle{from{opacity:.35}to{opacity:1}}
  /* Ráfaga de viento: las hojas se doblan a favor del viento, rebotan y se
     asientan. Tronco y maceta no se mueven. */
  .bp[data-gust][data-live] .bp-w{animation:bp-gust 2.7s cubic-bezier(.33,.05,.3,1) var(--bp-wd,0ms) 1 both}

@@ -41,10 +41,12 @@ test('study badges reflect real history, unique questions and consecutive days',
 });
 
 test('100 achievements are organized in 10 strictly increasing series, keeping the eight old identifiers',()=>{
- const all=achievementsFor({});
+ const every=achievementsFor({});
+ assert.equal(every.length,113);
+ assert.equal(new Set(every.map(a=>a.id)).size,113);
+ assert.equal(new Set(every.map(a=>a.label)).size,113);
+ const all=every.filter(a=>a.series!=='specialty');
  assert.equal(all.length,100);
- assert.equal(new Set(all.map(a=>a.id)).size,100);
- assert.equal(new Set(all.map(a=>a.label)).size,100);
  const series=Object.groupBy(all,r=>r.series);
  assert.equal(Object.keys(series).length,10);
  for(const stages of Object.values(series)){

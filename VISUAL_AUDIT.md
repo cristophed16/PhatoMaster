@@ -111,3 +111,6 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 ## Ocultación completa de la navegación
 El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una partida ficticia, en escritorio y a 768 px, la barra oculta ocupa 0 px y la partida sigue visible. En escritorio, Enter vuelve a mostrar la barra completa y el foco vuelve al control original. A 320 px el menú móvil sigue abriendo y cerrando como antes.
+
+## Plantas de especialidad (9 de diciembre de 2026)
+Revisión en galería a 3× por especie y fase, y en la app con un perfil sintético aislado (escritorio 1280 px, móvil 390 px). Corregido tras la primera ronda: mimosa con hojas apelotonadas y pompones diminutos (foliolos más finos, abanico más abierto, pompones ×1,5), manzanilla con flores pequeñas y tallos pelados, capullos de dedalera invisibles en fase 3, flores pequeñas en peonía y quina. Pendiente: no verificado en Safari, Firefox ni en teléfonos reales; tema oscuro sin revisar para estas especies.
