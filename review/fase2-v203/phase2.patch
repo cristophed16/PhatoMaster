@@ -1,0 +1,2128 @@
+diff --git a/DESIGN_CHANGELOG.md b/DESIGN_CHANGELOG.md
+index 976a3330813770110452c069f25ac9f5a6f0fef0..9816c71e1a042ae6613aa1b8f506a0d4a866a97f 100644
+--- a/DESIGN_CHANGELOG.md
++++ b/DESIGN_CHANGELOG.md
+@@ -235,3 +235,12 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
+ - «Buscar preguntas» muestra 30 resultados por página, sin ocultar el resto del banco. El filtro y la búsqueda vuelven a la primera página. El recuento indica qué tramo está en pantalla.
+ 
+ - Duelos muestra primero las partidas activas; el historial tiene su propio estado de carga, cinco resultados iniciales y «Cargar duelos anteriores». Las explicaciones se consultan al abrir una partida. La cuenta atrás conserva el reloj del servidor y solicita la primera pregunta al terminar la animación.
++
++## Catálogo ENAM compartido paginado
++- Biblioteca ofrece una vista de consulta aparte del banco instalado. El listado transfiere hasta 30 referencias y se carga una ficha solamente al abrirla. El índice local offline sigue intacto.
++
++## Ciclo de recursos en estudio y jardín
++
++- El reloj de Repaso rápido se actualiza sin volver a renderizar el caso por segundo. Las figuras ilustrativas se descargan cuando se usan y se guardan en una caché limitada. El jardín apaga y libera audio al salir.
++
++- Cuenta regresiva del duelo por plazo del servidor: sin sondeo periódico hasta el inicio. Detalle con prioridad alta y reloj visual detenido si se oculta la página.
+diff --git a/VISUAL_AUDIT.md b/VISUAL_AUDIT.md
+index 1b0106be48c9b9ee9d5ee8f870730ca260b6231b..830df83ca14a863d3182d57a551d0795882760dd 100644
+--- a/VISUAL_AUDIT.md
++++ b/VISUAL_AUDIT.md
+@@ -156,3 +156,12 @@ Con 3.254 preguntas ficticias en Chromium a 390, 768 y 1.440 px, se comprobó el
+ 
+ ### Rendimiento de Duelos
+ La lista anterior mezclaba retos vigentes e historial y se consultaba periódicamente. La pantalla de sala no necesita un historial, ni necesita cargar las opciones de creación del lobby antes de empezar. Se verificó el flujo con DOM de prueba en el lobby individual y grupal; revisar también móvil, tableta y escritorio en la previsualización antes de publicar.
++
++## Catálogo ENAM compartido paginado
++- Verificado en render React: búsqueda en servidor, página siguiente, detalle solo al abrir, cancelación y vuelta al índice privado. No se agregaron pantallas ni estilos nuevos; utiliza el selector, listado y modal existentes.
++
++## Recursos en estudio y jardín
++
++- Sin cambios de composición. La prueba de Repaso rápido comprueba reloj, alternativas y corrección. Las pruebas de recursos comprueban montaje, ocultamiento y liberación; no sustituyen una validación acústica en Safari con dispositivo real.
++
++- Cuenta regresiva contrastada en Chromium (390 × 850) con latencia sintética: sin cambios de diseño; la primera pregunta llega al cumplirse el plazo, no al siguiente sondeo. Detalles en `docs/auditoria-cuenta-regresiva.md`.
+diff --git a/docs/auditoria-biblioteca-paginacion.md b/docs/auditoria-biblioteca-paginacion.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..91d1a8d1cda0e2cb3595651a6c28af0053041891
+--- /dev/null
++++ b/docs/auditoria-biblioteca-paginacion.md
+@@ -0,0 +1,19 @@
++# Biblioteca: catálogo compartido, fase dos
++
++**Qué cambió.** En Biblioteca → Buscar preguntas → Catálogo ENAM compartido, el servidor devuelve hasta 30 resúmenes por página. La búsqueda ocurre antes de paginar, el navegador conserva solo la página actual y descarga únicamente el enunciado completo de la pregunta seleccionada. No se devuelven claves, comentarios, imágenes, datos del usuario ni registros de CRIMED. Requiere sesión y el mismo banco disponible que la ruta de instalación ENAM. Las solicitudes se cancelan al cambiar página, filtro, búsqueda o cerrar el componente. El flujo normal utiliza el índice local; no se añadieron sondeos, precarga, escrituras a IndexedDB ni consultas D1 para esta vista.
++
++**Medición local de cuerpos JSON.** Fixture de 1.653 preguntas de los tomos y 1.601 de práctica; versión candidata construida sobre v203 tras la fase 1. Los bytes gzip son una estimación, no datos de transferencia de Cloudflare.
++
++| Solicitud | Bytes sin comprimir | Bytes gzip estimados |
++| --- | ---: | ---: |
++| Instalador de tomos existente | 11.930.755 | 5.652.408 |
++| Instalador de práctica existente | 3.850.723 | 739.154 |
++| Catálogo, página 1 | 9.353 | 3.026 |
++| Catálogo, página 2 | 9.409 | 2.991 |
++| Una ficha abierta | 375 | 309 |
++
++Primer listado frío ~66 ms, siguiente caliente <1 ms en el entorno local (muestra puntual; sin red ni garantía de latencia de producción). Reproducir con `node scripts/benchmark-enam-library-index.mjs /ruta/al/fixture.json`. Pruebas automáticas del Worker local con fuente de prueba y del flujo React (página siguiente, consulta de detalle, cancelación y retorno al índice local). La caché del Worker tiene una sola entrada de metadatos compartidos, vigencia de reutilización de cinco minutos y rechaza catálogos que exceden su presupuesto de almacenamiento de aproximadamente 12 MiB estimados o 20.000 filas. No retiene imágenes ni respuestas, no hay memoria por consulta o usuario. Una búsqueda libre aún examina el índice compacto del catálogo: servidor paginado ahorra transferencia, no significa costo constante de búsqueda.
++
++**Qué no cambió deliberadamente.** La instalación de ENAM sigue descargando ambos lotes completos al actualizar versión. Es una ruta independiente del catálogo. Una biblioteca ya instalada lee localmente sin añadir ninguna descarga. FSRS, cola de sesiones, combinaciones entre bancos, orden de numeración local, deduplicación de preguntas que ya tenían progreso y recuperación sin conexión dependen del banco instalado. Quitar ese flujo requeriría primero desacoplar almacenamiento y cola de estudio, con verificación de dos dispositivos. No se atribuye al catálogo un ahorro de la instalación o de una sincronización completa.
++
++**Imágenes.** El catálogo remoto carga solo un indicador «Con imagen». En los modos de estudio local, se montan imágenes de la pregunta actual y la ficha no mantiene elementos de preguntas anteriores. Las referencias a datos base64 de preguntas importadas siguen retenidas por el estado offline de la Biblioteca, incluso después de desmontar su imagen; no se liberan por ocultar el elemento. Los únicos object URLs identificados en código corresponden a descargas de archivos y se revocan con un temporizador corto. Para reducir memoria base64 fuera de la vista, el paso prudente es medir primero una migración separada de blobs, acceso por ID, respaldo y fusión entre dispositivos, sin cambiar el formato persistido en esta fase.
+diff --git a/docs/auditoria-ciclo-recursos.md b/docs/auditoria-ciclo-recursos.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf71e1fb5ce478b53c562b1bc9af4d85478df1b1
+--- /dev/null
++++ b/docs/auditoria-ciclo-recursos.md
+@@ -0,0 +1,13 @@
++# Ciclo de recursos de la aplicación · Fase 2
++
++## Hallazgos y medidas localizadas
++
++| Antes | Cambio | Verificación |
++|---|---|---|
++| `App` actualizaba el contador de revisión cada 30 s en cualquier ruta, incluso Duelos o pestaña oculta. Cada tick invalidaba perfiles y bancos de errores. | La comprobación de calendario no cambia estado si no cambió el día. Se pausa en pestañas ocultas y en Duelos; la vista del jardín sigue actualizando sus plazos inferiores a un día cada 30 s. Se actualiza al volver. | La prueba de ciclo realiza 100 montajes y oculta/muestra cada vez: cero temporizadores activos al ocultar, cero listeners y temporizadores tras salir. |
++| El reloj de Repaso rápido cambiaba el estado de la pantalla entera cada 500 ms: reencontraba la pregunta, volvía a recorrer intentos y reconciliaba respuesta e imágenes. | El contador es un hijo aislado a 1 Hz; no actualiza alternativas ni imágenes cuando cambia el tiempo. Registra solo la imagen fallida más reciente, no una tabla acumulativa por sesión. | Se mantienen las pruebas de reloj, guardado, selección y revisión. No cambia el cálculo de tiempo efectivo ni FSRS. |
++| El jardín suspendía la salida de sonido en segundo plano pero dejaba el intervalo conectado; al salir se conservaban el AudioContext, el recurso de audio y los listeners globales. | Al ocultar, se pausa audio y sondeo. Al salir, se detienen nodos, se retiran listeners, se limpia el origen del reproductor y se cierra el AudioContext. El ambiente no se programa si solo se eligió música. | 25 ciclos instrumentados: siempre se cierra el contexto y quedan cero intervalos, timeouts y listeners de gestos de sonido. Los efectos aislados también se liberan tras reproducirse. |
++| El Service Worker precargaba los nueve recursos ilustrativos clínicos, incluso si nunca se abría estudio: 1.030.530 bytes de archivos originales en v203. | Se cargan al aparecer, en una caché separada LRU de hasta 24 entradas y 2 MiB nominales, con purga de versiones. Los bytes se obtienen de la salida del build para no leer cuerpos extra en el Worker. | La prueba fuerza sobrepasar el límite y verifica que un acceso rescata la imagen y la más antigua se expulsa; no se cachea API, datos del usuario, URLs externas ni respuestas de otro MIME. Offline se mantienen las imágenes ya usadas aún en caché, no todas las imágenes desde el primer arranque. |
++| Las consultas de lectura de perfil/arranque podían terminar después de abandonar el contexto. El reintento automático de sync y el resumen social podían competir con el duelo. | AbortController para las lecturas al salir (y al ocultar perfil). Se aplazan el reintento periódico y el resumen social durante un duelo, preservando commits, sincronización explícita y recuperación de conexión. Se reintenta al regresar. | El protocolo, el guardado, FSRS, datos y APIs de respuestas siguen intactos. |
++
++La carga perezosa de imágenes aplica a figuras ilustrativas del sitio, no elimina imágenes propias ni modifica respuestas. No convertí el almacén principal de IndexedDB en caché ni apliqué LRU sobre historial o progreso. Los parches no introducen dependencias.
+diff --git a/docs/auditoria-cuenta-regresiva.md b/docs/auditoria-cuenta-regresiva.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd2047ca480e9c257396d6ef9e02a5bfe6c20652
+--- /dev/null
++++ b/docs/auditoria-cuenta-regresiva.md
+@@ -0,0 +1,24 @@
++# Auditoría de cuenta regresiva y memoria del duelo
++
++**Línea de base:** candidato integrado de fase 1, commit `0976627`. Prueba en Chromium de escritorio con viewport de 390 × 850, controlando tiempo y latencia en localhost. Sin acceso a producción.
++
++## Causa reproducida
++
++Ambos componentes tenían un sondeo de 1.500 ms y un temporizador que apuntaba al inicio. Sin embargo, la función que ejecutaba el temporizador rechazaba solicitudes cuando ya había otra en curso. Si el sondeo de 500 ms antes del inicio tardaba más de esos 500 ms, descartaba la consulta exacta sin reprogramarla al terminar. El siguiente sondeo útil llegaba un segundo más tarde. El grupo además usaba `Date.now()` para compensar el reloj del servidor, en vez del reloj monotónico del navegador.
++
++## Cambio
++
++- El reloj de pantalla se ancla al tiempo del servidor con `performance.now()` y se actualiza en los límites de cada segundo solo cuando se ve. La lectura del duelo usa un único temporizador para el inicio; no consulta repetidamente durante la cuenta. Una lectura obsoleta (por ejemplo, solicitada al volver a enfocar) se cancela si coincide con la de inicio.
++- No se desbloquea una pregunta localmente. Si el servidor responde que aún no se inicia, se corrige la referencia de tiempo; ante error de red hay reintentos acotados y un botón para reconectar. Salir de la pantalla o ponerla en segundo plano libera lecturas, temporizadores y listeners según el alcance. Los POST que modifican la partida no comparten la cancelación del sondeo. La carga de detalle y las acciones tienen prioridad alta del navegador; el sondeo de cosméticos no compite en la cuenta regresiva ni después del final.
++- Durante juego se conserva una sola pregunta activa confirmada por el servidor. Ninguno de los dos endpoints envía el mazo futuro mientras se juega. No se añadió precarga de preguntas: un comodín, abandono, reloj o resultado puede alterar la siguiente; esa descarga adelantaría información innecesaria. En recuperación individual siguen disponibles únicamente los errores autorizados (limitados por vidas), y al finalizar, se conserva la revisión normal del mazo acotado del duelo. No se borró historial ni se tocaron reglas, D1, FSRS, puntos ni sincronización.
++
++## Reproducción
++
++Ejecutar `npm run build` en los dos checkouts y `python scripts/benchmark-duel-deadline.py /base/dist/client /candidato/dist/client --chromium /ruta/chromium`. Playwright es solo herramienta local de pruebas. El servidor simula una respuesta obsoleta de 850 ms que cruza el cero; la métrica es desde el inicio estimado en el servidor de pruebas hasta que la pregunta aparece en el DOM. No son cifras de producción. Las pruebas temporales deterministas reproducen también una lectura iniciada por foco, suspensión y reanudación, y no cancelan escrituras en curso.
++
++| Duelo | Mediana antes | Mediana después | Lecturas intermedias antes → después |
++|---|---:|---:|---:|
++| Individual | 1.002,5 ms | 49,5 ms | 3 → 0 |
++| Grupal | 1.009,0 ms | 24,5 ms | 3 → 0 |
++
++Dos ejecuciones por variante. La respuesta inicial y la del plazo no se cuentan como lecturas intermedias.
+diff --git a/docs/auditoria-fase2.md b/docs/auditoria-fase2.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..98374880c41ac5a16a563e2af484849ab09618cd
+--- /dev/null
++++ b/docs/auditoria-fase2.md
+@@ -0,0 +1,17 @@
++# PhatoMaster: segunda fase de optimización
++
++Candidato local sobre el código de Sites v203 y los dos borradores de la primera fase. **No desplegado.** No se modificaron la base de producción, los datos de usuarios ni FSRS; no se añadieron dependencias en la aplicación.
++
++## Cambios respaldados con pruebas
++
++- [Cuenta regresiva](auditoria-cuenta-regresiva.md): un GET solapado podía bloquear la petición de inicio y dejar la primera pregunta pendiente hasta el siguiente sondeo. Ahora el cliente programa la consulta al plazo del servidor; abandona lecturas obsoletas, no adelanta el contenido y no sondea durante la cuenta atrás. En Chromium con un GET artificialmente lento, 1.002,5 → 49,5 ms (individual) y 1.009 → 24,5 ms (grupo); consultas durante la cuenta atrás, 3 → 0. Son dos repeticiones locales por formato y candidato, no un SLA de red.
++- **Prioridad y memoria en Duelos:** con una partida abierta, se posponen invitaciones, refrescos automáticos de sincronización y publicación de resúmenes. Se mantienen acciones explícitas, guardado, recuperación de conexión y calificación del servidor. Duelos en vivo ya envía solo la pregunta activa; la ronda y claves no se prefieren ni descargan para el siguiente paso (orden y comodines dependen de acciones). El flujo explícito de revisión sigue disponible.
++- [Biblioteca](auditoria-biblioteca-paginacion.md): hasta 30 fichas resumidas y solo un detalle por selección en el catálogo ENAM compartido. 9.353 B en la primera página y 375 B para un detalle del fixture. Sin consulta a D1, con una proyección retenida y acotada. La descarga del banco instalado para estudiar sin conexión sigue existiendo: el catálogo paginado no sustituye datos locales, ni FSRS, ni sincronización.
++- [Ciclo de recursos](auditoria-ciclo-recursos.md): abortos de lecturas al abandonar el contexto, trabajo de calendario pausado en segundo plano, reloj de Repaso rápido aislado, liberación de audio y eliminación de la precarga de 1.030.530 B de ilustraciones. Caché LRU para figuras estáticas: máximo 24 entradas y 2 MiB nominales; no se aplica al historial, archivos privados ni datos del usuario. Las figuras no vistas requieren conexión la primera vez.
++- **Dos fallos heredados de v203:** (1) `new-session-render.test.js` reproducía una regresión real: cambiar de especialidad en el lanzador general con un repaso en pausa sustituía todo el diálogo por el flujo abreviado de capítulo, escondiendo la opción de repetir. La confirmación abreviada ahora solo se activa al entrar directamente por un capítulo; ambas rutas siguen probadas. (2) `study-flags-render.test.js` buscaba la etiqueta accesible anterior después de que cambiaba a «Quitar marca de repaso» y luego esperaba que intentos nuevos aparecieran en el canal legado. El test verifica ambos estados, los nombres accesibles y el canal de progreso autoritativo; no se modificó la lógica de marcado ni el protocolo.
++
++## Uso continuo (Chrome)
++
++`scripts/soak-browser.py` conecta Chromium al bundle de producción servido en loopback con API ficticia, 3.254 preguntas sintéticas y un duelo activo. Alterna Biblioteca, actividad, Amigos, Duelos, marcadas y ajustes; abre un duelo durante el circuito y vuelve a Biblioteca para medir siempre la misma vista. Captura a 0, 5, 15, 30 y 60 minutos reales: heap usado después de GC, nodos DOM, listeners JS, timers, render/CPU acumulado aproximado por CDP, in-flight, llamadas/bytes y latencia del guion. El guion incluye una espera fija de 160 ms por transición, requiere el detalle cuando se abre un duelo y no mide TTFB de internet. Los dos navegadores pueden solaparse en el mismo entorno; CPU y latencia son orientativos. Se bloquea el Service Worker en este ensayo para aislar el ciclo de memoria de React; su política se valida en pruebas específicas. El ensayo de 60 minutos no simula la acumulación indefinida ni mide hardware de móvil real o D1 remoto.
++
++Resultados completos: obtenerlos solo después de constatar el checkpoint de 60 minutos de ambos ensayos, con `scripts/soak-report.py`. Ninguna ejecución de menos de 60 minutos se interpreta como una prueba de una hora.
+diff --git a/scripts/benchmark-duel-deadline.py b/scripts/benchmark-duel-deadline.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..64aeb26df48269884a6f2924fbc267fda37fcf45
+--- /dev/null
++++ b/scripts/benchmark-duel-deadline.py
+@@ -0,0 +1,115 @@
++"""Local Chromium-only countdown benchmark; no account, cloud DB, or production calls.
++
++Run after building both checkouts: python scripts/benchmark-duel-deadline.py \
++  /baseline/dist/client /candidate/dist/client --chromium /path/to/chromium
++Optional Python Playwright belongs to the benchmark environment, not the app.
++"""
++import argparse
++from functools import partial
++from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
++import json
++import statistics
++import threading
++import time
++from urllib.parse import urlsplit, parse_qs
++
++from playwright.sync_api import sync_playwright
++
++
++def now():
++    return time.time_ns() // 1_000_000
++
++
++def measure(chromium, root, group, repeats):
++    events, samples = [], []
++    start = 0
++    route = 'grupo-test-sala' if group else 'test-sala'
++    api = '/api/group-duels' if group else '/api/duels'
++
++    class Handler(SimpleHTTPRequestHandler):
++        def log_message(self, *_):
++            pass
++
++        def reply(self, obj):
++            data = json.dumps(obj).encode()
++            try:
++                self.send_response(200)
++                self.send_header('Content-Type', 'application/json')
++                self.send_header('Cache-Control', 'no-store')
++                self.send_header('Content-Length', str(len(data)))
++                self.end_headers()
++                self.wfile.write(data)
++            except (BrokenPipeError, ConnectionResetError):
++                pass
++
++        def do_GET(self):
++            nonlocal start
++            parsed = urlsplit(self.path)
++            query = parse_qs(parsed.query)
++            if not parsed.path.startswith('/api/'):
++                super().do_GET()
++                return
++            if parsed.path == '/api/me':
++                self.reply({'uid': 'u1', 'owner': False, 'alias': 'Prueba'})
++                return
++            if parsed.path != api or query.get('id') != ['test-sala']:
++                self.reply({'version': None, 'data': None, 'friends': [], 'rooms': [], 'duels': []})
++                return
++            t = now()
++            if not start:
++                start = t + 5000
++            playing = t >= start
++            events.append(t - start)
++            # One stale response straddles zero on a 1.5 s polling schedule;
++            # once the server clock reaches zero the Playing response is fast.
++            if not playing and t > start - 1250:
++                time.sleep(.85)
++            payload = dict(id='test-sala', state='playing' if playing else 'countdown',
++                           alias='Prueba', role='guest', host='Prueba', opponent='Prueba 2',
++                           status='ready', serverNow=t, starts=start, ends=start + 60000,
++                           duration=60, lives=3, topic='Pruebas', version=1, totalQuestions=1,
++                           self=dict(correct=0, errors=0, answered=0),
++                           players=[dict(uid='u1', alias='Prueba', status='ready')])
++            if playing:
++                payload['question'] = dict(token=0, prompt='Pregunta sintética tras el plazo', options=['Uno', 'Dos'])
++            self.reply(payload)
++
++    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=root))
++    threading.Thread(target=server.serve_forever, daemon=True).start()
++    try:
++        for _ in range(repeats):
++            start = 0
++            events.clear()
++            context = chromium.new_context(viewport={'width': 390, 'height': 850}, service_workers='block')
++            tab = context.new_page()
++            tab.add_init_script(f"""history.replaceState({{pathomaster:{{page:'duels',id:'{route}',depth:0}}}},'');
++            new MutationObserver((_,o)=>{{
++                if(document.body?.textContent.includes('Pregunta sintética tras el plazo')){{
++                    window.questionVisibleAt=performance.timeOrigin+performance.now();o.disconnect();
++                }}
++            }}).observe(document,{{childList:true,subtree:true}});
++            """)
++            tab.goto(f'http://127.0.0.1:{server.server_port}/#duelos')
++            tab.wait_for_function("window.questionVisibleAt", timeout=12000)
++            delays = [x for x in events if x < 0]
++            samples.append(dict(first_question_ms=round(tab.evaluate('window.questionVisibleAt') - start),
++                                reads_during_countdown=len(delays)-1, reads_until_question=list(events)))
++            context.close()
++    finally:
++        server.shutdown()
++        server.server_close()
++    return dict(samples=samples, median_question_ms=statistics.median(s['first_question_ms'] for s in samples))
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('baseline')
++    parser.add_argument('candidate')
++    parser.add_argument('--chromium')
++    parser.add_argument('--repeats', type=int, default=3)
++    args = parser.parse_args()
++    with sync_playwright() as p:
++        b = p.chromium.launch(executable_path=args.chromium, args=['--no-sandbox'])
++        for label, root in [('baseline', args.baseline), ('candidate', args.candidate)]:
++            for group in [False, True]:
++                print(json.dumps(dict(build=label, group=group, **measure(b, root, group, args.repeats))), flush=True)
+diff --git a/scripts/benchmark-enam-library-index.mjs b/scripts/benchmark-enam-library-index.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..edc3195321afbc726dbf5d622742b9e5cbb2f6ae
+--- /dev/null
++++ b/scripts/benchmark-enam-library-index.mjs
+@@ -0,0 +1,31 @@
++// Local measurement. Never requires the actual key, site, or a database.
++import {readFile} from 'node:fs/promises';
++import {gzipSync} from 'node:zlib';
++import {enamLibraryIndex} from '../server/enam-library-index.js';
++import {enamPracticeRequest,ENAM_BANK_KEY_BINDING} from '../server/enam.js';
++
++const path=process.argv[2];
++if(!path)throw Error('Pasa un JSON de fixture local con {questions:[...]}');
++const bank=JSON.parse(await readFile(path,'utf8')),full=JSON.stringify(bank);
++const req=(path,query='')=>new Request('https://local.invalid/api/'+path+query);
++const uid='fixture-user',env={[ENAM_BANK_KEY_BINDING]:'local-fixture'};
++const load=async()=>new Response(full);
++const api=query=>enamLibraryIndex(req('enam-library-index',query),env,{uid},load);
++const practice=await enamPracticeRequest(req('enam-practice'),{uid}).text();
++const measured={};
++const sizes=text=>({bytes:Buffer.byteLength(text),gzipEstimateBytes:gzipSync(text).byteLength});
++const measure=async query=>{
++ const start=performance.now();
++ const response=await api(query);
++ if(!response.ok)throw Error('Catálogo de prueba no disponible: '+response.status);
++ const text=await response.text();
++ return {...sizes(text),ms:performance.now()-start,body:JSON.parse(text)};
++};
++for(const [name,query] of [['first',''],['second','?page=2'],['search','?q=diabetes']]){
++ const {body,...sample}=await measure(query);measured[name]={...sample,total:body.total,returned:body.items.length};
++ if(name==='first'){
++  const {body:_,...detail}=await measure('?id='+encodeURIComponent(body.items[0].id));
++  measured.detail=detail;
++ }
++}
++console.log(JSON.stringify({fullTomos:sizes(full),fullPractice:sizes(practice),...measured},null,2));
+diff --git a/scripts/service-worker.mjs b/scripts/service-worker.mjs
+index 36ba3dc13689e37cefd8c46f01f7514c2bbfa419..619cc2b2d7d602ad75430b1fe70d81ffe12adfa6 100644
+--- a/scripts/service-worker.mjs
++++ b/scripts/service-worker.mjs
+@@ -1,4 +1,4 @@
+-import {readdir,readFile,writeFile} from 'node:fs/promises';
++import {readdir,readFile,stat,writeFile} from 'node:fs/promises';
+ import {createHash} from 'node:crypto';
+ 
+ async function walk(directory){
+@@ -9,7 +9,9 @@ async function walk(directory){
+ const files=(await walk('dist')).sort().filter(file=>!file.endsWith('/sw.js')&&!file.includes('/garden-music/'));
+ const isImporter=file=>/^dist\/assets\/(?:pdf-|pdf\.worker\.min-|mammoth\.browser-)/.test(file);
+ const onDemand=files.filter(isImporter).map(file=>file.slice(4));
+-const shell=['/',...files.filter(file=>!isImporter(file)).map(file=>file.slice(4))];
++const isClinical=file=>file.startsWith('dist/clinical-media/');
++const clinical=Object.fromEntries(await Promise.all(files.filter(isClinical).map(async file=>[file.slice(4),(await stat(file)).size])));
++const shell=['/',...files.filter(file=>!isImporter(file)&&!isClinical(file)).map(file=>file.slice(4))];
+ const hash=createHash('sha256');
+ // Include the worker policy as well as the assets so changing either invalidates the cache.
+ hash.update(await readFile(new URL(import.meta.url)));
+@@ -17,10 +19,34 @@ for(const file of files)hash.update(await readFile(file));
+ 
+ await writeFile('dist/sw.js',`const CACHE='pathomaster-${hash.digest('hex').slice(0,12)}';
+ const SHELL=new Set(${JSON.stringify(shell)});
++const MEDIA=CACHE+'-clinical';
++const CLINICAL=new Map(Object.entries(${JSON.stringify(clinical)}));
++const MEDIA_MAX_BYTES=2097152, MEDIA_MAX_ITEMS=24;
++let mediaWrites=Promise.resolve();
++function rememberClinical(cache,request,response,prune){
++ const task=mediaWrites.then(async()=>{
++  const size=CLINICAL.get(new URL(request.url).pathname);
++  if(!size||size>MEDIA_MAX_BYTES)return;
++  // Cache Storage preserves insertion order. Refresh an entry's position on hit.
++  if(prune){
++   const old=(await cache.keys()).filter(x=>x.url!==request.url);
++   let bytes=old.reduce((sum,item)=>sum+(CLINICAL.get(new URL(item.url).pathname)||0),size);
++   while(old.length&&(bytes>MEDIA_MAX_BYTES||old.length>=MEDIA_MAX_ITEMS)){
++    const first=old.shift();
++    bytes-=CLINICAL.get(new URL(first.url).pathname)||0;
++    await cache.delete(first);
++   }
++  }
++  await cache.delete(request);
++  await cache.put(request,response);
++ });
++ mediaWrites=task.catch(()=>{});
++ return mediaWrites;
++}
+ const ON_DEMAND=new Set(${JSON.stringify(onDemand)});
+ self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...SHELL])).then(()=>self.skipWaiting())));
+ self.addEventListener('activate',event=>event.waitUntil((async()=>{
+- const previous=(await caches.keys()).filter(key=>key.startsWith('pathomaster-')&&key!==CACHE);
++ const previous=(await caches.keys()).filter(key=>key.startsWith('pathomaster-')&&key!==CACHE&&key!==MEDIA);
+  if(previous.length&&ON_DEMAND.size){
+   const current=await caches.open(CACHE);
+   // Keep already-cached parsers with identical hashed URLs across updates without another download.
+@@ -42,6 +68,21 @@ self.addEventListener('fetch',event=>{
+   event.respondWith(fetch(event.request).catch(()=>caches.match('/index.html')));return;
+  }
+  if(SHELL.has(url.pathname)){event.respondWith(caches.match(event.request).then(response=>response||fetch(event.request)));return;}
++ if(CLINICAL.has(url.pathname)&&!url.search&&!event.request.headers.has('Range')){
++  let update;
++  const response=(async()=>{
++   const cache=await caches.open(MEDIA),hit=await cache.match(event.request);
++   if(hit){update=rememberClinical(cache,event.request,hit.clone(),true);return hit;}
++   const fresh=await fetch(event.request);
++   if(fresh.ok&&fresh.headers.get('Content-Type')?.toLowerCase().startsWith('image/')){
++    update=rememberClinical(cache,event.request,fresh.clone(),true);
++   }
++   return fresh;
++  })();
++  event.respondWith(response);
++  event.waitUntil(response.then(()=>update).catch(()=>{}));
++  return;
++ }
+  if(ON_DEMAND.has(url.pathname)&&!url.search&&!event.request.headers.has('Range')){
+   event.respondWith((async()=>{
+    const cache=await caches.open(CACHE),hit=await cache.match(event.request);
+@@ -56,4 +97,4 @@ self.addEventListener('fetch',event=>{
+  }
+ });
+ `);
+-console.log('Offline cache generated:',shell.length,'precache;',onDemand.length,'optional parser assets');
++console.log('Offline cache generated:',shell.length,'precache;',onDemand.length,'optional parser assets;',Object.keys(clinical).length,'clinical figures loaded on use');
+diff --git a/scripts/soak-browser.py b/scripts/soak-browser.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0225cc0686354233b9b57fc51e62e24c16442851
+--- /dev/null
++++ b/scripts/soak-browser.py
+@@ -0,0 +1,125 @@
++"""Run against a local build and fake API only. No production or real data."""
++import argparse, json, time, threading, pathlib, statistics, sys, urllib.parse, os
++from collections import Counter, deque
++from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
++from playwright.sync_api import sync_playwright
++
++p=argparse.ArgumentParser()
++p.add_argument('--dist',required=True)
++p.add_argument('--chromium',default='/tmp/chromium')
++p.add_argument('--output',required=True)
++p.add_argument('--minutes',default='5,15,30,60')
++p.add_argument('--dwell',type=int,default=3600)
++a=p.parse_args()
++dist=pathlib.Path(a.dist).resolve()
++checkpoints=[0,*map(float,a.minutes.split(','))]
++fixture_now=lambda:round(time.time()*1000)
++questions=[dict(id=f'test-{i}',number=i,book='Banco ficticio',chapter='1',chapterTitle='Capítulo ficticio',
++                topic=f'Tema {i%17}',concept=f'Concepto {i%300}',prompt=f'Pregunta sintética número {i}. '+('Texto de prueba. '*20),
++                options=['Opción A','Opción B','Opción C','Opción D'],answer=0,explanation='Explicación sintética. '*12)
++           for i in range(1,3255)]
++def solo(id_,state):
++ return dict(id=id_,state=state,role='host',opponent='Rival sintético',duration=180,lives=3,topicLabel='Tema prueba',
++             result='victory' if state=='finished' else None)
++def active_detail(id_):
++ t=fixture_now()
++ return dict(solo(id_,'playing'),serverNow=t,starts=t-5000,ends=t+175000,version=1,self={'correct':0,'errors':0},
++    opponentUid='fixture-rival',totalQuestions=12,
++    question={'token':0,'prompt':'Pregunta abierta sintética','options':['Uno','Dos','Tres','Cuatro']})
++lock=threading.Lock(); counts=Counter(); sizes=Counter()
++class Handler(SimpleHTTPRequestHandler):
++ def __init__(self,*args,**kw): super().__init__(*args,directory=str(dist),**kw)
++ def log_message(self,*_): pass
++ def send_json(self,data):
++  b=json.dumps(data,separators=(',',':'),ensure_ascii=False).encode()
++  try:
++   self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store')
++   self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
++   with lock: sizes[self.path.split('?')[0]]+=len(b)
++  except (BrokenPipeError,ConnectionResetError): pass
++ def do_POST(self):
++  n=int(self.headers.get('Content-Length','0')); self.rfile.read(n)
++  with lock: counts['POST '+self.path.split('?')[0]]+=1
++  return self.send_json({'version':1,'progressVersion':1})
++ def do_GET(self):
++  u=urllib.parse.urlsplit(self.path); q=urllib.parse.parse_qs(u.query); path=u.path
++  if path=='/pilot.json':
++   with lock: counts[path]+=1
++   return self.send_json(questions)
++  if not path.startswith('/api/'): return super().do_GET()
++  scope=q.get('scope',[''])[0]; game=q.get('id',[''])[0]
++  key=path+(' scope='+scope if scope else '')+(' detail' if game else '')
++  with lock: counts[key]+=1
++  if path=='/api/me':return self.send_json({'uid':'soak-fixture','owner':False,'alias':'Cuenta ficticia'})
++  if path in ['/api/sync','/api/sync-progress']:return self.send_json({'version':None,'data':None})
++  if path=='/api/social-profile':return self.send_json({'showProfile':False})
++  if path=='/api/friends':return self.send_json({'me':{'alias':'Cuenta ficticia'},'friends':[{'uid':'fixture-rival','alias':'Rival sintético'}]})
++  if path=='/api/duels':
++   if q.get('catalog'):return self.send_json({'banks':[{'id':'original','label':'Original','topics':[{'id':'mixto','label':'Mixto','count':20}]}]})
++   if game:return self.send_json(active_detail(game))
++   if scope=='active':return self.send_json({'duels':[solo('fixture-active','playing')]})
++   if scope=='history':return self.send_json({'duels':[solo(f'fixture-{i}','finished') for i in range(5)],'nextCursor':None})
++   return self.send_json({'duels':[]})
++  if path=='/api/group-duels':return self.send_json({'rooms':[],'banks':[]})
++  return self.send_json({})
++
++se=ThreadingHTTPServer(('127.0.0.1',0),Handler)
++threading.Thread(target=se.serve_forever,daemon=True).start()
++url=f'http://127.0.0.1:{se.server_port}'
++init=r"""(() => {
++ const ids={timeout:new Set(),interval:new Set(),raf:new Set()};
++ const d={started:0,ended:0,aborted:0,pending:0,long:0};
++ for (const [create,remove,k] of [['setTimeout','clearTimeout','timeout'],['setInterval','clearInterval','interval'],['requestAnimationFrame','cancelAnimationFrame','raf']]) {
++  const c=window[create].bind(window), r=window[remove].bind(window);
++  window[create]=(f,...rest)=>{if(typeof f!=='function')return c(f,...rest); let id=c(function(...args){if(k!=='interval')ids[k].delete(id);return f.apply(this,args);},...rest);ids[k].add(id);return id;};
++  window[remove]=id=>{ids[k].delete(id);if(k!=='raf'){ids.timeout.delete(id);ids.interval.delete(id);}return r(id);};
++ }
++ const orig=window.fetch.bind(window);window.fetch=(...args)=>{d.started++;d.pending++;return orig(...args).catch(e=>{if(e.name==='AbortError')d.aborted++;throw e;}).finally(()=>{d.pending--;d.ended++;});};
++ try{new PerformanceObserver(l=>{d.long+=l.getEntries().length;}).observe({type:'longtask'});}catch{}
++ window.soakCounts=()=>({...d,...Object.fromEntries(Object.entries(ids).map(([k,v])=>[k,v.size]))});
++})();"""
++start=time.monotonic()
++phases=['biblioteca','duelos','progreso','amigos','duelos','marcadas','ajustes','mi-perfil']
++with open(a.output,'a',encoding='utf-8',buffering=1) as log, sync_playwright() as pl:
++ log.write(json.dumps({'start':time.time(),'build':str(dist),'checkpoints_minutes':checkpoints,'synthetic_questions':len(questions)})+'\n')
++ browser=pl.chromium.launch(executable_path=a.chromium,args=['--no-sandbox','--disable-dev-shm-usage'])
++ ctx=browser.new_context(viewport={'width':1280,'height':900},service_workers='block')
++ pg=ctx.new_page();pg.add_init_script(init);pg.set_default_timeout(4000)
++ errs=deque(maxlen=30);err_count=0
++ def error(e):
++  global err_count
++  err_count+=1;errs.append(str(e))
++ pg.on('pageerror',error)
++ pg.goto(url+'/#biblioteca');pg.locator('h1').first.wait_for()
++ cdp=ctx.new_cdp_session(pg);cdp.send('Performance.enable');cdp.send('HeapProfiler.enable')
++ i=0; partial=deque(maxlen=150); busy=0
++ while checkpoints or os.getenv('SOAK_KEEP_GOING')=='1':
++  index=i%len(phases); route=phases[index]
++  t=time.monotonic()
++  pg.evaluate("(hash) => {history.replaceState(null,'', '#'+hash); window.dispatchEvent(new PopStateEvent('popstate'));}",route)
++  pg.wait_for_timeout(160)
++  if route=='duelos':
++   try:
++    pg.locator('.duel-list button').first.wait_for()
++    if index==4:
++     pg.locator('.duel-list button').first.click()
++     pg.get_by_text('Pregunta abierta sintética',exact=True).wait_for()
++   except Exception as e:error(e)
++  partial.append((time.monotonic()-t)*1000);i+=1
++  pg.wait_for_timeout(a.dwell)
++  elapsed=time.monotonic()-start
++  if checkpoints and elapsed>=checkpoints[0]*60:
++   exact=checkpoints.pop(0)
++   pg.evaluate("() => {history.replaceState(null,'','#biblioteca'); window.dispatchEvent(new PopStateEvent('popstate'));}")
++   pg.wait_for_timeout(400)
++   cdp.send('HeapProfiler.collectGarbage')
++   met={row['name']:row['value'] for row in cdp.send('Performance.getMetrics')['metrics']}
++   logs=pg.evaluate('soakCounts()')
++   quant=lambda values,q: round(sorted(values)[int((len(values)-1)*q)],2)
++   row={'minute':exact,'elapsed_s':round(elapsed,2),'navigations':i,'heap_MiB':round(met['JSHeapUsedSize']/2**20,3),
++     'heap_committed_MiB':round(met['JSHeapTotalSize']/2**20,3),'dom_nodes':met['Nodes'],'documents':met['Documents'],
++     'js_listeners':met['JSEventListeners'],'task_s_total':round(met['TaskDuration'],3),'metrics':logs,
++     'transition_p50_ms':quant(partial,.5),'transition_p95_ms':quant(partial,.95),
++     'api_counts':dict(counts),'json_bytes':dict(sizes),'errors':err_count,'recent_errors':list(errs)}
++   log.write(json.dumps(row)+'\n')
++ browser.close()
+diff --git a/scripts/soak-report.py b/scripts/soak-report.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..77f2b4f5b6b2b40f51704ab0b99a02419334f902
+--- /dev/null
++++ b/scripts/soak-report.py
+@@ -0,0 +1,31 @@
++"""Summarize the observed checkpoints of the two synthetic Chromium runs."""
++import json, sys
++from pathlib import Path
++
++if len(sys.argv)!=3:
++ raise SystemExit('Usage: python scripts/soak-report.py baseline.jsonl candidate.jsonl')
++runs=[]
++for filename in sys.argv[1:]:
++ lines=[json.loads(line) for line in Path(filename).read_text().splitlines() if line]
++ runs.append({int(row['minute']):row for row in lines if 'minute' in row})
++
++for name,run in zip(('Anterior','Candidata'),runs):
++ print(name+': '+', '.join(f'{m} min' for m in sorted(run)))
++print()
++print('| Min | Heap tras GC, MiB | Timers activos | Listeners JS | CPU acumulada, s | p95 del guion, ms | Fetch acumulados | Errores JS/guion |')
++print('|---:|---:|---:|---:|---:|---:|---:|---:|')
++for m in (0,5,15,30,60):
++ if not all(m in r for r in runs):continue
++ a,b=(r[m] for r in runs)
++ def pair(f): return f'{f(a)} → {f(b)}'
++ timers=lambda r:sum(r['metrics'][k] for k in ('timeout','interval','raf'))
++ print('| '+' | '.join(map(str,[m,pair(lambda x:x['heap_MiB']),pair(timers),pair(lambda x:int(x['js_listeners'])),
++  pair(lambda x:x['task_s_total']),pair(lambda x:x['transition_p95_ms']),pair(lambda x:x['metrics']['started']),pair(lambda x:x['errors'])]))+' |')
++print()
++for name,run in zip(('Anterior','Candidata'),runs):
++ if 60 not in run:
++  print(name+': FALTA evidencia de 60 min.')
++  continue
++ r=run[60]
++ print(f"{name}: {r['elapsed_s']} s reales; {r['navigations']} navegaciones; {r['metrics']['pending']} solicitudes pendientes al medir.")
++ print('Consultas por ruta: '+json.dumps(r['api_counts'],ensure_ascii=False))
+diff --git a/scripts/worker-build.mjs b/scripts/worker-build.mjs
+index 6a995305190ae01f0790314112ee1d65e96ec90f..b265626f727abc9ab97e5429c3dc2659e6829765 100644
+--- a/scripts/worker-build.mjs
++++ b/scripts/worker-build.mjs
+@@ -5,4 +5,4 @@ renameSync('dist-client-temp','dist/client');
+ copyFileSync('server/index.js','dist/server/index.js');
+ copyFileSync('server/sync.js','dist/server/sync.js');
+ 
+-for (const f of ['garden-rewards.js','garden-reward-rules.js','social-profile.js','social-profile-shape.js','duels.js','duel-history.js','group-duels.js','library-sharing.js','share-question.js','duel-wildcards.js','clinical-clue-spans.js','duel-cases.js','duel-library.js','duel-clinical-review.js','duel-enam-text-only.js','duel-enam-aspefam-2025.js','duel-enam-aspefam-2026.js','duel-difficulty.js','duel-bank.js','duel-topics-medicine.js','duel-topics-pedob.js','duel-topics-surgpsy.js','enam.js','enam-practice-catalog.js','enam-categories.js','enam-ciphertext.js','crimed.js','crimed-ciphertext.js','crimed-ciphertext-rev2.js','crimed-ciphertext-rev3.js'])copyFileSync('server/'+f,'dist/server/'+f);
++for (const f of ['garden-rewards.js','garden-reward-rules.js','social-profile.js','social-profile-shape.js','duels.js','duel-history.js','group-duels.js','library-sharing.js','share-question.js','duel-wildcards.js','clinical-clue-spans.js','duel-cases.js','duel-library.js','duel-clinical-review.js','duel-enam-text-only.js','duel-enam-aspefam-2025.js','duel-enam-aspefam-2026.js','duel-difficulty.js','duel-bank.js','duel-topics-medicine.js','duel-topics-pedob.js','duel-topics-surgpsy.js','enam.js','enam-library-index.js','enam-practice-catalog.js','enam-categories.js','enam-ciphertext.js','crimed.js','crimed-ciphertext.js','crimed-ciphertext-rev2.js','crimed-ciphertext-rev3.js'])copyFileSync('server/'+f,'dist/server/'+f);
+diff --git a/server/enam-library-index.js b/server/enam-library-index.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bc9afa418ec14bced407437632d7bc1d471146b
+--- /dev/null
++++ b/server/enam-library-index.js
+@@ -0,0 +1,73 @@
++import {ENAM_CATEGORIES} from './enam-categories.js';
++import {enamRequest,ENAM_BANK_KEY_BINDING} from './enam.js';
++import practice from './enam-practice-catalog.js';
++
++const bank='ENAM 2025',size=30;
++const headers={'Cache-Control':'private, no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff'};
++const json=(data,status=200)=>Response.json(data,{status,headers});
++const normalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es');
++const bounded=(v,max)=>typeof v==='string'?v.slice(0,max):'';
++const expiresMs=5*60*1000, maxIndexBytes=12*1024*1024, maxRows=20000;
++const idPattern=/^[\w-]{1,128}$/;
++const byChapter=new Map(ENAM_CATEGORIES.flatMap(([key,,chapters])=>chapters.map(ch=>[ch,key])));
++const validCategories=new Set(['all','other',...ENAM_CATEGORIES.map(([key])=>key)]);
++
++// One revocable in-memory entry, not a cache per account, query, or page.
++// Retain only display/search fields; never retain answers, explanations or image data.
++let cached;
++async function indexFor(env,uid,load){
++ const key=env[ENAM_BANK_KEY_BINDING];
++ if(typeof key!=='string'||!key)throw Error('no shared ENAM');
++ const now=Date.now();
++ if(cached?.key===key&&cached.load===load&&cached.until>now)return cached.data;
++ // Do not share an in-flight Worker response stream across requests.
++ const data=await (async()=>{
++  const response=await load(new Request('https://pathomaster.invalid/api/enam-bank'),env,{uid});
++  if(!response.ok)throw Error('catalog source');
++  const bankRows=(await response.json()).questions;
++  if(!Array.isArray(bankRows)||bankRows.length+practice.length>maxRows)throw Error('catalog size');
++  const byId=new Map(), chapterLastNumber=new Map();
++  let retainedChars=0;
++  for(const rows of [bankRows,practice])for(const q of rows){
++   if(!idPattern.test(q?.id??'')||byId.has(q.id)||(q.book!==bank&&q.provenance?.bank!==bank))continue;
++   const chapter=bounded(q.chapter,90)||String(Number(q.chapter)||'');
++   const number=(chapterLastNumber.get(chapter)||0)+1;chapterLastNumber.set(chapter,number);
++   const prompt=bounded(q.prompt,16000);
++   const concept=bounded(q.concept,220),topic=bounded(q.topic,220),chapterTitle=bounded(q.chapterTitle,180);
++   const label=bounded(q.provenance?.label,220);
++   const category=q.provenance?.category??byChapter.get(Number(chapter))??'other';
++   const search=normalize([prompt,topic,concept,bank,chapterTitle].join(' '));
++   retainedChars+=(prompt.length+search.length+concept.length+topic.length+label.length+chapterTitle.length+chapter.length+q.id.length)*2+640;
++   if(retainedChars>maxIndexBytes)throw Error('catalog memory cap');
++   byId.set(q.id,{id:q.id,prompt,concept,topic,label,chapter,number,search,category,hasImage:Boolean(q.images?.length)});
++  }
++  return byId;
++ })();
++ cached={key,load,until:Date.now()+expiresMs,data};
++ return data;
++}
++export async function enamLibraryIndex(req,env,{uid},loadBank=enamRequest){
++ if(!uid)return json({},401);
++ if(req.method!=='GET')return json({},405);
++ const p=new URL(req.url).searchParams,id=p.get('id'),category=p.get('category')??'all',search=p.get('q')??'',page=p.get('page')??'1';
++ if(search.length>120||!validCategories.has(category)||!/^\d{1,3}$/.test(page)||Number(page)<1||id!==null&&!idPattern.test(id))return json({error:'Consulta de catálogo inválida.'},400);
++ try{
++  const rows=await indexFor(env,uid,loadBank);
++  if(id!==null){
++   const row=rows.get(id);
++   if(!row)return json({},404);
++   const {prompt,concept,topic,label}=row;
++   return json({id,prompt,concept,topic,label});
++  }
++  const terms=normalize(search.trim()).split(/\s+/).filter(Boolean);
++  const pageNo=Number(page),offset=(pageNo-1)*size,items=[];
++  let total=0;
++  for(const r of rows.values()){
++   if(category!=='all'&&category!==r.category||terms.some(token=>!r.search.includes(token)))continue;
++   if(total++<offset||items.length>=size)continue;
++   const {id,chapter,number,topic,label,hasImage}=r;
++   items.push({id,chapter,number,topic,label,hasImage,prompt:r.prompt.slice(0,145)+(r.prompt.length>145?'…':'')});
++  }
++  return json({items,total,page:pageNo,pageSize:size});
++ }catch{return json({error:'El catálogo compartido no está disponible.'},503);}
++}
+diff --git a/server/index.js b/server/index.js
+index 403af44320becd92ad307395b6e9c5e4b1e82b52..d5d872d4ce2db71197637ad14603597655609f5a 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -4,6 +4,7 @@ import {friendView,socialProfileAPI} from './social-profile.js';
+ import {librarySharing} from './library-sharing.js';
+ import {groupDuelRequest} from './group-duels.js';
+ import {duelRequest,readFischerProgress,readDuelWinsProgress} from './duels.js';
++import {enamLibraryIndex} from './enam-library-index.js';
+ import {enamPracticeRequest,enamRequest,OWNER_EMAIL} from './enam.js';
+ import {syncRequest} from './sync.js';
+ import {crimedRequest} from './crimed.js';
+@@ -14,6 +15,7 @@ export default {async fetch(req,env){
+  const uid=req.headers.get('oai-authenticated-user-id');
+  if(!uid)return json({error:'Inicia sesión en PathoMaster.'},401);
+  const email=req.headers.get('oai-authenticated-user-email');
++ if(url.pathname==='/api/enam-library-index')return enamLibraryIndex(req,env,{uid});
+  if(url.pathname==='/api/enam-practice')return enamPracticeRequest(req,{uid});
+  if(url.pathname==='/api/enam-bank')return enamRequest(req,env,{uid,email});
+  if(url.pathname==='/api/crimed-bank')return crimedRequest(req,env,{uid,email});
+diff --git a/src/App.jsx b/src/App.jsx
+index 804da747f2fe726888eb26150db29d44dd5a8ac6..4121fa8cfecf45e5d2bb05ef8568a5ca3c397c37 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,3 +1,4 @@
++import {visibleInterval} from './core/visibleInterval.js';
+ import {gardenRoundOptions} from './core/gardenCare.js';
+ import {sessionGardenRewards} from './core/sessionGardenRewards.js';
+ import StudyCompletion from './components/StudyCompletion.jsx';
+@@ -38,7 +39,7 @@ import React,{useState,useEffect,useRef,useMemo} from 'react';
+ import MarkedQuestions from './components/MarkedQuestions.jsx';
+ import {markedQuestions,markedQueue,setStudyFlag} from './core/studyFlags.js';
+ import ErrorBank from './components/ErrorBank.jsx';
+-import {errorBankQueue,getErrorBank} from './core/errorBank.js';
++import {errorBankQueue,getErrorBank,reviewDay} from './core/errorBank.js';
+ import {recurringConfusions} from './core/recurringConfusions.js';
+ import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun,Flag} from 'lucide-react';
+ import {selectProfile,loadState,freshState,saveState,loadDraft,saveDraft} from './core/storage.js';
+@@ -137,24 +138,35 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+   setSocialAudience(result);setSocialUnavailable(false);
+   return result;
+  }
+- async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)){
++ async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page),signal){
+   const before=audienceRef.current;
+   try{
+-   const response=await socialProfileRequest(undefined,{awards});
++   const response=await socialProfileRequest(undefined,{awards,signal});
++   if(signal?.aborted)return audienceRef.current;
+    if(audienceRef.current===before)return receiveAudience(response);
+    // Keep the newest privacy settings even if the progress check finishes later.
+    const awardFields=Object.fromEntries(['fischer','fischerProgress','duelWins','duelWinsProgress'].filter(key=>Object.hasOwn(response,key)).map(key=>[key,response[key]]));
+    if(Object.keys(awardFields).length)return receiveAudience({...audienceRef.current,...awardFields});
+    return audienceRef.current;
+-  }catch(e){if(audienceRef.current===before)setSocialUnavailable(true);throw e;}
++  }catch(e){if(!signal?.aborted&&audienceRef.current===before)setSocialUnavailable(true);throw e;}
+  }
+  useEffect(()=>{
+-  if(data&&online&&(Object.hasOwn(profileViews,page)||page==='friends'||page==='duels'))void fetchAudience().catch(()=>{});
++  if(!data||!online||(!Object.hasOwn(profileViews,page)&&page!=='friends'))return;
++  let controller;
++  function refreshOnReturn(){
++   controller?.abort();
++   if(document.visibilityState==='hidden')return;
++   controller=new AbortController();
++   void fetchAudience(undefined,controller.signal).catch(()=>{});
++  }
++  refreshOnReturn();document.addEventListener('visibilitychange',refreshOnReturn);
++  return()=>{controller?.abort();document.removeEventListener('visibilitychange',refreshOnReturn);};
+  },[page,online,!!data]);
+  async function refreshSharedStudy(state){
++  if(document.visibilityState==='hidden'||routeRef.current.page==='duels')return;
+   try{
+    const access=Date.now()-lastAudienceCheck.current>120000?await fetchAudience(false):audienceRef.current;
+-   if(!access?.showProfile||(!access.showProgress&&!access.showAchievements))return;
++   if(document.visibilityState==='hidden'||routeRef.current.page==='duels'||!access?.showProfile||(!access.showProgress&&!access.showAchievements))return;
+    const metrics=studyMetrics(state), fingerprint=access.version+JSON.stringify(metrics);
+    if(lastSharedMetrics.current===fingerprint)return;
+    const shared=await socialProfileRequest({action:'progress',metrics});
+@@ -165,26 +177,32 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+  const requestedDuel=page==='duels'?routeId:'',rapidResultId=page==='rapid-results'?routeId||null:null;
+  const [dismissedDuels,setDismissedDuels]=useState([]),[studyPausedForDuel,setStudyPausedForDuel]=useState(false);
+  const socialOnline=Boolean(data&&online&&!fatal);
+- const duelInvites=useDuelInvites(socialOnline);
+- const groupRooms=useGroupRooms(profileId.current,socialOnline,requestedDuel==='grupo');
++ // Refresh invitations while browsing or studying, but let an open match own the connection.
++ const invitationsOnline=socialOnline&&(!requestedDuel||requestedDuel==='grupo');
++ const duelInvites=useDuelInvites(invitationsOnline);
++ const groupRooms=useGroupRooms(profileId.current,invitationsOnline,requestedDuel==='grupo');
+  const nextInvite=[...duelInvites,...groupDuelInvites(groupRooms.rooms,groupRoute)].find(invite=>invite.id!==requestedDuel&&!dismissedDuels.includes(invite.id));
+  function dismissInvite(id){setDismissedDuels(old=>[...old.slice(-39),id]);}
+  function openInvite(id){
+   if(routeRef.current.page==='study'&&session)setStudyPausedForDuel(true);
+   dismissInvite(id);go('duels',id);
+  }
+- const [reviewClock,setReviewClock]=useState(0);
++ const [reviewClock,setReviewClock]=useState(Date.now);
++ const inDuel=page==='duels',wasInDuel=useRef(false);
++ const enamCategories=useMemo(()=>data?categoriesIn(data):[],[data?.questions]);
++ const crimedCategories=useMemo(()=>data?crimedSpecialties(data):[],[data?.questions]);
++ const reviewDate=reviewDay(reviewClock),profileDate=Math.floor((reviewClock-5*3600000)/86400000);
+  const [gardenSelection,setGardenSelection]=useState(null),[studyCompletion,setStudyCompletion]=useState(null);
+  const gardenBusy=useRef(false);
+  const [crimedFailed,setCrimedFailed]=useState(false);
+- const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.questions,data?.rapidRuns,reviewClock]);
++ const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.questions,data?.rapidRuns,profileDate]);
+  const profileAchievements=useMemo(()=>[...achievementsFor(profileMetrics),{...DUEL_WINS_BADGE,current:socialAudience?.duelWinsProgress??null,unlocked:socialAudience?.duelWins===true},{...FISCHER_BADGE,current:socialAudience?.fischerProgress??null,unlocked:socialAudience?.fischer===true}],[profileMetrics,socialAudience?.duelWins,socialAudience?.duelWinsProgress,socialAudience?.fischer,socialAudience?.fischerProgress]);
+  const rewardDates=useMemo(()=>Object.hasOwn(profileViews,page)?rewardMilestoneDates(data):null,[page,data?.attempts,data?.rapidRuns]);
+  const legacyData=useMemo(()=>data?withQuestionScope(data,q=>!isCrimed(q)):null,[data]);
+  const marked=useMemo(()=>markedQuestions(data),[data?.questions,data?.settings?.studyFlags,data?.settings?.studyFlagSnapshots]);
+- const legacyErrors=useMemo(()=>getErrorBank(legacyData||{}),[legacyData,reviewClock]);
+- const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts}),[data,reviewClock]);
+- const gardenRows=useMemo(()=>page==='stats'&&data?buildProgressGarden(data,{reviewBanks:[legacyErrors,crimedErrors]}):[],[page,data,legacyErrors,crimedErrors]);
++ const legacyErrors=useMemo(()=>getErrorBank(legacyData||{}),[legacyData,reviewDate]);
++ const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts}),[data?.questions,data?.attempts,reviewDate]);
++ const gardenRows=useMemo(()=>page==='stats'&&data?buildProgressGarden(data,{reviewBanks:[legacyErrors,crimedErrors]}):[],[page,data,legacyErrors,crimedErrors,reviewClock]);
+  const nurseryWallet=useMemo(()=>page==='stats'?gardenWallet(data):null,[page,data]);
+  const recommendation=useMemo(()=>studyRecommendation(legacyData,legacyErrors.due.length,crimedErrors.due.length),[legacyData,legacyErrors,crimedErrors]);
+  const errorBank=page==='crimed-errors'||(page==='study'&&session?.scopeBank==='crimed')?crimedErrors:legacyErrors;
+@@ -194,12 +212,17 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+   if(!data||!['errors','crimed-errors'].includes(page))return [];
+   return recurringConfusions(confusionBank==='crimed'?withQuestionScope(data,isCrimed):legacyData);
+  },[data,legacyData,page,confusionBank]);
++ // Dates still refresh on navigation/return. Only the garden needs a sub-minute clock
++ // (its 24-hour cutoffs need not land at midnight); the duel never runs this timer.
+  useEffect(()=>{
+-  const refresh=()=>setReviewClock(count=>count+1);
+-  const id=setInterval(refresh,30000);
+-  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+-  return()=>{clearInterval(id);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+- },[]);const timer=useRef(),isOwner=useRef(false);async function syncNow(force=false){
++  const refresh=()=>setReviewClock(old=>{
++   const now=Date.now();
++   return page==='stats'||reviewDay(now)!==reviewDay(old)||Math.floor((now-5*3600000)/86400000)!==Math.floor((old-5*3600000)/86400000)?now:old;
++  });
++  const stop=page==='duels'?()=>{}:visibleInterval(refresh,30000,{immediate:true});
++  window.addEventListener('focus',refresh);
++  return()=>{stop();window.removeEventListener('focus',refresh);};
++ },[page]);const timer=useRef(),isOwner=useRef(false);async function syncNow(force=false){
+   if(!navigator.onLine){setSyncStatus('Sin conexión · guardado local');return;}
+   setSyncStatus('Sincronizando…');
+   try{
+@@ -226,7 +249,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+   }catch(e){setSyncStatus('Guardado local · se reintentará automáticamente');}
+  }
+  function notify(msg){setToast(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),9000);}async function commit(next){const s=await saveState(next);setData(s);void syncNow();return s;}
+- useEffect(()=>{(async()=>{const identity=await fetch('/api/me',{cache:'no-store'});if(identity.status===401)throw new Error('Inicia sesión con ChatGPT para abrir tu perfil.');if(!identity.ok)throw new Error('No se pudo conectar con el servidor. Vuelve a intentarlo.');const {uid,owner,alias}=await identity.json();setAccountAlias(typeof alias==='string'?alias:'');if(!uid)throw new Error('Identidad no disponible.');isOwner.current=owner;profileId.current=uid;selectProfile(uid,owner);let d=await loadState();if(!d){const r=await fetch('/pilot.json');if(!r.ok)throw new Error('No se pudo cargar el material piloto.');d=await saveState({...freshState(await r.json()),...(!owner?{baseline:null}:{})});}if(d.schemaVersion!==1)throw new Error('Versión de datos incompatible. No se modificó el progreso.');setData(d);const draft=await loadDraft();setSession(draft?.mode==='rapid'?(d.rapidRuns||[]).some(r=>r.id===draft.runId)?null:pauseRapid(draft,draft.lastObservedAt??draft.runningSince??Date.now()):draft);void syncNow();})().catch(e=>setFatal(e.message));const on=()=>setOnline(navigator.onLine);window.addEventListener('online',on);window.addEventListener('offline',on);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',on);clearTimeout(timer.current);};},[]);
++ useEffect(()=>{const controller=new AbortController(),{signal}=controller;(async()=>{const identity=await fetch('/api/me',{cache:'no-store',signal});if(identity.status===401)throw new Error('Inicia sesión con ChatGPT para abrir tu perfil.');if(!identity.ok)throw new Error('No se pudo conectar con el servidor. Vuelve a intentarlo.');const {uid,owner,alias}=await identity.json();if(signal.aborted)return;setAccountAlias(typeof alias==='string'?alias:'');if(!uid)throw new Error('Identidad no disponible.');isOwner.current=owner;profileId.current=uid;selectProfile(uid,owner);let d=await loadState();if(signal.aborted)return;if(!d){const r=await fetch('/pilot.json',{signal});if(!r.ok)throw new Error('No se pudo cargar el material piloto.');const pilot=await r.json();if(signal.aborted)return;d=await saveState({...freshState(pilot),...(!owner?{baseline:null}:{})});}if(signal.aborted)return;if(d.schemaVersion!==1)throw new Error('Versión de datos incompatible. No se modificó el progreso.');setData(d);const draft=await loadDraft();if(signal.aborted)return;setSession(draft?.mode==='rapid'?(d.rapidRuns||[]).some(r=>r.id===draft.runId)?null:pauseRapid(draft,draft.lastObservedAt??draft.runningSince??Date.now()):draft);void syncNow();})().catch(e=>{if(!signal.aborted)setFatal(e.message);});const on=()=>setOnline(navigator.onLine);window.addEventListener('online',on);window.addEventListener('offline',on);return()=>{controller.abort();window.removeEventListener('online',on);window.removeEventListener('offline',on);clearTimeout(timer.current);};},[]);
+  useEffect(()=>{if(!data)return;
+   const persist=()=>saveDraft(session?.mode==='rapid'?{...session,lastObservedAt:Date.now()}:session).catch(e=>notify('No se pudo guardar el borrador: '+e.message));
+   const t=setTimeout(persist,session?.mode==='rapid'?0:300);
+@@ -241,15 +264,18 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+  useEffect(()=>{
+   if(!data)return;
+   let pending;
+-  const retry=()=>{if(!navigator.onLine||document.visibilityState!=='visible')return;clearTimeout(pending);pending=setTimeout(()=>void syncNow(),180);};
++  const retry=()=>{clearTimeout(pending);if(!navigator.onLine||document.visibilityState!=='visible'||routeRef.current.page==='duels')return;pending=setTimeout(()=>{if(document.visibilityState==='visible'&&routeRef.current.page!=='duels')void syncNow();},180);};
+   const reconnect=()=>{clearTimeout(pending);void syncNow();};
+   const offline=()=>setSyncStatus('Sin conexión · guardado local');
+-  const id=setInterval(retry,30000);
++  const returningFromDuel=wasInDuel.current&&!inDuel;
++  wasInDuel.current=inDuel;
++  const stop=inDuel?()=>{}:visibleInterval(retry,30000);
++  if(returningFromDuel)retry();
+   window.addEventListener('online',reconnect);window.addEventListener('offline',offline);
+   window.addEventListener('focus',retry);window.addEventListener('pageshow',retry);
+   document.addEventListener('visibilitychange',retry);
+-  return()=>{clearInterval(id);clearTimeout(pending);window.removeEventListener('online',reconnect);window.removeEventListener('offline',offline);window.removeEventListener('focus',retry);window.removeEventListener('pageshow',retry);document.removeEventListener('visibilitychange',retry);};
+- },[!!data]);
++  return()=>{stop();clearTimeout(pending);window.removeEventListener('online',reconnect);window.removeEventListener('offline',offline);window.removeEventListener('focus',retry);window.removeEventListener('pageshow',retry);document.removeEventListener('visibilitychange',retry);};
++ },[!!data,inDuel]);
+  function applyRoute(next,previous){
+   if(previous.page==='study'&&next.page!=='study')setSession(s=>pauseRapid(s));
+   routeRef.current=next;focusView.current=true;setRoute(next);setConfig(null);setMobile(false);
+@@ -287,7 +313,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+   }
+  },[route,!!data]);
+  function resume(){setStudyPausedForDuel(false);setSession(s=>resumeRapid(s));go('study');}
+- function configure(mode='written',chapter='all',repeatAnswered=false){setConfig({mode,chapter,repeatAnswered,limit:chapter===CRIMED_CASES?6:chapter===CRIMED_VISUAL?10:data.settings.sessionSize,lockedCrimed:isCrimedScope(chapter)});}
++ function configure(mode='written',chapter='all',repeatAnswered=false){setConfig({mode,chapter,repeatAnswered,directChapter:chapter!=='all',limit:chapter===CRIMED_CASES?6:chapter===CRIMED_VISUAL?10:data.settings.sessionSize,lockedCrimed:isCrimedScope(chapter)});}
+  function openSimulation(){setConfig({special:'simulation',limit:20});}
+  function openRevenge(){setConfig({special:'revenge',bank:data.questions.some(isEnam)||!data.questions.some(isCrimed)?'enam':'crimed',limit:data.settings.sessionSize});}
+  function reviewWeakest(result){setConfig({special:'weak-review',focus:result});}
+@@ -571,11 +597,10 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
+  const localProfile={...savedProfile,rewards:eligibleRewards(savedProfile.rewards,profileAchievements.filter(a=>a.unlocked).map(a=>a.id))};
+  const profile=socialAudience?{...localProfile,showProfile:socialAudience.showProfile,showProgress:socialAudience.showProgress,showAchievements:socialAudience.showAchievements}:localProfile;
+  const profileSharing=socialUnavailable?'No se pudo comprobar la visibilidad para amigos.':socialAudience?.legacy?'Tus amigos aún pueden ver el resumen que compartiste antes.':socialAudience?.showProfile?'Visible solo para tus amigos de PathoMaster.':'Perfil privado hasta que actives compartir con amigos.';
+- const enamCategories=categoriesIn(data),crimedCategories=crimedSpecialties(data);
+  const availableNew=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?unansweredQuestions(data,config.chapter).length:0;
+  const availableRepeat=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?answeredQuestions(data,config.chapter).length:0;
+- const pausedChapterTitle=session&&config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion&&!config.garden&&!config.markedReview&&config.chapter&&config.chapter!=='all'
+-  ?crimedScopeLabel(data,config.chapter)||categoriesIn(data).find(g=>g.key===config.chapter)?.title||groups(data).find(g=>g.key===config.chapter)?.title||'Selección de preguntas'
++ const pausedChapterTitle=session&&config?.directChapter&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion&&!config.garden&&!config.markedReview&&config.chapter&&config.chapter!=='all'
++  ?crimedScopeLabel(data,config.chapter)||enamCategories.find(g=>g.key===config.chapter)?.title||groups(data).find(g=>g.key===config.chapter)?.title||'Selección de preguntas'
+   :null;
+  const pausedChapterCount=pausedChapterTitle?Math.min(config.limit||data.settings.sessionSize,config.repeatAnswered?availableRepeat:availableNew):0;
+  const specialTotal=config?.special==='simulation'?enamSimulationCount(data):config?.special==='mini-simulation'?enamSimulationCount(singleEnamChapter(data,config.chapter)):0;
+diff --git a/src/components/ClinicalMedia.jsx b/src/components/ClinicalMedia.jsx
+index 6f912db5bc7daf6afca2cfbc5420dcf97b6fe495..1349476ce01acea14f583ea373a8b290f995d232 100644
+--- a/src/components/ClinicalMedia.jsx
++++ b/src/components/ClinicalMedia.jsx
+@@ -7,7 +7,7 @@ export default function ClinicalMedia({figure,phase,description,onError}){
+  return <figure className="clinical-media" data-phase={phase}>
+   {reveal&&<h3>Qué mirar en la imagen</h3>}
+   <a className="clinical-media-frame" href={figure.src} target="_blank" rel="noreferrer" aria-label={'Ampliar: '+figure.type}>
+-   <img src={figure.src} alt={reveal?figure.description:figure.type+' de referencia'} loading={reveal?'lazy':'eager'} onError={onError}/>
++   <img src={figure.src} alt={reveal?figure.description:figure.type+' de referencia'} loading={reveal?'lazy':'eager'} decoding="async" onError={onError}/>
+    {reveal&&figure.point&&<span className="clinical-media-marker" style={{left:figure.point[0]+'%',top:figure.point[1]+'%'}} aria-hidden="true"/>}
+   </a>
+   <figcaption>
+diff --git a/src/components/Duels.jsx b/src/components/Duels.jsx
+index 1a28939b8881644e82f27a5f09c833daca1a8cfb..36d0eb2a4724a45fe673817cf8935b21d5ae641c 100644
+--- a/src/components/Duels.jsx
++++ b/src/components/Duels.jsx
+@@ -1,3 +1,5 @@
++import {createDuelReadSchedule} from './duelReadSchedule.js';
++import {useDuelClock} from './useDuelClock.js';
+ import {useDuelHistory} from './useDuelHistory.js';
+ import {DuelCoinReward} from './GoldCoin.jsx';
+ import DuelRewardDialog from './DuelRewardDialog.jsx';
+@@ -5,7 +7,7 @@ import {privateProfile} from '../../server/social-profile-shape.js';
+ import {ProfileBadge} from './MyProfile.jsx';
+ import DuelStreakFlame from './DuelStreakFlame.jsx';
+ import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
+-import React,{useEffect,useRef,useState} from 'react';
++import React,{useCallback,useEffect,useRef,useState} from 'react';
+ import {Activity,ArrowLeft,BookOpen,ChevronRight,Clock3,Heart,ListX,Search,History,RotateCcw,Trophy,Users,Zap} from 'lucide-react';
+ import './duels.css';
+ import './duel-arena-design.css';
+@@ -23,7 +25,7 @@ import './duel-layout.css';
+ import './duel-player-look.css';
+ 
+ async function request(path,body,signal){
+- const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',signal});
++ const r=await fetch(path,body?{method:'POST',priority:'high',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',priority:path.startsWith('/api/duels?id=')?'high':path==='/api/duels?scope=active'?'auto':'low',signal});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||!data)throw Error(data?.error||'No se pudo conectar. Vuelve a intentarlo.');
+  return data;
+@@ -77,20 +79,22 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
+  const topics=mode==='boss'?bossTopics:source?.topics||[];
+  const permitted=mode==='boss'||availableAgainst(source,friend);
+  const chapterTopics=topics.filter(t=>t.group==='chapter'), chapterLabels=new Set(chapterTopics.map(t=>t.label));
+- const [id,open]=useState(initialRoom),[round,setRound]=useState(null),[clock,tick]=useState(0),[busy,lock]=useState(false),[error,say]=useState('');
++ const [id,open]=useState(initialRoom),[round,setRound]=useState(null),[busy,lock]=useState(false),[error,say]=useState(''),[roundIssue,setRoundIssue]=useState('');
+  const history=useDuelHistory('/api/duels','duels',!id&&activeTried,accountId);
+  const [feedback,setFeedback]=useState(null),[picked,setPicked]=useState(null);
+  const [rewardIntent,setRewardIntent]=useState(null);
+- const reviewList=useRef(null),feedbackTimeout=useRef(null);
+- useEffect(()=>()=>clearTimeout(feedbackTimeout.current),[]);
+- const refreshRef=useRef(null);
++ const reviewList=useRef(null),feedbackTimeout=useRef(null),mounted=useRef(false);
++ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;clearTimeout(feedbackTimeout.current);};},[]);
++ const readLane=useRef(null);
+  const mutation=useRef(false),selection=useRef(initialRoom),clockBase=useRef({server:0,local:0}),latest=useRef(null);
++ const serverTime=useCallback(()=>{const b=clockBase.current;return b.server+performance.now()-b.local;},[]);
++ const clock=useDuelClock(round,serverTime);
+  function update(next){
+   if(next.id!==selection.current)return;
+   const old=latest.current;
+   if(old?.id===next.id&&(old.version>next.version||(old.version===next.version&&old.serverNow>next.serverNow)))return;
+   latest.current=next;
+-  clockBase.current={server:next.serverNow,local:performance.now()};tick(next.serverNow);
++  clockBase.current={server:next.serverNow,local:performance.now()};
+   setRound(next);
+  }
+  useEffect(()=>{
+@@ -102,6 +106,8 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
+   return()=>ctl.abort();
+  },[id,round?.state,banks]);
+  useEffect(()=>{
++  if(id&&!round?.state)return;
++  if(id&&['countdown','finished','cancelled','expired'].includes(round?.state))return;
+   const ctl=new AbortController();
+   let pending=false;
+   async function refreshFriends(){
+@@ -122,37 +128,24 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
+   const interval=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshFriends();},15000);
+   window.addEventListener('focus',refreshFriends);
+   return()=>{ctl.abort();clearInterval(interval);window.removeEventListener('focus',refreshFriends);};
+- },[id]);
++ },[id,round?.state]);
+  useEffect(()=>{
+-  let stopped=false,pending=false;const ctl=new AbortController();
+-  async function refresh(){
+-   if(stopped||pending||mutation.current||document.visibilityState==='hidden'||id&&['finished','expired','cancelled'].includes(latest.current?.state))return;
+-   pending=true;
+-   try{
+-    if(id){const d=await request('/api/duels?id='+encodeURIComponent(id),null,ctl.signal);if(!stopped&&!mutation.current)update(d);}
+-    else{const d=await request('/api/duels?scope=active',null,ctl.signal);if(!stopped&&!mutation.current){setBoard(d.duels);setActiveIssue('');}}
+-   }catch(e){if(!stopped&&!mutation.current)(id?say:setActiveIssue)(e.message);}
+-   finally{pending=false;if(!stopped&&!id)setActiveTried(true);}
+-  }
+-  refreshRef.current=refresh;
+-  void refresh();
+-  const timer=setInterval(refresh,id?1500:3000);
+-  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+-  return()=>{stopped=true;ctl.abort();clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+- },[id]);
+- useEffect(()=>{if(!id)return;
+-  let last=-1;const t=setInterval(()=>{
+-   if(['finished','expired','cancelled'].includes(latest.current?.state)){clearInterval(t);return;}
+-   const b=clockBase.current,now=b.server+performance.now()-b.local,end=latest.current?.ends||0;
+-   const second=Math.ceil((end-now)/1000);if(second!==last){last=second;tick(now);}
+-  },200);return()=>clearInterval(t);
+- },[id]);
+- useEffect(()=>{
+-  if(round?.state!=='countdown')return;
+-  const b=clockBase.current;
+-  const t=setTimeout(()=>refreshRef.current?.(),Math.max(0,round.starts-b.server-performance.now()+b.local)+20);
+-  return()=>clearTimeout(t);
+- },[id,round?.state,round?.starts]);
++  const lane=createDuelReadSchedule({
++   snapshot:()=>latest.current,serverTime,busy:()=>mutation.current,visible:()=>document.visibilityState!=='hidden',
++   read:async signal=>{
++    try{
++     if(id){const d=await request('/api/duels?id='+encodeURIComponent(id),null,signal);if(!signal.aborted&&!mutation.current){update(d);setRoundIssue('');}}
++     else{const d=await request('/api/duels?scope=active',null,signal);if(!signal.aborted&&!mutation.current){setBoard(d.duels);setActiveIssue('');}}
++    }catch(e){if(!signal.aborted&&!mutation.current)(id?setRoundIssue:setActiveIssue)(e.message);throw e;}
++    finally{if(!signal.aborted&&!id)setActiveTried(true);}
++   }
++  });
++  readLane.current=lane;
++  lane.connect();
++  window.addEventListener('focus',lane.connect);window.addEventListener('online',lane.connect);
++  document.addEventListener('visibilitychange',lane.connect);
++  return()=>{readLane.current=null;lane.stop();window.removeEventListener('focus',lane.connect);window.removeEventListener('online',lane.connect);document.removeEventListener('visibilitychange',lane.connect);};
++ },[id,serverTime]);
+  function showQuestion(index){
+   const element=reviewList.current?.querySelector('[data-review-index="'+index+'"]');
+   if(!element)return;
+@@ -160,15 +153,15 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
+   element.querySelector('summary')?.focus();
+   element.scrollIntoView?.({block:'nearest'});
+  }
+- function show(v){if(onOpenRoom){onOpenRoom(v);return;}selection.current=v;latest.current=null;setRound(null);setFeedback(null);setPicked(null);clearTimeout(feedbackTimeout.current);open(v);say('');}
++ function show(v){if(onOpenRoom){onOpenRoom(v);return;}selection.current=v;latest.current=null;setRound(null);setFeedback(null);setPicked(null);clearTimeout(feedbackTimeout.current);open(v);setRoundIssue('');say('');}
+  const scratch=useChoiceScratch(round?.state==='playing'&&round.question?id+':'+round.question.token+':'+round.question.prompt:null);
+  async function run(body){
+-  if(mutation.current||(body.action==='answer'&&scratch.isCrossed(body.choice)))return;mutation.current=true;lock(true);say('');
++  if(mutation.current||(body.action==='answer'&&scratch.isCrossed(body.choice)))return;mutation.current=true;readLane.current?.sync();lock(true);say('');
+   const startId=selection.current,before=latest.current;
+   if(body.action==='answer')setPicked(body.choice);
+   try{
+    const next=await request('/api/duels',body);
+-   if(selection.current!==startId)return;
++   if(!mounted.current||selection.current!==startId)return;
+    if(body.action==='create'||body.action==='rematch')show(next.id);
+    if(body.action==='answer'&&before?.self&&next.self){
+     const hit=next.self.correct>before.self.correct;
+@@ -180,11 +173,12 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
+    }
+    update(next);
+   }
+-  catch(e){say(e.message);}
+-  finally{mutation.current=false;lock(false);setPicked(null);}
++  catch(e){if(mounted.current)say(e.message);}
++  finally{mutation.current=false;if(mounted.current){readLane.current?.sync();lock(false);setPicked(null);}}
+  }
+  return <div className="duel-experience" style={{'--duel-reading-scale':textSize/100}}>
+   {error&&<p className="notice" role="alert">{error}</p>}
++  {roundIssue&&<p className="notice" role="alert">{roundIssue} <button type="button" className="plain" onClick={()=>readLane.current?.connect()}>Reconectar</button></p>}
+   {!id?<><ArenaLobbyHeader/><div className="duels-grid">
+    <section className="panel duel-panel duel-lobby-card"><h2><span className="duel-card-icon"><Users size={18} aria-hidden="true"/></span> Nuevo duelo</h2>
+     <p>{postal?'Cada jugador tiene 10 minutos y puede jugar en un momento distinto. El reto vence a las 48 horas.':'El reloj empieza cinco segundos después de que tu amigo acepte.'}</p>
+@@ -345,7 +339,8 @@ function Replay({round,showQuestion}){
+ function Recovery({round,clock,showQuestion}){
+  const items=round.recovery||[],finished=round.state==='finished';
+  const [selected,setSelected]=useState(null),[results,setResults]=useState({}),[pending,setPending]=useState(null),[error,setError]=useState('');
+- const busy=useRef(false);
++ const busy=useRef(null);
++ useEffect(()=>()=>busy.current?.abort(),[]);
+  const item=items.find(x=>x.index===selected)||items.find(x=>x.canRetry)||items[0];
+  if(!item)return null;
+  const i=item.index,current=results[i]||{},solution=current.solution;
+@@ -353,12 +348,13 @@ function Recovery({round,clock,showQuestion}){
+  const next=items.find(x=>x.index!==i&&!results[x.index]?.solution&&x.canRetry);
+  async function retry(choice){
+   if(busy.current||!item.canRetry||solution||choice===item.selected||current.wrong?.includes(choice))return;
+-  busy.current=true;setPending(i);setError('');setSelected(i);
++  const requestScope=new AbortController();busy.current=requestScope;setPending(i);setError('');setSelected(i);
+   try{
+-   const check=await request('/api/duels',{action:'recover',id:round.id,token:i,choice});
++   const check=await request('/api/duels',{action:'recover',id:round.id,token:i,choice},requestScope.signal);
++   if(requestScope.signal.aborted)return;
+    setResults(old=>({...old,[i]:check.correct?{...old[i],right:choice,solution:check.solution}:{...old[i],wrong:[...(old[i]?.wrong||[]),choice]}}));
+-  }catch(e){setError(e.message);}
+-  finally{busy.current=false;setPending(null);}
++  }catch(e){if(!requestScope.signal.aborted)setError(e.message);}
++  finally{busy.current=null;if(!requestScope.signal.aborted)setPending(null);}
+  }
+  const select=j=>{setError('');setSelected(j);};
+  return <section className="duel-recovery" aria-label="Tiempo de recuperación">
+diff --git a/src/components/GroupDuels.jsx b/src/components/GroupDuels.jsx
+index c3604c4e9173311e6625ae0348fa611265329afe..547fdc57dd36d22c3af4f3664b4964e47e9990ff 100644
+--- a/src/components/GroupDuels.jsx
++++ b/src/components/GroupDuels.jsx
+@@ -1,3 +1,5 @@
++import {createDuelReadSchedule} from './duelReadSchedule.js';
++import {useDuelClock} from './useDuelClock.js';
+ import {useDuelHistory} from './useDuelHistory.js';
+ import {DuelCoinReward} from './GoldCoin.jsx';
+ import DuelRewardDialog from './DuelRewardDialog.jsx';
+@@ -16,7 +18,7 @@ const letters='ABCD';
+ const statusText={ready:'Listo',invited:'Pendiente',declined:'No participa'};
+ const clockText=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ async function request(path='',body,signal){
+- const r=await fetch(endpoint+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',signal});
++ const r=await fetch(endpoint+path,body?{method:'POST',priority:'high',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',priority:path.startsWith('?id=')?'high':path==='?scope=active'?'auto':'low',signal});
+  const obj=await r.json().catch(()=>null);
+  if(!r.ok||!obj)throw Error(obj?.error||'No se pudo conectar. Inténtalo de nuevo.');
+  return obj;
+@@ -54,7 +56,8 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
+  const [topic,setTopic]=useState('mixto'),[bank,setBank]=useState('original'),[duration,setDuration]=useState(300),[lives,setLives]=useState(3);
+  const [selected,setSelected]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [loadError,setLoadError]=useState(''),[loadAttempt,retryLoad]=useState(0);
+- const pending=useRef(false);
++ const pending=useRef(false),mounted=useRef(false);
++ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useEffect(()=>{
+   const ctrl=new AbortController();
+   setLoadError('');
+@@ -81,9 +84,9 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
+   setBusy(true);setError('');
+   try{
+    const room=await request('',{action:'create',friends:chosen,duration,lives,topic:chosenTopic,bank});
+-   void refresh();open(room.id);
+-  }catch(e){setError(e.message);}
+-  finally{pending.current=false;setBusy(false);}
++   if(mounted.current)open(room.id);
++  }catch(e){if(mounted.current)setError(e.message);}
++  finally{pending.current=false;if(mounted.current)setBusy(false);}
+  }
+  const recent=rooms||[];
+  return <div className="pm-group-lobby">
+@@ -133,74 +136,61 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
+   </section>
+  </div>;
+ }
+-function GroupRoom({id,accountId,studyFlags={},onStudyFlag,close,refresh}){
++function GroupRoom({id,accountId,studyFlags={},onStudyFlag,close}){
+  const [room,setRoom]=useState(null),[loadError,setLoadError]=useState(''),[actionError,setActionError]=useState(''),[busy,setBusy]=useState(false);
+- const [now,setNow]=useState(Date.now),[showReward,setShowReward]=useState(false);
++ const [showReward,setShowReward]=useState(false);
+  const roomRef=useRef(null),busyRef=useRef(false);
+- const pollRef=useRef(null),pollNow=useRef(null),roomNow=useRef(0),questionTitle=useRef(null),loading=useRef(false);
++ const readLane=useRef(null),clockBase=useRef({server:0,local:0}),questionTitle=useRef(null);
++ const serverTime=useCallback(()=>{const b=clockBase.current;return b.server+performance.now()-b.local;},[]);
++ const time=useDuelClock(room,serverTime);
+  const update=useCallback(data=>{
+   const current=roomRef.current;
+   if(data.id!==id||current&&(data.version<current.version||data.serverNow<current.serverNow))return;
+   roomRef.current=data;setRoom(data);setLoadError('');
+-  roomNow.current=Date.now()-data.serverNow;setNow(Date.now());
++  clockBase.current={server:data.serverNow,local:performance.now()};
+  },[id]);
+- const reload=useCallback(async signal=>{
+-  try{update(await request('?id='+encodeURIComponent(id),undefined,signal));}
+-  catch(e){if(!signal?.aborted)setLoadError(e.message);}
+- },[id,update]);
+  useEffect(()=>{
+-  const ctrl=new AbortController();
+-  pollRef.current=ctrl.signal;
+-  const tick=()=>{
+-   const phase=roomRef.current?.state;
+-   if(document.visibilityState==='hidden'||busyRef.current||loading.current||['finished','cancelled','expired'].includes(phase))return;
+-   loading.current=true;
+-   void reload(ctrl.signal).finally(()=>{loading.current=false;});
+-  };
+-  pollNow.current=tick;
+-  tick();
+-  const poll=setInterval(tick,1500);
+-  let lastSecond=null;
+-  const clock=setInterval(()=>{
+-   const current=roomRef.current;
+-   if(['finished','cancelled','expired'].includes(current?.state)){clearInterval(clock);return;}
+-   if(!current||!['countdown','playing'].includes(current.state))return;
+-   const now=Date.now(),anchor=current.state==='countdown'?current.starts:current.ends;
+-   const second=Math.ceil((anchor-now+roomNow.current)/1000);
+-   if(second!==lastSecond){lastSecond=second;setNow(now);}
+-  },200);
+-  window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);
+-  return()=>{ctrl.abort();clearInterval(poll);clearInterval(clock);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);};
+- },[reload]);
+- useEffect(()=>{
+-  if(room?.state!=='countdown')return;
+-  const t=setTimeout(()=>pollNow.current?.(),Math.max(0,room.starts-Date.now()+roomNow.current)+20);
+-  return()=>clearTimeout(t);
+- },[room?.state,room?.starts]);
++  const lane=createDuelReadSchedule({
++   snapshot:()=>roomRef.current,serverTime,busy:()=>busyRef.current,visible:()=>document.visibilityState!=='hidden',lobbyInterval:1500,
++   read:async signal=>{
++    try{const data=await request('?id='+encodeURIComponent(id),undefined,signal);if(!signal.aborted)update(data);}
++    catch(e){if(!signal.aborted)setLoadError(e.message);throw e;}
++   }
++  });
++  readLane.current=lane;
++  lane.connect();
++  window.addEventListener('focus',lane.connect);window.addEventListener('online',lane.connect);
++  document.addEventListener('visibilitychange',lane.connect);
++  return()=>{readLane.current=null;lane.stop();window.removeEventListener('focus',lane.connect);window.removeEventListener('online',lane.connect);document.removeEventListener('visibilitychange',lane.connect);};
++ },[id,serverTime,update]);
+  async function action(name,extra={}){
+   if(busyRef.current)return;
+-  busyRef.current=true;setBusy(true);setActionError('');
++  busyRef.current=true;readLane.current?.sync();setBusy(true);setActionError('');
++  let failed=false;
+   try{
+-   update(await request('',{action:name,id,...extra},pollRef.current));
+-   if(name!=='answer')void refresh();
++   const data=await request('',{action:name,id,...extra});
++   if(readLane.current)update(data);
+   }catch(e){
+-   if(!pollRef.current?.aborted){setActionError(e.message);void reload(pollRef.current);}
+-  }finally{busyRef.current=false;if(!pollRef.current?.aborted)setBusy(false);}
++   failed=true;if(readLane.current)setActionError(e.message);
++  }finally{
++   busyRef.current=false;
++   if(readLane.current){setBusy(false);readLane.current.sync();if(failed)readLane.current.connect();}
++  }
+  }
+  const ready=room?.players.filter(p=>p.status==='ready').length||0,winners=room?.ranking?.filter(p=>p.rank===1&&!p.eliminated)||[];
+- const elapsedNow=now-roomNow.current;
++ const elapsedNow=time;
+  const seconds=Math.max(0,Math.ceil((((room?.state==='countdown'?room.starts:room?.ends)||0)-elapsedNow)/1000));
+  const question=room?.question;
+  useEffect(()=>{if(question?.token>0)questionTitle.current?.focus();},[question?.token]);
+  const roomEnded=['finished','cancelled','expired'].includes(room?.state);
+  return <section className="panel pg-panel pg-room" aria-labelledby="pg-title">
+   <button type="button" className="plain" onClick={()=>room?.state==='finished'?setShowReward(true):close()}>Volver a salas</button>
+-  {!room?(loadError?<p role="alert">{loadError}</p>:<p role="status">Abriendo sala…</p>):<>
++  {!room?(loadError?<p role="alert">{loadError} <button type="button" className="plain" onClick={()=>readLane.current?.connect()}>Reconectar</button></p>:<p role="status">Abriendo sala…</p>):<>
+    <header className="pg-room-head"><div><span className="eyebrow">DUELO GRUPAL</span><h2 id="pg-title">{room.topic}</h2><p>{room.host} · {room.duration/60} min · {room.lives} vidas</p></div>
+     {['playing','countdown'].includes(room.state)&&<span className="pg-clock" aria-label={room.state==='countdown'?'Cuenta regresiva':'Tiempo restante'}><Clock3 size={19} aria-hidden="true"/>{room.state==='countdown'?seconds:clockText(seconds)}</span>}
+    </header>
+    {actionError&&<p className="notice" role="alert">{actionError}</p>}
+-   {loadError&&<p className="notice" role="status">{loadError}</p>}
++   {loadError&&<p className="notice" role="status">{loadError} <button type="button" className="plain" onClick={()=>readLane.current?.connect()}>Reconectar</button></p>}
+    {room.state==='lobby'&&<>
+     <h3>Participantes <span>{ready}/{room.players.length} listos</span></h3>
+     <ul className="pg-players">{room.players.map(p=><li key={p.uid}><strong>{p.alias}{p.uid===accountId?' (tú)':''}</strong><small>{statusText[p.status]}</small></li>)}</ul>
+@@ -242,5 +232,5 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,close,refresh}){
+  </section>;
+ }
+ export default function GroupDuels({roomId,accountId,rooms,issue,refresh,open,openFriends,studyFlags={},onStudyFlag}){
+- return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} studyFlags={studyFlags} onStudyFlag={onStudyFlag} close={()=>{void refresh();open('');}} refresh={refresh}/>:<Lobby key={accountId} accountId={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
++ return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} studyFlags={studyFlags} onStudyFlag={onStudyFlag} close={()=>open('')}/>:<Lobby key={accountId} accountId={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
+ }
+diff --git a/src/components/Library.jsx b/src/components/Library.jsx
+index e5cb32fd15b820a83b2cc64830a30519325581cf..adff8c520d70d8936d71c4370044988129751f0f 100644
+--- a/src/components/Library.jsx
++++ b/src/components/Library.jsx
+@@ -6,6 +6,7 @@ import {answeredQuestionIds,groups,retrievability} from '../core/scheduler.js';
+ import {gardenPlotKey} from '../core/gardenCare.js';
+ import {retainGardenBookRewards} from '../core/gardenNursery.js';
+ import {EnamCover,LibraryEditionSettings,VolumeCoverText,libraryTypeface} from './LibraryAppearance.jsx';
++import {sharedEnamFilter,useEnamLibraryDetail,useEnamLibraryIndex} from './useEnamLibraryIndex.js';
+ import {rewardFor} from '../../server/social-profile-shape.js';
+ 
+ const normalize=(value='')=>String(value).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es');
+@@ -25,9 +26,13 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+  const type=libraryTypeface(presentation?.type);
+  const plate=typeof presentation?.label==='string'?presentation.label.slice(0,36):'';
+  const [search,setSearch]=useState(''),[filter,setFilterValue]=useState('all'),[selected,setSelected]=useState(null),[r,setR]=useState(null);
++ const [remoteId,setRemoteId]=useState(null);
+  const [indexOpen,setIndexOpen]=useState(false),[indexPage,setIndexPage]=useState(0);
+  const setFilter=value=>{setFilterValue(value);setIndexPage(0);};
+  const changeSearch=value=>{setSearch(value);setIndexPage(0);};
++ const sharedIndex=filter===sharedEnamFilter;
++ const remotePage=useEnamLibraryIndex(indexOpen&&sharedIndex,search,indexPage);
++ const remoteDetail=useEnamLibraryDetail(remoteId);
+  const searchText=useMemo(()=>new WeakMap(),[data.questions]);
+  const [appearanceSaving,setAppearanceSaving]=useState(false);
+  const [organizing,setOrganizing]=useState(false),[organizeDraft,setOrganizeDraft]=useState([]),[confirmBook,setConfirmBook]=useState(null),[organizeSaving,setOrganizeSaving]=useState(false);
+@@ -55,7 +60,7 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+  },new Map());
+  const orderedShelves=new Map([...shelves].sort(([a],[b])=>shelfOrder.indexOf(a)-shelfOrder.indexOf(b)));
+  const qs=useMemo(()=>{
+-  if(!indexOpen)return [];
++  if(!indexOpen||sharedIndex)return [];
+   const terms=normalize(search.trim()).split(/\s+/).filter(Boolean);
+   return data.questions.filter(q=>{
+    if(!onFilter(q,filter))return false;
+@@ -63,12 +68,15 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+    if(!searchText.has(q))searchText.set(q,normalize([q.prompt,q.topic,q.concept,q.book,q.chapterTitle].filter(Boolean).join(' ')));
+    return terms.every(t=>searchText.get(q).includes(t));
+   });
+- },[data.questions,filter,search,indexOpen,searchText]);
+- const pageCount=Math.ceil(qs.length/INDEX_PAGE_SIZE);
+- const visiblePage=Math.min(indexPage,Math.max(0,pageCount-1));
++ },[data.questions,filter,search,indexOpen,searchText,sharedIndex]);
++ const total=sharedIndex?remotePage.total:qs.length;
++ const pageCount=Math.ceil(total/INDEX_PAGE_SIZE);
++ const visiblePage=sharedIndex?indexPage:Math.min(indexPage,Math.max(0,pageCount-1));
+  const pageStart=visiblePage*INDEX_PAGE_SIZE;
+  const focusedQuestion=selected?data.questions.find(q=>q.id===selected):null;
+- const dialog=Boolean(editing||focusedQuestion);
++ const pageQuestions=sharedIndex?remotePage.items:qs.slice(pageStart,pageStart+INDEX_PAGE_SIZE);
++ const shownQuestion=focusedQuestion||remoteDetail?.result;
++ const dialog=Boolean(editing||focusedQuestion||remoteId);
+  useEffect(()=>{
+   let valid=true;setR(null);
+   const c=focusedQuestion&&data.cards[focusedQuestion.id];
+@@ -107,7 +115,7 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+  },[organizing,confirmBook,organizeSaving]);
+  function closeDialog(){
+   if(saving)return;
+-  setError('');setEditing(null);setSelected(null);
++  setError('');setEditing(null);setSelected(null);setRemoteId(null);
+   queueMicrotask(()=>{const button=returnTo.current;(button?.isConnected?button:searchInput.current)?.focus();});
+  }
+  function edit(g,button){
+@@ -235,18 +243,18 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+   <details className="shelf-section shelf-index" ref={index} open={indexOpen} onToggle={e=>setIndexOpen(e.currentTarget.open)}>
+    <summary><Search size={18} aria-hidden="true"/>Buscar preguntas</summary>
+    {indexOpen&&<section className="shelf-index-body" aria-label="Índice de preguntas">
+-   <div className="shelf-section-title"><span role="status">{quantity(qs.length,'coincidencia','coincidencias')}{pageCount>1&&` · ${pageStart+1}–${Math.min(pageStart+INDEX_PAGE_SIZE,qs.length)}`}</span></div>
+-   <div className="shelf-filters"><div className="shelf-search"><Search size={19} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar pregunta, tema o concepto…" value={search} onChange={e=>changeSearch(e.target.value)}/>
++   <div className="shelf-section-title"><span role="status">{remotePage.loading?'Cargando catálogo…':quantity(total,'coincidencia','coincidencias')}{pageCount>1&&` · ${pageStart+1}–${Math.min(pageStart+INDEX_PAGE_SIZE,total)}`}</span></div>
++   <div className="shelf-filters"><div className="shelf-search"><Search size={19} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar pregunta, tema o concepto…" value={search} maxLength={sharedIndex?120:undefined} onChange={e=>changeSearch(e.target.value)}/>
+     {search&&<button type="button" className="shelf-icon" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={()=>{changeSearch('');searchInput.current?.focus();}}><X size={17} aria-hidden="true"/></button>}</div>
+-    <select aria-label="Filtrar categoría o capítulo" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toda la biblioteca</option>
++    <select aria-label="Filtrar categoría o capítulo" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toda la biblioteca</option><option value={sharedEnamFilter}>Catálogo ENAM compartido</option>
+      {enamGroups.length>0&&<optgroup label="Categorías ENAM"><option value="enam:all">Todo ENAM</option>{categories.map(c=><option key={c.key} value={c.key}>{c.title}</option>)}</optgroup>}
+      {allGroups.length>0&&<optgroup label="Capítulos y especialidades">{allGroups.map(g=><option key={g.key} value={g.key}>{isEnam(g.questions[0])?g.title:g.chapter+'. '+g.title}</option>)}</optgroup>}
+     </select></div>
+-   {qs.length>0?<ul className="shelf-questions">{qs.slice(pageStart,pageStart+INDEX_PAGE_SIZE).map(q=><li key={q.id}><button type="button" className="shelf-question" onClick={e=>{returnTo.current=e.currentTarget;setSelected(q.id);}}><span className="shelf-ref">{q.chapter}.{q.number}</span><span><strong>{q.prompt.slice(0,145)}{q.prompt.length>145?'…':''}</strong><small>{[q.topic,q.images?.length?'Con imagen':null,q.provenance?.label,data.cards[q.id]?'En práctica':'Nueva'].filter(Boolean).join(' · ')}</small></span><List size={17} aria-hidden="true"/></button></li>)}</ul>:<p className="shelf-empty">No hay preguntas para esta búsqueda.</p>}
++   {pageQuestions.length>0?<ul className="shelf-questions">{pageQuestions.map(q=><li key={q.id}><button type="button" className="shelf-question" onClick={e=>{returnTo.current=e.currentTarget;if(sharedIndex)setRemoteId(q.id);else setSelected(q.id);}}><span className="shelf-ref">{q.chapter}.{q.number}</span><span><strong>{q.prompt.slice(0,145)}{q.prompt.length>145?'…':''}</strong><small>{[q.topic,(q.hasImage||q.images?.length)?'Con imagen':null,q.label||q.provenance?.label,sharedIndex?null:data.cards[q.id]?'En práctica':'Nueva'].filter(Boolean).join(' · ')}</small></span><List size={17} aria-hidden="true"/></button></li>)}</ul>:remotePage.loading?null:<p className="shelf-empty">{remotePage.error?'Catálogo no disponible. Puedes consultar tu biblioteca guardada.':'No hay preguntas para esta búsqueda.'}</p>}
+    {pageCount>1&&<nav className="shelf-index-pages" aria-label="Páginas del índice">
+-    <button type="button" aria-disabled={visiblePage===0} onClick={()=>{if(visiblePage>0)setIndexPage(visiblePage-1);}}>Anterior</button>
++    <button type="button" aria-disabled={visiblePage===0||remotePage.loading} onClick={()=>{if(visiblePage>0&&!remotePage.loading)setIndexPage(visiblePage-1);}}>Anterior</button>
+     <span>{visiblePage+1} / {pageCount}</span>
+-    <button type="button" aria-disabled={visiblePage+1===pageCount} onClick={()=>{if(visiblePage+1<pageCount)setIndexPage(visiblePage+1);}}>Siguiente</button>
++    <button type="button" aria-disabled={visiblePage+1===pageCount||remotePage.loading} onClick={()=>{if(visiblePage+1<pageCount&&!remotePage.loading)setIndexPage(visiblePage+1);}}>Siguiente</button>
+    </nav>}
+    </section>}
+   </details>
+@@ -258,10 +266,10 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
+    {error&&<p role="alert">{error}</p>}
+    <div className="shelf-modal-actions"><button type="button" disabled={saving} onClick={closeDialog}>Cancelar</button><button className="primary" disabled={saving||!editing.book.trim()||!editing.chapter.trim()||!editing.title.trim()}>{saving?'Guardando…':'Guardar cambios'}</button></div>
+   </form></div>}
+-  {focusedQuestion&&<div className="modal-backdrop" onClick={closeDialog}><section className="modal question-detail shelf-modal" ref={dialogEl} onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de pregunta">
+-   <div className="shelf-modal-top"><h2>{focusedQuestion.concept||focusedQuestion.topic||'Detalle de pregunta'}</h2><button ref={detailClose} type="button" className="shelf-icon" aria-label="Cerrar detalle" title="Cerrar detalle" onClick={closeDialog}><X size={19} aria-hidden="true"/></button></div>
+-   <p>{focusedQuestion.prompt}</p><p className="small muted">Fuente: {focusedQuestion.provenance?.sourceFile||focusedQuestion.provenance?.label||focusedQuestion.book||'Importación del usuario'}</p>
+-   {data.cards[focusedQuestion.id]?<dl><dt>Dificultad</dt><dd>{data.cards[focusedQuestion.id].difficulty.toFixed(2)}</dd><dt>Estabilidad</dt><dd>{data.cards[focusedQuestion.id].stability.toFixed(2)} días</dd><dt>Recuperabilidad estimada ahora</dt><dd>{Number.isFinite(r)?Math.round(r*100)+'%':'—'}</dd></dl>:<p>Aún no tiene estado de memoria FSRS.</p>}
++  {(focusedQuestion||remoteId)&&<div className="modal-backdrop" onClick={closeDialog}><section className="modal question-detail shelf-modal" ref={dialogEl} onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Detalle de pregunta">
++   <div className="shelf-modal-top"><h2>{shownQuestion?.concept||shownQuestion?.topic||'Detalle de pregunta'}</h2><button ref={detailClose} type="button" className="shelf-icon" aria-label="Cerrar detalle" title="Cerrar detalle" onClick={closeDialog}><X size={19} aria-hidden="true"/></button></div>
++   {shownQuestion?<><p>{shownQuestion.prompt}</p><p className="small muted">Fuente: {shownQuestion.label||shownQuestion.provenance?.sourceFile||shownQuestion.provenance?.label||shownQuestion.book||(remoteId?'Banco ENAM':'Importación del usuario')}</p></>:<p role="status">{remoteDetail?.error?'No se pudo cargar la pregunta.':'Cargando pregunta…'}</p>}
++   {!remoteId&&(data.cards[focusedQuestion.id]?<dl><dt>Dificultad</dt><dd>{data.cards[focusedQuestion.id].difficulty.toFixed(2)}</dd><dt>Estabilidad</dt><dd>{data.cards[focusedQuestion.id].stability.toFixed(2)} días</dd><dt>Recuperabilidad estimada ahora</dt><dd>{Number.isFinite(r)?Math.round(r*100)+'%':'—'}</dd></dl>:<p>Aún no tiene estado de memoria FSRS.</p>)}
+    <p className="notice">Esta ficha puede dar pistas del concepto. Para recuperación sin pistas, inicia una sesión.</p>
+   </section></div>}
+   {organizing&&<div className="modal-backdrop" onClick={()=>{if(!organizeSaving){setOrganizing(false);setConfirmBook(null);}}}>
+diff --git a/src/components/RapidStudy.jsx b/src/components/RapidStudy.jsx
+index 7a90a9652e4119164b2316bdb59c377399d5aa8a..8cdd4d42ffc14bee935d9ee1dfcee898bcc3da1f 100644
+--- a/src/components/RapidStudy.jsx
++++ b/src/components/RapidStudy.jsx
+@@ -1,3 +1,4 @@
++import {visibleInterval} from '../core/visibleInterval.js';
+ import StudySignals from './StudySignals.jsx';
+ import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
+ import ClinicalMedia from './ClinicalMedia.jsx';
+@@ -10,24 +11,28 @@ import {clockText,finishRapid,moveRapid,pickRapid,rapidElapsed,resumeRapid} from
+ import {ENAM_SIMULATION,isEnamMini} from '../core/studyModes.js';
+ import './rapid.css';
+ 
++// Updating an elapsed label must not re-render the question, images or answer list.
++function RapidClock({session}){
++ const [time,setTime]=useState(Date.now);
++ const live=session.runningSince!=null;
++ useEffect(()=>live?visibleInterval(()=>setTime(Date.now()),1000,{immediate:true}):undefined,[live]);
++ return <span className="rapid-clock" role="timer" aria-label="Tiempo activo"><Clock size={18} aria-hidden="true"/>{clockText(rapidElapsed(session,time))}</span>;
++}
++
+ export default function RapidStudy({data,session,setSession,commit,onFinish,exit,notify,onStudyFlag}){
+- const [time,setTime]=useState(Date.now()),[saving,setSaving]=useState(false),[failedImages,setFailedImages]=useState({});
++ const [saving,setSaving]=useState(false),[failedImage,setFailedImage]=useState(null);
+  const lock=useRef(false),heading=useRef(null),lastQuestion=useRef(session.index);
+  const q=data.questions.find(q=>q.id===session.queue[session.index]);
+  const scratch=useChoiceScratch(q?.id);
+  const current=session.picks[q?.id],originalPrompt=q?getStudyContent(q,false).prompt:'';
+  const previous=q?(data.attempts||[]).filter(a=>a.questionId===q.id).length:0;
+- const before=failedImages[q?.id]?null:clinicalMedia(q,'before',previous);
++ const before=failedImage===q?.id?null:clinicalMedia(q,'before',previous);
+  const prompt=visualPrompt(q,originalPrompt,before);
+  const simulation=session.scope===ENAM_SIMULATION,mini=isEnamMini(session),examPreview=simulation||mini;
+  const modeLabel=simulation?(session.retry?'Repetición del simulacro':'Simulacro ENAM'):mini?'Miniensayo ENAM':'Repaso rápido';
+  const title=useMemo(()=>examPreview?'':caseTitle(q,prompt),[q,prompt,examPreview]);
+  const showTitle=session.showClinicalTitle!==false,visibleTitle=showTitle?title:'';
+  const hasPick=Number.isInteger(current),total=session.queue.length,answered=Object.keys(session.picks).length,live=session.runningSince!=null;
+- useEffect(()=>{
+-  if(!live)return;
+-  const id=setInterval(()=>setTime(Date.now()),500);return()=>clearInterval(id);
+- },[live]);
+  useEffect(()=>{
+   if(session.index===lastQuestion.current)return;
+   lastQuestion.current=session.index;
+@@ -51,12 +56,11 @@ export default function RapidStudy({data,session,setSession,commit,onFinish,exit
+   setSession(next);
+   if(next.pendingResults)void finish(next);
+  }
+- const elapsed=clockText(rapidElapsed(session,time));
+  return <div className="study rapid-study">
+   <div className="rapid-top">
+    <button type="button" className="plain" onClick={exit} disabled={saving}><Pause size={18}/>Pausar y salir</button>
+    {!live&&!session.pendingResults&&<button type="button" onClick={()=>setSession(s=>resumeRapid(s))}><Timer size={17}/>Reanudar</button>}
+-   <span className="rapid-clock" role="timer" aria-label="Tiempo activo"><Clock size={18} aria-hidden="true"/>{elapsed}</span>
++   <RapidClock session={session}/>
+   </div>
+   <div className="rapid-progress-text"><span>{modeLabel}</span><span>{answered} de {total} marcadas</span></div>
+   <div className="progress" role="progressbar" aria-label="Preguntas marcadas" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}><span style={{width:`${answered/total*100}%`}}/></div>
+@@ -69,8 +73,8 @@ export default function RapidStudy({data,session,setSession,commit,onFinish,exit
+    {visibleTitle&&<h1 ref={heading} tabIndex={-1} className="rapid-question-title case-clue-title">{visibleTitle}</h1>}
+    {title&&<button type="button" className="plain rapid-clue-toggle" aria-pressed={showTitle} onClick={()=>setSession(s=>({...s,showClinicalTitle:!showTitle}))}>Pistas en el título: {showTitle?'sí':'no'}</button>}
+    <p ref={visibleTitle?undefined:heading} tabIndex={visibleTitle?undefined:-1} className="case">{prompt}</p>
+-   <ClinicalMedia figure={before} phase="before" description={originalPrompt} onError={()=>setFailedImages(prev=>({...prev,[q.id]:true}))}/>
+-   {q.images.map((src,i)=><figure key={i}><a href={src} target="_blank" rel="noreferrer" aria-label="Ampliar imagen del caso"><img src={src} alt={`Figura ${i+1} de la pregunta`}/></a></figure>)}
++   <ClinicalMedia figure={before} phase="before" description={originalPrompt} onError={()=>setFailedImage(q.id)}/>
++   {q.images.map((src,i)=><figure key={i}><a href={src} target="_blank" rel="noreferrer" aria-label="Ampliar imagen del caso"><img src={src} decoding="async" alt={`Figura ${i+1} de la pregunta`}/></a></figure>)}
+    <div className="options">
+    {q.options.map((o,i)=>{
+     const letter=String.fromCharCode(65+i),crossed=scratch.isCrossed(i),picked=i===current;
+diff --git a/src/components/Study.jsx b/src/components/Study.jsx
+index 044d9da06c142772e8cb4f44f32b5909cabadf17..d35c3c719996f61b92d0cb8d01a50bf5d23dfc57 100644
+--- a/src/components/Study.jsx
++++ b/src/components/Study.jsx
+@@ -1,3 +1,4 @@
++import {visibleInterval} from '../core/visibleInterval.js';
+ import StudySignals from './StudySignals.jsx';
+ import RecallRatings from './RecallRatings.jsx';
+ import {stampGardenGrowth} from '../core/gardenCare.js';
+@@ -23,8 +24,8 @@ import StudyStreak from './StudyStreak.jsx';
+ export const dateLabel=d=>new Date(d).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ export default function Study({data,session,setSession,commit,exit,onFinish,notify,errorRecord,errorToday,onErrorReason,onStudyFlag}){
+  const [busy,setBusy]=useState(false),[intervals,setIntervals]=useState({}),[failedImage,setFailedImage]=useState(null);const seconds=useRef(session.seconds||0),lock=useRef(false);const q=data.questions.find(q=>q.id===session.queue[session.index]);const saved=data.attempts.find(a=>a.id===session.attemptId),answerKey=recordedStudyAnswer(q,saved),correct=answerKey===session.selected,feedback=!!saved||session.stage==='feedback';
+- useEffect(()=>{seconds.current=session.seconds||0;const t=setInterval(()=>{if(document.visibilityState==='visible')seconds.current++;},1000);return()=>clearInterval(t);},[session.attemptId]);
+- useEffect(()=>{if(!q)return;setIntervals({});let stopped=false;(async()=>{const out={};for(const r of[1,2,3,4])out[r]=(await schedule(data.cards[q.id],q.id,r,data.settings.retention)).card.dueAt;if(!stopped)setIntervals(out);})().catch(e=>notify(e.message));return()=>{stopped=true;};},[q?.id,session.attemptId,data.revision]);
++ useEffect(()=>{seconds.current=session.seconds||0;return visibleInterval(()=>{seconds.current++;},1000);},[session.attemptId]);
++ useEffect(()=>{if(!q)return;setIntervals({});let stopped=false;(async()=>{const out={};for(const r of[1,2,3,4])out[r]=(await schedule(data.cards[q.id],q.id,r,data.settings.retention)).card.dueAt;if(!stopped)setIntervals(out);})().catch(e=>{if(!stopped)notify(e.message);});return()=>{stopped=true;};},[q?.id,session.attemptId,data.revision]);
+  const feedbackBox=useRef(null);
+  const streak=useMemo(()=>studyStreak(session.completedAttemptIds,data.attempts,saved?.id),[session.completedAttemptIds,data.attempts,saved?.id]);
+  useEffect(()=>{if(feedback&&feedbackBox.current){feedbackBox.current.focus({preventScroll:true});feedbackBox.current.scrollIntoView({block:'start'});}},[feedback,session.attemptId]);
+@@ -61,7 +62,7 @@ export default function Study({data,session,setSession,commit,exit,onFinish,noti
+  const sourcePages=enam&&commentPages?.length>0?'Tomo '+q.provenance.volume+', '+(commentPages.length===1?'p. ':'pp. ')+commentPages.join('–'):(typeof q.provenance?.label==='string'?q.provenance.label.replace(/^ENAM(?: \d+)? · /,''):'');
+ 
+ 
+- return <div className="study"><div className="row study-top"><button className="plain" onClick={exit}><ArrowLeft size={18}/>Pausar sesión</button><span>{session.markedReview?'Preguntas marcadas':session.gardenWater?.kind==='bloom'?`Maduración · meta: ${Math.ceil(3*session.gardenWater.size/5)} aciertos`:session.gardenWater?'Riego · meta: 3 aciertos':session.gardenStudy?'Jardín del progreso':session.confusionDrill?'Reto de distinción':session.clinicalRevenge?'Revancha clínica':session.errorReview?'Banco de errores':session.mode==='exam'?'Solo marcar claves':session.mode==='errors'?'Revancha de errores':'Práctica mixta'} · {session.index+1} de {session.queue.length}</span></div><div className="progress"><span style={{width:session.index/session.queue.length*100+'%'}}/></div><div className="page-heading"><div className="study-eyebrow"><span className="eyebrow">{crimed?'CRIMED':'CAPÍTULO '+q.chapter} · PREGUNTA {q.number||session.index+1}</span><StudyStreak streak={streak}/></div><h1 className="case-clue-title">{title||q.chapterTitle}</h1>{title&&<p className="muted">{q.chapterTitle}</p>}</div>{!choice&&<div className="steps"><span className={stage==='write'?'active':''}>1. Recupera</span><span className={stage==='options'?'active':''}>2. Decide</span><span className={feedback?'active':''}>3. Comprende y programa</span></div>}<article className="panel question">{q.provenance?.label&&<div className="pm-question-meta">{q.provenance?.label&&<span className="badge">{q.provenance.label}</span>}<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources={feedback}/></div>}{session.confusionDrill&&!feedback?<p className="case">{prompt}</p>:<CaseHighlighter key={session.attemptId} prompt={prompt} question={q} locked={feedback} active={!!session.highlightActive} onActive={highlightActive=>update({highlightActive})}/>}<ClinicalMedia figure={before} phase="before" description={originalPrompt} onError={()=>setFailedImage(session.attemptId)}/>{q.images.map((src,i)=><figure key={i}><a href={src} target="_blank" rel="noreferrer" aria-label="Ampliar imagen del caso"><img src={src} alt={`Imagen del caso ${q.number}, figura ${i+1}`}/></a><figcaption>Imagen conservada del archivo aportado · Toca para ampliar</figcaption></figure>)}
++ return <div className="study"><div className="row study-top"><button className="plain" onClick={exit}><ArrowLeft size={18}/>Pausar sesión</button><span>{session.markedReview?'Preguntas marcadas':session.gardenWater?.kind==='bloom'?`Maduración · meta: ${Math.ceil(3*session.gardenWater.size/5)} aciertos`:session.gardenWater?'Riego · meta: 3 aciertos':session.gardenStudy?'Jardín del progreso':session.confusionDrill?'Reto de distinción':session.clinicalRevenge?'Revancha clínica':session.errorReview?'Banco de errores':session.mode==='exam'?'Solo marcar claves':session.mode==='errors'?'Revancha de errores':'Práctica mixta'} · {session.index+1} de {session.queue.length}</span></div><div className="progress"><span style={{width:session.index/session.queue.length*100+'%'}}/></div><div className="page-heading"><div className="study-eyebrow"><span className="eyebrow">{crimed?'CRIMED':'CAPÍTULO '+q.chapter} · PREGUNTA {q.number||session.index+1}</span><StudyStreak streak={streak}/></div><h1 className="case-clue-title">{title||q.chapterTitle}</h1>{title&&<p className="muted">{q.chapterTitle}</p>}</div>{!choice&&<div className="steps"><span className={stage==='write'?'active':''}>1. Recupera</span><span className={stage==='options'?'active':''}>2. Decide</span><span className={feedback?'active':''}>3. Comprende y programa</span></div>}<article className="panel question">{q.provenance?.label&&<div className="pm-question-meta">{q.provenance?.label&&<span className="badge">{q.provenance.label}</span>}<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources={feedback}/></div>}{session.confusionDrill&&!feedback?<p className="case">{prompt}</p>:<CaseHighlighter key={session.attemptId} prompt={prompt} question={q} locked={feedback} active={!!session.highlightActive} onActive={highlightActive=>update({highlightActive})}/>}<ClinicalMedia figure={before} phase="before" description={originalPrompt} onError={()=>setFailedImage(session.attemptId)}/>{q.images.map((src,i)=><figure key={i}><a href={src} target="_blank" rel="noreferrer" aria-label="Ampliar imagen del caso"><img src={src} decoding="async" alt={`Imagen del caso ${q.number}, figura ${i+1}`}/></a><figcaption>Imagen conservada del archivo aportado · Toca para ampliar</figcaption></figure>)}
+ 
+ 
+  {stage==='write'&&!feedback&&<><hr/><h2>Antes de ver las alternativas…</h2><p className="muted">Recupera la idea y conecta los hallazgos con un mecanismo.</p><label>Tu respuesta<textarea rows={2} value={session.answerText} onChange={e=>update({answerText:e.target.value})} placeholder="Escribe el nombre, mecanismo o hallazgo solicitado."/></label><label>Tu razonamiento<textarea rows={3} value={session.reasoning} onChange={e=>update({reasoning:e.target.value})} placeholder="Lo pienso porque… ¿Qué dato lo apoya y qué mecanismo lo explica?"/></label><button className="text-button" onClick={()=>update({answerText:'No lo sé',reasoning:'No pude recuperar el mecanismo.'})}>No lo sé todavía</button></>}
+diff --git a/src/components/duelReadSchedule.js b/src/components/duelReadSchedule.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..abd701965a9b3f1bfd11e0209874ed63dacdfa67
+--- /dev/null
++++ b/src/components/duelReadSchedule.js
+@@ -0,0 +1,55 @@
++// One read lane per open duel. A server deadline supersedes a stale read;
++// ordinary refreshes never overlap, and the countdown never uses a poll.
++export const duelTerminal=phase=>['finished','cancelled','expired'].includes(phase);
++const edgeGuard=20;
++
++export function createDuelReadSchedule({snapshot,serverTime,read,busy,visible,lobbyInterval=3000,roomInterval=1500,now=()=>performance.now(),delay=setTimeout,cancel=clearTimeout}){
++ let stopped=false, timer=null, pending=null, failures=0, retryAfter=0;
++ const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
++ const abort=()=>{const req=pending;pending=null;req?.abort();};
++ const stoppedNow=()=>stopped||!visible()||duelTerminal(snapshot()?.state);
++ const until=at=>Math.max(0,at-serverTime()+edgeGuard);
++ function sync(){
++  clear();
++  if(stoppedNow()){abort();return;}
++  if(busy()){abort();return;}
++  const view=snapshot(),current=now();
++  let at=current+(view?roomInterval:lobbyInterval);
++  if(view?.state==='countdown'&&Number.isFinite(view.starts))at=current+until(view.starts);
++  else if(view?.state==='playing'&&Number.isFinite(view.ends)&&view.ends>serverTime())at=Math.min(at,current+until(view.ends));
++  else if(view?.state==='waiting'||view?.state==='ready')at=current+6000;
++  if((view?.state==='waiting'||view?.state==='ready')&&Number.isFinite(view.deadline)&&view.deadline>serverTime())at=Math.min(at,current+until(view.deadline));
++  const deadline=view?.state==='countdown';
++  // No recurring countdown jobs after repeated transport failures. Focus,
++  // online or the explicit reconnect button can always resume.
++  if(deadline&&failures>=4)return;
++  if(pending&&!deadline)return;
++  const when=Math.max(at,retryAfter);
++  timer=delay(()=>{timer=null;void kick(deadline);},Math.max(0,when-now()));
++ }
++ async function kick(force=false){
++  if(stoppedNow()||busy())return;
++  if(pending){
++   if(!force)return;
++   abort();
++  }
++  clear();
++  const request=new AbortController();
++  pending=request;
++  // A focus read during countdown must leave the open-at deadline armed.
++  if(!force&&snapshot()?.state==='countdown')sync();
++  try{
++   await read(request.signal);
++   if(!request.signal.aborted){failures=0;retryAfter=0;}
++  }catch{
++   if(!request.signal.aborted){failures++;retryAfter=now()+Math.min(3000,250*2**(failures-1));}
++  }finally{
++   if(pending===request){pending=null;sync();}
++  }
++ }
++ return {
++  sync,
++  connect(){failures=0;retryAfter=0;if(!visible()){sync();return;}const v=snapshot();void kick(!pending&&v?.state==='countdown'&&serverTime()>=v.starts+edgeGuard);},
++  stop(){stopped=true;clear();abort();}
++ };
++}
+diff --git a/src/components/garden-audio.js b/src/components/garden-audio.js
+index 6cd90caca787509001a285c1446f42aff03efaad..73a891b23abb13421b83075249fe3c81ce432393 100644
+--- a/src/components/garden-audio.js
++++ b/src/components/garden-audio.js
+@@ -28,6 +28,7 @@ function applyMix(){
+  L?.layer?.mix(sound);
+  if(L)setMusic(L,L.scene,music);
+  L?.fx.gain.setTargetAtTime(sound?FX_VOLUME:0,L.ctx.currentTime,.1);
++ if(L)startTicker(L);
+ }
+ 
+ const mtof=m=>440*2**((m-69)/12);
+@@ -104,15 +105,21 @@ function makeLayer(c,{out,send},scene){
+  const next=spec.events.map(([,,b])=>c.currentTime+rnd(.5,b));
+  return {
+   until(T){
+-   spec.events.forEach(([kind,a,b],i)=>{while(next[i]<T){EV[kind](c,amb,next[i]);next[i]+=rnd(a,b);}});
++   spec.events.forEach(([kind,a,b],i)=>{
++    // No intentes reproducir de golpe eventos omitidos mientras el ambiente estaba pausado.
++    if(next[i]<c.currentTime)next[i]=c.currentTime+rnd(a,b);
++    while(next[i]<T){EV[kind](c,amb,next[i]);next[i]+=rnd(a,b);}
++   });
+   },
+   mix(sound){
+    amb.gain.setTargetAtTime(sound?AMBIENCE_VOLUME:0,c.currentTime,.4);
+   },
+-  stop(){
+-   // Corte rápido: las notas ya programadas se silencian con la capa y se desconectan.
++  stop(immediate=false,onReleased){
++   const release=()=>{stops.forEach(s=>s());mix.disconnect();onReleased?.();};
++   // Al salir del jardín no queda ningún sonido ni tarea pendiente de la capa.
++   if(immediate){release();return;}
+    mix.gain.cancelScheduledValues(c.currentTime);mix.gain.setTargetAtTime(0,c.currentTime,.07);
+-   setTimeout(()=>{stops.forEach(s=>s());mix.disconnect();},450);
++   return setTimeout(release,450);
+   },
+  };
+ }
+@@ -133,6 +140,7 @@ function setMusic(L,scene,on){
+  const t=L.ctx.currentTime;
+  M.want=on&&scene?scene:null;
+  clearTimeout(M.timer);
++ if(document.hidden){M.el.pause();return;}
+  if(!M.want){
+   M.g.gain.cancelScheduledValues(t);M.g.gain.setTargetAtTime(0,t,.12);
+   M.timer=setTimeout(()=>{if(!M.want)M.el.pause();},600);
+@@ -170,39 +178,71 @@ function ensure(){
+  master.gain.value=0;master.connect(ctx.destination);
+  rev.buffer=impulse(ctx);send.gain.value=.35;send.connect(rev).connect(master);
+  fx.gain.value=FX_VOLUME;fx.connect(ctx.destination);fx.connect(send);
+- live={ctx,master,send,fx,layer:null,scene:null,timer:null,active:false};
++ const L=live={ctx,master,send,fx,layer:null,scene:null,timer:null,active:false,retiring:new Map(),fxTimer:null};
+  // Los navegadores solo dejan sonar tras un gesto: el primero que llegue reanuda el audio.
+  // En iPhone la grabación también necesita ese gesto para empezar.
+  const unlock=()=>{
+-  if(live.active||live.pending)ctx.resume().catch(()=>{});
+-  const M=live.music;
++  if(live!==L||document.hidden)return;
++  if(L.active||L.pending)ctx.resume().catch(()=>{});
++  const M=L.music;
+   if(M?.want&&M.scene===M.want&&M.el.paused)M.el.play().catch(()=>{});
+  };
+  for(const type of ['pointerdown','keydown','touchend'])addEventListener(type,unlock,{passive:true});
+- document.addEventListener('visibilitychange',()=>{
+-  const M=live.music;
+-  if(document.hidden){ctx.suspend().catch(()=>{});M?.el.pause();}
+-  else if(live.active){ctx.resume().catch(()=>{});if(M?.want&&M.scene===M.want)M.el.play().catch(()=>{});}
+- });
++ const visibility=()=>{
++  const M=L.music;
++  if(document.hidden){
++   clearInterval(L.timer);L.timer=null;
++   clearTimeout(M?.timer);
++   ctx.suspend().catch(()=>{});M?.el.pause();
++  }else if(L.active){
++   ctx.resume().catch(()=>{});
++   if(M?.want)setMusic(L,L.scene,true);
++   startTicker(L);
++  }
++ };
++ document.addEventListener('visibilitychange',visibility);
++ L.detach=()=>{
++  for(const type of ['pointerdown','keydown','touchend'])removeEventListener(type,unlock);
++  document.removeEventListener('visibilitychange',visibility);
++ };
+  return live;
+ }
+ function tick(){
+  const L=live;
+  if(L?.layer&&L.ctx.state==='running')L.layer.until(L.ctx.currentTime+2.5);
+ }
++function startTicker(L){
++ if(document.hidden||(previewing===null&&!gardenAudioPrefs().sound)){
++  clearInterval(L.timer);L.timer=null;return;
++ }
++ if(L.timer)return;
++ L.timer=setInterval(tick,1000);tick();
++}
+ function halt(){
+  const L=live;
+  if(!L)return;
++ live=null;
+  L.active=false;
+- clearInterval(L.timer);L.timer=null;
+- L.master.gain.setTargetAtTime(0,L.ctx.currentTime,.25);
+- setMusic(L,null,false);
+- setTimeout(()=>{if(L.active)return;L.layer?.stop();L.layer=null;L.scene=null;L.ctx.suspend().catch(()=>{});},900);
++ clearInterval(L.timer);clearTimeout(L.fxTimer);
++ L.detach();
++ const M=L.music;
++ if(M){
++  clearTimeout(M.timer);
++  M.el.pause();M.el.removeAttribute('src');M.el.load();M.g.disconnect();
++ }
++ L.layer?.stop(true);
++ for(const [layer,timer] of L.retiring){clearTimeout(timer);layer.stop(true);}
++ L.retiring.clear();
++ L.ctx.close().catch(()=>{});
+ }
+ function setLayer(scene){
+  const L=live;
+  if(L.layer&&L.scene===scene)return;
+- L.layer?.stop();
++ if(L.layer){
++  const old=L.layer;
++  const timer=old.stop(false,()=>L.retiring.delete(old));
++  L.retiring.set(old,timer);
++ }
+  L.layer=makeLayer(L.ctx,{out:L.master,send:L.send},scene);
+  L.scene=scene;
+ }
+@@ -213,13 +253,12 @@ export function startGardenSound(scene){
+  const L=ensure();
+  if(!L)return;
+  L.active=true;
+- L.ctx.resume().catch(()=>{});
++ if(!document.hidden)L.ctx.resume().catch(()=>{});
+  setLayer(scene);
+  applyMix();
+  L.master.gain.cancelScheduledValues(L.ctx.currentTime);
+  L.master.gain.setTargetAtTime(VOLUME,L.ctx.currentTime,.6);
+- if(!L.timer)L.timer=setInterval(tick,1000);
+- tick();
++ startTicker(L);
+ }
+ export function setGardenScene(scene){
+  wanted.scene=scene;
+@@ -232,14 +271,13 @@ export function previewGardenScene(scene){
+  const L=ensure();
+  if(!L)return;
+  previewing=scene;L.active=true;
+- L.ctx.resume().catch(()=>{});
++ if(!document.hidden)L.ctx.resume().catch(()=>{});
+ 
+  setLayer(scene);L.layer.mix(true);setMusic(L,scene,true);
+ 
+  L.master.gain.cancelScheduledValues(L.ctx.currentTime);
+  L.master.gain.setTargetAtTime(VOLUME,L.ctx.currentTime,.4);
+- if(!L.timer)L.timer=setInterval(tick,1000);
+- tick();
++ startTicker(L);
+ }
+ export function endGardenPreview(){
+  if(previewing===null)return;
+@@ -250,11 +288,16 @@ export function endGardenPreview(){
+ }
+ export function gardenSfx(kind){
+  const play=FX[kind]||FX[ACTION_FX[kind]];
+- if(!play||!gardenAudioPrefs().sound)return;
++ if(document.hidden||!play||!gardenAudioPrefs().sound)return;
+  const L=ensure();
+  if(!L)return;
+  L.pending=true;
+- L.ctx.resume().then(()=>play(L.ctx,L.fx,L.ctx.currentTime+.03)).catch(()=>{}).finally(()=>{L.pending=false;});
++ L.ctx.resume().then(()=>{if(live===L&&!document.hidden)play(L.ctx,L.fx,L.ctx.currentTime+.03);}).catch(()=>{}).finally(()=>{L.pending=false;});
++ // Effects triggered outside a mounted garden should not leave an audio graph behind.
++ if(!L.active){
++  clearTimeout(L.fxTimer);
++  L.fxTimer=setTimeout(()=>{if(live===L&&!L.active)halt();},2200);
++ }
+ }
+ 
+ // Renderiza unos segundos sin altavoces para medir niveles en las pruebas del navegador.
+diff --git a/src/components/useDuelClock.js b/src/components/useDuelClock.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf62371d096c080a564ebdb1ed9ca1fdf45fc9b8
+--- /dev/null
++++ b/src/components/useDuelClock.js
+@@ -0,0 +1,24 @@
++import {useEffect,useState} from 'react';
++
++// Server time remains authoritative. performance.now avoids clock changes
++// and rounds display updates at the exact boundaries, not on a 200 ms loop.
++export function useDuelClock(view,readTime){
++ const [value,setValue]=useState(0);
++ const edge=view?.state==='countdown'?view.starts:view?.state==='playing'?view.ends:
++  ['ready','pending'].includes(view?.state)&&view?.timing==='correspondence'?view.deadline-view.duration*1000:null;
++ useEffect(()=>{
++  let timeout;
++  const render=()=>{
++   clearTimeout(timeout);
++   if(document.visibilityState==='hidden')return;
++   const time=readTime();setValue(time);
++   if(!Number.isFinite(edge)||edge<=time)return;
++   const left=edge-time;
++   timeout=setTimeout(render,(left%1000||1000)+2);
++  };
++  render();
++  document.addEventListener('visibilitychange',render);
++  return()=>{clearTimeout(timeout);document.removeEventListener('visibilitychange',render);};
++ },[view?.id,view?.state,view?.serverNow,edge,readTime]);
++ return value||view?.serverNow||0;
++}
+diff --git a/src/components/useEnamLibraryIndex.js b/src/components/useEnamLibraryIndex.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b380eab245bfb27393ae83d06ff71266958017c3
+--- /dev/null
++++ b/src/components/useEnamLibraryIndex.js
+@@ -0,0 +1,41 @@
++import {useEffect,useRef,useState} from 'react';
++
++const endpoint='/api/enam-library-index';
++export const sharedEnamFilter='shared-enam';
++const EMPTY={items:[],total:0};
++async function load(query,signal){
++ const r=await fetch(endpoint+'?'+new URLSearchParams(query),{signal,cache:'no-store'});
++ if(!r.ok)throw Error('No se pudo abrir el catálogo compartido.');
++ return r.json();
++}
++export function useEnamLibraryIndex(enabled,search,page){
++ const [state,set]=useState(null),lastQuery=useRef(null);
++ const q=search.trim().slice(0,120),key=JSON.stringify([q,page]);
++ useEffect(()=>{
++  if(!enabled){set(null);lastQuery.current=null;return;}
++  const ctrl=new AbortController();
++  // Only typing is debounced. A freshly opened catalog is requested immediately.
++  const fetchPage=()=>load({q,page:page+1},ctrl.signal).then(result=>{
++   if(!ctrl.signal.aborted)set({key,q,...result});
++  }).catch(()=>{
++   if(!ctrl.signal.aborted)set({key,q,...EMPTY,error:true});
++  });
++  const debounce=Boolean(q&&lastQuery.current!==null&&q!==lastQuery.current);
++  lastQuery.current=q;
++  const pending=debounce?setTimeout(fetchPage,180):fetchPage();
++  return()=>{if(debounce)clearTimeout(pending);ctrl.abort();};
++ },[enabled,q,page,key]);
++ return enabled&&state?.key===key?state:{...EMPTY,total:enabled&&state?.q===q?state.total:0,loading:enabled};
++}
++
++export function useEnamLibraryDetail(id){
++ const [detail,set]=useState(null);
++ useEffect(()=>{
++  if(!id){set(null);return;}
++  const ctrl=new AbortController();
++  load({id},ctrl.signal).then(result=>{if(!ctrl.signal.aborted)set({id,result});})
++   .catch(()=>{if(!ctrl.signal.aborted)set({id,error:true});});
++  return()=>ctrl.abort();
++ },[id]);
++ return id&&detail?.id===id?detail:null;
++}
+diff --git a/src/core/private-profile.js b/src/core/private-profile.js
+index 8117b029e05c67dd202a5599875a7f8fb0908ff4..b0c7ef3482c412830507cbb6311f9cbbf03131f3 100644
+--- a/src/core/private-profile.js
++++ b/src/core/private-profile.js
+@@ -39,8 +39,8 @@ export function studyMetrics(data,now=Date.now()){
+  const specialties=specialtyCounts(data);
+  return {attempts:history.length,correct,explored:seen.size,streak,bestStreak,sessions:runs.length,asOf,distinctCorrect:solved.size,activeDays:days.size,recovered,strongRuns,perfectRuns,...(Object.keys(specialties).length?{specialties}:{})};
+ }
+-export async function socialProfileRequest(body,{awards=false}={}){
+- const r=await fetch('/api/social-profile'+(!body&&awards?'?logros=1':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
++export async function socialProfileRequest(body,{awards=false,signal}={}){
++ const r=await fetch('/api/social-profile'+(!body&&awards?'?logros=1':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{cache:'no-store',signal});
+  const result=await r.json().catch(()=>null);
+  if(!r.ok||!result){const e=new Error(result?.error||'No se pudo actualizar la visibilidad para amigos.');e.status=r.status;throw e;}
+  return result;
+diff --git a/src/core/visibleInterval.js b/src/core/visibleInterval.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..aae830f78441d1046cb6536f3c5f336189840a46
+--- /dev/null
++++ b/src/core/visibleInterval.js
+@@ -0,0 +1,14 @@
++// No browser timer is left running for optional display work in a hidden tab.
++export function visibleInterval(callback, delay, {doc=document, immediate=false}={}){
++ let id=null;
++ const stop=()=>{if(id!==null){clearInterval(id);id=null;}};
++ function reconcile(){
++  stop();
++  if(doc.visibilityState==='hidden')return;
++  if(immediate)callback();
++  id=setInterval(callback,delay);
++ }
++ doc.addEventListener('visibilitychange',reconcile);
++ reconcile();
++ return ()=>{stop();doc.removeEventListener('visibilitychange',reconcile);};
++}
+diff --git a/tests/duel-deadline.test.js b/tests/duel-deadline.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4cbc188aeceb09989741cabb7b92836ed2b2816
+--- /dev/null
++++ b/tests/duel-deadline.test.js
+@@ -0,0 +1,69 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {createDuelReadSchedule} from '../src/components/duelReadSchedule.js';
++
++function harness(durations=[]){
++ let clock=0,seq=0,visible=true,busy=false,view={state:'countdown',starts:5000};
++ const tasks=new Map(),reads=[],aborted=[];
++ const delay=(fn,ms)=>{const id=++seq;tasks.set(id,{fn,at:clock+ms});return id;};
++ async function advance(target){
++  for(;;){
++   const next=[...tasks.entries()].sort((a,b)=>a[1].at-b[1].at)[0];
++   if(!next||next[1].at>target)break;
++   const [id,{fn,at}]=next;clock=at;tasks.delete(id);fn();await Promise.resolve();await Promise.resolve();
++  }
++  clock=target;await Promise.resolve();await Promise.resolve();
++ }
++ const schedule=createDuelReadSchedule({
++  snapshot:()=>view,serverTime:()=>clock,visible:()=>visible,busy:()=>busy,now:()=>clock,delay,cancel:id=>tasks.delete(id),
++  read:async signal=>{
++   const started=clock;reads.push(started);
++   const duration=durations.shift()??0;
++   if(duration===-1)throw Error("offline");
++   if(duration)await new Promise(resolve=>{
++    const timer=delay(resolve,duration);
++    signal.addEventListener('abort',()=>{aborted.push(started);tasks.delete(timer);resolve();},{once:true});
++   });
++   if(signal.aborted)return;
++   if(started>=5000&&view?.state==='countdown')view={state:'playing',ends:8000};
++  }
++ });
++ return {advance,schedule,reads,aborted,tasks,state:()=>view.state,setView:v=>{view=v;},
++  hide(v){visible=v;schedule.connect();},write(v){busy=v;schedule.sync();}};
++}
++
++test('countdown waits for the server deadline, with no intervening polls or early questions',async()=>{
++ const h=harness();h.schedule.connect();
++ await h.advance(4999);assert.deepEqual(h.reads,[0]);assert.equal(h.state(),'countdown');
++ await h.advance(5021);assert.deepEqual(h.reads,[0,5020]);assert.equal(h.state(),'playing');
++ h.schedule.stop();await h.advance(15000);assert.equal(h.reads.length,2);assert.equal(h.tasks.size,0);
++});
++
++test('a slow read from refocusing does not drop the exact start request',async()=>{
++ const h=harness([0,1000,60]);h.schedule.connect();
++ await h.advance(4930);h.schedule.connect();
++ await h.advance(5020);assert.deepEqual(h.reads,[0,4930,5020]);assert.deepEqual(h.aborted,[4930]);
++ await h.advance(5080);assert.equal(h.state(),'playing');
++ h.schedule.stop();assert.equal(h.tasks.size,0);
++});
++
++test('hidden or terminal rooms release reads and timers; visibility resumes from server',async()=>{
++ const h=harness([2000]);h.schedule.connect();await h.advance(200);h.hide(false);
++ assert.deepEqual(h.aborted,[0]);assert.equal(h.tasks.size,0);
++ await h.advance(8000);assert.deepEqual(h.reads,[0]);h.hide(true);await h.advance(8000);
++ assert.deepEqual(h.reads,[0,8000]);assert.equal(h.state(),'playing');
++ h.setView({state:'finished'});h.schedule.sync();assert.equal(h.tasks.size,0);
++ await h.advance(12000);assert.deepEqual(h.reads,[0,8000]);h.schedule.stop();
++});
++
++test('critical writes pause and abort only obsolete reads, then reschedule the next deadline',async()=>{
++ const h=harness([1000]);h.schedule.connect();await h.advance(10);h.write(true);
++ assert.deepEqual(h.aborted,[0]);assert.equal(h.tasks.size,0);
++ await h.advance(6000);h.write(false);await h.advance(6020);assert.equal(h.state(),'playing');h.schedule.stop();
++});
++
++test('failed countdown reads retry with bounded backoff without unlocking questions',async()=>{
++ const h=harness([0,-1,-1,-1,-1]);h.schedule.connect();
++ await h.advance(7000);assert.deepEqual(h.reads,[0,5020,5270,5770,6770]);assert.equal(h.state(),'countdown');assert.equal(h.tasks.size,0);
++ h.schedule.connect();await h.advance(7000);assert.equal(h.state(),'playing');h.schedule.stop();
++});
+diff --git a/tests/enam-library-index.test.js b/tests/enam-library-index.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea8fda7db7594ba79ea376c5e8c810ab08948aee
+--- /dev/null
++++ b/tests/enam-library-index.test.js
+@@ -0,0 +1,46 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {enamLibraryIndex} from '../server/enam-library-index.js';
++import {ENAM_BANK_KEY_BINDING} from '../server/enam.js';
++import worker from '../server/index.js';
++
++const row=i=>({id:'fixture-'+i,book:'ENAM 2025',chapter:'3',chapterTitle:'Pediatría',prompt:'Vía clínica sintética. '+('Lo que se ve como detalle sin cargar el resto. '.repeat(15)),concept:'Concepto',topic:'Tema',options:['A','B'],answer:1,originalExplanation:'texto-que-no-se-expone',images:['data:image/png;base64,abcdefgh'],provenance:{label:'Tomo 1',sourceFile:'referencia-privada'}});
++const rows=Array.from({length:121},(_,i)=>row(i));
++const auth={uid:'test-account'};
++const env={[ENAM_BANK_KEY_BINDING]:'fictitious-binding'};
++const url='https://example.invalid/api/enam-library-index';
++
++test('catalog bounds its page, exposes no answers/media and loads detail only by ID',async()=>{
++ let reads=0;
++ const load=async()=>{reads++;return Response.json({questions:rows});};
++ const call=s=>enamLibraryIndex(new Request(url+s),env,auth,load);
++ const firstR=await call('?q=via+clinica+sintetica&category=ped');
++ const text=await firstR.text(),first=JSON.parse(text);
++ assert.equal(first.total,121);
++ assert.equal(first.pageSize,30);assert.equal(first.items.length,30);
++ assert.equal(first.items[0].id,'fixture-0');
++ assert.equal(first.items[0].hasImage,true);
++ assert.match(first.items[0].prompt,/…$/);
++ assert.equal(firstR.headers.get('cache-control'),'private, no-store');
++ assert.ok(Buffer.byteLength(text)<Buffer.byteLength(JSON.stringify(rows))/10);
++ assert.doesNotMatch(text,/texto-que-no-se-expone|referencia-privada|base64|"answer"|"options"/);
++ const next=await (await call('?q=via+clinica+sintetica&category=ped&page=2')).json();
++ assert.equal(next.items[0].id,'fixture-30');
++ assert.deepEqual(first.items.map(r=>r.id).filter(id=>next.items.some(r=>r.id===id)),[]);
++ const rest=await (await call('?q=via+clinica+sintetica&page=5')).json();assert.equal(rest.items.length,1);
++ const detail=await (await call('?id=fixture-30')).json();
++ assert.deepEqual(detail,{id:'fixture-30',prompt:rows[30].prompt,concept:'Concepto',topic:'Tema',label:'Tomo 1'});
++ assert.equal(reads,1,'Do not decrypt or parse the shared corpus repeatedly within one isolate');
++ await enamLibraryIndex(new Request(url),{[ENAM_BANK_KEY_BINDING]:'rotated-fixture'},auth,load);
++ assert.equal(reads,2,'Do not reuse metadata across a key rotation');
++ assert.equal((await call('?page=0')).status,400);
++ assert.equal((await call('?page=5000')).status,400);
++ assert.equal((await call('?id=../secret')).status,400);
++ assert.equal((await call('?id=nonexistent')).status,404);
++});
++test('catalog route requires sign-in, checks verb, and never falls back to an unverified plaintext bank',async()=>{
++ assert.equal((await worker.fetch(new Request(url),{})).status,401);
++ const headers={'oai-authenticated-user-id':'test-account'};
++ assert.equal((await worker.fetch(new Request(url,{headers}),{})).status,503);
++ assert.equal((await worker.fetch(new Request(url,{headers,method:'POST'}),{})).status,405);
++});
+diff --git a/tests/library-shared-index-render.test.js b/tests/library-shared-index-render.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d5b78eee65a9784c938988a1928a3244d28c41d
+--- /dev/null
++++ b/tests/library-shared-index-render.test.js
+@@ -0,0 +1,52 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {unlink} from 'node:fs/promises';
++import {build} from 'esbuild';
++import {JSDOM} from 'jsdom';
++import React,{act} from 'react';
++import {createRoot} from 'react-dom/client';
++
++test('shared catalog requests each page and loads details only for the selection, with local browsing intact',async()=>{
++ const outfile='src/components/.enam-shared-index-render.mjs';
++ await build({entryPoints:['src/components/Library.jsx'],outfile,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
++ const {default:Library}=await import('../'+outfile);
++ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.invalid'});
++ const old={window:globalThis.window,document:globalThis.document,fetch:globalThis.fetch,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
++ Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
++ const calls=[],signals=[];
++ globalThis.fetch=async(input,{signal})=>{
++  const url=new URL(input,'https://example.invalid'),p=url.searchParams;
++  calls.push(url.pathname+url.search);signals.push(signal);
++  const id=p.get('id');
++  if(id)return Response.json({id,prompt:'La ficha completa del servidor',label:'material compartido'});
++  const i=p.get('page')==='1'?1:2;
++  return Response.json({items:[{id:'enam-'+i,prompt:'Resumen '+i,chapter:'3',number:i}],total:31,page:i,pageSize:30});
++ };
++ const root=createRoot(document.querySelector('#root'));
++ const click=async e=>act(async()=>{assert.ok(e);e.click();});
++ const waitFor=async predicate=>{for(let i=0;i<25&&!predicate();i++)await act(async()=>new Promise(r=>setTimeout(r,10)));assert.ok(predicate());};
++ const data={questions:[{id:'local-q',book:'Personal',chapter:'3',chapterTitle:'Tema local',prompt:'Una pregunta personal',number:1}],settings:{},attempts:[],cards:{}};
++ try{
++  await act(async()=>root.render(React.createElement(Library,{data})));
++  await click(document.querySelector('.shelf-index summary'));
++  assert.equal(calls.length,0);
++  await waitFor(()=>document.querySelector('.shelf-question')?.textContent.includes('pregunta personal'));
++  const filter=document.querySelector('select[aria-label="Filtrar categoría o capítulo"]');
++  await act(async()=>{filter.value='shared-enam';filter.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
++  assert.deepEqual(calls,['/api/enam-library-index?q=&page=1']);
++  await waitFor(()=>document.querySelector('.shelf-question')?.textContent.includes('Resumen 1'));
++  await click([...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Siguiente'));
++  assert.equal(calls[1],'/api/enam-library-index?q=&page=2');
++  await waitFor(()=>document.querySelector('.shelf-question')?.textContent.includes('Resumen 2'));
++  await click(document.querySelector('.shelf-question'));
++  assert.equal(calls[2],'/api/enam-library-index?id=enam-2');
++  await waitFor(()=>document.querySelector('[role="dialog"]')?.textContent.includes('ficha completa del servidor'));
++  await click(document.querySelector('[aria-label="Cerrar detalle"]'));
++  assert.equal(signals[2].aborted,true);
++  await act(async()=>{filter.value='all';filter.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
++  assert.equal(signals[1].aborted,true);
++  await waitFor(()=>document.querySelector('.shelf-question')?.textContent.includes('pregunta personal'));
++ }finally{
++  await act(async()=>root.unmount());Object.assign(globalThis,old);dom.window.close();await unlink(outfile);
++ }
++});
+diff --git a/tests/new-session-render.test.js b/tests/new-session-render.test.js
+index 9f66e239cf40d7c5b1574e2187292ced4166bb5f..f98a98369f5437688a26605cdff2dfae2bef4336 100644
+--- a/tests/new-session-render.test.js
++++ b/tests/new-session-render.test.js
+@@ -67,6 +67,15 @@ test('The study launcher shows only new questions, offers a shorter session, and
+   assert.equal(location.hash,'');
+   assert.ok(button(document,'Continuar sesión'));
+ 
++  // A direct chapter still uses the concise paused-session prompt.
++  await click(document.querySelector('#pm-primary-nav [aria-label="Biblioteca"]'));
++  await click(document.querySelector('[aria-label="Estudiar Sección nueva"]'));
++  assert.match(document.querySelector('[role="dialog"]').textContent,/Sección nueva.*Regresar a la sesión pausada/);
++  await click(button(document.querySelector('[role="dialog"]'),'Regresar a la sesión pausada'));
++  assert.match(document.querySelector('.study').textContent,/1 de 3/);
++  await click(document.querySelector('[aria-label="PathoMaster, inicio"]'));
++  assert.ok(button(document,'Continuar sesión'));
++
+   // Enter through the standard study launcher, then opt in to repeating a completed ENAM subject.
+   await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
+   dialog=document.querySelector('[role="dialog"]');
+diff --git a/tests/service-worker-cache.test.js b/tests/service-worker-cache.test.js
+index 57d811f81c6768bac62d0176d857858a94022bae..46e1b7a582396c2557f8d107a5349a2b5d682e1c 100644
+--- a/tests/service-worker-cache.test.js
++++ b/tests/service-worker-cache.test.js
+@@ -10,34 +10,37 @@ import {fileURLToPath} from 'node:url';
+ test('offline shell excludes heavy parsers and caches only real versioned parser responses on use',async()=>{
+  const cwd=await mkdtemp(join(tmpdir(),'pathomaster-sw-'));
+  const entries=['index.html','pilot.json','assets/index-entry.js','assets/pdf-parser.js','assets/pdf.worker.min-test.mjs',
+-  'assets/mammoth.browser-importer.js','garden-music/sample.m4a','clinical-media/practice.webp'];
++  'assets/mammoth.browser-importer.js','garden-music/sample.m4a','clinical-media/practice.webp','clinical-media/a.webp','clinical-media/b.webp','clinical-media/c.webp'];
+  try{
+   for(const path of entries){
+    const target=join(cwd,'dist',path);
+-   await mkdir(join(target,'..'),{recursive:true});await writeFile(target,'mock');
++   await mkdir(join(target,'..'),{recursive:true});await writeFile(target,/clinical-media\/[abc]\.webp$/.test(path)?Buffer.alloc(950000):'mock');
+   }
+   execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/service-worker.mjs',import.meta.url))],{cwd});
+   const script=await readFile(join(cwd,'dist/sw.js'),'utf8');
+-  const listeners={},items=new Map(),requests=[];
++  const listeners={},items=new Map(),images=new Map(),requests=[];
+   let network=true;
+-  const cache={
+-   async addAll(paths){for(const path of paths)items.set(path,new Response('shell'));},
+-   async match(request){return items.get(new URL(request.url).pathname)?.clone();},
+-   async put(request,response){items.set(new URL(request.url).pathname,response);}
+-  };
++  const bucket=entries=>({
++   async addAll(paths){for(const path of paths)entries.set(path,new Response('shell'));},
++   async match(request){return entries.get(new URL(request.url).pathname)?.clone();},
++   async put(request,response){entries.set(new URL(request.url).pathname,response);},
++   async delete(request){entries.delete(new URL(request.url).pathname);},
++   async keys(){return [...entries.keys()].map(path=>new Request('https://pathomaster.test'+path));}
++  });
++  const cache=bucket(items),clinical=bucket(images);
+   runInNewContext(script,{
+    URL,self:{location:{origin:'https://pathomaster.test'},addEventListener:(name,fn)=>listeners[name]=fn,skipWaiting(){}},
+-   caches:{open:async()=>cache,match:cache.match},
++   caches:{open:async name=>name.endsWith('-clinical')?clinical:cache,match:cache.match},
+    async fetch(req){
+     requests.push(req.url);
+     if(!network)throw new Error('offline');
+-    return new Response('network',{headers:{'Content-Type':req.url.includes('mammoth')?'text/html':'application/javascript'}});
++    return new Response('network',{headers:{'Content-Type':req.url.includes('mammoth')?'text/html':req.url.includes('/clinical-media/')?'image/webp':'application/javascript'}});
+    }
+   });
+   await new Promise((resolve,reject)=>listeners.install({waitUntil:p=>p.then(resolve,reject)}));
+-  assert.deepEqual([...items.keys()].sort(),['/','/assets/index-entry.js','/clinical-media/practice.webp','/index.html','/pilot.json']);
++  assert.deepEqual([...items.keys()].sort(),['/','/assets/index-entry.js','/index.html','/pilot.json']);
+   const request=(path,init)=>new Request('https://pathomaster.test'+path,init);
+-  const handle=req=>{let response;listeners.fetch({request:req,respondWith:x=>response=x});return response;};
++  const handle=req=>{let response,persist;listeners.fetch({request:req,respondWith:x=>response=x,waitUntil:x=>persist=x});return persist?Promise.all([response,persist]).then(([value])=>value):response;};
+   assert.equal(handle(request('/api/sync')),undefined);
+   assert.equal(handle(request('/assets/pdf-parser.js',{headers:{Range:'bytes=0-4'}})),undefined);
+   assert.equal(handle(request('/assets/pdf-parser.js?v=1')),undefined);
+@@ -48,5 +51,16 @@ test('offline shell excludes heavy parsers and caches only real versioned parser
+   assert.equal(await (await handle(request('/assets/pdf-parser.js'))).text(),'network');
+   await assert.rejects(handle(request('/assets/mammoth.browser-importer.js')),/offline/);
+   assert.equal(requests.length,3);
++  network=true;
++  await handle(request('/clinical-media/a.webp'));
++  await handle(request('/clinical-media/b.webp'));
++  assert.deepEqual([...images.keys()],['/clinical-media/a.webp','/clinical-media/b.webp']);
++  await handle(request('/clinical-media/a.webp'));  // A moves behind B without network.
++  await handle(request('/clinical-media/c.webp'));  // B is evicted first.
++  assert.deepEqual([...images.keys()],['/clinical-media/a.webp','/clinical-media/c.webp']);
++  network=false;
++  assert.equal(await (await handle(request('/clinical-media/a.webp'))).text(),'network');
++  await assert.rejects(handle(request('/clinical-media/b.webp')),/offline/);
++  assert.equal(items.has('/clinical-media/a.webp'),false);
+  }finally{await rm(cwd,{recursive:true,force:true});}
+ });
+diff --git a/tests/study-flags-render.test.js b/tests/study-flags-render.test.js
+index a3ebd19cc5a275b4a94c182b62b4eecf64b88af6..8bea7d6ecffda2f9b0e915a308647b33b4cf5640 100644
+--- a/tests/study-flags-render.test.js
++++ b/tests/study-flags-render.test.js
+@@ -39,19 +39,21 @@ test('a marked lucky answer stays correct and remains available from the sidebar
+   const until=async pred=>{for(let i=0;i<100&&!pred();i++)await act(async()=>new Promise(r=>setTimeout(r,15)));assert.ok(pred());};
+   const click=async el=>{assert.ok(el);await act(async()=>el.click());};
+   const button=(label,within=document)=>[...within.querySelectorAll('button')].find(b=>b.textContent.trim()===label);
+-  const flag=()=>document.querySelector('main [aria-label="Marcar para repasar"]');
++  const flag=()=>document.querySelector('main button.pm-study-flag');
+   root=createRoot(document.querySelector('#root'));
+   await act(async()=>root.render(React.createElement(App)));
+   await until(()=>document.body.textContent.includes('Sincronizado con tu cuenta'));
+   await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
+   await click(button('Comenzar sesión',document.querySelector('[role="dialog"]')));
+   assert.equal(flag().getAttribute('aria-pressed'),'false');
++  assert.equal(flag().getAttribute('aria-label'),'Marcar para repasar');
+   await click(flag());
+   await until(()=>flag()?.getAttribute('aria-pressed')==='true');
++  assert.equal(flag().getAttribute('aria-label'),'Quitar marca de repaso');
+   await until(()=>progress?.settings?.studyFlags?.[q.id]?.active===true);
+   await click(document.querySelectorAll('.study .option')[q.answer]);
+-  await until(()=>backend.attempts.length===1&&!!document.querySelector('.study .option.correct'));
+-  assert.equal(backend.attempts[0].correct,true);
++  await until(()=>progress?.attempts.length===1&&!!document.querySelector('.study .option.correct'));
++  assert.equal(progress?.attempts[0].correct,true);
+   await click(document.querySelector('#pm-primary-nav [aria-label="Preguntas marcadas"]'));
+   assert.equal(window.location.hash,'#marcadas');
+   assert.match(document.querySelector('.pm-marked-list').textContent,/Ya la acertaste/);
+@@ -63,8 +65,8 @@ test('a marked lucky answer stays correct and remains available from the sidebar
+   assert.equal(flag().getAttribute('aria-pressed'),'true');
+   await click(flag());
+   await until(()=>progress?.settings?.studyFlags?.[q.id]?.active===false);
+-  assert.equal(backend.attempts.length,1);
+-  assert.equal(backend.attempts[0].correct,true);
++  assert.equal(progress?.attempts.length,1);
++  assert.equal(progress?.attempts[0].correct,true);
+   await until(()=>document.body.textContent.includes('Sincronizado con tu cuenta'));
+  }finally{
+   if(root)await act(async()=>root.unmount());
+diff --git a/tests/visible-resources.test.js b/tests/visible-resources.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f83789f6436b1d018fc02e8d67bef7b52067f5cb
+--- /dev/null
++++ b/tests/visible-resources.test.js
+@@ -0,0 +1,62 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {visibleInterval} from '../src/core/visibleInterval.js';
++
++test('a hundred route visits and tab hides retain no display timers or visibility listeners',t=>{
++ let active=new Set(),serial=0,wakes=0;
++ t.mock.method(globalThis,'setInterval',fn=>{assert.equal(typeof fn,'function');active.add(++serial);return serial;});
++ t.mock.method(globalThis,'clearInterval',id=>active.delete(id));
++ const doc=new EventTarget(); doc.visibilityState='visible';
++ const registrations=new Set(),add=doc.addEventListener.bind(doc),remove=doc.removeEventListener.bind(doc);
++ doc.addEventListener=(type,fn)=>{registrations.add(fn);add(type,fn);};
++ doc.removeEventListener=(type,fn)=>{registrations.delete(fn);remove(type,fn);};
++ for(let n=0;n<100;n++){
++  const stop=visibleInterval(()=>wakes++,500,{doc,immediate:true});
++  assert.equal(active.size,1);assert.equal(registrations.size,1);
++  doc.visibilityState='hidden';doc.dispatchEvent(new Event('visibilitychange'));
++  assert.equal(active.size,0);
++  doc.visibilityState='visible';doc.dispatchEvent(new Event('visibilitychange'));
++  assert.equal(active.size,1);
++  stop();assert.equal(active.size,0);assert.equal(registrations.size,0);
++ }
++ assert.equal(wakes,200,'Only the foreground transitions requested immediate work');
++});
++
++test('garden tab hides pause scheduling, and repeated exits close the audio context, media and gesture listeners',async(t)=>{
++ const old=new Map(['window','document','Audio','localStorage','addEventListener','removeEventListener'].map(k=>[k,globalThis[k]]));
++ const restore=()=>{for(const [k,v] of old)if(v===undefined)delete globalThis[k];else globalThis[k]=v;};
++ const listeners=new Map(),ctxs=[],media=[];
++ const intervals=new Set(),timeouts=new Set();let id=0;
++ t.mock.method(globalThis,'setInterval',()=>{intervals.add(++id);return id;});
++ t.mock.method(globalThis,'clearInterval',i=>intervals.delete(i));
++ t.mock.method(globalThis,'setTimeout',()=>{timeouts.add(++id);return id;});
++ t.mock.method(globalThis,'clearTimeout',i=>timeouts.delete(i));
++ const param=()=>({value:0,setValueAtTime(){},setTargetAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
++ const node=()=>({gain:param(),frequency:param(),Q:param(),connect(out){return out;},disconnect(){},start(){},stop(){}});
++ class AudioContext{
++  sampleRate=20;currentTime=0;state='suspended';destination=node();
++  constructor(){ctxs.push(this);}
++  createGain=node;createConvolver=node;createBiquadFilter=node;createBufferSource=node;createOscillator=node;createMediaElementSource=node;
++  createBuffer(_channels,length){return {getChannelData:()=>new Float32Array(length)};}
++  async resume(){this.state='running';}
++  async suspend(){this.state='suspended';}
++  async close(){this.state='closed';}
++ }
++ const doc=new EventTarget();doc.hidden=false;
++ Object.assign(globalThis,{window:{AudioContext},document:doc,localStorage:{getItem(){return 'on';}},
++  addEventListener:(kind,fn)=>listeners.set(kind,fn),removeEventListener:(kind,fn)=>{assert.equal(listeners.get(kind),fn);listeners.delete(kind);},
++  Audio:class{paused=true;constructor(){media.push(this);}async play(){this.paused=false;}pause(){this.paused=true;}removeAttribute(k){assert.equal(k,'src');this.released=true;}load(){}},
++ });
++ try{
++  const {startGardenSound,setGardenScene,stopGardenSound}=await import('../src/components/garden-audio.js');
++  for(let n=0;n<25;n++){
++   startGardenSound('clasico');assert.equal(intervals.size,1);assert.equal(listeners.size,3);
++   setGardenScene('invernadero');
++   doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(intervals.size,0);
++   doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(intervals.size,1);
++   stopGardenSound();
++   assert.equal(intervals.size+timeouts.size+listeners.size,0);
++   assert.equal(ctxs.at(-1).state,'closed');assert.ok(media.at(-1).released);
++  }
++ }finally{restore();}
++});
+diff --git a/server/enam.js b/server/enam.js
+index e98807d87d9460b15fb797ce1637f427aea70243..046fbf0ea07f5d0ffba295bdcffa4a1c1897d867 100644
+--- a/server/enam.js
++++ b/server/enam.js
+@@ -4 +4,2 @@
+-const binding='ENAM_BANK_KEY_REV45';
++export const ENAM_BANK_KEY_BINDING='ENAM_BANK_KEY_REV45';
++const binding=ENAM_BANK_KEY_BINDING;
