@@ -1,5 +1,14 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Rediseño botánico
+
+- Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.
+- Fases anatómicas por especie: semilla, brote, crecimiento, capullos y adulto. Las reglas de maduración y los identificadores no cambian.
+- Animación orgánica local (hojas, ramillas, pétalos, partículas y brillos) solo en la planta enfocada o en detalle; la planta y la maceta no se inclinan. Sin animación con movimiento reducido.
+- Marchitez con hojas caídas y tonos de paja; la gota de riego se mantiene.
+- Ficha de detalle con la ilustración ampliada y acciones a todo el ancho en móvil.
+- Comparativas en `docs/botanical-redesign/`. Pendiente de aprobación antes de publicar.
+
 ## 8 de diciembre de 2026
 
 - Perfil con portada panorámica, avatar ampliado, título, enfoque, biografía, controles etiquetados y registro de trayectoria.

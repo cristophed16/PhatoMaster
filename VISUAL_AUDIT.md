@@ -88,3 +88,18 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 
 - La referencia de Bioética mostraba «En flor» pero ya dibujaba una flor abierta. La comparación en Chrome mantiene tres capullos sin pétalos abiertos antes del repaso, y una flor principal con dos satélites al madurar. Revisión a 320/768 px sin desborde, más escritorio en nocturno.
 - Regresión con un banco ficticio de 22 preguntas: completar, esperar y aun no aprobar mantiene capullos; después de un repaso válido con 3/5 abren las tres flores. No se usaron datos de cuentas reales.
+
+## Rediseño botánico del vivero y del jardín (9 de diciembre de 2026)
+
+Línea base en `docs/botanical-redesign/before/` (23 especies, fases 0–4 y marchita). Hallazgos sobre el renderizador anterior: tallos y ramas trazados como líneas de grosor constante, bifurcaciones superpuestas, hojas repetidas con el mismo contorno, especies leñosas que compartían arquitectura y cambiaban de color, crecimiento que en varias especies era un escalado de la fase anterior y macetas planas en las que la planta flotaba.
+
+| Área | Hallazgo | Decisión |
+| --- | --- | --- |
+| Troncos y ramas | Líneas rectas o curvas de grosor fijo. | Cintas con estrechamiento, base ensanchada, luz, sombra y marcas de corteza; ramificación recursiva con uniones suaves. |
+| Hojas y flores | Contornos repetidos, pétalos genéricos. | Perfiles paramétricos por especie con nervaduras, dentado, torsión y variación de tono; flores con anatomía propia. |
+| Macetas | Planas, sin integración con el sustrato. | Perspectiva, labio frontal sobre la planta, sustrato texturizado y decoración por especie; la planta queda recortada por el cuerpo de la maceta. |
+| Fases | Escalado de la misma forma. | Semilla, brote propio de cada especie, crecimiento vegetativo, capullos y adulto. |
+| Marchitez | Poco legible en tarjeta tras el rediseño inicial. | Hojas caídas y filtro de paja limitado a la planta; se mantiene la gota. |
+| Detalle en móvil | El selector de planta quedaba truncado al ampliar la ilustración. | Las acciones ocupan todo el ancho por debajo de 600 px. |
+
+Verificación: galería por especie y app con perfil sintético a 320, 390, 768 y 1280 px; tema claro y oscuro; movimiento reducido. No verificado: animación en dispositivos reales y recompensas de sesión en una sesión real. Detalle y puntuaciones en `BOTANICAL_REDESIGN_PROGRESS.md`.
