@@ -29,7 +29,8 @@ test('answer feedback lives in the options: no redundant ENAM key boxes, explana
    assert.match(html,/class="pm-saved"|Programa tu siguiente repaso/);
    assert.match(html,/class="panel qt"/);
    assert.match(html,/role="tab"[^>]*aria-selected="true"[^>]*>Explicación</);
-   assert.match(html,/role="tab"[^>]*aria-selected="false"[^>]*>Comentarios<.*role="tab"[^>]*>Mis notas</);
+   assert.doesNotMatch(html,/>Comentarios</,'public comments are off by default');
+   assert.match(html,/role="tab"[^>]*aria-selected="false"[^>]*>Mis notas</);
   }
   assert.match(render(1),/class="option  wrong"[^>]*>.*?aria-label="Tu elección, incorrecta"/);
   assert.match(render(1),/role="status">Respuesta incorrecta\. Correcta: A</);

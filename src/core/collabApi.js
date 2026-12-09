@@ -5,6 +5,8 @@ import {switchOffFeature} from './features.js';
 let owner='';
 export function setCollabOwner(uid){owner=typeof uid==='string'?uid:'';}
 export const collabOwner=()=>owner;
+// A list page that always has an items array, whatever the server sent.
+export const listOf=page=>({...(page&&typeof page==='object'?page:{}),items:Array.isArray(page?.items)?page.items:[],cursor:typeof page?.cursor==='string'?page.cursor:null});
 export class CollabError extends Error{constructor(message,status,body){super(message);this.status=status;this.body=body;}}
 const OFFLINE='Sin conexión. Tus cambios se guardan en este dispositivo y se envían al reconectar.';
 export async function collabRequest(path,{method='GET',query,body,feature,timeout=10000,signal}={}){

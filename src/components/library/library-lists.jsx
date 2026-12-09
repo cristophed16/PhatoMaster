@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {listOf} from '../../core/collabApi.js';
 import {plainExcerpt} from '../../core/noteFormat.js';
 import {filterLibrary,questionMeta} from '../../core/libraryFilters.js';
 
@@ -11,7 +12,7 @@ export function usePagedList(request,key){
   const ticket=++live.current;
   setState(s=>({...s,loading:true,error:''}));
   try{
-   const page=await request(cursor);
+   const page=listOf(await request(cursor));
    if(ticket!==live.current)return;
    setState(s=>({items:cursor?[...s.items,...page.items]:page.items,cursor:page.cursor||null,loading:false,error:''}));
   }catch(e){if(ticket===live.current)setState(s=>({...s,loading:false,error:e.message}));}

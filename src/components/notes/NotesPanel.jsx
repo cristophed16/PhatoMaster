@@ -35,7 +35,8 @@ export default function NotesPanel({question}){
  const draft=useRef(readDraft(qid));
  useEffect(()=>{
   const abort=new AbortController();
-  api({query:{qid},signal:abort.signal}).then(data=>{
+  api({query:{qid},signal:abort.signal}).then(raw=>{
+   const data={...raw,note:raw?.note&&typeof raw.note.body==='string'?raw.note:null,marked:Boolean(raw?.marked),in:Array.isArray(raw?.in)?raw.in:[],collections:Array.isArray(raw?.collections)?raw.collections:[]};
    setState(data);
    const local=draft.current;
    if(local&&local.body!==(data.note?.body||''))setEditing(true);

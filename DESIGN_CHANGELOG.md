@@ -1,5 +1,10 @@
 # Historial de diseño
 
+## 9 de diciembre de 2026 — Solo notas privadas
+
+- Los comentarios públicos quedan apagados por defecto (necesitan moderación). Tras responder solo se ven «Explicación» y «Mis notas»; Mi biblioteca muestra Marcadas, Anotaciones y Colecciones.
+- Mi biblioteca y las notas toleran respuestas incompletas del servidor sin romper la pantalla.
+
 ## 9 de diciembre de 2026 — Estudio sin repeticiones
 
 - «Alternativa por alternativa» en el estudio solo repite las alternativas que tienen explicación, con una línea fina de color (verde la clave, rojo tu error) en lugar de tarjetas. Sin las etiquetas «Clave ENAM», «Tu elección» ni «Nota de estudio», que ya están en las alternativas. Repaso rápido, Mi biblioteca y duelos conservan la lista completa porque allí no se ven las alternativas.
