@@ -100,6 +100,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  const [busy,setBusy]=useState(null);
  const [open,setOpen]=useState(false);
  const [tab,setTab]=useState('plants');
+ const switchTab=key=>{if(key===tab)return;setTab(key);sheet.current?.scrollTo?.({top:0,behavior:'smooth'});};
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);
  const previewDialog=useRef(null),sheet=useRef(null);
@@ -125,18 +126,18 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  }
  const balance=wallet.balance.toLocaleString('es-PE');
  return <>
-  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+' monedas de oro'} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
+  <button type="button" className="pg-nursery-open" aria-haspopup="dialog" aria-label={'Vivero · '+balance+(wallet.balance===1?' moneda de oro':' monedas de oro')} title="Vivero" onClick={()=>{setTab('plants');setOpen(true);}}><ShoppingBasket size={19} aria-hidden="true"/><span aria-hidden="true"><GoldCoin size={13}/>{balance}</span></button>
   <dialog ref={sheet} className="pg-scenes-dialog pg-nursery-dialog" aria-labelledby="pg-nursery-title" onCancel={event=>{event.preventDefault();if(!previewId)setOpen(false);}} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
    {open&&<div className="pg-scenes-sheet pg-shop">
     <header className="pg-scenes-head">
      <h2 id="pg-nursery-title" className="pg-sr">Vivero</h2>
-     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero">
-      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>setTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
+     <div className="pg-shop-tabs" role="tablist" aria-label="Secciones del vivero" data-tab={tab}>
+      {[['plants','Plantas',Sprout],['scenes','Fondos',Paintbrush]].map(([key,label,Icon])=><button type="button" role="tab" key={key} id={'pg-tab-'+key} aria-selected={tab===key} aria-controls="pg-shop-panel" onClick={()=>switchTab(key)}><Icon size={16} aria-hidden="true"/>{label}</button>)}
      </div>
      <b className="pg-wallet" aria-live="polite"><GoldCoin size={22}/><span>{balance}<span className="pg-sr"> {wallet.balance===1?'moneda de oro':'monedas de oro'}</span></span></b>
      <button type="button" className="pg-scenes-close" aria-label="Cerrar vivero" onClick={()=>setOpen(false)}><X size={19} aria-hidden="true"/></button>
     </header>
-    <div className="pg-shop-panel" id="pg-shop-panel" role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
+    <div className="pg-shop-panel" id="pg-shop-panel" key={tab} data-from={tab==='scenes'?'right':'left'} role="tabpanel" aria-labelledby={'pg-tab-'+tab}>
     {tab==='scenes'?<ScenesPanel wallet={wallet} onGardenAction={onGardenAction} preview={scenePreview}/>:<div className="pg-nursery">
     <div className="pg-nursery-filter pg-filter" role="group" aria-label="Filtrar plantas">
      {[['all','Todas'],['buy','Disponibles'],['owned','Mías'],['logro','Logros'],['selecta','Selecta'],['reserva','Reserva'],['coleccion','Colección'],['singular','Singular']].map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button>)}
@@ -282,6 +283,7 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Duelos:</strong> por cada acierto.</span></li>
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Racha en duelos:</strong> extra cada 3 aciertos seguidos.</span></li>
+    <li><span className="pg-coin-gain"><GoldCoin size={18}/>+3</span><span><strong>Estrellas:</strong> al terminar una sesión de 5 preguntas o más, una moneda por estrella: ★★★ todas bien, ★★ 70 %, ★ 50 %.</span></li>
    </ul>
    <p className="pg-coins-note">Las monedas de un duelo se suman cuando la partida termina y al menos dos personas responden.</p>
   </details>

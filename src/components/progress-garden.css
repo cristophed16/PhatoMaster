@@ -412,3 +412,29 @@
 .pg .pg-shop-tabs button[aria-selected=true]{background:var(--pg-paper);color:var(--pg-ink);box-shadow:0 1px 3px #10261c26}
 .pg-shop-panel{display:grid;gap:.85rem;min-width:0}
 @media(max-width:360px){.pg .pg-shop-tabs button{padding-inline:.6rem}}
+
+/* Vivero: altura fija, pestañas con indicador que se desliza y paneles que entran de lado. */
+.pg-nursery-dialog{height:min(94dvh,46rem);overscroll-behavior:contain}
+.pg-nursery-dialog .pg-scenes-head{position:sticky;top:-1rem;z-index:5;margin:-1rem -1rem 0;padding:1rem 1rem .6rem;background:var(--pg-paper)}
+.pg-shop-tabs{position:relative;isolation:isolate}
+.pg-shop-tabs::before{content:"";position:absolute;z-index:-1;top:.2rem;bottom:.2rem;left:.2rem;width:calc(50% - .2rem);border-radius:999px;background:var(--pg-paper);box-shadow:0 1px 3px #10261c26;transition:transform .34s cubic-bezier(.3,.8,.25,1)}
+.pg-shop-tabs[data-tab=scenes]::before{transform:translateX(100%)}
+.pg .pg-shop-tabs button{flex:1 1 0;justify-content:center;transition:color .25s}
+.pg .pg-shop-tabs button[aria-selected=true]{background:none;box-shadow:none}
+.pg-shop-panel{overflow-x:clip}
+@media(max-width:600px){.pg-nursery-dialog{height:92dvh}}
+@media(prefers-reduced-motion:no-preference){
+ .pg-scenes-dialog[open]{animation:pg-sheet-in .34s cubic-bezier(.2,.8,.25,1) both}
+ .pg-scenes-dialog[open]::backdrop{animation:pg-backdrop-in .3s ease-out both}
+ .pg-shop-panel[data-from=right]{animation:pg-panel-right .36s cubic-bezier(.2,.8,.25,1) both}
+ .pg-shop-panel[data-from=left]{animation:pg-panel-left .36s cubic-bezier(.2,.8,.25,1) both}
+ @keyframes pg-sheet-in{from{opacity:0;transform:translateY(1.2rem) scale(.985)}to{opacity:1;transform:none}}
+ @keyframes pg-backdrop-in{from{opacity:0}to{opacity:1}}
+ @keyframes pg-panel-right{from{opacity:0;transform:translateX(2.2rem)}to{opacity:1;transform:none}}
+ @keyframes pg-panel-left{from{opacity:0;transform:translateX(-2.2rem)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:600px){
+ .pg-scenes-dialog[open]{animation-name:pg-sheet-up}
+ @keyframes pg-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.pg-shop-tabs::before{transition:none}}

@@ -1,5 +1,6 @@
 import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {cleanGardenHit,gardenWaterRounds} from './gardenCare.js';
+import {studyStars,studyStarCoins} from './studyStars.js';
 import {SPECIALTY_TRACKS,earnedSpecialtyPlants,specialtyCounts,specialtyOfTitle} from './specialtyMastery.js';
 
 export const GARDEN_SPECIES=Object.freeze([
@@ -77,6 +78,49 @@ function mergeDuelCoins(a,b){
  }
  return out;
 }
+// Estrellas de sesiones de estudio: cada registro guarda solo los intentos de la sesión;
+// estrellas y monedas se recalculan con los intentos sincronizados.
+const starSessionId=id=>/^study:[\w:-]{1,100}$/.test(id);
+function studyStarRecords(records){
+ const out={};
+ for(const [id,r] of Object.entries(records||{}).slice(0,5000)){
+  if(!starSessionId(id)||!validTime(r?.at)||!Array.isArray(r.ids))continue;
+  const ids=[...new Set(r.ids.filter(x=>typeof x==='string'&&x.length>0&&x.length<=100))].slice(0,200);
+  if(ids.length)out[id]={at:r.at,ids};
+ }
+ return out;
+}
+function mergeStudyStars(a,b){
+ const left=studyStarRecords(a),right=studyStarRecords(b),out={};
+ for(const id of [...new Set([...Object.keys(left),...Object.keys(right)])].sort()){
+  const l=left[id],r=right[id];
+  out[id]=!r||l&&(l.at<r.at||l.at===r.at&&l.ids.join()<=r.ids.join())?l:r;
+ }
+ return out;
+}
+export function gardenStarRewardEntries(records,attempts=[]){
+ const byId=new Map();
+ for(const a of attempts||[])if(a?.id)byId.set(a.id,a);
+ const claimed=new Set(),out=[];
+ for(const [id,r] of Object.entries(studyStarRecords(records)).sort((x,y)=>x[1].at-y[1].at||x[0].localeCompare(y[0]))){
+  const ids=r.ids.filter(x=>!claimed.has(x));
+  ids.forEach(x=>claimed.add(x));
+  const known=ids.filter(x=>byId.has(x));
+  if(known.length<ids.length)continue; // Espera a que lleguen todos sus intentos.
+  const right=known.filter(x=>byId.get(x).correct===true).length,total=ids.length;
+  const stars=studyStars(right,total),coins=studyStarCoins(stars,total);
+  out.push({id,at:r.at,stars,right,total,coins});
+ }
+ return out;
+}
+export function addStudyStars(data,{id,at,ids}){
+ const prior=data.settings.garden;
+ if(studyStarRecords(prior?.studyStars)[id])return data;
+ const saved=mergeGardenNursery(prior,{studyStars:{[id]:{at,ids}}});
+ if(!saved.studyStars?.[id])return data;
+ return {...data,settings:{...data.settings,garden:saved}};
+}
+export const studyStarSessionId=attemptIds=>attemptIds?.length?'study:'+attemptIds[0]:null;
 function normalize(x){
  const bought={},potted={};
  for(const [id,record] of Object.entries(x?.bought||{})){
@@ -87,7 +131,8 @@ function normalize(x){
   if(/^(enam|crimed|library)::/.test(key)&&key.length<=512&&validTime(p?.at)&&(p.id===null||byId.has(p.id)))potted[key]={id:p.id,at:p.at};
  const duelEarned=duelCoins(x?.duelEarned);
  const scenes=normalizeScenes(x?.scenes);
- return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{})};
+ const studyStars=studyStarRecords(x?.studyStars);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{}),...(Object.keys(studyStars).length?{studyStars}:{})};
 }
 function normalizeScenes(x){
  const bought={};
@@ -119,7 +164,8 @@ export function mergeGardenNursery(a,b){
  }
  const duelEarned=mergeDuelCoins(left.duelEarned,right.duelEarned);
  const scenes=mergeScenes(left.scenes,right.scenes);
- return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{})};
+ const studyStars=mergeStudyStars(left.studyStars,right.studyStars);
+ return {bought,potted,...(Object.keys(duelEarned).length?{duelEarned}:{}),...(scenes?{scenes}:{}),...(Object.keys(studyStars).length?{studyStars}:{})};
 }
 
 export function addGardenDuelRewards(data,rewards){
@@ -158,8 +204,9 @@ export function gardenWallet(data){
  const ledger=normalize(data?.settings?.garden);
  const fromStudy=gardenStudyRewardEntries(data?.attempts);
  const fromDuels=Object.values(ledger.duelEarned||{});
+ const fromStars=gardenStarRewardEntries(ledger.studyStars,data?.attempts).filter(r=>r.coins>0);
  const counts=specialtyCounts(data);
- const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set([...free.map(x=>x.id),...earnedSpecialtyPlants(counts)]);
+ const earnedAt=[...fromStudy,...fromDuels,...fromStars].sort((a,b)=>a.at-b.at),owned=new Set([...free.map(x=>x.id),...earnedSpecialtyPlants(counts)]);
  let cursor=0,unlockedBalance=0,spent=0;
  const scenes=new Set(['clasico']);
  const receipts=[
@@ -173,8 +220,8 @@ export function gardenWallet(data){
   if(scene)scenes.add(scene);else owned.add(id);
  }
  const chosen=ledger.scenes?.equipped?.id;
- const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
- return {owned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts,scenes,scene:scenes.has(chosen)?chosen:'clasico'};
+ const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0),starTotal=fromStars.reduce((n,r)=>n+r.coins,0);
+ return {owned,balance:fromStudy.length+duelTotal+starTotal-spent,ledger,specialties:counts,scenes,scene:scenes.has(chosen)?chosen:'clasico'};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;
