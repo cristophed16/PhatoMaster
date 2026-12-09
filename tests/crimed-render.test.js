@@ -30,6 +30,7 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
    if(path==='/api/me')return Response.json({uid:'test-crimed-owner',owner:true});
    if(path==='/pilot.json')return Response.json(samples);
    if(path==='/api/crimed-bank?revision='+CRIMED_BANK_REVISION){loaded++;return Response.json({...crimedPayload(),version:CRIMED_BANK_REVISION});}
+   if(path==='/api/sync-progress')return Response.json({data:null,version:null});
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
     return Response.json({version:1,data:backend});
@@ -38,8 +39,8 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
   });
   root=createRoot(document.querySelector('#root'));
   await act(async()=>root.render(React.createElement(App)));
-  for(let i=0;i<80&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
-  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
+  for(let i=0;i<80&&!document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.ok(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]'));
   assert.equal(loaded,1);
   assert.equal(backend.questions.length,303);
   assert.match(document.body.textContent,/301 preguntas originales/);
@@ -67,7 +68,7 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
   await click([...study.querySelectorAll('.option')][0]);
   assert.equal(study.querySelectorAll('.pm-scratch-toggle').length,0);
   await waitFor(()=>document.querySelector('.study')?.textContent.includes('Progreso guardado'));
-  await waitFor(()=>document.body.textContent.includes('Sincronizado con tu cuenta'));
+  await waitFor(()=>Boolean(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]')));
   assert.match(document.querySelector('.study').textContent,/Primera razón/);
   assert.match(document.querySelector('.study').textContent,/Cuarta razón/);
   assert.ok(document.querySelector('.study a[href^="https://uroweb.org"]'));

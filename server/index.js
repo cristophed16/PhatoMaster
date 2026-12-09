@@ -23,7 +23,11 @@ export default {async fetch(req,env){
  if(url.pathname==='/api/group-duels')return groupDuelRequest(req,env,uid,undefined,{owner:isOwnerEmail(env,email)});
  if(url.pathname==='/api/duels')return duelRequest(req,env,uid,undefined,{owner:isOwnerEmail(env,email)});
  const db=env.DB, sql=(s,...v)=>db.prepare(s).bind(...v);
- if(url.pathname==='/api/me')return json({uid,owner:isOwnerEmail(env,email)});
+ if(url.pathname==='/api/me'){
+  let alias='';
+  try{alias=(await sql('SELECT alias FROM profiles WHERE uid=?',uid).first())?.alias||'';}catch{}
+  return json({uid,owner:isOwnerEmail(env,email),alias});
+ }
  if(url.pathname==='/api/social-profile')return socialProfileAPI(req,db,uid,()=>readFischerProgress(env,uid),()=>readDuelWinsProgress(env,uid));
  if(url.pathname!=='/api/friends')return json({},404);
  if(req.method==='GET'){

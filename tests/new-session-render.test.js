@@ -26,6 +26,7 @@ test('The study launcher shows only new questions, offers a shorter session, and
   set('fetch',async(path,opt)=>{
    if(path==='/api/me')return Response.json({uid:'test-new-session-render',owner:false});
    if(path==='/pilot.json')return Response.json(samples);
+   if(path==='/api/sync-progress')return Response.json({data:null,version:null});
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
     return Response.json({version:1,data:backend});
@@ -34,12 +35,12 @@ test('The study launcher shows only new questions, offers a shorter session, and
   });
   root=createRoot(document.querySelector('#root'));
   await act(async()=>root.render(React.createElement(App)));
-  for(let i=0;i<80&&!document.body.textContent.includes('Sincronizado con tu cuenta');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
-  assert.match(document.body.textContent,/Sincronizado con tu cuenta/);
+  for(let i=0;i<80&&!document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]');i++)await act(async()=>await new Promise(r=>setTimeout(r,15)));
+  assert.ok(document.querySelector('[aria-label="Sincronización: Sincronizado con tu cuenta"]'));
   const click=async el=>{assert.ok(el);await act(async()=>el.click());};
   const select=async(el,value)=>await act(async()=>{el.value=value;el.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
   const button=(container,label)=>[...container.querySelectorAll('button')].find(b=>b.textContent.trim()===label);
-  await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
+  await click([...document.querySelectorAll('.pm-today button')].find(b=>b.textContent.includes('Solo marcar claves')));
   let dialog=document.querySelector('[role="dialog"]');
   const [,scope,limit]=dialog.querySelectorAll('select');
   await select(scope,samples[0].book+'::21');
@@ -68,7 +69,7 @@ test('The study launcher shows only new questions, offers a shorter session, and
   assert.ok(button(document,'Continuar sesión'));
 
   // Enter through the standard study launcher, then opt in to repeating a completed ENAM subject.
-  await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
+  await click([...document.querySelectorAll('.pm-today button')].find(b=>b.textContent.includes('Solo marcar claves')));
   dialog=document.querySelector('[role="dialog"]');
   await select(dialog.querySelectorAll('select')[1],'enam:bas');
   assert.equal(button(dialog,'Comenzar sesión').disabled,true);

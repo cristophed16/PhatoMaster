@@ -69,15 +69,15 @@ function FriendView({friend,close,challenge,remove,busy}){
   </article>
  </dialog>;
 }
-export default function Friends({data,challenge,openProfile,ownProfile,ownAchievements=[]}){
+export default function Friends({data,challenge,openProfile,ownProfile,ownAchievements=[],onAlias}){
  const [state,set]=useState(null),[alias,name]=useState(''),[code,invite]=useState(''),[msg,say]=useState(''),[busy,lock]=useState(false),[filter,setFilter]=useState(''),[selected,select]=useState(null);
- const currentRequest=useRef(0),[opening,setOpening]=useState(null);
+ const connectRef=useRef(null),currentRequest=useRef(0),[opening,setOpening]=useState(null);
  const connected=state?.friends||[],friend=connected.find(f=>f.uid===selected);
  const shown=connected.filter(f=>friendName(f).toLowerCase().includes(filter.trim().toLowerCase()));
  const attempts=data.attempts.length,correct=data.attempts.filter(a=>a.correct).length,explored=new Set(data.attempts.map(a=>a.questionId)).size;
  const unlocked=ownAchievements.filter(a=>a.unlocked).length;
  const ownName=ownProfile?.name||state?.me?.alias||'Mi perfil';
- async function refresh(){const next=await api();set(next);return next;}
+ async function refresh(){const next=await api();set(next);if(typeof next.me?.alias==='string')onAlias?.(next.me.alias);return next;}
  async function viewFriend(id){
   const request=++currentRequest.current;
   setOpening(id);say('');
@@ -107,8 +107,8 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
      <div className="fc-card-identity"><ProfileBadge value={f.social||{name:f.alias}}/><div><h3>{friendName(f)}</h3>{f.social?.focus?<p>{f.social.focus}</p>:null}</div></div>
      <Progress value={f.progress}/>
      <div className="fc-card-actions"><button type="button" onClick={()=>viewFriend(f.uid)} disabled={opening===f.uid} aria-busy={opening===f.uid||undefined} aria-label={'Ver perfil de '+friendName(f)}><span>{opening===f.uid?'Abriendo…':'Ver perfil'}</span><ArrowUpRight size={15} aria-hidden="true"/></button><button type="button" className="fc-duel-action" aria-label={'Retar a duelo a '+friendName(f)} onClick={()=>challenge(f.uid)}><Swords size={16} aria-hidden="true"/><span>Retar a duelo</span></button></div>
-    </li>)}</ul>:<div className="fc-empty"><Users size={27} strokeWidth={1.6} aria-hidden="true"/><strong>{state?'Tu círculo empieza con un amigo':'Cargando tu círculo de estudio'}</strong><p>{state?'Genera un código o pega el que recibiste.':'En cuanto se conecte la app verás tus amigos aquí.'}</p></div>}
-    {connected.length>0&&!shown.length&&<p className="fc-empty">No hay amigos que coincidan con esa búsqueda.</p>}
+    </li>)}</ul>:<div className="fc-empty"><Users size={27} strokeWidth={1.6} aria-hidden="true"/><strong>{state?'Tu círculo empieza con un amigo':'Cargando tu círculo de estudio'}</strong>{state&&<button type="button" onClick={()=>connectRef.current?.querySelector('input, button')?.focus()}>Conectar con un amigo</button>}</div>}
+    {connected.length>0&&!shown.length&&<div className="fc-empty"><span>No hay amigos que coincidan.</span><button type="button" onClick={()=>setFilter('')}>Limpiar búsqueda</button></div>}
    </section>
   </div>
   <aside className="fc-community-aside" aria-label="Tu perfil y conexiones">
@@ -119,7 +119,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
     <Progress value={{attempts,correct,explored}}/>
     <div className="fc-own-footer"><span><Trophy size={16} aria-hidden="true"/> {unlocked} {unlocked===1?'logro':'logros'}</span><button type="button" onClick={openProfile}>Mi perfil <ArrowUpRight size={15} aria-hidden="true"/></button></div>
    </section>
-   <section className="fc-panel fc-connect" aria-labelledby="fc-connect-title">
+   <section ref={connectRef} className="fc-panel fc-connect" aria-labelledby="fc-connect-title">
     <div className="fc-panel-head"><div><span className="fc-kicker">INVITACIONES</span><h2 id="fc-connect-title">Conectar con un amigo</h2></div><span className="fc-connect-icon"><UserPlus size={22} aria-hidden="true"/></span></div>
     {!state?.me?<form onSubmit={e=>{e.preventDefault();void run({action:'setup',alias:alias.trim()},'Tu alias está listo. Ya puedes conectar con amigos.');}}>
      <p>Crea un alias para que tus amigos te reconozcan. No comparte tus respuestas ni activa el progreso público.</p>

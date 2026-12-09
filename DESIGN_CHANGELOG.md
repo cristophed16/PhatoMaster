@@ -116,3 +116,10 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
 - Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.
+
+## Inicio y navegación editorial
+
+- Inicio propone una sola próxima sesión; los modos alternativos se despliegan bajo demanda. El Jardín conserva las métricas y Amigos sigue a un clic.
+- Menú organizado por tarea, plegable a iconos en escritorio, con alias o nombre de perfil y señal de sincronización. Los errores de sincronización mantienen un aviso visible, incluso si solo falla el progreso.
+- Índice de Biblioteca sin tope de 150, agrupado por capítulo, con 24 resultados por página y búsqueda en toda la selección. Los estados vacíos de Biblioteca y Amigos proponen una acción.
+- Las teclas 1–4 activan solo valoraciones FSRS permitidas. No cambian el cálculo, las respuestas ni la programación.
