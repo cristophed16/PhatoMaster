@@ -248,7 +248,7 @@ const ceibo={
   const t=trunk.tip();
   const ends=grow(k,t.x,t.y+1,-90,6*H,4.2*H,{depth:s===2?1:2,bend:26,split:d=>d===0?[[.7,-70,2.8,.7],[.8,-30,2.4,.66],[.85,26,2.4,.66],[.8,66,2.8,.7]]:[[.55,-36,.6,.62],[1,24,.55,.55]]});
   ends.forEach(({limb,inner})=>{for(let i=0;i<(inner?1:3);i++){const p=limb.at(.4+i*.3);tri(p.x,p.y,p.a+(i%2?40:-40),.9*H+.1,k.rand()<.35?.9:2);}});
-  if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{const p=limb.tip();const n=s===3?4:6;k.part(p.x,p.y,ids=><g>{Array.from({length:n},(_,j)=><g key={j} transform={'translate('+((j%2?1:-1)*1.2)+' '+(j*2.2)+') rotate('+((j%2?1:-1)*40)+')'}>{ceiboFlower(ids,s===4&&j<n-1)}</g>)}</g>,{z:3,sway:.4,a:-10+i*7});});
+  if(s>=3)ends.filter(e=>!e.inner).forEach(({limb},i)=>{const p=limb.tip();const n=s===3?3:5;k.part(p.x,p.y,ids=><g><path d={'M0 0q'+(n*.5)+' '+(n*1.6)+' 0 '+(n*3.2)} stroke="#6a4a2a" strokeWidth=".35" fill="none"/>{Array.from({length:n},(_,j)=>{const t=j/n,side=j%2?1:-1,sc=.78-t*.32;return <g key={j} transform={'translate('+r(Math.sin(t*3)*n*.25+side*.5)+' '+r(j*3.2)+') rotate('+(side*58-8)+') scale('+r(sc)+')'}>{ceiboFlower(ids,s===4?j<n-1:j<2)}</g>;})}</g>,{z:3,sway:.4,a:-10+i*7});});
  },
  ambient(k){if(k.stage===4){fall(k,54,36,ids=>ceiboFlower(ids,true),{dur:14,delay:6,dx:-6,dy:46,rot:180});mote(k,80,32,{color:'#ffc2a0',size:.45,dur:8,delay:3});}},
 };
@@ -259,8 +259,8 @@ const ceibo={
 function strand(len,c,seed){
  const pts=[];const l=[];
  for(let i=0;i<=8;i++){const t=i/8;pts.push([Math.sin(t*2+seed)*1.2*t,t*len]);}
- for(let i=1;i<=8;i++){const [x,y]=pts[i];for(const sd of [-1,1])l.push(<ellipse key={i+'-'+sd} cx={r(x+sd*.55)} cy={r(y+.6)} rx=".42" ry="1.7" transform={'rotate('+(-sd*22)+' '+r(x+sd*.55)+' '+r(y+.6)+')'} fill={(i+(sd>0?1:0))%2?c[0]:c[1]} stroke={c[2]} strokeWidth=".12"/>);}
- return <g><path d={smooth(pts)} stroke="#6a7a5a" strokeWidth=".35" fill="none"/>{l}</g>;
+ for(let i=0;i<=8;i++){const [x,y]=pts[i];for(const sd of [-1,1])l.push(<ellipse key={i+'-'+sd} cx={r(x+sd*.55)} cy={r(y+.6)} rx={i?'.42':'.32'} ry={i?'1.7':'1.2'} transform={'rotate('+(-sd*22)+' '+r(x+sd*.55)+' '+r(y+.6)+')'} fill={(i+(sd>0?1:0))%2?c[0]:c[1]} stroke={c[2]} strokeWidth=".12"/>);}
+ return <g><path d={smooth(pts)} stroke={c[2]} strokeOpacity=".7" strokeWidth=".3" fill="none"/>{l}</g>;
 }
 const willow={
  tier:'singular',
@@ -298,7 +298,7 @@ const moonBonsai={
  pot:{rx:22,bx:21,h:9,bulge:0,band:0,cb:0,feet:true,lip:1,colors:['#14283e','#28507a','#6a98c8'],rim:'#3a6a9a',ink:'#0a1626',top:'moss',
   decor:(ids,g)=><g><path d={'M'+(g.L+1)+' 86.2h'+(2*g.rx-2)} stroke="#c8d8ff" strokeWidth=".3" opacity=".6"/><circle cx="66" cy="89.6" r="1.6" fill="none" stroke="#e8d68a" strokeWidth=".4"/><circle cx="66.6" cy="89.2" r="1.3" fill="#28507a"/></g>},
  defs:ids=><radialGradient id={ids.u('moon')}><stop stopColor="#ffffff"/><stop offset=".5" stopColor="#e6f2ff"/><stop offset="1" stopColor="#9ec8ff" stopOpacity=".2"/></radialGradient>,
- backdrop:ids=><g><circle cx="100" cy="18" r="13" fill={ids.url('moon')} opacity=".5" className="bp-glow"/><path d="M103 9.6a8.4 8.4 0 1 0 0 16.8 6.6 6.6 0 1 1 0-16.8Z" fill="#e8c860" stroke="#9a7a30" strokeWidth=".45"/><path d="M98.4 13.6a6.6 6.6 0 0 0 0 8.8" fill="none" stroke="#fff6cf" strokeWidth=".5" opacity=".8"/><circle cx="88" cy="8" r=".5" fill="#c9b26a"/><circle cx="113" cy="30" r=".4" fill="#c9b26a"/></g>,
+ backdrop:ids=><g><circle cx="100" cy="18" r="13" fill={ids.url('moon')} opacity=".5" className="bp-glow"/><path d="M103 9.6a8.4 8.4 0 1 0 0 16.8a10.5 10.5 0 0 1 0-16.8Z" fill="#e8c860" stroke="#9a7a30" strokeWidth=".45"/><path d="M98.4 13.6a6.6 6.6 0 0 0 0 8.8" fill="none" stroke="#fff6cf" strokeWidth=".5" opacity=".8"/><circle cx="88" cy="8" r=".5" fill="#c9b26a"/><circle cx="113" cy="30" r=".4" fill="#c9b26a"/></g>,
  seed(k){seedMound(k,<g><ellipse cx="66" cy="84" rx="1.6" ry="1.2" fill="#d8e6f2" stroke="#6a8aa8" strokeWidth=".3"/><circle cx="66" cy="84" r="3" fill="#cfe4ff" opacity=".25"/></g>);},
  grow(k){
   const s=k.stage;
