@@ -1,0 +1,7 @@
+.study-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.study .study-eyebrow .study-streak{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .45rem .2rem .34rem;border-radius:.4rem;background:#50351c;border:1px solid #805f36;color:#fff4e4;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.study .study-streak b{color:#fff4e4;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+ .study-streak{animation:study-streak-pop .32s cubic-bezier(.2,.8,.3,1.3) both}
+ @keyframes study-streak-pop{from{transform:scale(.7);opacity:.4}to{transform:none;opacity:1}}
+}
