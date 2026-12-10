@@ -1,15 +1,16 @@
 # Música de fondo del jardín
 
-Todas las piezas tienen licencia **CC0 1.0 (dominio público)** y proceden de OpenGameArt.org.
-Se recodificaron a AAC 64 kbps estéreo, con volumen igualado y fundidos suaves en el bucle.
+Piezas lentas y suaves (ambiente, pads y piano sereno) para estudiar con calma.
+Todas tienen licencia **CC0 1.0 (dominio público)** y proceden de OpenGameArt.org.
+Se recodificaron a AAC 64 kbps estéreo, igualadas a -21 LUFS, con fundidos suaves de entrada y salida para el bucle.
 
 | Fondo | Archivo | Pieza | Autoría | Origen |
 |---|---|---|---|---|
-| Clásico | `clasico.m4a` | Gnosia Parks and Gardens | Tozan | https://opengameart.org/content/gnosia-parks-and-gardens |
-| Patio zen | `zen.m4a` | Tyhosi Garden 3 | Tozan | https://opengameart.org/content/tyhosi-garden-3 |
-| Invernadero | `invernadero.m4a` | Forget Me Not (versión en bucle) | Kistol | https://opengameart.org/content/forget-me-not |
-| Claustro botánico | `claustro.m4a` | Medieval: The Bard's Tale (bucle) | RandomMind | https://opengameart.org/content/medieval-the-bards-tale |
-| Crepúsculo | `crepusculo.m4a` | Yoiyami Core Theme – Deep Blue Ambient Piano | Yoiyami | https://opengameart.org/content/yoiyami-core-theme-%E2%80%93-deep-blue-ambient-piano |
-| Pradera suave | `pradera.m4a` | Meadow Thoughts | Écrivain | https://opengameart.org/content/meadow-thoughts |
+| Clásico | `clasico.m4a` | Calm Piano 1 (Vaporware) | The Cynic Project (cynicmusic) | https://opengameart.org/content/calm-piano-1-vaporware |
+| Patio zen | `zen.m4a` | Harmony in the Mists | Tsorthan Grove | https://opengameart.org/content/harmony-in-the-mists |
+| Invernadero | `invernadero.m4a` | Calm Ambient 1 (Synthwave 4k) | The Cynic Project (cynicmusic) | https://opengameart.org/content/calm-ambient-1-synthwave-4k |
+| Claustro botánico | `claustro.m4a` | Calm Ambient 3 (Lifewave 2k) | The Cynic Project (cynicmusic) | https://opengameart.org/content/calm-ambient-3-lifewave-2k |
+| Crepúsculo | `crepusculo.m4a` | Starfield Romance | Yoiyami | https://opengameart.org/content/starfield-romance-%E2%80%93-cc0-ambient-emotional-space-theme-yoiyami-blue-series-%E2%80%93-no3 |
+| Pradera suave | `pradera.m4a` | Dryad's Dream | Tsorthan Grove | https://opengameart.org/content/dryads-dream |
 
 Estos archivos no entran en la caché sin conexión: se descargan solo al escuchar cada fondo.
