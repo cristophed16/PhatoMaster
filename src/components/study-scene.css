@@ -41,3 +41,8 @@
 .main-shell[data-study-scene=claustro]{--sb-track:light-dark(#efdccb,#3d2f28);--sb-fill:repeating-linear-gradient(90deg,transparent 0 13px,light-dark(rgba(255,240,220,.6),rgba(40,20,10,.45)) 13px 14px),linear-gradient(90deg,light-dark(#c98863,#b8765a),light-dark(#ad6948,#d29478))}
 .main-shell[data-study-scene=crepusculo]{--sb-track:light-dark(#e3def0,#24243e);--sb-fill:radial-gradient(circle at 9px 50%,#fff8dc 0 1px,transparent 1.5px) 0 0/18px 100% repeat-x,linear-gradient(90deg,light-dark(#8a76b8,#7b6aa8),light-dark(#e2b66a,#f0c77a))}
 .main-shell[data-study-scene=pradera]{--sb-track:light-dark(#e2eed6,#29362a);--sb-fill:radial-gradient(circle at 6px 50%,light-dark(#f6c6d6,#f2b6c9) 0 1.3px,transparent 1.8px) 0 0/24px 100% repeat-x,radial-gradient(circle at 18px 50%,light-dark(#fbe7a0,#f5dc84) 0 1.3px,transparent 1.8px) 0 0/24px 100% repeat-x,linear-gradient(90deg,light-dark(#8fbf72,#7fae63),light-dark(#64a057,#95c77d))}
+
+/* Icono de música de la sesión: discreto, se ilumina solo al estar encendido. */
+.pm-redesign .study .study-top .session-music{margin-left:auto;margin-right:.35rem;padding:.3rem;min-height:0;width:1.9rem;height:1.9rem;border-radius:999px;display:inline-grid;place-items:center;opacity:.5;color:inherit;background:transparent}
+.pm-redesign .study .study-top .session-music:hover,.pm-redesign .study .study-top .session-music:focus-visible{opacity:.85}
+.pm-redesign .study .study-top .session-music[aria-pressed=true]{opacity:1;color:var(--ss-a,#6f8250);background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07))}
