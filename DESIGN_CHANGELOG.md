@@ -276,3 +276,7 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 ## Entrada suave de la escena
 - Al abrir una sesión desde Biblioteca, el paisaje aparece con un fundido de opacidad de 0,22 s. La pregunta no espera al fundido. Sin animación con movimiento reducido.
+
+## Resumen de la práctica más limpio
+- «Práctica completada» pasa a ser una sola hoja: el paisaje se funde con ella y las estrellas se posan en su horizonte; el recuento de aciertos es una línea con una barra fina, sin recuadro azul; las recompensas y «Otras plantas por cuidar» dejan de ser tarjetas dentro de la tarjeta y se separan con líneas finas; «Aceptar» queda como acción secundaria discreta.
+- Corrige la gota de sed del resumen, que se dibujaba al tamaño de la maceta: vuelve a ser un icono pequeño en su esquina.
