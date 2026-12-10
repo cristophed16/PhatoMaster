@@ -16,6 +16,7 @@
   - Crepúsculo: el cielo de antes sobre un suelo de colinas, con hierba y juncos.
   - Pradera suave: hierba, enredadera y flores silvestres.
 - Las miniaturas de «Qué estudiar hoy» muestran también el fondo.
+- Las miniaturas de «Qué estudiar hoy» encuadran la planta entera, con su maceta, y conservan la gota de sed en todos los fondos.
 - Solo CSS (SVG en línea). Sin imágenes ni animaciones nuevas; los textos quedan legibles en claro y oscuro.
 ## 10 de diciembre de 2026 — Música para dormir
 

@@ -59,7 +59,7 @@
 .pg:is([data-scene=zen],[data-scene=invernadero],[data-scene=claustro],[data-scene=pradera],[data-scene=crepusculo]) :is(button.pg-plot,.pg-today-mark)::after{background:var(--fr-b)}
 .pg:is([data-scene=zen],[data-scene=invernadero],[data-scene=claustro],[data-scene=pradera],[data-scene=crepusculo]) .pg-today-mark::before,
 .pg:is([data-scene=zen],[data-scene=invernadero],[data-scene=claustro],[data-scene=pradera],[data-scene=crepusculo]) .pg-today-mark::after{font-size:.55rem}
-.pg:is([data-scene=zen],[data-scene=invernadero],[data-scene=claustro],[data-scene=pradera],[data-scene=crepusculo]) .pg-today-mark>*{position:relative;z-index:1}
+.pg:is([data-scene=zen],[data-scene=invernadero],[data-scene=claustro],[data-scene=pradera],[data-scene=crepusculo]) .pg-today-mark>:not(.pg-today-drop){position:relative;z-index:1}
 
 /* Patio zen: rayas de arena con cañas de bambú de fondo (en el motivo, sin marco) */
 .pg[data-scene=zen] :is(button.pg-plot,.pg-today-mark)::before,.pg[data-scene=zen] :is(button.pg-plot,.pg-today-mark)::after{content:none}
