@@ -1,5 +1,10 @@
 # Historial de diseño
 
+## 10 de diciembre de 2026 — Música más tranquila
+
+- Las seis piezas de fondo se cambian por otras lentas y suaves (pads, ambiente y piano sereno), todas CC0. Medidas: de 1,4–3,8 a 0,8–1,3 notas por segundo y timbre más cálido (brillo medio de 455–610 Hz frente a 350–1670 Hz).
+- Volumen igualado a -21 LUFS, un punto por debajo de las anteriores, con fundidos de 3 s al entrar y 5 s al salir.
+
 ## 9 de diciembre de 2026 — Solo notas privadas
 
 - Los comentarios públicos quedan apagados por defecto (necesitan moderación). Tras responder solo se ven «Explicación» y «Mis notas»; Mi biblioteca muestra Marcadas, Anotaciones y Colecciones.
