@@ -252,3 +252,10 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 ## Ocultar el menú lateral en un paso
 El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.
+
+## Escena del Jardín en las sesiones de Biblioteca
+
+- Al iniciar una sesión desde Biblioteca, el fondo exterior usa la escena equipada en Mi progreso → Jardín (la misma selección guardada; sin ajustes nuevos ni cambios en los desbloqueos).
+- La escena se compone en los márgenes con el arte vectorial del Jardín: bambú y farol (Patio zen), cristales y planta colgante (Invernadero), arco con enredadera (Claustro botánico), luna y reflejo (Crepúsculo), flores entre hierbas (Pradera suave) y papel cálido con líneas suaves (Clásico).
+- Cada lado mide exactamente el margen libre, así que en móvil asoma en los bordes sin cruzar el título ni la barra de avance. La tarjeta de la pregunta, la barra lateral, la cabecera y los duelos no cambian.
+- Se carga aparte (unos 4 kB comprimidos) solo al abrir esa sesión, es estática y desaparece al salir.
