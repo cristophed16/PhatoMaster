@@ -1,0 +1,32 @@
+/* Escena del Jardín alrededor de una sesión abierta desde Biblioteca. Capa fija detrás del contenido:
+   la tarjeta, la cabecera y la barra lateral la tapan, así que solo se ve en los márgenes. Cada lado
+   mide exactamente el margen libre (relleno de <main> + espacio fuera de .study), por eso nada cruza el
+   título ni la barra de avance. Estática: no anima ni responde al puntero. */
+.main-shell.has-study-scene{isolation:isolate}
+.study-scene{--ss-pad:45px;position:sticky;top:0;z-index:-1;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;overflow:hidden;pointer-events:none;contain:strict;background:var(--ss-wash)}
+@media(max-width:1180px){.study-scene{--ss-pad:28px}}
+@media(max-width:720px){.study-scene{--ss-pad:18px}}
+.ss-side{position:absolute;top:0;height:100%;width:calc((100% - min(100% - 2*var(--ss-pad),51rem))/2);overflow:hidden}
+.ss-left{left:0}.ss-right{right:0}
+.study-scene :is(path,rect,circle,ellipse){vector-effect:none}
+.study-scene .a{fill:var(--ss-a)}.study-scene .a2{fill:var(--ss-a2,var(--ss-a))}.study-scene .b{fill:var(--ss-b)}
+.study-scene .c{fill:var(--ss-c)}.study-scene .k{fill:var(--ss-k)}.study-scene .k2{fill:var(--ss-k2,var(--ss-k))}
+.study-scene .e{fill:var(--ss-e)}.study-scene .e2{fill:var(--ss-e2,var(--ss-e))}.study-scene .e3{fill:var(--ss-e3,var(--ss-e))}
+.study-scene .f{fill:var(--ss-f)}.study-scene .f2{fill:var(--ss-f2)}.study-scene .f3{fill:var(--ss-f3)}.study-scene .g{fill:var(--ss-g)}
+.study-scene .m{fill:var(--ss-m)}.study-scene .h1{fill:var(--ss-h1)}.study-scene .h2{fill:var(--ss-h2)}.study-scene .w{fill:var(--ss-w)}
+.study-scene .sh{fill:var(--ss-sheen)}.study-scene .cl{fill:var(--ss-cloud)}.study-scene .rf{fill:var(--ss-e)}
+.study-scene .ff{fill:var(--ss-ff)}
+.study-scene :is(.sl,.sl2,.sd,.sb,.sb2,.v,.st,.wl,.br){fill:none;stroke-linecap:round}
+.study-scene .sl{stroke:var(--ss-line);stroke-width:1.2}.study-scene .sl2{stroke:var(--ss-line2,var(--ss-line));stroke-width:1}
+.study-scene .sd{stroke:var(--ss-b);stroke-width:2}.study-scene .sb{stroke:var(--ss-b);stroke-width:1.4}.study-scene .sb2{stroke:var(--ss-b);stroke-width:3}
+.study-scene .v{stroke:var(--ss-v);stroke-width:2}.study-scene .st{stroke:var(--ss-v);stroke-width:1.3}
+.study-scene .wl{stroke:var(--ss-line);stroke-width:1.4}.study-scene .br{stroke:var(--ss-v);stroke-width:2.2}
+
+/* Paletas: claro y oscuro */
+.study-scene[data-scene=clasico]{--ss-wash:radial-gradient(120% 70% at 50% 0,light-dark(#fbf8f0,#1d2420) 0,transparent 70%),repeating-linear-gradient(0deg,transparent 0 3px,light-dark(#e9dfc91f,#ffffff05) 3px 4px),linear-gradient(light-dark(#f7f2e6,#1a201d),light-dark(#efe7d5,#161b19));--ss-line:light-dark(#dcd2bb,#3a4038);--ss-line2:light-dark(#e6dccb,#323831)}
+.study-scene[data-scene=zen]{--ss-wash:linear-gradient(light-dark(#f4eee1,#22201b),light-dark(#ece3d0,#1c1a16));--ss-a:light-dark(#8fac74,#5f7d4b);--ss-a2:light-dark(#7c9a63,#6e8b5b);--ss-b:light-dark(#5f7d4b,#8aa874);--ss-c:light-dark(#e3d8c0,#2c2922);--ss-line:light-dark(#cbbb9b,#4a4436);--ss-k:light-dark(#b4ab9a,#6d6558);--ss-k2:light-dark(#a39a89,#5c564b);--ss-e:light-dark(#f3d7a0,#e9c27a);--ss-v:light-dark(#6b4f3a,#8b6c55);--ss-f:light-dark(#b5654a,#c9805f)}
+.study-scene[data-scene=invernadero]{--ss-wash:linear-gradient(light-dark(#eef5f0,#17221f),light-dark(#dce9df,#131c19));--ss-a:light-dark(#6e9a78,#4f7f5d);--ss-a2:light-dark(#5e8c6a,#5f8f6c);--ss-b:light-dark(#3f5f5566,#8fb3a54d);--ss-c:light-dark(#cfdccf,#22302b);--ss-k:light-dark(#9a7b5f,#8a6e55);--ss-sheen:light-dark(#ffffff8c,#ffffff0d)}
+.study-scene[data-scene=claustro]{--ss-wash:linear-gradient(light-dark(#f4ece0,#221c18),light-dark(#ede0cd,#1d1814));--ss-m:light-dark(#e6d8be,#2b241e);--ss-b:light-dark(#cdbb9c,#5a4b3d);--ss-k:light-dark(#d7c6a6,#4a3e33);--ss-a:light-dark(#6f8a5e,#6f8a5e);--ss-v:light-dark(#5e7a4f,#5e7a4f);--ss-c:light-dark(#d8a17e,#5a3a2a);--ss-line:light-dark(#c07e5bb3,#c07e5b59)}
+.study-scene[data-scene=crepusculo]{--ss-wash:linear-gradient(light-dark(#e9e4f3,#1c1d36),light-dark(#efe1e6,#262445));--ss-e:light-dark(#e8d9a8,#f4e9c8);--ss-e2:light-dark(#8e83b8,#ffffffb3);--ss-e3:light-dark(#d4c48f,#e6d8b0);--ss-ff:light-dark(#d9a93d,#f2d27a);--ss-h1:light-dark(#cfc5e2,#2c2d52);--ss-h2:light-dark(#9d91c4,#24254a);--ss-w:light-dark(#d9d0ea,#23244a);--ss-line:light-dark(#ffffffb3,#ffffff26)}
+.study-scene[data-scene=pradera]{--ss-wash:linear-gradient(light-dark(#e8f1f2,#172227),light-dark(#f4f2e2,#1b2419));--ss-e:light-dark(#f6e6ae,#e9d48a);--ss-cloud:light-dark(#ffffffd9,#ffffff14);--ss-h1:light-dark(#cfe0b8,#24382a);--ss-h2:light-dark(#b2cc98,#2b4430);--ss-a:light-dark(#8fb57c,#4f7a48);--ss-v:light-dark(#6f9a60,#6f9a60);--ss-f:light-dark(#e9b8b0,#e9b8b0);--ss-f2:light-dark(#ffffff,#f1ece0);--ss-f3:light-dark(#f2d47a,#f2d47a);--ss-g:light-dark(#d9a93d,#c99a3a)}
+@media print{.study-scene{display:none}}
