@@ -10,11 +10,12 @@
 ## Fondos del jardín con ilustraciones
 
 - Se conserva la base de cada fondo (paleta, bordes y cielo) y se añaden dibujos vectoriales en las parcelas y en «Qué estudiar hoy», sin marcos:
-  - Patio zen: rayas de arena con cañas de bambú de fondo.
+  - Patio zen: suelo de arena rastrillada del que brotan cañas de bambú; la maceta se apoya en la arena.
   - Invernadero: cristal con reflejos y hojas que asoman por los márgenes laterales.
-  - Claustro botánico: arco de piedra con clave y pilastras que empiezan donde termina la curva; suelo de losas en perspectiva.
+  - Claustro botánico: arco de piedra con clave y pilastras que empiezan donde termina la curva; suelo de losas en perspectiva sobre el que se apoya la maceta.
   - Crepúsculo: el cielo de antes sobre un suelo de colinas, con hierba y juncos.
   - Pradera suave: hierba, enredadera y flores silvestres.
+- Las miniaturas de «Qué estudiar hoy» muestran también el fondo.
 - Solo CSS (SVG en línea). Sin imágenes ni animaciones nuevas; los textos quedan legibles en claro y oscuro.
 ## 10 de diciembre de 2026 — Música para dormir
 
