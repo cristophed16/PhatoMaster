@@ -46,3 +46,8 @@
 .pm-redesign .study .study-top .session-music{margin-left:auto;margin-right:.35rem;padding:.3rem;min-height:0;width:1.9rem;height:1.9rem;border-radius:999px;display:inline-grid;place-items:center;opacity:.5;color:inherit;background:transparent}
 .pm-redesign .study .study-top .session-music:hover,.pm-redesign .study .study-top .session-music:focus-visible{opacity:.85}
 .pm-redesign .study .study-top .session-music[aria-pressed=true]{opacity:1;color:var(--ss-a,#6f8250);background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07))}
+
+/* Entrada suave: solo opacidad (barata), menos de un cuarto de segundo; nada con movimiento reducido. */
+.study-scene{animation:ss-in .22s ease-out both}
+@keyframes ss-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.study-scene{animation:none}}
