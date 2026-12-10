@@ -393,7 +393,7 @@
 
 /* «Qué estudiar hoy»: miniatura de la planta de esa parcela en su fase. */
 .pg-today-mark{position:relative;width:3.9rem;height:3.9rem;border-radius:.65rem;overflow:hidden;background:color-mix(in srgb,var(--pg-card) 70%,var(--pg-paper))!important}
-.pg-today-mark .pg-plant{width:118%;height:118%;max-width:none;margin-bottom:-12%}
+.pg-today-mark .pg-plant{width:92%;height:92%;max-width:none;margin:0;align-self:end;margin-bottom:4%}
 .pg-today-drop{position:absolute;right:.15rem;top:.15rem;padding:2px;border-radius:50%;background:var(--pg-paper);color:var(--pg-drop,#087489);z-index:2}
 .pg-today button[data-tone=urgent] .pg-today-drop{color:var(--pg-urgent,#a04b18)}
 
