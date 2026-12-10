@@ -194,7 +194,10 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  // Aciertos de esta sesión: hacen brotar detalles en los márgenes de la escena.
  const sceneAttemptIds=libraryStudy?[...(session.completedAttemptIds||[]),session.attemptId].join('|'):'';
  // eslint-disable-next-line react-hooks/exhaustive-deps
- const doneScene=page==='study-complete'?studyCompletion?.scene||null:null,shellScene=studyScene||doneScene;
+ const doneScene=page==='study-complete'?studyCompletion?.scene||null:null;
+ // En el jardín, el trasfondo de la página sigue a la escena equipada (Clásico conserva el fondo de siempre).
+ const gardenScene=page==='stats'&&nurseryWallet?.scene&&nurseryWallet.scene!=='clasico'?nurseryWallet.scene:null;
+ const shellScene=studyScene||doneScene||gardenScene;
  const sceneGrowth=useMemo(()=>{if(!sceneAttemptIds)return 0;const ids=new Set(sceneAttemptIds.split('|'));let n=0;for(const a of data.attempts||[])if(a.correct&&ids.has(a.id))n++;return n;},[sceneAttemptIds,data?.attempts]);
  const recommendation=useMemo(()=>studyRecommendation(legacyData,legacyErrors.due.length,crimedErrors.due.length),[legacyData,legacyErrors,crimedErrors]);
  const errorBank=page==='crimed-errors'||(page==='study'&&session?.scopeBank==='crimed')?crimedErrors:legacyErrors;

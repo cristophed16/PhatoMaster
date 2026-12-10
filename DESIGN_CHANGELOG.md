@@ -280,3 +280,6 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 ## Resumen de la práctica más limpio
 - «Práctica completada» pasa a ser una sola hoja: el paisaje se funde con ella y las estrellas se posan en su horizonte; el recuento de aciertos es una línea con una barra fina, sin recuadro azul; las recompensas y «Otras plantas por cuidar» dejan de ser tarjetas dentro de la tarjeta y se separan con líneas finas; «Aceptar» queda como acción secundaria discreta.
 - Corrige la gota de sed del resumen, que se dibujaba al tamaño de la maceta: vuelve a ser un icono pequeño en su esquina.
+
+## Trasfondo del jardín con la escena equipada
+- En «Mi progreso» (Jardín del progreso), el fondo de la página alrededor de las tarjetas toma la escena equipada (la misma capa de la sesión de estudio). Clásico conserva el fondo azul pálido de siempre. El resto de la app no cambia; al salir del jardín la escena desaparece.
