@@ -3,6 +3,7 @@ import {BarChart3,BookOpen,Check,Cherry,ChevronDown,ChevronRight,Droplet,Flower2
 import {gardenStageLabel,gardenPriorities} from '../core/progressGarden.js';
 import {reasonLabel} from '../core/errorReasons.js';
 import './progress-garden.css';
+import './garden-scenes.css';
 import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {GARDEN_SCENES,GARDEN_SPECIES,equippedGardenPlant} from '../core/gardenNursery.js';
@@ -227,8 +228,8 @@ export default function ProgressGarden({rows,onStudy,onLibrary,onRapidHistory,ch
   detail.current?.focus({preventScroll:true});
   detail.current?.scrollIntoView({block:'nearest'});
  },[current?.key]);
- return <div className="pg">
-  <header className="pg-hero">
+ return <div className="pg" data-scene={wallet.scene||'clasico'}>
+  <header className="pg-hero">{wallet.scene&&wallet.scene!=='clasico'&&<GardenBackdrop scene={wallet.scene} className="pg-hero-scene"/>}
    <GardenScene/>
    <div className="pg-audio" role="group" aria-label="Vivero y sonido del jardín">
     <Nursery wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
