@@ -1,5 +1,9 @@
 # Historial de diseño
 
+## 10 de diciembre de 2026 — Música para dormir
+
+- Las seis piezas se ralentizan un 13 % (algo más graves), pierden los agudos brillantes y bajan a -22 LUFS, con fundidos de 4 s y 6 s. Se buscan sonidos que inviten al descanso, no a la actividad.
+
 ## 10 de diciembre de 2026 — Música más tranquila
 
 - Las seis piezas de fondo se cambian por otras lentas y suaves (pads, ambiente y piano sereno), todas CC0. Medidas: de 1,4–3,8 a 0,8–1,3 notas por segundo y timbre más cálido (brillo medio de 455–610 Hz frente a 350–1670 Hz).

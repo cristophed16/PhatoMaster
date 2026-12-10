@@ -4,7 +4,7 @@
 // Dos interruptores independientes: «music» (grabación) y «sound» (ambiente y efectos).
 const KEYS={music:'pm-garden-music',sound:'pm-garden-sound'};
 const VOLUME=1.6,FX_VOLUME=1.4,MUSIC_VOLUME=.3;
-// Ganancia por pieza. Las piezas ya vienen igualadas a -21 LUFS al codificar.
+// Ganancia por pieza. Las piezas ya vienen igualadas a -22 LUFS al codificar.
 const MUSIC={clasico:1,zen:1,invernadero:1,claustro:1,crepusculo:1,pradera:1};
 const musicSrc=scene=>'/garden-music/'+(MUSIC[scene]?scene:'clasico')+'.m4a';
 const listeners=new Set();

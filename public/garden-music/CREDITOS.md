@@ -2,7 +2,7 @@
 
 Piezas lentas y suaves (ambiente, pads y piano sereno) para estudiar con calma.
 Todas tienen licencia **CC0 1.0 (dominio público)** y proceden de OpenGameArt.org.
-Se recodificaron a AAC 64 kbps estéreo, igualadas a -21 LUFS, con fundidos suaves de entrada y salida para el bucle.
+Versión «para dormir»: cada pieza se ralentizó un 13 % (tono algo más grave), se suavizaron los agudos (filtro paso bajo hacia 3 kHz) y se recodificó a AAC 64 kbps estéreo, igualada a -22 LUFS, con fundidos de 4 s al entrar y 6 s al salir. La licencia CC0 permite estas modificaciones.
 
 | Fondo | Archivo | Pieza | Autoría | Origen |
 |---|---|---|---|---|
