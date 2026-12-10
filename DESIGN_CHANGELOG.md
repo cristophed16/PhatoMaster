@@ -9,13 +9,13 @@
 
 ## Fondos del jardín con ilustraciones
 
-- Se conserva la base de cada fondo (paleta, bordes y cielo) y se añaden dibujos vectoriales propios en las parcelas y en «Qué estudiar hoy»:
-  - Patio zen: cañas de bambú atadas con hojas, en lugar de las rayas de arena.
-  - Invernadero: arco de hierro con volutas y reflejos sobre la cuadrícula de cristal.
-  - Claustro botánico: arco de piedra con clave y pilastras; el suelo de barro queda bajo la maceta.
-  - Crepúsculo: el cielo de antes sobre un suelo de colinas, con hierba y juncos a contraluz.
+- Se conserva la base de cada fondo (paleta, bordes y cielo) y se añaden dibujos vectoriales en las parcelas y en «Qué estudiar hoy», sin marcos:
+  - Patio zen: rayas de arena con cañas de bambú de fondo.
+  - Invernadero: cristal con reflejos y hojas que asoman por los márgenes laterales.
+  - Claustro botánico: arco de piedra con clave y pilastras que empiezan donde termina la curva; suelo de losas en perspectiva.
+  - Crepúsculo: el cielo de antes sobre un suelo de colinas, con hierba y juncos.
   - Pradera suave: hierba, enredadera y flores silvestres.
-- Solo CSS (máscaras SVG coloreadas con la paleta en claro y oscuro). Sin imágenes ni animaciones nuevas; los textos quedan libres.
+- Solo CSS (SVG en línea). Sin imágenes ni animaciones nuevas; los textos quedan legibles en claro y oscuro.
 ## 10 de diciembre de 2026 — Música para dormir
 
 - Las seis piezas se ralentizan un 13 % (algo más graves), pierden los agudos brillantes y bajan a -22 LUFS, con fundidos de 4 s y 6 s. Se buscan sonidos que inviten al descanso, no a la actividad.
