@@ -86,10 +86,24 @@ const ART={
  },
 };
 
-export default function StudyScene({scene='clasico'}){
+// Lo que brota con cada acierto de la sesión, en orden. [lado, dibujo]; pegado al borde para verse en móvil.
+const bud=(x,y,flip)=><g transform={`translate(${x} ${y}) scale(${flip?-1:1} 1)`}><path className="a" d="M0 0q9-7 18-3q-9 5-18 3z"/><path className="a2" d="M0 1q6 6 13 6q-5-6-13-6z"/></g>;
+const star=(x,y,r=1.6)=><g className="e2"><circle cx={x} cy={y} r={r*3} opacity=".18"/><circle cx={x} cy={y} r={r}/></g>;
+const GROW={
+ clasico:[['l',bud(10,760)],['r',bud(290,700,1)],['l',bud(10,600)],['r',bud(290,520,1)],['l',bud(10,440)],['r',bud(290,360,1)],['l',bud(10,280)],['r',bud(290,220,1)],['l',bud(10,160)],['r',bud(290,110,1)]],
+ zen:[['l',<path className="a" d="M17 935c0-10 1-18 4-24c-1 8-1 16 0 24z"/>],['r',<path className="a" d="M284 935c0-9-1-16-3-22c0 7 0 15 1 22z"/>],['l',<g className="a2">{leafR(11,140,.6)}</g>],['r',<g className="a2">{leafL(289,150,.6)}</g>],['l',<path className="a" d="M24 935c0-14 2-26 6-34c-2 11-2 23-1 34z"/>],['r',<g className="a2">{leafL(277,330,.7)}</g>],['l',<g className="a2">{leafR(20,250,.6)}</g>],['r',<g className="a2">{leafL(289,500,.7)}</g>],['l',<g className="a2">{leafR(10,380,.7)}</g>],['r',<g className="a2">{leafL(277,690,.6)}</g>]],
+ invernadero:[['r',<path className="a2" d="M286 360C284 380 282 396 286 412C290 398 290 380 288 360Z"/>],['l',<path className="a" d="M0 860C8 848 16 844 24 846C18 854 10 860 0 860Z"/>],['r',<path className="a" d="M293 300C298 320 300 340 300 360C296 344 294 322 293 300Z"/>],['l',<path className="a" d="M0 780C10 770 18 768 26 772C18 778 10 782 0 780Z"/>],['r',<path className="a2" d="M281 430C276 446 276 462 280 476C284 462 284 446 281 430Z"/>],['l',<path className="a" d="M0 700C9 690 17 688 24 692C17 698 9 702 0 700Z"/>],['r',<path className="a" d="M290 480C291 500 289 516 286 530C293 516 294 498 292 480Z"/>],['l',<path className="a" d="M0 620C9 610 17 608 24 612C17 618 9 622 0 620Z"/>],['r',<path className="a2" d="M284 520C280 534 280 548 283 560C287 548 287 534 284 520Z"/>],['l',<path className="a" d="M0 540C9 530 17 528 24 532C17 538 9 542 0 540Z"/>]],
+ claustro:[['l',flower(14,872,'f',3.6)],['r',<ellipse className="a" cx="294" cy="240" rx="5" ry="3.4"/>],['l',flower(3,716,'f2',3.4)],['r',<ellipse className="a" cx="287" cy="226" rx="5" ry="3.4"/>],['l',flower(13,560,'f',3.4)],['r',<ellipse className="a" cx="295" cy="212" rx="5" ry="3.4"/>],['l',flower(4,442,'f2',3.2)],['r',flower(292,260,'f',3)],['l',flower(16,338,'f',3.2)],['r',flower(288,198,'f2',3)]],
+ crepusculo:[['l',star(8,220)],['r',star(292,420)],['l',star(14,380,1.3)],['r',star(286,600,1.3)],['l',star(6,540)],['r',star(294,760)],['l',star(12,690,1.3)],['r',star(288,300,1.2)],['l',star(9,820,1.2)],['r',star(292,860,1.4)]],
+ pradera:[['l',flower(11,960,'f3',3)],['r',flower(291,950,'f',3)],['l',flower(4,890,'f',3.2)],['r',flower(287,900,'f2',3.2)],['l',flower(16,780,'f2',3.4)],['r',flower(296,760,'f3',3.4)],['l',flower(8,680,'f',3.4)],['r',flower(284,640,'f',3.4)],['l',flower(13,480,'f3',3.6)],['r',flower(292,500,'f2',3.6)]],
+};
+
+export default function StudyScene({scene='clasico',growth=0}){
  const art=ART[scene]||ART.clasico;
+ const sprouts=(GROW[scene]||GROW.clasico).slice(0,Math.max(0,Math.min(10,growth|0)));
+ const side=k=>sprouts.filter(([s])=>s===k).map(([,el],i)=><g key={i} className="ss-grow">{el}</g>);
  return <div className="study-scene" data-scene={ART[scene]?scene:'clasico'} aria-hidden="true">
-  <svg className="ss-side ss-left" viewBox="0 0 300 1000" preserveAspectRatio="xMinYMax slice" focusable="false">{art.left}</svg>
-  <svg className="ss-side ss-right" viewBox="0 0 300 1000" preserveAspectRatio="xMaxYMax slice" focusable="false">{art.right}</svg>
+  <svg className="ss-side ss-left" viewBox="0 0 300 1000" preserveAspectRatio="xMinYMax slice" focusable="false">{art.left}{side('l')}</svg>
+  <svg className="ss-side ss-right" viewBox="0 0 300 1000" preserveAspectRatio="xMaxYMax slice" focusable="false">{art.right}{side('r')}</svg>
  </div>;
 }
