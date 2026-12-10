@@ -273,3 +273,6 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 ## Música del jardín en la sesión
 - En sesiones desde Biblioteca (no en repaso rápido ni duelos) aparece un icono pequeño de nota musical junto a «Pausar sesión». Apagado por defecto; al encenderlo suena, con entrada suave, la pieza del fondo equipado. Solo se descarga al encenderla, se pausa con la pestaña oculta y se detiene al salir. Recuerda la elección en este dispositivo.
+
+## Entrada suave de la escena
+- Al abrir una sesión desde Biblioteca, el paisaje aparece con un fundido de opacidad de 0,22 s. La pregunta no espera al fundido. Sin animación con movimiento reducido.
