@@ -270,3 +270,6 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 ## Barra de avance con el detalle de la escena
 - En sesiones desde Biblioteca, la barra de avance mantiene su altura y toma el trazo del fondo equipado: nudos de bambú, remaches del invernadero, juntas de terracota, estrellas en el crepúsculo y flores en la pradera.
+
+## Música del jardín en la sesión
+- En sesiones desde Biblioteca (no en repaso rápido ni duelos) aparece un icono pequeño de nota musical junto a «Pausar sesión». Apagado por defecto; al encenderlo suena, con entrada suave, la pieza del fondo equipado. Solo se descarga al encenderla, se pausa con la pestaña oculta y se detiene al salir. Recuerda la elección en este dispositivo.
