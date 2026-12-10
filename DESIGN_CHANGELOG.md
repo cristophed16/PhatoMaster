@@ -267,3 +267,6 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 ## Resumen de la sesión con la escena equipada
 - Al terminar una práctica iniciada desde Biblioteca, el resumen muestra arriba el paisaje del fondo equipado y conserva alrededor la escena de la sesión, con los detalles que crecieron con los aciertos. Al aceptar o continuar, desaparece.
+
+## Barra de avance con el detalle de la escena
+- En sesiones desde Biblioteca, la barra de avance mantiene su altura y toma el trazo del fondo equipado: nudos de bambú, remaches del invernadero, juntas de terracota, estrellas en el crepúsculo y flores en la pradera.
