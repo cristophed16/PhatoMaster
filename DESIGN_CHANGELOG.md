@@ -6,6 +6,16 @@
 - «Qué estudiar hoy», «Mis parcelas» y la ficha de la planta toman la paleta del fondo (claro y oscuro) y un motivo propio, solo con CSS: arena rastrillada (Patio zen), cristales del invernadero, arcos y suelo de barro (Claustro), estrellas y luciérnagas (Crepúsculo), franja de hierba con flores (Pradera).
 - Clásico conserva el diseño original. Sin animaciones nuevas; los motivos pasan por detrás de la maceta, no del texto.
 
+
+## Fondos del jardín con ilustraciones
+
+- Se conserva la base de cada fondo (paleta, bordes y cielo) y se añaden dibujos vectoriales propios en las parcelas y en «Qué estudiar hoy»:
+  - Patio zen: cañas de bambú atadas con hojas, en lugar de las rayas de arena.
+  - Invernadero: arco de hierro con volutas y reflejos sobre la cuadrícula de cristal.
+  - Claustro botánico: arco de piedra con clave y pilastras; el suelo de barro queda bajo la maceta.
+  - Crepúsculo: el cielo de antes sobre un suelo de colinas, con hierba y juncos a contraluz.
+  - Pradera suave: hierba, enredadera y flores silvestres.
+- Solo CSS (máscaras SVG coloreadas con la paleta en claro y oscuro). Sin imágenes ni animaciones nuevas; los textos quedan libres.
 ## 10 de diciembre de 2026 — Música para dormir
 
 - Las seis piezas se ralentizan un 13 % (algo más graves), pierden los agudos brillantes y bajan a -22 LUFS, con fundidos de 4 s y 6 s. Se buscan sonidos que inviten al descanso, no a la actividad.
