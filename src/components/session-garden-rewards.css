@@ -12,7 +12,7 @@
 .session-garden-plots{display:grid;gap:0}
 .session-garden-plots>li{display:grid;grid-template-columns:clamp(3.8rem,18vw,5.5rem) minmax(0,1fr);gap:.55rem;align-items:center;padding:.45rem 0;border-block-start:1px solid var(--reward-line);overflow-wrap:anywhere}
 .session-garden-pot,.session-garden-mini{display:grid;place-items:center;border-radius:.55rem;background:light-dark(#e6eedc,#284033)}
-.session-garden-pot :is(svg),.session-garden-mini :is(svg){width:100%;height:auto;display:block}
+.session-garden-pot>svg:not(.session-garden-drop),.session-garden-mini>svg{width:100%;height:auto;display:block}
 .session-garden-plots strong,.session-garden-plots span,.session-garden-plots small{display:block}
 .session-garden-plots small,.session-garden-plots li div>span,.session-garden-suggest small{color:var(--reward-soft);font-size:.75rem;line-height:1.33}
 .session-garden-plots li div>span{margin:.12rem 0}

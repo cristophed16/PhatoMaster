@@ -16,7 +16,45 @@
 @media(prefers-reduced-motion:reduce){.rapid-done-meter>span{transition:none}}
 .rapid-done-actions{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap}.rapid-done-actions button{min-height:2.75rem}
 
-/* Escena equipada del jardín en la cabecera del resumen (sesiones desde Biblioteca). */
+/* Resumen de una práctica: una sola hoja editorial, sin tarjetas dentro de tarjetas. */
+.pm-redesign .rapid-done.study-done{max-width:28rem;padding:clamp(1rem,4.5vw,1.9rem);padding-top:clamp(1.2rem,4.5vw,1.9rem)}
+.study-done h1{font-size:clamp(1.45rem,5.4vw,1.95rem);margin:.15rem 0 .35rem}
+.study-done .study-stars{gap:.35rem;margin:0 0 .5rem}
+.study-done .study-stars-coins{padding:.14rem .55rem .14rem .3rem;font-size:.78rem;background:light-dark(#fbf1cf,#3c321a);box-shadow:none}
+.study-done .study-stars-coins svg{width:1rem;height:1rem}
+.study-done .rapid-done-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;margin:0 auto 1.1rem;padding:0;background:none;color:var(--pm-secondary,#56645c);font-size:.92rem}
+.study-done .rapid-done-score>*{justify-self:center;text-align:center}
+.study-done .rapid-done-score strong{font-weight:650;font-variant-numeric:tabular-nums}
+.study-done-meter{display:block;width:min(11rem,60%);height:3px;border-radius:9px;background:light-dark(#e6e2d6,#2f3a34);overflow:hidden}
+.study-done-meter i{display:block;height:100%;border-radius:inherit;background:light-dark(#6f8f5a,#9fc58a)}
+/* Recompensas integradas en la hoja: separador fino en lugar de otra tarjeta. */
+.study-done .session-garden{background:none;border:0;border-radius:0;border-top:1px solid var(--reward-line);padding:.85rem 0 0;margin:0 0 .9rem}
+.study-done .session-garden-head{align-items:center}
+.study-done .session-garden-kicker{display:none}
+.study-done .session-garden-head h2{font:650 .95rem/1.25 inherit;margin:0 0 .5rem;letter-spacing:0}
+.study-done .session-garden-gold{grid-row:1;column-gap:.25rem}
+.study-done .session-garden-gold svg{width:1.15rem;height:1.15rem}
+.study-done .session-garden-gold strong{font-size:1rem}
+.study-done .session-garden-plots>li{grid-template-columns:3rem minmax(0,1fr);gap:.7rem;padding:.4rem 0;border:0}
+.study-done .session-garden-pot{border-radius:.7rem}
+.study-done .session-garden-drop{width:.8rem;height:.8rem;inset-block-start:.18rem;inset-inline-end:.18rem}
+.study-done .session-garden-plots strong{font-size:.95rem;line-height:1.2}
+.study-done .session-garden-plots small:first-child{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase}
+.study-done .session-garden-suggest{border-top:1px solid var(--reward-line);margin-top:.5rem;padding-top:.7rem}
+.study-done .session-garden-suggest h3{font-size:.72rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--reward-soft);margin:0 0 .25rem}
+.study-done .session-garden-suggest ul{grid-template-columns:1fr;gap:0}
+.study-done .session-garden-suggest li+li button{border-top:1px solid color-mix(in srgb,var(--reward-line) 55%,transparent)}
+.study-done .session-garden-suggest button{grid-template-columns:2rem minmax(0,1fr) auto;gap:.6rem;min-block-size:44px;padding:.3rem .1rem;border:0;border-radius:0;background:none}
+.study-done .session-garden-suggest button:hover{background:light-dark(rgba(111,143,90,.07),rgba(159,197,138,.07))}
+.study-done .session-garden-suggest button>svg{width:.9rem;height:.9rem;opacity:.55}
+.study-done .session-garden-mini{border-radius:.5rem}
+.study-done .session-garden-suggest button strong{font-size:.86rem;font-weight:600}
+.study-done .rapid-done-actions{gap:.4rem}
+.study-done .rapid-done-actions button{min-height:2.5rem;padding-inline:1rem;font-size:.9rem}
+.study-done .rapid-done-actions button:not(.primary){background:none;border-color:transparent;color:var(--pm-secondary,#56645c)}
+
+/* Escena equipada: el paisaje se funde con la hoja y las estrellas se posan sobre su horizonte. */
 .pm-redesign .rapid-done.has-scene{overflow:hidden;padding-top:0}
-.rapid-done-scene{position:relative;height:clamp(6.5rem,26vw,8.5rem);margin:0 calc(-1*clamp(1rem,4.5vw,2.3rem)) clamp(.8rem,3vw,1.2rem);border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.rapid-done-scene{position:relative;height:clamp(6.5rem,28vw,8.5rem);margin:0 calc(-1*clamp(1rem,4.5vw,1.9rem)) -2.1rem;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .rapid-done-scene .pg-backdrop{display:block;width:100%;height:100%}
+.has-scene .study-stars{position:relative;z-index:1}
