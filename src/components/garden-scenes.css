@@ -1,0 +1,46 @@
+/* Fondos del jardín aplicados a la página: el fondo equipado tiñe la portada, «Qué estudiar hoy»,
+   «Mis parcelas» y la ficha de la planta con su paleta y un motivo propio, solo con CSS.
+   Clásico conserva el diseño original. Sin animaciones: no afecta al movimiento reducido. */
+
+/* Paletas (claro y oscuro) */
+.pg[data-scene=zen]{--sc-deep:#4b4033;--sc-paper:light-dark(#f4efe3,#272520);--sc-card:light-dark(#ece4d2,#322e27);--sc-line:light-dark(#cdbd9e,#5f5644);--sc-accent:light-dark(#7c9a63,#a3bf86);--sc-rake:light-dark(#b59d7c47,#d6c9ad26)}
+.pg[data-scene=invernadero]{--sc-deep:#1f4038;--sc-paper:light-dark(#eef5f0,#1c2a26);--sc-card:light-dark(#e0ece4,#24362f);--sc-line:light-dark(#a8c3b4,#4a6a5e);--sc-accent:light-dark(#5e8c6a,#8fc29d);--sc-rake:light-dark(#3f5f551f,#cfe3d917);--sc-sheen:light-dark(#ffffff8c,#ffffff0f)}
+.pg[data-scene=claustro]{--sc-deep:#563626;--sc-paper:light-dark(#f6eee2,#2a231e);--sc-card:light-dark(#eee0cc,#352b24);--sc-line:light-dark(#d2ad8e,#6e5646);--sc-accent:light-dark(#b8714f,#e0a27e);--sc-rake:light-dark(#c07e5b59,#d8a17e33);--sc-floor:light-dark(#d8a17e4d,#c07e5b33)}
+.pg[data-scene=crepusculo]{--sc-deep:#23264a;--sc-paper:light-dark(#eeeaf5,#1c1d34);--sc-card:light-dark(#e3ddf0,#262744);--sc-line:light-dark(#b8afd5,#4d4a78);--sc-accent:light-dark(#6c5f93,#f2d27a);--sc-star:light-dark(#6c5f93a6,#ffffffb3);--sc-glow:light-dark(#f2d27a3d,#f2d27a29)}
+.pg[data-scene=pradera]{--sc-deep:#2e4a2a;--sc-paper:light-dark(#f3f7ea,#1d2a20);--sc-card:light-dark(#e7f0da,#27382a);--sc-line:light-dark(#b7cf9e,#55734f);--sc-accent:light-dark(#6f9a60,#a8cf8f);--sc-grass:light-dark(#a8c58e73,#8fb57c38)}
+
+/* Motivo de cada fondo, como capas de fondo ligeras */
+.pg[data-scene=zen]{--sc-motif:repeating-linear-gradient(180deg,transparent 0 .42rem,var(--sc-rake) .42rem calc(.42rem + 1px)) 0 64%/100% 30% no-repeat}
+.pg[data-scene=invernadero]{--sc-motif:linear-gradient(112deg,transparent 28%,var(--sc-sheen) 28% 40%,transparent 40% 56%,var(--sc-sheen) 56% 61%,transparent 61%),linear-gradient(var(--sc-rake) 1px,transparent 1px) 0 0/100% 1.65rem,linear-gradient(90deg,var(--sc-rake) 1px,transparent 1px) 0 0/1.65rem 100%}
+.pg[data-scene=claustro]{--sc-motif:repeating-linear-gradient(90deg,var(--sc-rake) 0 1px,transparent 1px 1.1rem) 0 66%/100% 20% no-repeat,linear-gradient(var(--sc-floor),var(--sc-floor)) 0 66%/100% 20% no-repeat}
+.pg[data-scene=crepusculo]{--sc-motif:radial-gradient(circle at 82% 16%,var(--sc-glow) 0 .9rem,transparent 2.4rem),radial-gradient(circle at 18% 22%,var(--sc-star) 0 1px,transparent 1.7px),radial-gradient(circle at 44% 10%,var(--sc-star) 0 .8px,transparent 1.5px),radial-gradient(circle at 66% 34%,var(--sc-star) 0 1px,transparent 1.7px),radial-gradient(circle at 10% 52%,var(--sc-star) 0 .8px,transparent 1.5px),radial-gradient(circle at 90% 48%,#f2d27a 0 1.4px,transparent 2.4px)}
+.pg[data-scene=pradera]{--sc-motif:radial-gradient(circle at 12% 60%,#e9b8b0 0 2px,transparent 2.6px),radial-gradient(circle at 21% 55%,#f2d47a 0 1.8px,transparent 2.4px),radial-gradient(circle at 84% 58%,#ffffffd9 0 2px,transparent 2.6px),radial-gradient(circle at 92% 52%,#e9b8b0 0 1.7px,transparent 2.3px),linear-gradient(0deg,transparent 0 30%,var(--sc-grass) 30% 40%,transparent 66%)}
+
+/* Portada: el paisaje equipado de fondo y un velo del color del fondo para que el título se lea */
+.pg-hero-scene{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+.pg:not([data-scene=clasico]) .pg-hero{background:var(--sc-deep)}
+.pg:not([data-scene=clasico]) .pg-hero::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--sc-deep) 0%,color-mix(in srgb,var(--sc-deep) 84%,transparent) 30%,color-mix(in srgb,var(--sc-deep) 22%,transparent) 66%,transparent 88%)}
+.pg:not([data-scene=clasico]) .pg-hero::after{z-index:2;border-color:#fff4da40}
+.pg:not([data-scene=clasico]) .pg-landscape{z-index:1;opacity:1}
+.pg:not([data-scene=clasico]) .pg-landscape>svg{display:none}
+.pg:not([data-scene=clasico]) .pg-heading,.pg:not([data-scene=clasico]) .pg-audio{z-index:3}
+.pg:not([data-scene=clasico]) .pg-audio{background:color-mix(in srgb,var(--sc-deep) 72%,transparent);box-shadow:inset 0 0 0 1px #fff4da26}
+
+/* Qué estudiar hoy */
+.pg:not([data-scene=clasico]) .pg-today button{border-color:var(--sc-line);background:var(--sc-paper);box-shadow:inset 3px 0 0 var(--sc-accent)}
+.pg:not([data-scene=clasico]) .pg-today button:hover{border-color:var(--sc-accent)}
+.pg:not([data-scene=clasico]) .pg-today-mark{background:var(--sc-motif),var(--sc-card);box-shadow:inset 0 0 0 1px var(--sc-line)}
+.pg:not([data-scene=clasico]) .pg-section-title svg{color:var(--sc-accent)}
+
+/* Mis parcelas */
+.pg:not([data-scene=clasico]) .pg-field{border-color:var(--sc-line);background:var(--sc-paper)}
+.pg:not([data-scene=clasico]) .pg-field-top svg{color:var(--sc-accent)}
+.pg:not([data-scene=clasico]) button.pg-plot{border-color:color-mix(in srgb,var(--sc-line) 80%,transparent);background:var(--sc-motif),var(--sc-card);box-shadow:inset 0 3px 0 var(--sc-accent)}
+.pg:not([data-scene=clasico]) button.pg-plot:hover{border-color:var(--sc-accent);background:var(--sc-motif),var(--sc-card)}
+.pg:not([data-scene=clasico]) button.pg-plot[aria-pressed=true]{border-color:var(--pg-focus);background:var(--sc-motif),var(--sc-card);box-shadow:inset 0 3px 0 var(--sc-accent),0 0 0 1px var(--pg-focus)}
+.pg[data-scene=claustro] button.pg-plot,.pg[data-scene=claustro] .pg-today-mark{border-radius:2.6rem 2.6rem .6rem .6rem/1.7rem 1.7rem .6rem .6rem}
+.pg[data-scene=claustro] button.pg-plot{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-accent) 30%,transparent)}
+.pg[data-scene=claustro] button.pg-plot[aria-pressed=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-accent) 30%,transparent),0 0 0 1px var(--pg-focus)}
+
+/* Ficha de la planta elegida */
+.pg:not([data-scene=clasico]) .pg-detail{border-color:var(--sc-line);background:var(--sc-paper)}

@@ -1,5 +1,11 @@
 # Historial de diseño
 
+## 10 de diciembre de 2026 — El fondo equipado viste todo el jardín
+
+- La portada muestra el paisaje del fondo equipado, con un velo de su color a la izquierda para que el título se lea y los iconos sobre una píldora discreta.
+- «Qué estudiar hoy», «Mis parcelas» y la ficha de la planta toman la paleta del fondo (claro y oscuro) y un motivo propio, solo con CSS: arena rastrillada (Patio zen), cristales del invernadero, arcos y suelo de barro (Claustro), estrellas y luciérnagas (Crepúsculo), franja de hierba con flores (Pradera).
+- Clásico conserva el diseño original. Sin animaciones nuevas; los motivos pasan por detrás de la maceta, no del texto.
+
 ## 10 de diciembre de 2026 — Música para dormir
 
 - Las seis piezas se ralentizan un 13 % (algo más graves), pierden los agudos brillantes y bajan a -22 LUFS, con fundidos de 4 s y 6 s. Se buscan sonidos que inviten al descanso, no a la actividad.
