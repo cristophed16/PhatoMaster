@@ -264,3 +264,6 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 - En las sesiones de Biblioteca, cada acierto hace brotar un detalle en los márgenes (hasta diez): hojas y brotes de bambú, frondas en el invernadero, flores en la enredadera del claustro, estrellas en el crepúsculo, flores en la pradera y hojitas en Clásico.
 - Sin animación: el detalle aparece y se queda. Se calcula con los intentos ya guardados de la sesión; no cambia puntuación, monedas ni FSRS.
+
+## Resumen de la sesión con la escena equipada
+- Al terminar una práctica iniciada desde Biblioteca, el resumen muestra arriba el paisaje del fondo equipado y conserva alrededor la escena de la sesión, con los detalles que crecieron con los aciertos. Al aceptar o continuar, desaparece.
