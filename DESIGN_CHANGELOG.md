@@ -1,5 +1,11 @@
 # Historial de diseño
 
+## Atelier del conocimiento · etapa 1 (propuesta)
+
+- Auditoría y propuesta en `docs/atelier/ETAPA-1.md`. No cambia la app.
+- Prototipo estático en `docs/atelier/prototipo/` (Mi taller, Mi museo, ficha y tienda; móvil y escritorio; claro y oscuro) con datos ficticios.
+- Flujo de render en `tools/atelier/maqueta_atlas.py`: cinco fases y tres estados de conservación derivados de un único modelo. La figura es una maqueta técnica.
+
 ## 10 de diciembre de 2026 — El fondo equipado viste todo el jardín
 
 - La portada muestra el paisaje del fondo equipado, con un velo de su color a la izquierda para que el título se lea y los iconos sobre una píldora discreta.
