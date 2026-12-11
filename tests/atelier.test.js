@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {ATELIER_RULESETS,atelierPhase,atelierProgress,atelierQueue,editAtelier,mergeAtelier,recordAtelierCompletions,sealAtelierCompletions,normalizeAtelier} from '../src/core/atelier.js';
 import {readFileSync} from 'node:fs';
 import {finishRapid,newRapidSession,pickRapid} from '../src/core/rapid.js';
+import {schedule} from '../src/core/scheduler.js';
 import {ATELIER_SCULPTURES,FREE_SCULPTURES} from '../src/core/atelierCatalog.js';
 import {accountTimeZone,mergeReviewZone,setAccountTimeZone,withInferredZone} from '../src/core/accountTime.js';
 import {getErrorBank} from '../src/core/errorBank.js';
@@ -370,6 +371,9 @@ test('cambio de zona de cuenta: recalcula el banco y el Atelier sin tocar FSRS, 
  assert.notEqual(bl.lastMissDay,bt.lastMissDay);
  assert.equal(bl.streak,1);assert.equal(bt.streak,0);
  assert.deepEqual(tokyo.cards,lima.cards,'las tarjetas FSRS no cambian con la zona');
+ assert.equal(bl.dueDay,'2026-02-04');assert.equal(bt.dueDay,'2026-02-02');
+ const pl=atelierProgress(lima,{now}).specialties.find(s=>s.id==='dermatologia'),pt=atelierProgress(tokyo,{now}).specialties.find(s=>s.id==='dermatologia');
+ assert.deepEqual([pl.E,pl.S,pl.P],[1,0,1]);assert.deepEqual([pt.E,pt.S,pt.P],[1,0,1]);
  const ab=await mergeStates({...tokyo,settingsUpdatedAt:'2'},{...lima,settingsUpdatedAt:'1'});
  const ba=await mergeStates({...lima,settingsUpdatedAt:'1'},{...tokyo,settingsUpdatedAt:'2'});
  assert.equal(accountTimeZone(ab),'Asia/Tokyo');assert.equal(accountTimeZone(ba),'Asia/Tokyo');
@@ -377,18 +381,20 @@ test('cambio de zona de cuenta: recalcula el banco y el Atelier sin tocar FSRS, 
 });
 
 const pilot=JSON.parse(readFileSync('public/pilot.json','utf8')).slice(0,2).map(x=>({...x,chapterTitle:'Dermatología'}));
-const rapidAnswer=async(data,qid,dayIso,runId)=>{
- const t0=Date.parse(dayIso);let s=newRapidSession([qid],'atelier-test','Atelier',t0,runId);
- s=pickRapid(s,pilot.find(x=>x.id===qid).answer,t0+3000);
+const rapidAnswer=async(data,qid,dayIso,runId,correct=true)=>{
+ const t0=Date.parse(dayIso),x=pilot.find(p=>p.id===qid);let s=newRapidSession([qid],'atelier-test','Atelier',t0,runId);
+ s=pickRapid(s,correct?x.answer:(x.answer+1)%x.options.length,t0+3000);
  return (await finishRapid(data,s)).data;
 };
 
 test('completación rápida y D8: el acierto adelantado actualiza FSRS pero no avanza S; sin duplicados al sincronizar',async()=>{
  const qid=pilot[0].id;
  const base={schemaVersion:1,revision:0,questions:pilot,cards:{},rapidRuns:[],settings:settings(),
-  attempts:[{id:'p-miss',questionId:qid,at:'2026-02-01T15:00:00Z',correct:false,rating:1}]};
- const same=await rapidAnswer(base,qid,'2026-02-01T18:00:00Z','atelier-test-r1');
- assert.ok(same.cards[qid],'FSRS califica la respuesta como siempre');
+  attempts:[]};
+ const missed=await rapidAnswer(base,qid,'2026-02-01T15:00:00Z','atelier-test-r0',false);
+ const same=await rapidAnswer(missed,qid,'2026-02-01T18:00:00Z','atelier-test-r1');
+ const expected=await schedule(missed.cards[qid],qid,3,.9,new Date('2026-02-01T18:00:03Z'));
+ assert.deepEqual(same.cards[qid],expected.card,'FSRS califica la respuesta como siempre (Good)');
  let d=atelierProgress(same,{now:'2026-02-02T00:00:00Z'}).specialties.find(s=>s.id==='dermatologia');
  assert.equal(d.E,1);assert.equal(d.S,0);
  const next=await rapidAnswer(same,qid,'2026-02-02T18:00:00Z','atelier-test-r2');
@@ -396,6 +402,7 @@ test('completación rápida y D8: el acierto adelantado actualiza FSRS pero no a
  assert.equal(bank.streak,1,'el acierto del día siguiente sí avanza el ciclo');
  const merged=await mergeStates(next,next);
  assert.equal(merged.attempts.length,next.attempts.length);
+ assert.deepEqual(merged.cards,next.cards,'repetir la sincronización no recalifica');
  d=atelierProgress(merged,{now:'2026-02-03T00:00:00Z'}).specialties.find(s=>s.id==='dermatologia');
  assert.equal(d.E,1);assert.equal(d.P,1);
 });

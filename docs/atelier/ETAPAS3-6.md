@@ -13,13 +13,20 @@ Rama `claude/inspiring-thompson-jriqxo`. Sin pull request, sin fusionar con main
 Ninguna. Campos opcionales nuevos en `settings`: `atelier.{bought,equipped,material,completed,scene}` y `reviewZone`. Fusión: compras y finalizaciones conservan la más antigua; equipamiento, material y escenario, la más reciente.
 
 ## Pruebas
-`npm test`: 256/256. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
+`npm test`: 261/261. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
 
 ## Correcciones tras RESPUESTA_EDITH_3.md
 - **Permanencia de la fase V (D5):** `sealAtelierCompletions` (src/core/atelier.js) se ejecuta dentro de `saveState` (src/core/storage.js). Sella la primera finalización en cuanto se guarda el acierto que la produce, y, si se eliminan preguntas, la sella antes con la evidencia previa al borrado. Solo recalcula cuando llega un acierto de una pregunta con un fallo previo o se borran preguntas.
 - **Recibos ante cambios de catálogo:** un recibo es válido con el precio actual o con uno anterior (`prior` en el catálogo), aunque la obra deje de estar a la venta. Nunca se pierde una obra comprada ni se devuelve el oro. Al cambiar un precio, se añade el anterior a `prior`.
 - **Pruebas nuevas:** fase V antes de visitar el Atelier y tras borrar material; fallos que no sellan; cambio de zona con aciertos a ambos lados de medianoche, FSRS intacto y convergencia de dos dispositivos; completación rápida con acierto adelantado (FSRS califica, S no avanza, sin duplicados al sincronizar); recibos tras cambios de catálogo.
 - **Riesgos documentados, sin cambiar:** la zona inferida y el orden del monedero dependen de relojes de cliente. Corregirlo exige una marca de orden del servidor, que afectaría también al vivero; queda para una decisión aparte.
+
+## Correcciones tras RESPUESTA_EDITH_4.md
+- **D5 incondicional:** el sellado también se ejecuta cuando cambia la zona de cuenta o la especialidad de una pregunta, aunque no haya intentos nuevos ni borrados.
+- **Recibos:** `receiptPricesOf` acepta precios en `prior` también si la obra pasa a ser gratuita. Regla del catálogo: nunca eliminar una entrada que ya se vendió; dejarla con `ready:false` y conservar sus precios anteriores en `prior`.
+- **Pruebas directas** (`tests/atelier-persistence.test.js`): `saveState` real con IndexedDB simulada escribe el recibo sin abrir el Atelier; cambio de zona que completa la obra y la sella; reasignación de especialidad; precios en `prior`; relojes desfasados (fija el comportamiento actual, riesgo aceptado por EDITH).
+- **Pruebas ampliadas:** el cambio de zona comprueba `dueDay` y E/S/P; la completación rápida compara la tarjeta FSRS con la calificación esperada y verifica que repetir la sincronización no la recalcula.
+- El banco no tiene un campo `todayErrors`; la prueba verifica `lastMissDay`, `dueDay`, `streak` y E/S/P.
 
 ## Pendiente / no verificado
 - Precios propuestos (80–180 de oro; escenarios 60–80): requieren aprobación.

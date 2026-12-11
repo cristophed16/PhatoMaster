@@ -124,7 +124,8 @@ export {normalizeAtelier,mergeAtelier,editAtelier,recordAtelierCompletions,equip
 /**
  * Permanencia de la fase V en el momento de guardar (D5), sin esperar a que se visite el Atelier.
  * Se ejecuta solo cuando puede aparecer una finalización: llega un acierto de una pregunta con un
- * fallo previo, o se eliminan preguntas (en ese caso se sella con la evidencia anterior al borrado).
+ * fallo previo, cambia la zona de cuenta o la especialidad de una pregunta, o se eliminan preguntas
+ * (en ese caso se sella con la evidencia anterior al borrado).
  * Idempotente: los recibos existentes no cambian.
  */
 export function sealAtelierCompletions(previous,next){
@@ -135,12 +136,16 @@ export function sealAtelierCompletions(previous,next){
  const gained=next.attempts.some(a=>!prevIds.has(a.id)&&!isMissedAttempt(a)&&missed.has(a.questionId));
  const keep=new Set((next.questions||[]).map(q=>q.id));
  const removed=(previous?.questions||[]).some(q=>!keep.has(q.id));
- if(!gained&&!removed)return next;
+ // Recálculos sin intentos nuevos: cambio de zona de cuenta o de la especialidad de una pregunta.
+ const zoneChanged=!!previous&&accountTimeZone(previous)!==accountTimeZone(next);
+ const prevSpecialty=new Map((previous?.questions||[]).map(q=>[q.id,specialtyOfQuestion(q)]));
+ const reassigned=!!previous&&(next.questions||[]).some(q=>prevSpecialty.has(q.id)&&prevSpecialty.get(q.id)!==specialtyOfQuestion(q));
+ if(!gained&&!removed&&!zoneChanged&&!reassigned)return next;
  let out=next;
  if(removed&&previous?.attempts){
   const before=recordAtelierCompletions({...previous,settings:next.settings},atelierProgress({...previous,settings:next.settings}));
   if(before.settings!==next.settings)out={...out,settings:before.settings};
  }
- if(gained)out=recordAtelierCompletions(out,atelierProgress(out));
+ if(gained||zoneChanged||reassigned)out=recordAtelierCompletions(out,atelierProgress(out));
  return out;
 }
