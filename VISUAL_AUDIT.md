@@ -139,3 +139,4 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Corregido: imágenes de nicho con ancho 0 (el `align-items` global de botones), título heredando el verde global, una sola columna en móvil y pestañas partidas en dos líneas.
 - Pendiente: la cabeza de Laocoonte se ve de espaldas; los renders de David, Atenea, Venus, gato y Laocoonte son anteriores a la corrección de puntas de las fases II–III; Sócrates algo inclinado en la fase V.
 - No verificado: la app real con una cuenta y sincronización entre dos dispositivos; lectores de pantalla reales; rendimiento en un móvil físico.
+- Atelier, auditoría previa a publicar: el precio del botón de compra era invisible (texto del mismo color que el fondo por una regla global de botones); corregido. 81 imágenes cargadas sin fallos y sin errores de consola; contraste de texto ≥ 3:1 en claro, oscuro, nocturno y renacentista. No verificado aún: la app real con una cuenta.

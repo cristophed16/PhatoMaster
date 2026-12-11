@@ -55,7 +55,7 @@ export const ATELIER_SCULPTURES=Object.freeze([
   note:'La serenidad de quien distingue lo necesario de lo superfluo.'}),
  work('pensador-rodin','El pensador (Rodin)','grandes-obras','Razonamiento',160),
  work('pensador-zikaras','El pensador (Zikaras)','grandes-obras','Razonamiento',150),
- work('sejmet','Sejmet','legendarios','Fuerza sanadora',160,{retrato:true,
+ work('sejmet','Sejmet','legendarios','Fuerza sanadora',160,{ready:true,retrato:true,
   author:'Antiguo Egipto',period:'Imperio Nuevo (aprox.)',verify:true,
   note:'Diosa leona de la guerra y de la curación; sus sacerdotes ejercían como médicos.'}),
 ]);

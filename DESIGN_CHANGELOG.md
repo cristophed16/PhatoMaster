@@ -156,3 +156,4 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Movimiento: revelado de 520 ms con opacidad y transformación; polvo como capa reutilizable. Con movimiento reducido se muestra el estado final.
 - Ajustes: «Zona horaria de la cuenta».
 - Comprobado con datos sintéticos `atelier-demo-*` en móvil 390 px, tableta 768 px y escritorio 1280 px, claro, oscuro y nocturno.
+- Atelier, preparación para publicar: renders corregidos (Laocoonte de frente, Sócrates recto, sin puntas en las fases II–III), Sejmet disponible, tienda sin obras incompletas y precio visible en el botón de compra. Comprobado en 390, 820 y 1440 px, oscuro y nocturno.

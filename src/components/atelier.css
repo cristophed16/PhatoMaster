@@ -131,7 +131,7 @@
 .at-item .at-note{font-size:.8rem;margin-top:.4rem}
 .at-item-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.8rem}
 .at-soon{aspect-ratio:4/5;border-radius:999px 999px 6px 6px;background:repeating-linear-gradient(135deg,var(--at-soft) 0 8px,transparent 8px 16px);border:1px dashed var(--at-line)}
-.at-buy{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:0 1rem;border:1px solid var(--at-ink);border-radius:999px;background:var(--at-ink);color:var(--at-bg);font-weight:600;cursor:pointer}
+.at-buy{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:0 1rem;border:1px solid var(--at-ink);border-radius:999px;background:var(--at-ink);color:var(--at-bg)!important;font-weight:600;cursor:pointer}
 .at-owned{font-size:.8rem;color:var(--at-muted);font-weight:500}
 .at-phases{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
 .at-phases img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 4px 4px;display:block;background:var(--at-niche)}

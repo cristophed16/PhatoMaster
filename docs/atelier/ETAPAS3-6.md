@@ -5,7 +5,7 @@ Rama `claude/inspiring-thompson-jriqxo`. Sin pull request, sin fusionar con main
 ## Hecho
 - **Etapa 3 · Interfaz:** `src/components/Atelier.jsx` (carga diferida), `atelier.css`, `atelier-entry.css`; ruta `#atelier`; sesiones dirigidas (`startAtelierSession` en `App.jsx`, cola de `src/core/atelierQueue.js`, pendientes vencidos primero, vuelve al Atelier al salir).
 - **Etapa 4 · Economía y personalización:** `src/core/atelierLedger.js`. Compras como recibos en `settings.atelier.bought`, descontados del mismo saldo del vivero (`gardenWallet`, reproducción cronológica sin sobregiro). Precio validado contra el catálogo. Equipar escultura, material y escenario no toca el progreso. El Atelier no otorga monedas. Sin restauración pagada.
-- **Etapa 5 · Catálogo (parcial):** `src/core/atelierCatalog.js`, 15 obras. 3 gratuitas (crátera, cabeza cicládica, gato egipcio) y 9 adquiribles con recursos completos en `public/atelier/`. El pensador (Rodin), El pensador (Zikaras) y Sejmet figuran como «Próximamente» y no pueden comprarse hasta tener sus cinco fases.
+- **Etapa 5 · Catálogo (parcial):** `src/core/atelierCatalog.js`, 15 obras. 3 gratuitas (crátera, cabeza cicládica, gato egipcio) y 10 adquiribles con recursos completos en `public/atelier/`. Los dos Pensadores no tienen escaneo y no se muestran.
 - **Etapa 6 · Refinamiento:** movimiento reducido, colores forzados, foco y Escape en diálogos, service worker con caché propia para `/atelier/` (no se precachea), imágenes WebP 480×600 y detalle 960×1200 bajo demanda (≈760 KB en total).
 - **Herramientas:** `tools/atelier/render.py` (Blender), `tools/atelier/build_assets.py`, arnés `tools/atelier/preview/`.
 
@@ -33,9 +33,15 @@ Ninguna. Campos opcionales nuevos en `settings`: `atelier.{bought,equipped,mater
 - **Pruebas por `saveState` real:** cambio de zona, reasignación de especialidad y reimportación escriben el recibo en la base local.
 - **Recibos con precio anterior integrados:** `normalizeAtelier` y el monedero conservan una compra de una obra real cuyo precio cambió (`prior`), y cobran el precio pagado.
 
+## Preparación para publicar (11 de diciembre de 2026)
+- Renders corregidos: David, Atenea, Venus, gato, Laocoonte (ahora de frente) y Sócrates (recto), sin puntas en las fases II–III. Sejmet terminada y a la venta (160).
+- `render.py`: opciones `plain` (suavizado estable de la silueta) y `bz2` (altura del bloque de la fase II) para figuras con rasgos finos.
+- La tienda solo muestra obras con sus cinco fases; ya no hay tarjetas «Próximamente».
+- Botón de compra: el precio quedaba invisible (color igual al fondo por una regla global); corregido.
+- Auditoría con navegador en el arnés (390, 820 y 1440 px; oscuro; nocturno): 81 imágenes pedidas, 0 fallidas, 0 errores de consola; contraste de texto ≥ 3:1 en los cuatro temas.
+
 ## Pendiente / no verificado
 - Precios propuestos (80–180 de oro; escenarios 60–80): requieren aprobación.
 - Faltan escaneos de la mayoría de las 50 obras del documento maestro; licencias y datos marcados `verify` sin comprobar.
 - Solo el material Carrara; otros materiales necesitan renders propios.
-- Renders antiguos con puntas en fases II–III; Laocoonte de espaldas.
 - No probado en la app real con una cuenta ni entre dos dispositivos.
