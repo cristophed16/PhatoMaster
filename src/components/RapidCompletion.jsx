@@ -6,7 +6,7 @@ import {clockText,rapidCompletionProgress,rapidScore} from '../core/rapid.js';
 import './rapid-completion.css';
 
 const percent=(n,total)=>total?Math.round(100*n/total):0;
-export default function RapidCompletion({data,run,onAccept,onContinue,onCare,onGarden}){
+export default function RapidCompletion({data,run,onAccept,onContinue,onGarden}){
  const progress=run?rapidCompletionProgress(data,run):{before:0,after:0,total:0};
  const rewards=useMemo(()=>run&&sessionGardenRewards(data,{runId:run.id}),[data,run]);
  const [current,setCurrent]=useState(progress.before);
@@ -40,7 +40,7 @@ export default function RapidCompletion({data,run,onAccept,onContinue,onCare,onG
    </div>
    <div className="rapid-done-total"><span aria-hidden="true">{current} de {progress.total}</span>{added>0&&<span>+{added} {added===1?'nueva':'nuevas'}</span>}</div>
   </div>
-  <SessionGardenRewards report={rewards} onCare={onCare} onGarden={onGarden}/>
+  <SessionGardenRewards report={rewards} onGarden={onGarden}/>
   <div className="rapid-done-actions">
    <button type="button" className="primary" onClick={()=>onContinue(run.scope)}><ClipboardList size={18} aria-hidden="true"/>Continuar</button>
    <button type="button" onClick={onAccept}><Check size={18} aria-hidden="true"/>Aceptar</button>

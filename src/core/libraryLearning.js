@@ -2,7 +2,7 @@ export const LIBRARY_LEARNING_VERSION=1;
 
 export const isLibraryLearningSession=session=>Boolean(
  session?.fromLibrary===true&&session.learning?.version===LIBRARY_LEARNING_VERSION&&session.mode!=='rapid'&&!session.duel&&
- !session.gardenStudy&&!session.gardenWater&&!session.markedReview&&
+ !session.gardenWater&&!session.markedReview&&
  !session.errorReview&&!session.confusionDrill&&!session.clinicalRevenge&&
  !session.returnToMyLibrary&&!session.simulation
 );

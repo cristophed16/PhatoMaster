@@ -3,7 +3,6 @@ import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
 
 export const WATER_INTERVAL=86_400_000;
-export const WATER_URGENT=3*WATER_INTERVAL;
 export const WATER_SIZE=5;
 export const WATER_PASS=3;
 export const CARE_REVISION_AT=Date.parse('2026-12-08T23:20:00Z');
@@ -31,8 +30,8 @@ export function stampGardenGrowth(data,attempts){
  });
 }
 
-// Only five saved, distinct answers from one watering round can reset its 24-hour clock.
-// A second device with an already-open round cannot collect the same watering window.
+// Lectura de registros antiguos únicamente para conservar monedas y etapas ya ganadas.
+// La experiencia actual no crea ni requiere rondas de riego.
 export function gardenWaterRounds(attempts,now=Infinity,{includeBloom=false}={}){
  const groups=new Map();
  for(const a of attempts||[]){
@@ -61,11 +60,4 @@ export function gardenWaterRounds(attempts,now=Infinity,{includeBloom=false}={})
   last.set(r.key,r.at);accepted.push(r);
  }
  return accepted;
-}
-
-export function gardenRoundOptions(row,id){
- if(!row)return null;
- if(row.needsWater)return {id,key:row.key,dueAt:row.waterDueAt,rule:2};
- if(row.reassess)return {id,key:row.key,dueAt:row.maturityAt,rule:2,kind:'bloom',size:Math.min(row.total,WATER_SIZE)};
- return null;
 }

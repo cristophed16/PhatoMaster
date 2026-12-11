@@ -197,3 +197,10 @@ Revisión en galería a 3× por especie y fase, y en la app con un perfil sinté
 - Los tres botones de confianza conservan igual ancho en móvil. El contraste de los estados utiliza los colores existentes de PathoMaster y pares claros/oscuros. La hoja de estilos respeta `prefers-reduced-motion` y la capa mantiene las opciones fuera del árbol accesible mientras están ocultas.
 - Las capturas son prototipos locales con contenido sintético, no una cuenta autenticada ni un teléfono físico. Se inspeccionaron la corrección inicial en modo claro y la recuperación en modo oscuro con Chromium, incluyendo la hoja de apariencia de la aplicación.
 - `npm test`: 309/309. `npm run build`: correcto; se conserva el aviso previo del paquete JavaScript principal superior a 500 kB. No se observó desbordamiento en el viewport móvil. No fusionado ni publicado.
+
+## Jardín sin mantenimiento · 11 de diciembre de 2026
+
+- Revisé capturas con datos sintéticos en Chromium, tema claro y oscuro, móvil de 390 × 844 y escritorio de 1440 × 1000. La muestra muestra una parcela adulta con 17/20 respuestas y ocho días de inactividad para comprobar marchitez reversible.
+- No hay desbordamiento horizontal en ninguno de los tamaños. Desaparecieron las recomendaciones «Qué estudiar hoy» y el botón de riego. La gota y el matiz de marchitez aparecen solo cuando un tema incompleto lleva 5 o 7 días sin repaso; la fase adulta y el contador permanecen iguales.
+- La cabecera botánica, la planta de la parcela, el selector de planta, el orden de maduración, la alerta de gota y la señal de marchitez se leen sin desbordamiento. Capturas sintéticas revisadas durante la sesión; prueba móvil física pendiente.
+- El bloque de crecimiento documenta 5 %, 25 %, 50 % y 80 %. El umbral adulto corresponde a 240/300 o 32/40 preguntas distintas; tras diez días conserva la etapa adulta y presenta la marca de marchitez reversible. Un repaso del tema la retira. Revisión móvil física pendiente.

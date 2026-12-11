@@ -58,13 +58,6 @@ function tone(c,out,t,{f,f2=f,dur=.3,gain=.1,type='sine',attack=.005}){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g).connect(out);o.start(t);o.stop(t+dur+.05);
 }
-function burst(c,out,t,{from,to,dur,gain,q=1.2}){
- const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
- s.buffer=noise(c,'white');f.type='bandpass';f.Q.value=q;
- f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- s.connect(f).connect(g).connect(out);s.start(t,Math.random()*3);s.stop(t+dur+.05);
-}
 function bed(c,out,{type='lowpass',freq,q=.7,gain,lfo=0,depth=.5,white=false}){
  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
  s.buffer=noise(c,white?'white':'brown');s.loop=true;
@@ -156,7 +149,6 @@ function setMusic(L,scene,on){
 const FX={
  coin:(c,o,t)=>{tone(c,o,t,{f:1318.5,dur:.18,gain:.15});tone(c,o,t+.08,{f:1975.5,dur:.45,gain:.13});tone(c,o,t+.08,{f:3951,dur:.25,gain:.025});},
  equip:(c,o,t)=>{tone(c,o,t,{f:mtof(79),dur:.7,gain:.09,type:'triangle',attack:.01});tone(c,o,t+.12,{f:mtof(84),dur:.9,gain:.09,type:'triangle',attack:.01});},
- water:(c,o,t)=>{burst(c,o,t,{from:1500,to:450,dur:.6,gain:.3});[.15,.27,.4].forEach(d=>tone(c,o,t+d,{f:rnd(350,450),f2:rnd(800,1000),dur:.09,gain:.1}));},
  grow:(c,o,t)=>{tone(c,o,t,{f:330,f2:660,dur:.6,gain:.08,type:'triangle',attack:.05});tone(c,o,t+.45,{f:mtof(88),dur:.8,gain:.05});},
  achievement:(c,o,t)=>{[72,76,79,84].forEach((m,i)=>tone(c,o,t+i*.1,{f:mtof(m),dur:1.4-i*.1,gain:.08,type:'triangle',attack:.01}));tone(c,o,t+.45,{f:mtof(91),dur:1.2,gain:.03});},
 };

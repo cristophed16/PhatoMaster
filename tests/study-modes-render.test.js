@@ -89,7 +89,8 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   await click($('.study .option'));
   await until(()=>btn('.study button','Terminar sesión'));
   await click(btn('.study button','Terminar sesión'));
-  assert.match($('.session-garden').textContent,/Recompensas del repaso.*Otras plantas por cuidar/);
+  assert.match($('.session-garden').textContent,/Recompensas del repaso/);
+  assert.doesNotMatch($('.session-garden').textContent,/Otras plantas por cuidar|riego urgente|regar ahora/i);
   await click(btn('.rapid-done-actions button','Aceptar'));
   await click(btn('.pm-desk-challenge-paths button','Simulacro ENAM'));
   assert.match($('[role="dialog"]').textContent,/2 de 2 preguntas nuevas/);
