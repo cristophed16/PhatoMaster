@@ -116,7 +116,7 @@ def stage(dark):
         if kind == 'SPOT': d.spot_size = size; d.spot_blend = 0.6; d.shadow_soft_size = 0.4
         o = bpy.data.objects.new(kind, d); bpy.context.collection.objects.link(o); o.location = loc
         tgt = Vector((0, 0, 1.2)); o.rotation_euler = (tgt - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-    light('SPOT', (-3.2, -3.4, 5.6), 2600 if dark else 2000, (1.0, 0.86, 0.68), math.radians(38))  # warm museum key
+    light('SPOT', (-3.2, -3.4, 5.6), 2300 if dark else 1600, (1.0, 0.86, 0.68), math.radians(38))  # warm museum key
     light('AREA', (3.4, 2.6, 3.2), 260, (0.62, 0.72, 1.0), 2.5)                                      # cool rim
     light('AREA', (2.5, -4.2, 1.2), 50 if dark else 120, (1, 0.95, 0.9), 4)                           # fill
 
@@ -163,7 +163,7 @@ PHASES = {
     2: dict(name='silueta',   base=(0.80, 0.77, 0.72), rough=0.8),
     3: dict(name='tallado',   base=(0.84, 0.81, 0.76), rough=0.62),
     4: dict(name='refinado',  base=(0.88, 0.86, 0.82), rough=0.42),
-    5: dict(name='final',     base=(0.92, 0.90, 0.87), rough=0.2),
+    5: dict(name='final',     base=(0.86, 0.84, 0.81), rough=0.24),
 }
 
 def build(phase=5, dust=0.0, dark=False):
@@ -177,7 +177,7 @@ def build(phase=5, dust=0.0, dark=False):
         bpy.context.view_layer.objects.active = fig; bpy.ops.object.modifier_apply(modifier='s')
         displace(fig, 'CLOUDS', 0.35, 0.05)
     elif phase == 2:
-        remesh(fig, 0.11); bpy.ops.object.shade_flat()
+        remesh(fig, 0.055); bpy.ops.object.shade_flat()
         b = block_box(fig, z_top=0.85, pad=0.06)
         m = fig.modifiers.new('u', 'BOOLEAN'); m.operation = 'UNION'; m.object = b; m.solver = 'EXACT'
         bpy.context.view_layer.objects.active = fig; bpy.ops.object.modifier_apply(modifier='u'); bpy.data.objects.remove(b)

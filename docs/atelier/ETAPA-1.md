@@ -138,6 +138,15 @@ Las capas de polvo pueden producirse como una **máscara reutilizable** por escu
 
 Peso estimado del catálogo completo: 55 obras × 5 fases × unos 40 kB, es decir, **11 MB en el servidor**. Nada se precarga: se descarga solo la fase visible, y la alta resolución solo al ampliar.
 
+### Actualización: cuerpo humano libre (MakeHuman, CC0)
+
+Con acceso a `files.makehumancommunity.org`, el flujo usa el cuerpo muscular de MakeHuman, publicado como dominio público (CC0). Un esqueleto propio lo coloca en la pose de cada obra y se le añaden los elementos escultóricos. Atlas ya tiene sus 5 fases y sus 3 estados de conservación con anatomía real:
+
+![Atlas, fases](imagenes/fases-atlas-makehuman.webp)
+![Atlas, conservación](imagenes/conservacion-atlas-makehuman.webp)
+
+Limitaciones: cara y cabello sencillos; los paños (Atenea, Temis) serán más simples que en una talla real. Instrucciones en `tools/atelier/README.md`.
+
 ## 6. Interfaz (prototipo)
 
 - **Mi taller.** Cuadrícula simétrica de nichos: 2 columnas en móvil y 4 en escritorio. Cada placa muestra la especialidad, el porcentaje, la fase y los pendientes. Debajo hay una acción pequeña que cambia con el estado: Desbastar, Dar forma, Esculpir, Pulir, Limpiar o Contemplar. Las especialidades sin evaluar o sin errores aparecen atenuadas. Se puede ordenar por pendientes.
