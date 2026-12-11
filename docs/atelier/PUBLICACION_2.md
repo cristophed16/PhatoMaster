@@ -27,7 +27,7 @@
 
 ## Ramas de GitHub
 
-- Se creó `sites-v249` y se actualizó con el espejo del código de v252 (último commit espejo: `17397a3`). Se excluyó `.openai/hosting.json` y se conservó la versión del repositorio público de `server/enam.js`, sin copiar archivos del Site que pudieran contener valores privados.
+- La rama `sites-v249` se actualizó con el código de v252 (commit `c9e99ff`); se verificaron por hash los archivos transferidos, incluidos los binarios grandes. Se excluyó `.openai/hosting.json` y se conservó la versión del repositorio público de `server/enam.js`, sin copiar archivos del Site que pudieran contener valores privados.
 - El documento operativo `docs/sincronizacion-capacidad.md` no se subió: la revisión automática bloqueó su transferencia al repositorio público por contener detalles internos de incidentes operativos. No forma parte de la aplicación desplegada.
 - Este informe está en la rama nueva `atelier-publicacion-v250`, únicamente en `docs/atelier/PUBLICACION_2.md`.
 
