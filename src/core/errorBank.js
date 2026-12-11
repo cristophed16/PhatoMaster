@@ -1,4 +1,5 @@
 import {isMissedAttempt as missed,reasonFor} from './errorReasons.js';
+import {accountTimeZone} from './accountTime.js';
 
 /** A derived practice queue, not a second source of truth for attempts or FSRS. */
 export const ERROR_REVIEW_GAPS = Object.freeze([1, 3, 7, 14]);
@@ -28,7 +29,10 @@ const cleanCorrect = a => a.correct === true && !missed(a) && a.written !== 'par
 const rank = (a,b) => b.misses-a.misses || b.lastMissAt-a.lastMissAt || a.id.localeCompare(b.id);
 const dueOrder = (a,b) => Number(b.misses>1)-Number(a.misses>1) || a.dueDay.localeCompare(b.dueDay) || rank(a,b);
 
-export function getErrorBank(data, {now = new Date(), timeZone} = {}) {
+// observe(row, {before, attempt, timestamp}) runs after each attempt changes a row, in history order.
+// before: null for a new row, otherwise whether the row had completed its cycle. Read-only.
+export function getErrorBank(data, {now = new Date(), timeZone, observe} = {}) {
+ timeZone ??= accountTimeZone(data);
  const today = reviewDay(now,timeZone), nowMs = new Date(now).getTime();
  const questions = new Map((data.questions || []).map(q => [q.id,q]));
  const attempts = new Map();
@@ -47,6 +51,7 @@ export function getErrorBank(data, {now = new Date(), timeZone} = {}) {
   let row = entries.get(a.questionId);
   if (!row && !missed(a)) continue;
   const day = reviewDay(timestamp,timeZone);
+  const before = row ? row.dueDay === null : null;
   if (missed(a)) {
    const reason=reasonFor(a),reasonCounts={...row?.reasonCounts};
    if(reason)reasonCounts[reason]=(reasonCounts[reason]||0)+1;
@@ -54,12 +59,14 @@ export function getErrorBank(data, {now = new Date(), timeZone} = {}) {
     lastMissDay:day,lastMissAt:timestamp,lastMissId:a.id,lastReason:reason,reasonCounts,todayRetried:false,
     streak:0,dueDay:plusDays(day, ERROR_REVIEW_GAPS[0])};
    entries.set(a.questionId,row);
+   observe?.(row,{before,attempt:a,timestamp});
    continue;
   }
   if (day === row.lastMissDay) row.todayRetried = true;
   if (row.dueDay && day >= row.dueDay) {
    row.streak++;
    row.dueDay = row.streak < ERROR_REVIEW_GAPS.length ? plusDays(day,ERROR_REVIEW_GAPS[row.streak]) : null;
+   observe?.(row,{before,attempt:a,timestamp});
   }
  }
  const records = [...entries.values()].sort(rank);

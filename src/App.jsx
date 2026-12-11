@@ -37,6 +37,7 @@ import {DuelInvitePopup,useDuelInvites,groupDuelInvites} from './components/Duel
 import React,{useState,useEffect,useRef,useMemo} from 'react';
 import ErrorBank from './components/ErrorBank.jsx';
 import {errorBankQueue,getErrorBank} from './core/errorBank.js';
+import {accountZoneOf,withInferredZone} from './core/accountTime.js';
 import {recurringConfusions} from './core/recurringConfusions.js';
 import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun} from 'lucide-react';
 import {selectProfile,loadState,freshState,saveState,loadDraft,saveDraft} from './core/storage.js';
@@ -180,7 +181,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const rewardDates=useMemo(()=>Object.hasOwn(profileViews,page)?rewardMilestoneDates(data):null,[page,data?.attempts,data?.rapidRuns]);
  const legacyData=useMemo(()=>data?withQuestionScope(data,q=>!isCrimed(q)):null,[data]);
  const legacyErrors=useMemo(()=>getErrorBank(legacyData||{}),[legacyData,reviewClock]);
- const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts}),[data,reviewClock]);
+ const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts,settings:data?.settings}),[data,reviewClock]);
  const gardenRows=useMemo(()=>page==='stats'&&data?buildProgressGarden(data,{reviewBanks:[legacyErrors,crimedErrors]}):[],[page,data,legacyErrors,crimedErrors]);
  const nurseryWallet=useMemo(()=>page==='stats'?gardenWallet(data):null,[page,data]);
  const recommendation=useMemo(()=>studyRecommendation(legacyData,legacyErrors.due.length,crimedErrors.due.length),[legacyData,legacyErrors,crimedErrors]);
@@ -203,6 +204,10 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
    let result=await synchronize({force:force===true});
    const show=()=>setData(current=>!current||result.data.revision>=current.revision?result.data:current);
    show();
+   // D6: la primera sincronización fija la zona horaria de la cuenta; luego solo la cambia el usuario.
+   if(!result.progressError&&result.data&&!accountZoneOf(result.data)){
+    try{const latest=await loadState();if(latest&&!accountZoneOf(latest)){await saveState(withInferredZone(latest));result=await synchronize();show();}}catch{}
+   }
    if(!result.libraryError&&isOwner.current&&(result.data.enamBankRevision||0)<ENAM_BANK_REVISION){
     try{await withOwnerEnam(result.data);result=await synchronize();show();}catch{}
    }
