@@ -39,7 +39,7 @@ function Picker({icon:Icon,label,summary,groups,align='start',bare}){
  useEffect(()=>{
   if(!open)return;
   const el=pop.current;
-  if(el){const r=el.getBoundingClientRect(),pad=12,w=window.innerWidth;
+  if(el){el.style.animation='none';const r=el.getBoundingClientRect(),pad=12,w=window.innerWidth;el.style.animation='';
    const dx=r.left<pad?pad-r.left:r.right>w-pad?w-pad-r.right:0;
    if(dx)el.style.translate=Math.round(dx)+'px 0';}
   (el?.querySelector('[aria-checked=true]')||el?.querySelector('[role=radio]'))?.focus({preventScroll:true});

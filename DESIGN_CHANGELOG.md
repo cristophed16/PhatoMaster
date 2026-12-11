@@ -166,3 +166,11 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Las esculturas se ven completas dentro del arco (contenidas y fundidas con el fondo del nicho), nunca recortadas por el marco.
 - Todas las esculturas de pago cuestan más de 100 monedas; los precios anteriores se conservan en `prior` para los recibos existentes.
 - Comprobado en 390 y 1440 px, en la app real (ruta #atelier con identidad simulada) y en el arnés; 0 imágenes fallidas, contraste correcto en los cuatro temas.
+
+## Atelier: marcos, controles y cartela (11 de diciembre de 2026)
+- Las fases se volvieron a renderizar con la cámara 1,3× más alejada y la misma base: cada obra cabe bajo el arco del nicho. La imagen 4:5 llena el nicho 4:5 con su propio fondo de estudio, sin degradados de relleno ni deformación.
+- Ordenar y filtrar: botón con icono y valor actual que abre una lámina de opciones propia (sin menús nativos), con una flecha adyacente que invierte el orden. En Mi taller, Mi museo (filtro, orden y escenario), la Tienda (colección y estado, orden) y el cambio de escultura de la ficha.
+- La acción académica es un icono: cincel y maza para las sesiones dirigidas, un ojo para contemplar.
+- Ampliar desde la ficha muestra la fase actual (imágenes `faseN-grande.webp`) y una cartela de museo con autor, época, material, ubicación del original y una breve historia.
+- La X de cerrar no tiene fondo; toma el color de la superficie.
+- Comprobado en 390, 820 y 1440 px, claro, oscuro, nocturno y renacentista: 263 pruebas, build, 0 imágenes fallidas, 0 errores de consola, contraste correcto.
