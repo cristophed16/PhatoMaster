@@ -10,17 +10,17 @@ from PIL import Image
 SOURCES = {  # id del catálogo -> (plantilla de fase, plantilla de retrato o None)
  'cratera': ('set3/cratera_fase{n}.png', None),
  'cabeza-cicladica': ('set3/cabeza_cicladica_fase{n}.png', None),
- 'gato-egipcio': ('set2/gato_fase{n}_completa.png', 'set2/gato_fase5_retrato.png'),
- 'david': ('final3/david_fase{n}.png', None),
- 'atenea': ('set2/atenea_fase{n}_retrato.png', None),
+ 'gato-egipcio': ('set5/gato_fase{n}_completa.png', 'set5/gato_fase5_retrato.png'),
+ 'david': ('set5/david_fase{n}.png', None),
+ 'atenea': ('set5/atenea_fase{n}_retrato.png', None),
  'atenea-varvakeion': ('set3/atenea_varvakeion_fase{n}.png', None),
  'hercules': ('set3/hercules_fase{n}.png', None),
- 'venus-de-milo': ('set2/venus_fase{n}_completa.png', 'set2/venus_fase5_retrato.png'),
- 'laocoonte': ('set2/laocoonte_fase{n}_retrato.png', None),
+ 'venus-de-milo': ('set5/venus_fase{n}_completa.png', 'set5/venus_fase5_retrato.png'),
+ 'laocoonte': ('set5/laocoonte_fase{n}_retrato.png', None),
  'marco-aurelio': ('set3/marco_aurelio_fase{n}.png', None),
- 'socrates': ('set3/socrates_fase{n}.png', None),
+ 'socrates': ('set5/socrates_fase{n}.png', None),
  'epicuro': ('set3/epicuro_fase{n}.png', None),
- 'sejmet': ('set3/diosa_leona_fase{n}_completa.png', 'set3/diosa_leona_fase5_retrato.png'),
+ 'sejmet': ('set5/diosa_leona_fase{n}_completa.png', 'set5/diosa_leona_fase5_retrato.png'),
 }
 
 def fit(im, w, h):

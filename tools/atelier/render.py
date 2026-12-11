@@ -9,7 +9,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 STL, OUT, VARIANTS, RES, SAMPLES = argv[0], argv[1], argv[2].split(","), int(argv[3]), int(argv[4])
 # Encuadre: "tz=0.4,fh=1.78,asp=1.25,el=0.55,name=david,tag=" (centro vertical, altura encuadrada,
 # proporción alto/ancho, elevación relativa de la cámara, nombre de la obra, sufijo del encuadre)
-FR = dict(tz=0.40, fh=1.78, asp=1.25, el=0.55, name="david", tag="", rz=0.0, sink=0.0, rx=0.0, ry=0.0)
+FR = dict(tz=0.40, fh=1.78, asp=1.25, el=0.55, name="david", tag="", rz=0.0, sink=0.0, rx=0.0, ry=0.0, pre=1.0, vox=1.0, bz2=0.93, v0=0.006, s2=55, plain=0.0)
 for kv in (argv[5].split(",") if len(argv) > 5 else []):
     k, v = kv.split("="); FR[k] = v if k in ("name", "tag") else float(v)
 os.makedirs(OUT, exist_ok=True)
@@ -240,10 +240,10 @@ def envelope(name, offset, voxel, smooth, noise, block=None):
     """Capa de piedra que envuelve la figura: desplazamiento constante hacia fuera,
     remallado (une autointersecciones y rellena huecos) y suavizado orgánico."""
     h = dup(head, name)
-    rm = h.modifiers.new("rm0", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = 0.006; apply_all(h)
+    rm = h.modifiers.new("rm0", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = FR["v0"] if name == "silueta" else 0.006; apply_all(h)
     # Presuavizado proporcional al grosor de la capa: elimina relieves finos y bordes abiertos
     # que, al desplazarse hacia fuera, se convertirían en puntas.
-    pre = h.modifiers.new("pre", "LAPLACIANSMOOTH"); pre.iterations = max(4, int(offset * 320))
+    pre = h.modifiers.new("pre", "LAPLACIANSMOOTH"); pre.iterations = max(4, int(offset * 320 * FR["pre"]))
     pre.lambda_factor = 1.0; pre.use_volume_preserve = True; pre.use_normalized = True; apply_all(h)
     dp = h.modifiers.new("off", "DISPLACE"); dp.mid_level = 0.0; dp.strength = offset; apply_all(h)
     parts = [h]
@@ -251,10 +251,13 @@ def envelope(name, offset, voxel, smooth, noise, block=None):
         inset, ztop = block
         b = box(name + "_b", BX0 + inset, BX1 - inset, BY0 + inset, BY1 - inset, 0.0, ztop)
         parts.append(b)
-    o = merge_remesh(parts, name, voxel)
+    o = merge_remesh(parts, name, voxel * FR["vox"])
     ls = o.modifiers.new("ls", "LAPLACIANSMOOTH"); ls.iterations = smooth; ls.lambda_factor = 1.0
     ls.use_volume_preserve = True; ls.use_normalized = True
     apply_all(o)
+    if FR["plain"] and name == "silueta":
+        # Suavizado simple y estable: redondea las puntas residuales de rasgos finos.
+        sm = o.modifiers.new("sm", "SMOOTH"); sm.factor = 0.5; sm.iterations = int(FR["plain"]); apply_all(o)
     amp, sc_, fine = noise
     rough_surface(o, amp, sc_); apply_all(o)
     # apoyar en la losa
@@ -269,8 +272,8 @@ def build(variant):
         rough_surface(o, 0.05, 0.25); apply_all(o)
         o.data.materials.append(marble("piedra1", 0.9, chisel=0.35, base=(0.80, 0.78, 0.74)))
     elif variant == "fase2":
-        o = envelope("silueta", offset=0.10, voxel=0.016, smooth=55, noise=(0.05, 0.30, 0.012),
-                     block=(0.075, 0.93))
+        o = envelope("silueta", offset=0.10, voxel=0.016, smooth=int(FR["s2"]), noise=(0.05, 0.30, 0.012),
+                     block=(0.075, FR["bz2"]))
         o.data.materials.append(marble("piedra2", 0.88, chisel=0.55, base=(0.81, 0.79, 0.75)))
     elif variant == "fase3":
         o = envelope("tallado", offset=0.06, voxel=0.011, smooth=18, noise=(0.016, 0.18, 0.005))
