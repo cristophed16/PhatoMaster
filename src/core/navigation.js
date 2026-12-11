@@ -1,7 +1,7 @@
 // One History API entry per PathoMaster view. Internal IDs stay out of URLs.
 export const hashes=Object.freeze({
- home:'',library:'#biblioteca',crimed:'#crimed','crimed-errors':'#errores-crimed',
- import:'#importar',stats:'#progreso',atelier:'#atelier','rapid-results':'#repaso-rapido','rapid-complete':'#repaso-guardado',errors:'#errores',
+ home:'',library:'#biblioteca','my-library':'#mi-biblioteca',crimed:'#crimed','crimed-errors':'#errores-crimed',games:'#videojuegos','hemostasis-game':'#videojuego-hemostasia',
+ import:'#importar',stats:'#progreso',atelier:'#atelier','rapid-results':'#repaso-rapido','rapid-complete':'#repaso-guardado',errors:'#errores',marked:'#marcadas',
  friends:'#amigos',duels:'#duelos',evidence:'#metodo',settings:'#ajustes',sharing:'#compartir-biblioteca',profile:'#mi-perfil','profile-shop':'#tienda','profile-edit':'#editar-perfil','profile-privacy':'#privacidad','profile-awards':'#logros',study:'#estudio','study-complete':'#practica-completada','ward-round':'#pase-de-visita',
 });
 const idFor=(page,id)=>['duels','rapid-results','rapid-complete'].includes(page)&&typeof id==='string'&&/^[a-z0-9_-]{1,64}$/i.test(id)?id:'';

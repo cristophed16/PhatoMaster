@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SPECIALTY_TARGET,SPECIALTY_TRACKS,specialtyCounts,specialtyOfQuestion,specialtyOfTitle,earnedSpecialtyPlants} from '../src/core/specialtyMastery.js';
-import {GARDEN_SPECIES,editGardenNursery,gardenWallet,equippedGardenPlant} from '../src/core/gardenNursery.js';
+import {GARDEN_SPECIES,editGardenNursery,gardenWallet,equippedGardenPlant,mergeGardenNursery} from '../src/core/gardenNursery.js';
 import {gardenStageLabel} from '../src/core/progressGarden.js';
 import {achievementsFor,validSocialMetrics,preserveSocialMilestones} from '../server/social-profile-shape.js';
 
@@ -103,4 +103,42 @@ test('specialty plants name their stages by their own anatomy',()=>{
  assert.equal(gardenStageLabel(3,'sunflower'),'Con capullos');
  assert.equal(gardenStageLabel(4,'tomato'),'Con fruto');
  for(const t of SPECIALTY_TRACKS)assert.notEqual(gardenStageLabel(4,t.plant),'Con fruto',t.plant);
+});
+
+test('todas las especies del vivero tienen leyenda e historia', async()=>{
+ const {GARDEN_LORE}=await import('../src/components/garden-lore.js');
+ for(const s of GARDEN_SPECIES){
+  const l=GARDEN_LORE[s.id];
+  assert.ok(l&&l.legend&&l.historyLabel&&l.history,'falta la leyenda de '+s.id);
+ }
+});
+
+test('a new plant waits in Logros until claimed, retains both dates and merges without charging coins',()=>{
+ const date=Date.parse('2027-01-02T12:00:00Z');
+ const claimAt=Date.parse('2027-01-04T12:00:00Z');
+ const card=solved(SPECIALTY_TARGET,'Cardiología','cardio');
+ const peds=solved(SPECIALTY_TARGET,'Pediatría','ped');
+ const input={...base(),questions:[...card.questions,...peds.questions],
+  attempts:[...card.attempts,...peds.attempts].map((a,i)=>({...a,at:new Date(date+i*1000).toISOString()})).reverse()};
+ const pending=w=>w.plantRewards.filter(r=>r.pending).map(r=>r.plant);
+ const plant='foxglove',action={kind:'claim-plant',id:plant};
+ const wallet=gardenWallet(input);
+ assert.deepEqual(pending(wallet),['foxglove','chamomile']);
+ assert.equal(wallet.owned.has(plant),false);
+ assert.throws(()=>editGardenNursery(input,{kind:'claim-plant',id:'peony'},new Set(),claimAt),/requisito/);
+ assert.throws(()=>editGardenNursery(input,{kind:'plant',key:'enam::ENAM 2025::1',id:plant},new Set(['enam::ENAM 2025::1']),claimAt),/desbloquea/);
+ const claimed=editGardenNursery(input,action,new Set(),claimAt);
+ const newWallet=gardenWallet(claimed);
+ assert.deepEqual(pending(newWallet),['chamomile']);
+ assert.equal(newWallet.owned.has(plant),true);
+ assert.equal(newWallet.balance,wallet.balance);
+ const reward=newWallet.plantRewards.find(r=>r.plant===plant);
+ assert.equal(reward.earnedAt,date+29_000);
+ assert.equal(reward.claimedAt,claimAt);
+ assert.strictEqual(editGardenNursery(claimed,action,new Set(),claimAt+1000),claimed);
+ const second=editGardenNursery(input,action,new Set(),claimAt+1000);
+ const merged=mergeGardenNursery(second.settings.garden,claimed.settings.garden);
+ assert.deepEqual(merged,mergeGardenNursery(claimed.settings.garden,second.settings.garden));
+ assert.equal(merged.plantClaims[plant].claimedAt,claimAt);
+ assert.ok(gardenWallet({...base(),settings:{garden:merged}}).owned.has(plant),'without a downloaded bank, the receipt still grants ownership');
 });

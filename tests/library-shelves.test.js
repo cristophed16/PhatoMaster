@@ -13,7 +13,7 @@ test('library shelf actions keep the ENAM collection separate and chapter editin
  const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example'});
  const old={window:globalThis.window,document:globalThis.document,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
  Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
- const base={id:'local-1',book:'Manual de clínica',chapter:'4',chapterTitle:'Exploración física',number:1,topic:'Semiología',concept:'Pulso',prompt:'¿Qué hallazgo se observa?',images:[],provenance:{label:'Archivo aportado'}};
+ const base={id:'local-1',options:['Una','Otra'],answer:0,book:'Manual de clínica',chapter:'4',chapterTitle:'Exploración física',number:1,topic:'Semiología',concept:'Pulso',prompt:'¿Qué hallazgo se observa?',images:[],provenance:{label:'Archivo aportado'}};
  const enam={...base,id:'mock-enam',book:'ENAM 2025',chapter:'3',chapterTitle:'Pediatría',provenance:{label:'ENAM',bank:'ENAM 2025'}};
  const progress={attempts:[{id:'done',questionId:base.id,correct:true}],cards:{[base.id]:{difficulty:2,stability:3}}};
  const calls=[];let updated;

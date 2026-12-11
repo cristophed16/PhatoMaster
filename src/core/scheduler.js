@@ -1,3 +1,4 @@
+import {studyableQuestions} from './studyableQuestions.js';
 import {matchesEnamFilter} from './enam.js';
 import {CRIMED_CASES,isCrimed,matchesCrimedFilter} from './crimed.js';
 import {DefaultScheduler} from 'ts-fsrs';
@@ -24,11 +25,11 @@ export function answeredQuestionIds(data){
 }
 export function unansweredQuestions(data,chapter='all'){
  const seen=answeredQuestionIds(data);
- return data.questions.filter(q=>belongsTo(q,chapter)&&!seen.has(q.id));
+ return studyableQuestions(data.questions).filter(q=>belongsTo(q,chapter)&&!seen.has(q.id));
 }
 export function answeredQuestions(data,chapter='all'){
  const seen=answeredQuestionIds(data);
- return data.questions.filter(q=>belongsTo(q,chapter)&&seen.has(q.id));
+ return studyableQuestions(data.questions).filter(q=>belongsTo(q,chapter)&&seen.has(q.id));
 }
 export function buildRepeatQueue(data,options={}){
  return buildQueue({...data,questions:answeredQuestions(data,options.chapter),cards:{}},options);

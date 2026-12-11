@@ -1,15 +1,17 @@
+import {usesEnamCommentKey} from '../core/enamCommentKeys.js';
+import QuestionTabs from './QuestionTabs.jsx';
+import StudySignals from './StudySignals.jsx';
 import {sessionGardenRewards} from '../core/sessionGardenRewards.js';
 import SessionGardenRewards from './SessionGardenRewards.jsx';
 import {studyAnswer} from '../core/studyAnswer.js';
 import ErrorReasonPicker from './ErrorReasonPicker.jsx';
 import ClinicalMedia from './ClinicalMedia.jsx';
 import {clinicalMedia} from '../core/clinicalMedia.js';
-import {isCrimed} from '../core/crimed.js';
 import React,{useMemo,useState} from 'react';
 import {ArrowLeft,Check,Clock,RotateCcw,Target,Timer,X} from 'lucide-react';
 import {briefRapidReason,clockText,previousRapid,rapidHistory,rapidRetryQueue,rapidScore} from '../core/rapid.js';
 import {slowRapidCorrect} from '../core/rapidTiming.js';
-import {displayedComment} from '../core/enamComment.js';
+import QuestionComment from './QuestionComment.jsx';
 import {isEnam} from '../core/enam.js';
 import {getStudyContent} from '../core/studyContent.js';
 import OptionFeedback from './OptionFeedback.jsx';
@@ -21,9 +23,9 @@ import './rapid.css';
 const dateLabel=iso=>new Date(iso).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'});
 const letter=x=>String.fromCharCode(65+x);
 const filters=[['all','Todas'],['wrong','Desaciertos'],['right','Aciertos']];
-export default function RapidResults({data,resultId,openResult,start,retry,reviewWeakest,onSaveExit,onErrorReason,onCare,onGarden}){
+export default function RapidResults({data,resultId,openResult,start,retry,reviewWeakest,onSaveExit,onErrorReason,onGarden,onStudyFlag}){
  const runs=rapidHistory(data.rapidRuns),run=runs.find(r=>r.id===resultId);
- if(run)return <Review key={run.id} data={data} run={run} runs={runs} back={()=>openResult(null)} start={()=>start(run.scope)} retry={retry?()=>retry(run):undefined} reviewWeakest={reviewWeakest} onCare={onCare} onGarden={onGarden} onErrorReason={onErrorReason} onSaveExit={onSaveExit?()=>onSaveExit(run.id):undefined}/>;
+ if(run)return <Review key={run.id} data={data} run={run} runs={runs} back={()=>openResult(null)} start={()=>start(run.scope)} retry={retry?()=>retry(run):undefined} reviewWeakest={reviewWeakest} onGarden={onGarden} onErrorReason={onErrorReason} onStudyFlag={onStudyFlag} onSaveExit={onSaveExit?()=>onSaveExit(run.id):undefined}/>;
  return <section className="rapid-results">
   <div className="page-heading"><h1>Repaso rápido</h1><button type="button" className="primary" onClick={()=>start('all')}><Timer size={18}/>Iniciar repaso rápido</button></div>
   <div className="panel"><h2>Resultados guardados</h2>
@@ -31,7 +33,7 @@ export default function RapidResults({data,resultId,openResult,start,retry,revie
   </div>
  </section>;
 }
-function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onErrorReason,onCare,onGarden}){
+function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onErrorReason,onGarden,onStudyFlag}){
  const [filter,setFilter]=useState('all'),[open,setOpen]=useState({});
  const [leaving,setLeaving]=useState(false),[exitError,setExitError]=useState('');
  async function saveAndExit(){
@@ -76,7 +78,7 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
    {queue.length>0&&retry&&<button type="button" className="primary" onClick={retry}><RotateCcw size={18}/>Repetir solo desaciertos ({queue.length})</button>}
    <button type="button" onClick={start}>{simulation?'Otro simulacro ENAM':'Otro repaso de este tema'}</button>
   </section>
-  <SessionGardenRewards report={rewards} onCare={onCare} onGarden={onGarden}/>
+  <SessionGardenRewards report={rewards} onGarden={onGarden}/>
   {simulation&&!run.retry&&breakdown.sections.length>0&&<section className="panel enam-sim-breakdown" aria-labelledby="enam-sim-breakdown">
    <h2 id="enam-sim-breakdown">Resultados por especialidad</h2>
    {weakest&&<p>Donde más puntos perdiste: <strong>{weakest.title}</strong> ({weakest.misses} {weakest.misses===1?'desacierto':'desaciertos'}).</p>}
@@ -92,27 +94,30 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
   {!shown.length&&<p className="panel">No hay preguntas en este filtro.</p>}
   <ol className="rapid-answer-list">{shown.map(({a,i})=>{
    const q=byId.get(a.questionId),history=priorById.get(a.questionId),expanded=!!open[a.questionId];
-   const currentOptions=q&&(q.answer===a.key||studyAnswer(q)===a.key),notes=currentOptions?getStudyContent(q,false).notes:null;
+   const corrected=usesEnamCommentKey(q),key=corrected?studyAnswer(q):a.key;
+   const priorKey=corrected&&key!==a.key;
+   const currentOptions=q&&(corrected||q.answer===a.key||studyAnswer(q)===a.key),notes=currentOptions?getStudyContent(q,false).notes:null;
    const showsOptions=currentOptions&&(isEnam(q)||notes.some(Boolean));
-   const preview=a.correct&&Number.isInteger(a.selected)&&a.selectedText?.trim();
+   const preview=!priorKey&&a.correct&&Number.isInteger(a.selected)&&a.selectedText?.trim();
    const showPreview=preview&&(!expanded||!showsOptions);
-   const caution=currentOptions&&q.provenance?.keyAssessment;
+   const caution=!corrected&&currentOptions&&q.provenance?.keyAssessment;
    const brief=showPreview&&currentOptions?briefRapidReason(
-    (caution?.bankAnswer===a.key&&caution.summary)||notes[a.key]||getCaseReasoning(q).why
+    (caution?.bankAnswer===a.key&&caution.summary)||notes[key]||getCaseReasoning(q).why
    ):'';
 
    return <li className="panel" key={a.questionId}>
     <details open={expanded} onToggle={e=>{const value=e.currentTarget.open;if(value!==expanded)setOpen(o=>({...o,[a.questionId]:value}));}}>
-     <summary><span className={a.correct?'badge green':'badge red'}>{a.correct?'Acierto':'Desacierto'}</span>{activeFilter==='slow'&&<span className="rapid-answer-duration"><Clock size={14} aria-hidden="true"/><time aria-label="Tiempo activo" dateTime={'PT'+Math.floor(slow.matches.get(a.questionId))+'S'}>{clockText(slow.matches.get(a.questionId)*1000)}</time></span>}<strong>{i+1}. {q?.prompt||'Pregunta no disponible'}</strong>
+     <summary><span className={priorKey?'badge':a.correct?'badge green':'badge red'}>{priorKey?'Intento guardado':a.correct?'Acierto':'Desacierto'}</span>{activeFilter==='slow'&&<span className="rapid-answer-duration"><Clock size={14} aria-hidden="true"/><time aria-label="Tiempo activo" dateTime={'PT'+Math.floor(slow.matches.get(a.questionId))+'S'}>{clockText(slow.matches.get(a.questionId)*1000)}</time></span>}<strong>{i+1}. {q?.prompt||'Pregunta no disponible'}</strong>
       {showPreview&&<span className="rapid-correct-preview"><Check size={16} aria-hidden="true"/><span>{letter(a.selected)}. {a.selectedText}</span></span>}
       {brief&&<span className="rapid-correct-reason">{brief}</span>}
      </summary>
      {expanded&&<div className="rapid-answer-detail">
+      {q&&<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources/>}
       {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
       {!showsOptions&&!preview&&<><p><strong>Tu respuesta:</strong> {letter(a.selected)}. {a.selectedText}</p><p><strong>Clave del banco:</strong> {letter(a.key)}. {a.keyText}</p></>}
       {history&&<p className="small muted">{`${history[0]} de ${history[1]} ${history[1]===1?'intento previo fue correcto':'intentos previos fueron correctos'} en esta pregunta.`}</p>}
-      {q&&<><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={a.key} notes={notes} selected={a.selected}/>}{!isCrimed(q)&&<div className="rapid-comment"><h3>Comentario del libro</h3><p className="small muted">{q.provenance.label}{q.provenance.textRevision>=4?' · Redacción revisada':''}</p><p className="preserve">{displayedComment(q)||'No se dispone de un comentario para esta pregunta.'}</p></div>}
-       {showsOptions&&<OptionFeedback question={q} gradedKey={a.key} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</>}
+      {q&&<QuestionTabs question={q} context="rapid-review" flags={data.settings?.studyFlags} onStudyFlag={onStudyFlag} surface={false}><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={key} notes={notes} selected={a.selected}/>}<QuestionComment question={q} compact/>
+       {showsOptions&&<OptionFeedback question={q} gradedKey={key} notes={notes} selected={a.selected} isEnam={isEnam(q)}/>}</QuestionTabs>}
      </div>}
     </details>
    </li>;

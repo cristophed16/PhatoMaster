@@ -5,6 +5,10 @@ const PACKED_LIMIT=16_000_000;
 const EXPANDED_LIMIT=36_000_000;
 const PACKED='application/gzip';
 const MARKER='gzip:';
+const VERSION_BYTES=37;
+const STORE_TYPE='pathomaster-sync-v1';
+const DB_FULL='El servidor se quedó sin espacio. Tu progreso sigue en este navegador. Exporta un respaldo completo.';
+const databaseFull=e=>/Exceeded maximum DB size|maximum account storage limit/i.test(e?.message||'');
 const TOO_LARGE='La biblioteca aún supera el límite de sincronización. Tus cambios siguen en este navegador. Exporta un respaldo completo desde Ajustes y respaldo.';
 
 class TooLarge extends Error{}
@@ -65,10 +69,65 @@ function jsonEnvelope(stream,version){
   cancel(reason){return reader.cancel(reason);}
  });
 }
+// Opaque object names, isolated by authenticated account and channel. The R2
+// bucket never serves an object through a public static or generic file route.
+async function backupKey(uid,progress){
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid)));
+ return 'sync/v1/'+(progress?'progress':'library')+'/'+Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+}
+function objectVersion(object){
+ const meta=object?.customMetadata;
+ if(meta?.type!==STORE_TYPE||!/^[-0-9a-f]{36}$/i.test(meta.version||'')||!['gzip','json'].includes(meta.format))
+  throw Error('Unexpected sync object metadata');
+ return meta;
+}
+async function readObject(req,store,key){
+ const known=req.headers.get('If-None-Match');
+ if(known){
+  const head=await store.head(key);
+  if(!head)return null;
+  if(known==='"'+objectVersion(head).version+'"')return new Response(null,{status:304,headers:{...privateHeaders,ETag:known}});
+ }
+ const object=await store.get(key,{range:{offset:VERSION_BYTES}});
+ if(!object)return null;
+ const {version,format}=objectVersion(object),stream=object.body;
+ if(!stream)throw Error('Missing sync object body');
+ if(format==='gzip'){
+  if(req.headers.get('Accept')===PACKED)return new Response(stream,{headers:{...privateHeaders,'Content-Type':PACKED,'X-Pathomaster-Sync-Version':version}});
+  return new Response(jsonEnvelope(decodeGzip(stream),version),{headers:{...privateHeaders,'Content-Type':'application/json'}});
+ }
+ return new Response(jsonEnvelope(stream,version),{headers:{...privateHeaders,'Content-Type':'application/json'}});
+}
+async function saveObject(store,key,baseVersion,legacyHead,packed,chunks,validated){
+ const current=await store.head(key);
+ if((current?objectVersion(current).version:(await legacyHead())?.version??null)!==baseVersion)return reply({error:'Otro dispositivo actualizó el progreso'},409);
+ // Embed the new revision to make the storage ETag distinct even when a
+ // previously saved payload is posted again. Only the owner can update it.
+ const version=crypto.randomUUID();
+ const compare=current?new Headers({'If-Match':current.httpEtag}):new Headers({'If-None-Match':'*'});
+ const blob=new Blob([version+'\n',...(packed?chunks:[JSON.stringify(validated)])]);
+ const result=await store.put(key,blob,{onlyIf:compare,customMetadata:{type:STORE_TYPE,version,format:packed?'gzip':'json'}});
+ if(!result)return reply({error:'Conflicto de sincronización'},409);
+ return reply({version});
+}
+const temporaryCopyError=()=>reply({error:'No se pudo sincronizar ahora. Tus cambios se conservan en este navegador.'},503);
+
 export async function syncRequest(req,env,uid,{progress=false}={}){
  const heads=progress?'sync_progress_heads':'sync_heads',parts=progress?'sync_progress_parts':'sync_parts';
  const sql=(q,...v)=>env.DB.prepare(q).bind(...v);
+ const store=env.SYNC_BACKUPS;
+ const legacyHead=()=>sql(`SELECT version FROM ${heads} WHERE uid=?`,uid).first();
+ const key=store?await backupKey(uid,progress):null;
  if(req.method==='GET'){
+  if(store)try{
+   const response=await readObject(req,store,key);
+   if(response)return response;
+  }catch{return temporaryCopyError();}
+  const known=req.headers.get('If-None-Match');
+  if(known&&/^"[0-9a-f-]{36}"$/i.test(known)){
+   const head=await sql(`SELECT version FROM ${heads} WHERE uid=?`,uid).first();
+   if(head?.version===known.slice(1,-1))return new Response(null,{status:304,headers:{...privateHeaders,ETag:known}});
+  }
   const {results}=await sql(`SELECT h.version,p.content FROM ${heads} h JOIN ${parts} p ON p.uid=h.uid AND p.version=h.version WHERE h.uid=? ORDER BY p.part`,uid).all();
   if(!results.length)return reply({version:null,data:null});
   const version=results[0].version;
@@ -96,7 +155,15 @@ export async function syncRequest(req,env,uid,{progress=false}={}){
  }catch(e){return e instanceof TooLarge?reply({error:TOO_LARGE},413):reply({error:'Formato inválido'},400);}
  if(!d||d.schemaVersion!==1||!Array.isArray(d.questions)||!Array.isArray(d.attempts)||!d.cards||!d.settings)return reply({error:'Datos incompletos'},400);
  if(progress&&(d.questions.length!==0||Object.keys(d).some(key=>!['schemaVersion','questions','attempts','cards','settings','settingsUpdatedAt','rapidRuns'].includes(key))))return reply({error:'El canal de progreso no admite material de estudio.'},400);
- const head=await sql(`SELECT version FROM ${heads} WHERE uid=?`,uid).first();
+ if(store)try{
+  const response=await saveObject(store,key,baseVersion,legacyHead,packed,chunks,d);
+  if(response.ok)console.info(progress?'pathomaster_sync_progress_saved':'pathomaster_sync_library_saved');
+  return response;
+ }catch{
+  console.error(progress?'pathomaster_sync_progress_store_unavailable':'pathomaster_sync_library_store_unavailable');
+  return temporaryCopyError();
+ }
+ const head=await legacyHead();
  if((head?.version??null)!==baseVersion)return reply({error:'Otro dispositivo actualizó el progreso'},409);
  const version=crypto.randomUUID(),statements=[];
  const advance=()=>sql(`INSERT INTO ${heads}(uid,version) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET version=excluded.version WHERE ${heads}.version=?`,uid,version,baseVersion);
@@ -114,21 +181,26 @@ export async function syncRequest(req,env,uid,{progress=false}={}){
    if(statements.length)await env.DB.batch(statements);
    promoting=true;
    committed=(await advance().run()).meta.changes;
-  }catch{
+  }catch(error){
    // The final write might have reached D1 even if the caller lost the response.
    // Never delete staged parts if that version was already promoted.
    if(!promoting){try{await discard();}catch{}}
-   return reply({error:'No se pudo guardar la copia. Tus cambios se conservan en este navegador.'},503);
+   return reply({error:databaseFull(error)?DB_FULL:'No se pudo guardar la copia. Tus cambios se conservan en este navegador.'},503);
   }
  }else{
   const content=JSON.stringify(d);
   for(let i=0;i<content.length;i+=100000)statements.push(sql(`INSERT INTO ${parts}(uid,version,part,content) VALUES(?,?,?,?)`,uid,version,i/100000,content.slice(i,i+100000)));
-  const result=await env.DB.batch([...statements,advance()]);
-  committed=result.at(-1).meta.changes;
+  try{
+   const result=await env.DB.batch([...statements,advance()]);
+   committed=result.at(-1).meta.changes;
+  }catch(error){
+   if(!databaseFull(error))throw error;
+   return reply({error:DB_FULL},503);
+  }
  }
  if(!committed){await discard();return reply({error:'Conflicto de sincronización'},409);}
- if(progress&&baseVersion!==null){
-  // Readers select the head and its parts in one query; old progress snapshots need not accumulate.
+ if(baseVersion!==null){
+  // Only retire the exact backup successfully replaced by this write; other staged versions might still be in flight.
   try{await sql(`DELETE FROM ${parts} WHERE uid=? AND version=?`,uid,baseVersion).run();}catch{}
  }
  return reply({version});

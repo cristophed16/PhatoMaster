@@ -4,9 +4,11 @@ import {friendView,socialProfileAPI} from './social-profile.js';
 import {librarySharing} from './library-sharing.js';
 import {groupDuelRequest} from './group-duels.js';
 import {duelRequest,readFischerProgress,readDuelWinsProgress} from './duels.js';
-import {enamRequest,isOwnerEmail} from './enam.js';
+import {enamPracticeRequest,enamRequest,enamManifestRequest,OWNER_EMAIL} from './enam.js';
 import {syncRequest} from './sync.js';
 import {crimedRequest} from './crimed.js';
+import {studyNotesRequest} from './study-notes.js';
+import {hemostasisMatchesRequest} from './hemostasis-matches.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export default {async fetch(req,env){
  const url=new URL(req.url);
@@ -14,19 +16,23 @@ export default {async fetch(req,env){
  const uid=req.headers.get('oai-authenticated-user-id');
  if(!uid)return json({error:'Inicia sesión en PathoMaster.'},401);
  const email=req.headers.get('oai-authenticated-user-email');
+ if(url.pathname==='/api/enam-manifest')return enamManifestRequest(req,env,{uid});
+ if(url.pathname==='/api/enam-practice')return enamPracticeRequest(req,{uid});
  if(url.pathname==='/api/enam-bank')return enamRequest(req,env,{uid,email});
  if(url.pathname==='/api/crimed-bank')return crimedRequest(req,env,{uid,email});
  if(url.pathname==='/api/library-sharing')return librarySharing(req,env,{uid,email});
  if(url.pathname==='/api/garden-rewards')return gardenRewardsRequest(req,env,uid);
+ if(url.pathname==='/api/notes'||url.pathname==='/api/notes/image')return studyNotesRequest(req,env,uid).catch(()=>json({error:'Las notas no están disponibles ahora. Puedes seguir estudiando.'},503));
+ if(url.pathname==='/api/hemostasis-matches')return hemostasisMatchesRequest(req,env,uid);
  if(url.pathname==='/api/sync')return syncRequest(req,env,uid);
  if(url.pathname==='/api/sync-progress')return syncRequest(req,env,uid,{progress:true});
- if(url.pathname==='/api/group-duels')return groupDuelRequest(req,env,uid,undefined,{owner:isOwnerEmail(env,email)});
- if(url.pathname==='/api/duels')return duelRequest(req,env,uid,undefined,{owner:isOwnerEmail(env,email)});
+ if(url.pathname==='/api/group-duels')return groupDuelRequest(req,env,uid);
+ if(url.pathname==='/api/duels')return duelRequest(req,env,uid,undefined,{owner:email?.toLowerCase()===OWNER_EMAIL});
  const db=env.DB, sql=(s,...v)=>db.prepare(s).bind(...v);
  if(url.pathname==='/api/me'){
   let alias='';
   try{alias=(await sql('SELECT alias FROM profiles WHERE uid=?',uid).first())?.alias||'';}catch{}
-  return json({uid,owner:isOwnerEmail(env,email),alias});
+  return json({uid,owner:email?.toLowerCase()===OWNER_EMAIL,alias,studyNotes:env.STUDY_NOTES!=='off'});
  }
  if(url.pathname==='/api/social-profile')return socialProfileAPI(req,db,uid,()=>readFischerProgress(env,uid),()=>readDuelWinsProgress(env,uid));
  if(url.pathname!=='/api/friends')return json({},404);

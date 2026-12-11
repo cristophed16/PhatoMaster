@@ -32,6 +32,12 @@ test('study screen renders selectable buttons, open responses, and corrective fe
     provenance:{kind:'bibliographic',bank:'ENAM 2025',label:'ENAM 2021 · Tomo 2, p. 244',textRevision:3,optionEvidence:['didactic','book',null,null],optionCitations:[[{title:'Estudio con referencia directa',url:'https://pubmed.ncbi.nlm.nih.gov/15733628/'}],[],[],[]]}};
   const renderEnam=(stage,selected)=>renderToStaticMarkup(React.createElement(Study,{data:{questions:[enam],cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[enam.id],mode:'exam',stage,selected,attemptId:'exam-enam',answerText:'',reasoning:''}}));
   assert.doesNotMatch(renderEnam('options',null),/Alternativa por alternativa|hallazgo cardinal/);
+  for(const html of [renderEnam('feedback',0),screen(0,'exam','feedback',questions[0].answer)]){
+   assert.match(html,/option correct/);
+   assert.match(html,/Alternativa por alternativa/);
+   assert.doesNotMatch(html,/feedback success|Coincide con la clave ENAM|Compara el dato decisivo/);
+   assert.match(html,/pm-sr-only" role="status">Respuesta correcta/);
+  }
   const correction=renderEnam('feedback',1);
   assert.match(correction,/Alternativa por alternativa/);
   assert.doesNotMatch(correction,/No es la clave/);
@@ -53,6 +59,9 @@ test('study screen renders selectable buttons, open responses, and corrective fe
   assert.doesNotMatch(gottronScreen('options'),/clinic[a-z-]+\/01.webp|Qué mirar en la imagen/);
   assert.match(gottronScreen('feedback'),/Qué mirar en la imagen.*?\/clinical-media\/01.webp/);
   assert.match(gottronScreen('feedback'),/clinical-media-marker.*?CC BY-SA 3.0/);
+  const noHints={...questions[0],id:'no-case-hints',prompt:'Paciente en control. ¿Qué alternativa corresponde?',images:[]};
+  const noHintsHtml=renderToStaticMarkup(React.createElement(Study,{data:{questions:[noHints],cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[noHints.id],mode:'exam',stage:'options',attemptId:'no-hints',highlightActive:true}}));
+  assert.doesNotMatch(noHintsHtml,/case-highlight-switch|case-highlight-hint|case-highlight-ink/);
   const dom=new JSDOM('<div id="root"></div>',{url:'https://example.org'});
   globalThis.window=dom.window;globalThis.document=dom.window.document;
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -63,7 +72,7 @@ test('study screen renders selectable buttons, open responses, and corrective fe
    const [show,setShow]=useState(true);
    const [data,save]=useState({questions,cards:{},attempts:[],settings:{retention:.9},revision:0});
    resume=()=>setShow(true);
-   return show?React.createElement(Study,{session,setSession,data,exit:()=>setShow(false),commit:async next=>{recorded=next;save(next);},notify:m=>{throw Error(m);}}):null;
+   return show?React.createElement(Study,{session,setSession,data,onStudyFlag:()=>{},exit:()=>setShow(false),commit:async next=>{recorded=next;save(next);},notify:m=>{throw Error(m);}}):null;
   }
   try{
    await act(async()=>root.render(React.createElement(Harness)));
@@ -72,6 +81,13 @@ test('study screen renders selectable buttons, open responses, and corrective fe
    const tap=async el=>act(async()=>el.click());
    const plain=document.querySelector('.case').textContent;
    assert.equal(tool().getAttribute('aria-pressed'),'false');
+   assert.equal(tool().getAttribute('aria-label'),'Ver pistas del caso');
+   assert.equal(tool().textContent,'');
+   assert.equal(tool().nextElementSibling,document.querySelector('.pm-question-meta .pm-study-flag'));
+   assert.equal(document.getElementById(tool().getAttribute('aria-controls')).firstElementChild,document.querySelector('.case'));
+   assert.equal(document.querySelector('.case-highlight-stem button'),null);
+   assert.ok(tool().compareDocumentPosition(document.querySelector('.case'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+   assert.ok(tool().compareDocumentPosition(document.querySelector('.option'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
    assert.deepEqual(marks(),[]);
    await tap(tool());
    assert.equal(tool().getAttribute('aria-pressed'),'true');

@@ -58,7 +58,7 @@ test('the home shortcut starts today’s chosen error, grading persists it, and 
   assert.equal(state.attempts[1].questionId,q.id);
   await click(find('Terminar sesión'));
   assert.match(body(),/Práctica completada.*Recompensas del repaso.*\+1/);
-  assert.match(document.querySelector('.session-garden-plots').textContent,/En crecimiento/);
+  assert.match(document.querySelector('.session-garden-plots').textContent,/En flor/);
   await click(find('Aceptar'));
   assert.match(body(),/1 corregido hoy/);
   assert.match(body(),/1 pregunta programada/);

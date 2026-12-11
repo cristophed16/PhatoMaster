@@ -71,6 +71,19 @@
 .shelf-modal-top{display:flex;justify-content:space-between;align-items:start;gap:.4rem;margin-bottom:.65rem}
 .shelf-modal-top h2{margin:0;overflow-wrap:anywhere}
 .shelf-modal-actions{justify-content:flex-end}
+.shelf-organizer{max-height:min(88dvh,48rem);overflow:auto}
+.shelf-organizer-list{display:grid;gap:.35rem;max-height:52dvh;overflow:auto;list-style:none;padding:0;margin:.5rem 0 1rem}
+.shelf-organizer-list li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--shelf-rule)}
+.shelf-organizer-list li>span{display:grid;min-width:0}
+.shelf-organizer-list li strong{overflow-wrap:anywhere}
+.shelf-organizer-list li small{color:var(--shelf-muted)}
+.shelf-organizer-list li>div{display:flex;flex:none;gap:.15rem}
+.shelf-organizer-list .shelf-icon{min-width:44px;min-height:44px}
+.shelf-organizer-list .shelf-icon:disabled{opacity:.38}
+.shelf-organizer-list .shelf-delete,.shelf-delete-confirm{color:#a13930}
+.shelf-delete-confirm{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;padding:.5rem .8rem;border:1px solid currentColor;border-radius:.55rem;background:transparent;font-weight:700}
+.shelf-organizer :is(button:focus-visible){outline:3px solid var(--pm-focus,#1d5649);outline-offset:2px}
+@media(max-width:420px){.shelf-organizer-list li{align-items:flex-start}.shelf-organizer-list li>div{gap:0}}
 @media(max-width:620px){
  .shelf-enam{grid-template-columns:5rem minmax(0,1fr);gap:.65rem;padding:.65rem}
  .shelf-enam-cover{padding:.37rem .22rem}

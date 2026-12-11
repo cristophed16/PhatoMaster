@@ -1,7 +1,11 @@
+import {studyableQuestions} from '../core/studyableQuestions.js';
 import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
-import {BookOpen,ChartNoAxesColumnIncreasing,List,Pencil,Plus,Search,Share2,X} from 'lucide-react';
+import {ArrowDown,ArrowDownUp,ArrowUp,BookOpen,ChartNoAxesColumnIncreasing,List,Pencil,Plus,Search,Share2,Trash2,X} from 'lucide-react';
 import {categoriesIn,isEnam,matchesEnamFilter} from '../core/enam.js';
+import {CRIMED_BANK,isCrimed} from '../core/crimed.js';
 import {answeredQuestionIds,groups,retrievability} from '../core/scheduler.js';
+import {gardenPlotKey} from '../core/gardenCare.js';
+import {retainGardenBookRewards} from '../core/gardenNursery.js';
 import {EnamCover,LibraryEditionSettings,VolumeCoverText,libraryTypeface} from './LibraryAppearance.jsx';
 import {rewardFor} from '../../server/social-profile-shape.js';
 
@@ -14,7 +18,7 @@ const coverage=(questions,answered)=>{
 };
 const toneFor=(g)=>isEnam(g.questions[0])?'enam':['ink','plum','pine','clay'][Array.from(g.book||g.title).reduce((n,s)=>n+s.codePointAt(0),0)%4];
 
-export default function Library({data,configure,go,commit,commitAppearance,notify,share,theme,crimedCount=null}){
+export default function Library({data,fullData=data,configure,go,commit,commitAppearance,notify,share,theme,crimedCount=null,enamDownload,retryEnam}){
  const themeLabel=rewardFor('library',theme)?.label;
  const presentation=themeLabel?data.settings.libraryPresentation?.[theme]:null;
  const layout=presentation?.layout==='catalog'?'catalog':'shelf';
@@ -23,10 +27,12 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
  const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[selected,setSelected]=useState(null),[r,setR]=useState(null);
  const [indexOpen,setIndexOpen]=useState(false);
  const [appearanceSaving,setAppearanceSaving]=useState(false);
+ const [organizing,setOrganizing]=useState(false),[organizeDraft,setOrganizeDraft]=useState([]),[confirmBook,setConfirmBook]=useState(null),[organizeSaving,setOrganizeSaving]=useState(false);
  const [editing,setEditing]=useState(null),[saving,setSaving]=useState(false),[error,setError]=useState('');
- const searchInput=useRef(null),index=useRef(null),editInput=useRef(null),returnTo=useRef(null),detailClose=useRef(null),dialogEl=useRef(null);
- const allGroups=useMemo(()=>groups(data),[data.questions]);
- const categories=useMemo(()=>categoriesIn(data),[data.questions]);
+ const searchInput=useRef(null),index=useRef(null),editInput=useRef(null),returnTo=useRef(null),detailClose=useRef(null),dialogEl=useRef(null),organizerDialog=useRef(null);
+ const available=useMemo(()=>studyableQuestions(data.questions),[data.questions]);
+ const allGroups=useMemo(()=>groups({questions:available}),[available]);
+ const categories=useMemo(()=>categoriesIn({questions:available}),[available]);
  const enamGroups=allGroups.filter(g=>isEnam(g.questions[0]));
  const otherGroups=allGroups.filter(g=>!isEnam(g.questions[0]));
  const answered=useMemo(()=>answeredQuestionIds(data),[data.attempts,data.rapidRuns,data.cards]);
@@ -35,13 +41,21 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
  const showEnam=categFilter(filter)||Boolean(currentGroup&&isEnam(currentGroup.questions[0]));
  const currentCategory=categories.find(c=>c.key===filter);
  const categoryProgress=currentCategory?coverage(enamGroups.flatMap(g=>g.questions).filter(q=>onFilter(q,currentCategory.key)),answered):null;
- const shelves=otherGroups.filter(g=>filter==='all'||g.key===filter).reduce((m,g)=>{
+ const bookNames=[...new Set(otherGroups.filter(g=>!isCrimed(g.questions[0])).map(g=>g.book))];
+ const storedOrder=Array.isArray(data.settings.libraryShelfOrder)?data.settings.libraryShelfOrder:[];
+ const shelfOrder=[...bookNames].sort((a,b)=>{
+  const ai=storedOrder.indexOf(a),bi=storedOrder.indexOf(b);
+  if(ai<0&&bi<0)return bookNames.indexOf(a)-bookNames.indexOf(b);
+  if(ai<0)return 1;if(bi<0)return -1;return ai-bi;
+ });
+ const shelves=otherGroups.filter(g=>!isCrimed(g.questions[0])&&(filter==='all'||g.key===filter)).reduce((m,g)=>{
   if(!m.has(g.book))m.set(g.book,[]);m.get(g.book).push(g);return m;
  },new Map());
+ const orderedShelves=new Map([...shelves].sort(([a],[b])=>shelfOrder.indexOf(a)-shelfOrder.indexOf(b)));
  const qs=useMemo(()=>{
   const terms=normalize(search.trim()).split(/\s+/).filter(Boolean);
-  return data.questions.filter(q=>onFilter(q,filter)&&(!terms.length||terms.every(t=>normalize([q.prompt,q.topic,q.concept,q.book,q.chapterTitle].filter(Boolean).join(' ')).includes(t))));
- },[data.questions,filter,search]);
+  return available.filter(q=>onFilter(q,filter)&&(!terms.length||terms.every(t=>normalize([q.prompt,q.topic,q.concept,q.book,q.chapterTitle].filter(Boolean).join(' ')).includes(t))));
+ },[available,filter,search]);
  const focusedQuestion=selected?data.questions.find(q=>q.id===selected):null;
  const dialog=Boolean(editing||focusedQuestion);
  useEffect(()=>{
@@ -64,6 +78,22 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
   window.addEventListener('keydown',keydown);
   return()=>window.removeEventListener('keydown',keydown);
  },[dialog,!!editing,saving]);
+ useEffect(()=>{
+  if(!organizing)return;
+  const el=organizerDialog.current;
+  const first=el?.querySelector('.shelf-delete-confirm:not(:disabled),.shelf-organizer-list button:not(:disabled),.shelf-modal-actions button:not(:disabled),button:not(:disabled)');
+  first?.focus();
+  const keydown=e=>{
+   if(e.key==='Escape'&&!organizeSaving){e.preventDefault();if(confirmBook)setConfirmBook(null);else setOrganizing(false);return;}
+   if(e.key!=='Tab')return;
+   const controls=[...(el?.querySelectorAll('button:not(:disabled)')||[])];
+   if(!controls.length)return;
+   const active=document.activeElement,first=controls[0],last=controls.at(-1);
+   if(!el.contains(active)||(e.shiftKey?active===first:active===last)){e.preventDefault();(e.shiftKey?last:first).focus();}
+  };
+  window.addEventListener('keydown',keydown);
+  return()=>window.removeEventListener('keydown',keydown);
+ },[organizing,confirmBook,organizeSaving]);
  function closeDialog(){
   if(saving)return;
   setError('');setEditing(null);setSelected(null);
@@ -94,6 +124,45 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
   }catch(error){notify(error.message||'No se pudo guardar la apariencia.');return false;}
   finally{setAppearanceSaving(false);}
  }
+ function openOrganizer(){setOrganizeDraft([...shelfOrder,...(fullData.questions.some(isCrimed)?[CRIMED_BANK]:[])]);setConfirmBook(null);setOrganizing(true);}
+ function moveBook(index,step){
+  setOrganizeDraft(order=>{const next=[...order],target=index+step;if(target<0||target>=next.length)return order;[next[index],next[target]]=[next[target],next[index]];return next;});
+ }
+ async function saveBookOrder(){
+  if(organizeSaving)return;setOrganizeSaving(true);
+  try{await commit({...data,settings:{...data.settings,libraryShelfOrder:organizeDraft.filter(book=>book!==CRIMED_BANK)}});setOrganizing(false);notify('Estanterías reordenadas.');}
+  catch(e){notify(e.message||'No se pudo guardar el orden.');}
+  finally{setOrganizeSaving(false);}
+ }
+ async function deleteBook(){
+  if(organizeSaving||!confirmBook)return;setOrganizeSaving(true);
+  const source=fullData,deletingCrimed=confirmBook===CRIMED_BANK;
+  const ids=new Set(source.questions.filter(q=>deletingCrimed?isCrimed(q):q.book===confirmBook&&!isEnam(q)&&!isCrimed(q)).map(q=>q.id));
+  const plotKeys=new Set(source.questions.filter(q=>ids.has(q.id)).map(gardenPlotKey));
+  try{
+   let next=retainGardenBookRewards(source,ids);
+   const garden=next.settings.garden||{},potted=Object.fromEntries(Object.entries(garden.potted||{}).filter(([key])=>!plotKeys.has(key)));
+   const studyFlags=Object.fromEntries(Object.entries(next.settings.studyFlags||{}).filter(([id])=>!ids.has(id)));
+   const studyFlagSnapshots=Object.fromEntries(Object.entries(next.settings.studyFlagSnapshots||{}).filter(([id])=>!ids.has(id)));
+   next={...next,
+    questions:next.questions.filter(q=>!ids.has(q.id)),
+    attempts:next.attempts.filter(a=>!ids.has(a.questionId)),
+    cards:Object.fromEntries(Object.entries(next.cards).filter(([id])=>!ids.has(id))),
+    rapidRuns:(next.rapidRuns||[]).map(run=>{
+     const answers=(run.answers||[]).filter(answer=>!ids.has(answer.questionId));
+     if(!answers.length)return null;
+     if(answers.length===run.answers?.length)return run;
+     const {progress,...rest}=run;
+     return {...rest,answers};
+    }).filter(Boolean),
+    settings:{...next.settings,...(deletingCrimed?{crimedBankDisabled:true}:{}),studyFlags,studyFlagSnapshots,garden:{...garden,potted},libraryShelfOrder:organizeDraft.filter(book=>book!==confirmBook&&book!==CRIMED_BANK)}
+   };
+   await commit(next);
+   setConfirmBook(null);setOrganizeDraft(order=>order.filter(book=>book!==confirmBook));setFilter('all');
+   notify(deletingCrimed?'Banco CRIMED eliminado. Las monedas ganadas se conservan; no hubo penalización.':'Libro eliminado. Las monedas ganadas se conservan; no hubo penalización.');
+  }catch(e){notify(e.message||'No se pudo eliminar el libro.');}
+  finally{setOrganizeSaving(false);}
+ }
  function seeQuestions(next){
   setFilter(next);setIndexOpen(true);
   index.current?.querySelector('summary')?.focus({preventScroll:true});index.current?.scrollIntoView?.({block:'start'});
@@ -115,11 +184,14 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
    <h1>Biblioteca</h1>
    <div className="shelf-header-actions">
     {share&&<button type="button" className="shelf-icon" aria-label="Compartir biblioteca" title="Compartir biblioteca" onClick={share}><Share2 size={18} aria-hidden="true"/></button>}
+    {bookNames.length>0&&<button type="button" className="shelf-icon" aria-label="Organizar biblioteca" title="Organizar biblioteca" onClick={openOrganizer}><ArrowDownUp size={18} aria-hidden="true"/></button>}
     <button type="button" className="shelf-icon" aria-label="Añadir material" title="Añadir material" onClick={()=>go('import')}><Plus size={21} aria-hidden="true"/></button>
     {themeLabel&&<LibraryEditionSettings key={theme} layout={layout} type={type} saving={appearanceSaving} onSave={saveAppearance}/>}
    </div>
   </header>
 
+  {enamDownload?.state==='loading'&&<p className="small muted" role="status">{enamDownload.kind==='practice'?'Descargando práctica ENAM':'Descargando ENAM'}{enamDownload.percent==null?'…':` · ${enamDownload.percent} %`}</p>}
+  {enamDownload?.state==='error'&&<p className="small" role="status">El ENAM todavía no está completo en este dispositivo. <button type="button" className="text-button" onClick={retryEnam}>Reintentar</button></p>}
   {enamGroups.length>0&&<section className="shelf-enam" aria-labelledby="shelf-enam-heading">
    <CoverProgress className="shelf-enam-progress" label="Banco ENAM" progress={enamProgress} cover={EnamCover}/>
    <div className="shelf-enam-meta"><h2 id="shelf-enam-heading">Banco ENAM</h2><p>{quantity(enamGroups.reduce((n,g)=>n+g.questions.length,0),'pregunta','preguntas')}{categories.length?' · '+quantity(categories.length,'categoría','categorías'):''}</p>
@@ -145,7 +217,7 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
   </section>}
   {shelves.size>0&&<section className="shelf-section shelf-books" aria-label="Libros y capítulos">
    {filter!=='all'&&<button type="button" className="text-button" onClick={()=>setFilter('all')}>Ver todos</button>}
-   {[...shelves].map(([book,volumes])=><div className="shelf-row" key={book}>
+   {[...orderedShelves].map(([book,volumes])=><div className="shelf-row" key={book}>
     <h2>{book}</h2><div className="shelf-volumes">{volumes.map(card)}</div>
    </div>)}
   </section>}
@@ -179,6 +251,19 @@ export default function Library({data,configure,go,commit,commitAppearance,notif
    {data.cards[focusedQuestion.id]?<dl><dt>Dificultad</dt><dd>{data.cards[focusedQuestion.id].difficulty.toFixed(2)}</dd><dt>Estabilidad</dt><dd>{data.cards[focusedQuestion.id].stability.toFixed(2)} días</dd><dt>Recuperabilidad estimada ahora</dt><dd>{Number.isFinite(r)?Math.round(r*100)+'%':'—'}</dd></dl>:<p>Aún no tiene estado de memoria FSRS.</p>}
    <p className="notice">Esta ficha puede dar pistas del concepto. Para recuperación sin pistas, inicia una sesión.</p>
   </section></div>}
+  {organizing&&<div className="modal-backdrop" onClick={()=>{if(!organizeSaving){setOrganizing(false);setConfirmBook(null);}}}>
+   <section className="modal shelf-modal shelf-organizer" ref={organizerDialog} role="dialog" aria-modal="true" aria-labelledby="shelf-organizer-title" onClick={e=>e.stopPropagation()}>
+    <div className="shelf-modal-top"><h2 id="shelf-organizer-title">{confirmBook?(confirmBook===CRIMED_BANK?'Eliminar banco':'Eliminar libro'):'Organizar biblioteca'}</h2><button type="button" className="shelf-icon" aria-label="Cerrar organizador" disabled={organizeSaving} onClick={()=>{setOrganizing(false);setConfirmBook(null);}}><X size={19} aria-hidden="true"/></button></div>
+    {confirmBook?<><p>Se eliminarán <strong>{confirmBook===CRIMED_BANK?'CRIMED':confirmBook}</strong>, sus preguntas, progreso y parcela del jardín. Las monedas ya ganadas se conservan y no hay penalización. Esta acción no se puede deshacer.</p><div className="shelf-modal-actions"><button type="button" disabled={organizeSaving} onClick={()=>setConfirmBook(null)}>Cancelar</button><button type="button" className="shelf-delete-confirm" disabled={organizeSaving} onClick={deleteBook}><Trash2 size={16}/>{organizeSaving?'Eliminando…':confirmBook===CRIMED_BANK?'Eliminar CRIMED':'Eliminar libro'}</button></div></>:<>
+     <p>Reordena las estanterías o elimina los libros que ya no necesitas.</p>
+     <ol className="shelf-organizer-list">{organizeDraft.map((book,index)=>{const crimed=book===CRIMED_BANK,count=crimed?fullData.questions.filter(isCrimed).length:allGroups.filter(g=>g.book===book&&!isEnam(g.questions[0])&&!isCrimed(g.questions[0])).reduce((n,g)=>n+g.questions.length,0);return <li key={book}>
+      <span><strong>{crimed?'CRIMED':book}</strong><small>{quantity(count,'pregunta','preguntas')}</small></span>
+      <div>{!crimed&&<><button type="button" className="shelf-icon" aria-label={'Subir '+book} title="Subir" disabled={index===0||organizeSaving} onClick={()=>moveBook(index,-1)}><ArrowUp size={17}/></button><button type="button" className="shelf-icon" aria-label={'Bajar '+book} title="Bajar" disabled={index===organizeDraft.length-(organizeDraft.at(-1)===CRIMED_BANK?2:1)||organizeSaving} onClick={()=>moveBook(index,1)}><ArrowDown size={17}/></button></>}<button type="button" className="shelf-icon shelf-delete" aria-label={'Eliminar '+(crimed?'banco CRIMED':book)} title={crimed?'Eliminar banco CRIMED':'Eliminar libro'} disabled={organizeSaving} onClick={()=>setConfirmBook(book)}><Trash2 size={17}/></button></div>
+     </li>})}</ol>
+     <div className="shelf-modal-actions"><button type="button" disabled={organizeSaving} onClick={()=>setOrganizing(false)}>Cancelar</button><button type="button" className="primary" disabled={organizeSaving} onClick={saveBookOrder}>{organizeSaving?'Guardando…':'Guardar orden'}</button></div>
+    </>}
+   </section>
+  </div>}
  </div>;
 }
 

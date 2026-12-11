@@ -1,6 +1,6 @@
 import {clinicalClues,foldClueText} from './clinical-clue-spans.js';
 
-export const kinds=['discard','clinical','skip'];
+export const kinds=['discard','skip'];
 export const wildcardCap=3;
 export const skipDistance=3;
 
@@ -23,13 +23,23 @@ export function activeWildcard(events,slot){
  if(e.kind==='skip')return slot<=e.slot+skipDistance?{kind:e.kind,remaining:e.slot+skipDistance-slot}:null;
  return e.slot===slot?{kind:e.kind}:null;
 }
+// Historical events from v209 still protect the miss they were recorded with.
+export function rescueSlots(events){
+ return new Set(events.filter(e=>e.kind==='rescue').map(e=>e.slot));
+}
 export function wildcardStock(answers,events,isRight){
+ const spent=new Map(events.map(e=>[e.slot,e.kind]));
  let stock=0,streak=0;
  for(let slot=0;slot<=answers.length;slot++){
-  if(events.some(e=>e.slot===slot))stock=Math.max(0,stock-1);
+  const kind=spent.get(slot);
+  if(kind&&kind!=='rescue')stock=Math.max(0,stock-1);
   if(slot===answers.length)break;
-  streak=isRight(slot,answers[slot])?streak+1:0;
-  if(streak&&streak%3===0)stock=Math.min(wildcardCap,stock+1);
+  if(!isRight(slot,answers[slot])){
+   if(kind==='rescue')stock=0;
+   else streak=0;
+  }else if(++streak%3===0){
+   stock=Math.min(wildcardCap,stock+1);
+  }
  }
  return stock;
 }

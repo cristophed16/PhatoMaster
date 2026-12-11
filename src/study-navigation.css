@@ -28,3 +28,18 @@
 @media(pointer:coarse){.pm-recall-rating kbd{visibility:hidden}}
 .pm-redesign .pm-sidebar-identity .pm-profile-entry{padding-inline:.32rem;margin:0}
 .pm-redesign .sidebar>.pm-sidebar-toggle{color:var(--pm-secondary)}
+
+/* Study keeps its own pause control; let the equipped scene meet the top edge. */
+.pm-redesign .main-shell>.pm-study-toolbar{
+ height:auto;min-block-size:2.75rem;justify-content:space-between;gap:.5rem;
+ background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+}
+.pm-redesign .main-shell>.pm-study-toolbar+main{padding-block-start:.45rem}
+.pm-redesign .pm-study-toolbar .pm-account-tools{gap:.18rem}
+.pm-redesign .pm-study-toolbar .pm-account-tools .connection{display:flex;min-block-size:2.75rem;padding-inline:.6rem;color:var(--pm-ink)}
+.pm-redesign .pm-study-toolbar .connection span{
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.pm-redesign .pm-study-toolbar .mobile-toggle{min-inline-size:2.75rem;min-block-size:2.75rem;padding:0}
+.pm-redesign .pm-study-toolbar .pm-theme-toggle:not(:hover){background:transparent;border-color:transparent;color:var(--pm-ink)}
+.pm-redesign .main-shell:has(>.pm-study-toolbar){min-block-size:100vh;min-block-size:100dvh}

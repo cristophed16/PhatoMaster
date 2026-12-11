@@ -5,11 +5,11 @@ import Duels from './Duels.jsx';
 import GroupDuels,{groupRoute,useGroupRooms} from './GroupDuels.jsx';
 import {DuelInviteList} from './DuelInvites.jsx';
 
-export default function FriendsHub({data,showDuels,go,invites=[],requestedDuel='',openInvite,onDuelRoom,ownProfile,ownAchievements,accountId,groupRooms,onAlias}){
+export default function FriendsHub({data,studyFlags={},onStudyFlag,onDuelMistakes,showDuels,go,invites=[],requestedDuel='',openInvite,onDuelRoom,ownProfile,ownAchievements,accountId,groupRooms,onAlias}){
  const [challenged,setChallenged]=useState('');
  const grouped=showDuels&&(requestedDuel==='grupo'||requestedDuel.startsWith('grupo-'));
  const groupId=grouped?requestedDuel.slice(6):'';
- const fallbackGroups=useGroupRooms(accountId,Boolean(accountId&&!groupRooms));
+ const fallbackGroups=useGroupRooms(accountId,Boolean(accountId&&!groupRooms),grouped&&!groupId);
  const groups=groupRooms||fallbackGroups;
  const groupInvites=groups.rooms?.filter(r=>r.state==='lobby'&&r.role==='guest'&&r.status==='invited')||[];
  const openGroup=id=>go('duels',groupRoute(id));
@@ -22,6 +22,6 @@ export default function FriendsHub({data,showDuels,go,invites=[],requestedDuel='
    <button type="button" aria-pressed={showDuels&&!grouped} onClick={()=>switchView('duels')}><Trophy size={18} aria-hidden="true"/> Duelos</button>
    <button type="button" aria-pressed={grouped} onClick={()=>openGroup('')}><Swords size={18} aria-hidden="true"/> Duelos grupales {groupInvites.length>0&&<small className="pg-invite-count" aria-label={groupInvites.length+' retos grupales recibidos'}>{groupInvites.length}</small>}</button>
   </nav>
-  {grouped?<GroupDuels roomId={groupId} accountId={accountId} {...groups} open={openGroup} openFriends={()=>switchView('friends')}/>:showDuels?<Duels accountId={accountId} ownProfile={ownProfile} key={requestedDuel||'lobby'} initialRoom={requestedDuel} onOpenRoom={onDuelRoom} initialFriend={challenged} openFriends={()=>switchView('friends')}/>:<>{groupInvites.length>0&&<section className="panel pg-panel"><h2>Retos grupales recibidos</h2><ul className="pg-list">{groupInvites.map(r=><li key={r.id}><button type="button" onClick={()=>openGroup(r.id)}><span><strong>{r.host}</strong><small>{r.topic}</small></span><b>Ver sala</b></button></li>)}</ul></section>}<DuelInviteList invites={invites} onOpen={openInvite}/><Friends onAlias={onAlias} data={data} challenge={challenge} openProfile={()=>go('profile')} ownProfile={ownProfile} ownAchievements={ownAchievements}/></>}
+  {grouped?<GroupDuels roomId={groupId} accountId={accountId} studyFlags={studyFlags} onStudyFlag={onStudyFlag} onDuelMistakes={onDuelMistakes} {...groups} open={openGroup} openFriends={()=>switchView('friends')}/>:showDuels?<Duels accountId={accountId} studyFlags={studyFlags} onStudyFlag={onStudyFlag} onDuelMistakes={onDuelMistakes} ownProfile={ownProfile} key={requestedDuel||'lobby'} initialRoom={requestedDuel} onOpenRoom={onDuelRoom} initialFriend={challenged} openFriends={()=>switchView('friends')}/>:<>{groupInvites.length>0&&<section className="panel pg-panel"><h2>Retos grupales recibidos</h2><ul className="pg-list">{groupInvites.map(r=><li key={r.id}><button type="button" onClick={()=>openGroup(r.id)}><span><strong>{r.host}</strong><small>{r.topic}</small></span><b>Ver sala</b></button></li>)}</ul></section>}<DuelInviteList invites={invites} onOpen={openInvite}/><Friends onAlias={onAlias} data={data} challenge={challenge} openProfile={()=>go('profile')} ownProfile={ownProfile} ownAchievements={ownAchievements}/></>}
  </div>;
 }

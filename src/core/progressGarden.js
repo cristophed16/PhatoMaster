@@ -1,14 +1,27 @@
+import {studyableQuestions} from './studyableQuestions.js';
+import {answeredQuestionIds} from './scheduler.js';
 import {accountTimeZone} from './accountTime.js';
-import {getErrorBank,reviewDay} from './errorBank.js';
-import {isMissedAttempt,reasonFor} from './errorReasons.js';
+import {reviewDay} from './errorBank.js';
+import {isMissedAttempt} from './errorReasons.js';
 import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
-import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,WATER_URGENT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {CARE_REVISION_AT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {buildLearningPriorities,gardenWilted,sortLearningPriorities} from './learningPriorities.js';
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
+export function sortGardenMaturity(rows,direction='desc'){
+ const multiplier=direction==='asc'?1:-1;
+ return [...rows].sort((a,b)=>{
+  const stageOrder=(a.stage-b.stage)*multiplier;
+  if(stageOrder)return stageOrder;
+  const aProgress=a.total>0?a.covered/a.total:0,bProgress=b.total>0?b.covered/b.total:0;
+  return (aProgress-bProgress)*multiplier;
+ });
+}
 // Nombres de las fases 3 y 4 cuando la anatomía de la especie no es «flor y fruto».
 const SPECIES_STAGES={
+ lavender:['En flor','Lavanda adulta'],
  sunflower:['Con capullos','Girasol adulto'],
  'fleming-mushroom':['Sombreros abriéndose','Colonia madura'],
  'dragon-tree':['Ramificado','Drago adulto'],
@@ -18,29 +31,26 @@ const SPECIES_STAGES={
  ...Object.fromEntries(['foxglove','lungwort','mimosa','hepatica','calendula','peony','cinchona','st-johns-wort'].map(id=>[id,['Con capullos','En flor']])),
 };
 export const gardenStageLabel=(stage,species)=>stage>=3&&SPECIES_STAGES[species]?.[stage-3]||GARDEN_STAGES[stage];
-const DAY=WATER_INTERVAL;
+
+// Etapas acumulativas: brote al 5%, crecimiento al 25%, capullos al 50% y adultez al 80%.
+// El fruto histórico se lee para conservar plantas maduras de versiones anteriores.
+const LEGACY_DAY=86_400_000;
+const SPROUT_PROGRESS=.05,GROWING_PROGRESS=.25,FLOWER_PROGRESS=.5,ADULT_PROGRESS=.8;
+const progressTarget=(total,fraction)=>Math.min(total,Math.max(1,Math.ceil(total*fraction)));
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
-const normalized=s=>String(s||'').trim().toLocaleLowerCase('es');
-const general=/^(general|varios|otros?|sin (tema|clasificar|concepto))$/i;
-function topicOf(q,title){
- for(const value of [q.topic,q.concept]){
-  const key=normalized(value);
-  if(key&&key!==normalized(title)&&!general.test(key))return String(value).trim();
- }
- return null;
-}
 
-export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={}){
+export function buildProgressGarden(data,{now=new Date(),timeZone,retentionEstimates={},errorBanks=[],targetRetention=data?.settings?.retention??.9,wiltConfig=data?.settings?.gardenSignals}={}){
  timeZone??=accountTimeZone(data);
- const timestamp=+new Date(now), patches=new Map(), questions=new Map();
- for(const q of data.questions||[]){
+ const timestamp=+new Date(now),patches=new Map(),questions=new Map();
+ const learningNeeds=buildLearningPriorities(data,{now,retentionEstimates,errorBanks,targetRetention});
+ for(const q of studyableQuestions(data.questions)){
   if(questions.has(q.id)||!gardenQuestion(q))continue;
   const crimed=isCrimed(q);
   if(crimed&&!crimedTitles.has(q.chapter))continue;
   const bank=crimed?'crimed':isEnam(q)?'enam':'library';
   const key=gardenPlotKey(q);
-  if(!patches.has(key))patches.set(key,{key,bank,title:(crimed?crimedTitles.get(q.chapter):q.chapterTitle)||'Sin clasificar',book:q.book,questions:[],attempts:[],due:[]});
+  if(!patches.has(key))patches.set(key,{key,bank,title:(crimed?crimedTitles.get(q.chapter):q.chapterTitle)||'Sin clasificar',book:q.book,questions:[],attempts:[]});
   const patch=patches.get(key);
   patch.questions.push(q);questions.set(q.id,patch);
  }
@@ -48,8 +58,7 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
  for(const a of data.attempts||[]){
   const at=Date.parse(a.at);
   if(!questions.has(a.questionId)||!Number.isFinite(at)||at>timestamp||!(typeof a.correct==='boolean'||isMissedAttempt(a)))continue;
-  const k=a.id||a.questionId+'::'+at;
-  const previous=attempts.get(k);
+  const k=a.id||a.questionId+'::'+at,previous=attempts.get(k);
   if(!previous||isMissedAttempt(a))attempts.set(k,{...a,ts:at});
   if(a.rapidRunId)rapidMirrors.add(a.rapidRunId+'::'+a.questionId);
  }
@@ -57,91 +66,42 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const ts=Date.parse(run.at);
   if(!Number.isFinite(ts)||ts>timestamp)continue;
   for(const a of run.answers||[]){
-   const identity=run.id+'::'+a.questionId, k='rapid::'+identity;
+   const identity=run.id+'::'+a.questionId,k='rapid::'+identity;
    if(questions.has(a.questionId)&&typeof a.correct==='boolean'&&!rapidMirrors.has(identity)&&!attempts.has(k))attempts.set(k,{...a,id:k,at:run.at,ts});
   }
  }
  for(const a of [...attempts.values()].sort((a,b)=>a.ts-b.ts||Number(isMissedAttempt(a))-Number(isMissedAttempt(b))))questions.get(a.questionId).attempts.push(a);
- const overdue=reviewBanks?reviewBanks.flatMap(bank=>bank.due):getErrorBank(data,{now,timeZone}).due;
- for(const row of overdue)questions.get(row.id)?.due.push(row.id);
- const watered=new Map();
- for(const r of gardenWaterRounds(data.attempts,timestamp,{includeBloom:true})){
-  if(!watered.has(r.key))watered.set(r.key,[]);
-  watered.get(r.key).push(r);
- }
- const rows=[];
+
+ // Fruto y adultez ya obtenidos en versiones antiguas se reconstruyen desde el
+ // historial inmutable. Esos registros no crean nuevas obligaciones de estudio.
+ const legacyBlooms=(data.attempts||[]).length?gardenWaterRounds(data.attempts,timestamp,{includeBloom:true}).filter(round=>round.bloom):[];
+ const rows=[],answered=answeredQuestionIds(data);
  for(const patch of patches.values()){
-  const byId=new Map(patch.questions.map(q=>[q.id,q]));
-  const latest=new Map(), days=new Map(), total=patch.questions.length, needed=Math.min(3,total);
-  let coveredAt=null,fruit=false;
+  const latest=new Map(),days=new Map(),total=patch.questions.length,needed=Math.min(3,total);
+  const sproutTarget=progressTarget(total,SPROUT_PROGRESS),growingTarget=progressTarget(total,GROWING_PROGRESS),flowerTarget=progressTarget(total,FLOWER_PROGRESS),adultTarget=progressTarget(total,ADULT_PROGRESS);
+  let coveredAt=null,flowerAt=null,legacyFruit=false;
   for(const a of patch.attempts){
    latest.set(a.questionId,a);
-   if(!fruit&&a.ts<CARE_REVISION_AT&&coveredAt!==null&&a.ts-coveredAt>=DAY){
-    const day=reviewDay(a.ts,timeZone);
-    const dayAnswers=days.get(day)||new Set();
+   if(flowerAt===null&&latest.size>=flowerTarget)flowerAt=a.ts;
+   if(!legacyFruit&&a.ts<CARE_REVISION_AT&&coveredAt!==null&&a.ts-coveredAt>=LEGACY_DAY){
+    const day=reviewDay(a.ts,timeZone),dayAnswers=days.get(day)||new Set();
     if(cleanGardenHit(a))dayAnswers.add(a.questionId);else dayAnswers.delete(a.questionId);
-    days.set(day,dayAnswers);fruit=dayAnswers.size>=needed;
+    days.set(day,dayAnswers);legacyFruit=dayAnswers.size>=needed;
    }
    if(latest.size===total&&coveredAt===null)coveredAt=a.ts;
   }
-  const waterings=watered.get(patch.key)||[];
-  const lastWatered=waterings.findLast(r=>!r.bloom)?.at??null;
-  const firstAt=patch.attempts[0]?.ts;
-  const waterDueAt=total>=WATER_SIZE&&firstAt!=null?(Math.max(firstAt,lastWatered??firstAt)+DAY):null;
-  const needsWater=waterDueAt!==null&&timestamp>=waterDueAt;
-  const maturityAt=coveredAt===null?null:coveredAt+DAY;
-  fruit=fruit||maturityAt!==null&&waterings.some(r=>r.firstAt>=maturityAt);
-  // Fruit is a permanent milestone; the watering cue never revokes it.
-  const covered=latest.size;
-  const stage=covered===0?0:fruit?4:covered===total?3:covered/total>=.5?2:1;
-  const recent=[...latest.values()].sort((a,b)=>b.ts-a.ts).filter(a=>timestamp-a.ts<=30*DAY).slice(0,20);
-  const errors=recent.filter(isMissedAttempt).length, sample=recent.length;
-  const topics=new Map();
-  for(const a of recent){
-   const title=topicOf(byId.get(a.questionId),patch.title);
-   if(!title)continue;
-   const key=normalized(title),t=topics.get(key)||{key,title,errors:0,sample:0,reasons:new Map()};
-   t.sample++;
-   if(isMissedAttempt(a)){
-    t.errors++;
-    const reason=reasonFor(a);
-    if(reason)t.reasons.set(reason,(t.reasons.get(reason)||0)+1);
-   }
-   topics.set(key,t);
-  }
-  const topic=[...topics.values()].filter(t=>t.errors>0).sort((a,b)=>b.errors-a.errors||b.errors/b.sample-a.errors/a.sample||compare(a,b))[0]||null;
-  const commonReason=topic?[...topic.reasons].sort((a,b)=>b[1]-a[1])[0]?.[0]:null;
-  const lastAt=patch.attempts.at(-1)?.ts;
-  const recency=lastAt==null?null:timestamp-lastAt;
-  const stale=recency!==null&&recency>=14*DAY;
-  const wilted=needsWater&&timestamp>=(waterDueAt-DAY)+WATER_URGENT;
-  const reassess=maturityAt!==null&&!fruit&&timestamp>=maturityAt;
-  const weak=sample>=3&&errors>0;
-  const priority=wilted?5:needsWater?4:patch.due.length?3:weak?2:reassess||stale?1:0;
-  const fresh=patch.questions.filter(q=>!latest.has(q.id));
-  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,needsWater,lastWatered,waterDueAt,maturityAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
-   score:errors/(sample+3),overdue:patch.due.length});
+  const maturityAt=flowerAt===null?null:flowerAt+LEGACY_DAY;
+  const fruit=legacyFruit||maturityAt!==null&&legacyBlooms.some(round=>round.key===patch.key&&round.firstAt>=maturityAt);
+  const growth=latest.size;
+  const covered=patch.questions.reduce((n,q)=>n+Number(answered.has(q.id)),0);
+  const stage=growth===0?0:fruit||growth>=adultTarget?4:growth>=flowerTarget?3:growth>=growingTarget?2:growth>=sproutTarget?1:0;
+  const plotNeeds=sortLearningPriorities(patch.questions.map(q=>learningNeeds.get(q.id)).filter(Boolean));
+  const needsReinforcement=plotNeeds.length>0,wilted=needsReinforcement&&gardenWilted(plotNeeds,{targetRetention,config:wiltConfig});
+  rows.push({key:patch.key,bank:patch.bank,title:patch.title,book:patch.book,total,covered,stage,fruit,needsReinforcement,wilted,
+   priorityCount:plotNeeds.length,priorityQuestionIds:plotNeeds.map(item=>item.id),priorityReasons:[...new Set(plotNeeds.flatMap(item=>item.reasons))],
+   highConfidenceErrors:plotNeeds.filter(item=>item.highConfidenceError).length,recurrentErrors:plotNeeds.filter(item=>item.recurrentError).length,
+   lowRetentionCount:plotNeeds.filter(item=>item.lowRetention).length,fsrsDueCount:plotNeeds.filter(item=>item.due).length,
+   lowConfidenceCorrect:plotNeeds.filter(item=>item.fragileCorrect).length});
  }
  return rows.sort(compare);
-}
-
-export function gardenPriorities(rows,limit=3){
- return rows.filter(row=>row.priority>0).sort((a,b)=>b.priority-a.priority||b.score-a.score||b.overdue-a.overdue||compare(a,b)).slice(0,limit);
-}
-
-export function gardenStudyQueue(row,limit=5,random=Math.random){
- if(!row||limit<1)return [];
- const topicMatch=q=>normalized(topicOf(q,row.title))===row.topic?.key;
- const shuffle=values=>{
-  const out=[...values];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
-  return out;
- };
- const topical=row.fresh.filter(topicMatch);
- const due=row.due.filter(id=>row.latest.has(id));
- const misses=[...row.latest.values()].filter(isMissedAttempt).sort((a,b)=>b.ts-a.ts).map(a=>a.questionId);
- const oldest=[...row.latest.values()].sort((a,b)=>a.ts-b.ts).map(a=>a.questionId);
- return [...new Set([
-  ...due,...shuffle(topical).map(q=>q.id),...misses,
-  ...shuffle(row.fresh.filter(q=>!topicMatch(q))).map(q=>q.id),...oldest,
- ])].slice(0,limit);
 }

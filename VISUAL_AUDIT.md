@@ -98,25 +98,6 @@ Vivero ampliado: 23 SVG distintos en el catálogo móvil y tableta, filtros comp
 - La revisión de Chrome en v174 ya mostraba el girasol recto en el jardín y en el cierre cuando aparecía la gota. Esta entrega elimina también las rutas antiguas del arte que podían inclinar cualquier especie y el giro inicial de las hojas.
 - Regresión: mismo SVG con y sin la antigua señal de marchitez en las 23 especies y sus cinco etapas. La animación de hojas conserva solo escala y opacidad.
 
-## Rediseño botánico del vivero y del jardín (9 de diciembre de 2026)
-
-Línea base en `docs/botanical-redesign/before/` (23 especies, fases 0–4 y la antigua variante marchita). Hallazgos sobre el renderizador anterior: tallos y ramas trazados como líneas de grosor constante, bifurcaciones superpuestas, hojas repetidas con el mismo contorno, especies leñosas que compartían arquitectura y cambiaban de color, crecimiento que en varias especies era un escalado de la fase anterior y macetas planas en las que la planta flotaba.
-
-| Área | Hallazgo | Decisión |
-| --- | --- | --- |
-| Troncos y ramas | Líneas rectas o curvas de grosor fijo. | Cintas con estrechamiento, base ensanchada, luz, sombra y marcas de corteza; ramificación recursiva con uniones suaves. |
-| Hojas y flores | Contornos repetidos, pétalos genéricos. | Perfiles paramétricos por especie con nervaduras, dentado, torsión y variación de tono; flores con anatomía propia. |
-| Macetas | Planas, sin integración con el sustrato. | Perspectiva, labio frontal sobre la planta, sustrato texturizado y decoración por especie; la planta queda recortada por el cuerpo de la maceta. |
-| Fases | Escalado de la misma forma. | Semilla, brote propio de cada especie, crecimiento vegetativo, capullos y adulto. |
-| Sed | La primera versión del rediseño dibujaba hojas caídas y tonos de paja. | Retirado al integrar `main`: la sed se indica solo con la gota (criterio de EDITH, #12 y #13). |
-| Detalle en móvil | El selector de planta quedaba truncado al ampliar la ilustración. | Las acciones ocupan todo el ancho por debajo de 600 px. |
-
-Verificación: galería por especie y app con perfil sintético a 320, 390, 768 y 1280 px; tema claro y oscuro; movimiento reducido. No verificado: animación en dispositivos reales y recompensas de sesión en una sesión real. Detalle y puntuaciones en `BOTANICAL_REDESIGN_PROGRESS.md`.
-
-## Jardín botánico
-
-La segunda inspección encontró almohadillas con volumen uniforme, un fénix con silueta floral y un sauce con hebras repetidas. Los cambios se comprobaron en hojas de catálogo y comparativas por especie. El documento BOTANICAL_REDESIGN_PROGRESS.md contiene la auditoría individual, las capturas y los límites de comprobación.
-
 ## Revisión limitada a barra lateral y FSRS
 
 - Se conserva la versión activa de Inicio, Biblioteca y las demás pantallas. La cuenta usada para revisar la barra es ficticia; no se consultaron perfiles ni historial de producción.
@@ -133,6 +114,126 @@ El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una par
 
 ## Plantas de especialidad (9 de diciembre de 2026)
 Revisión en galería a 3× por especie y fase, y en la app con un perfil sintético aislado (escritorio 1280 px, móvil 390 px). Corregido tras la primera ronda: mimosa con hojas apelotonadas y pompones diminutos (foliolos más finos, abanico más abierto, pompones ×1,5), manzanilla con flores pequeñas y tallos pelados, capullos de dedalera invisibles en fase 3, flores pequeñas en peonía y quina. Pendiente: no verificado en Safari, Firefox ni en teléfonos reales; tema oscuro sin revisar para estas especies.
+
+## Organizador de biblioteca y regreso a sesión pausada · 9 de diciembre de 2026
+
+- La Biblioteca ofrece ordenar libros con controles de subir/bajar y borrar un libro completo mediante una confirmación explícita. El borrado retira sus capítulos, preguntas, tarjetas, marcas, respuestas y parcelas; excluye los bancos ENAM y CRIMED del organizador. El modal tiene foco inicial, cierre con Escape y foco cíclico por teclado.
+- Los recibos de monedas por estudio y estrellas se conservan en el registro del jardín antes de eliminar el historial asociado; los intentos de otros libros en una sesión rápida mixta se mantienen. No hice una revisión visual en navegador ni capturé tamaños de pantalla para esta edición.
+- Al elegir un capítulo mientras hay una sesión pausada, el encabezado pasa al nombre del capítulo, desaparece «TU PRÓXIMA SESIÓN» y el aviso ofrece «Repasar N preguntas» y «Regresar a la sesión pausada». La compilación de producción terminó correctamente; la revisión visual manual queda pendiente.
+
+## Banderas de preguntas marcadas en Duelos · 9 de diciembre de 2026
+
+- El cuestionario activo y cada fila de la comparación muestran la bandera cuando la pregunta está marcada en la biblioteca local del jugador. El ID se entrega con la proyección de pregunta del duelo para resolver la marca de forma exacta, tanto en duelos uno contra uno como grupales; no se revela la marca del rival.
+- No hice revisión visual manual en navegador ni capturas de pantalla para esta edición. Se deja constancia para una revisión visual posterior.
+
+## Copiar preguntas desde la revisión de Duelos · 9 de diciembre de 2026
+
+- Cada pregunta de la comparación final, individual o grupal, tiene un icono de copiar visible también cuando la fila está cerrada. Copia el enunciado y las alternativas con letras; no aparece durante la partida ni incluye la respuesta ni el comentario. No hice captura visual manual en esta edición.
+
+## Banderas interactivas en Duelos · 9 de diciembre de 2026
+
+- La revisión del código confirma acciones de marcar/quitar tanto en turno como en revisión final, uno contra uno y grupal. La acción se limita a preguntas que traen ID de biblioteca y guarda con el flujo ya usado por «Preguntas marcadas».
+- Se comprobó la compilación de producción. No se hizo revisión interactiva en navegador ni captura visual de móvil, tableta o escritorio; queda pendiente esa observación.
+
+## Eliminación de CRIMED · 9 de diciembre de 2026
+
+- Revisión de código: el banco aparece como elemento independiente al organizar la biblioteca, con acción de borrado y confirmación explícita. La eliminación limpia sus datos de progreso y jardín y se conserva como preferencia sincronizable para que no se reinstale.
+- No se realizó revisión en navegador ni captura de los tamaños móvil, tableta y escritorio; queda pendiente esa observación.
+
+## Preguntas marcadas de fuentes externas · 9 de diciembre de 2026
+
+- Revisado el flujo de origen externo: IDs estables en el banco original de Duelos, snapshot con enunciado y alternativas, persistencia sincronizable y filtro por estado activo al listar. Las marcas de biblioteca conservan su repaso FSRS; snapshots externos se muestran y permiten quitar la marca.
+- Compilación de producción verificada. No se hizo inspección en navegador ni captura de tamaños de pantalla.
+
+## Listado de todas las preguntas marcadas · 9 de diciembre de 2026
+
+- Revisión del flujo: IDs estables para el banco original de Duelos; snapshots externos sincronizados junto a las marcas; la lista combina fuentes locales y externas y permite quitar cada marca. Las fuentes externas se distinguen por su título de origen.
+- La compilación pasó. No se inspeccionó el navegador ni se capturaron tamaños de pantalla.
+
+## Post-its de Mi biblioteca · 10 de diciembre de 2026
+
+- Con notas de prueba en Chromium: verificado cambio de tono y persistencia al volver de la ficha, apertura del caso con teclado y lectura completa sin abrir el caso. Capturas en escritorio, tableta de 768 px y móvil de 360 px; sin desbordes tras acotar el selector de color.
+- Pruebas específicas de notas y biblioteca: 12/12. Compilación de producción correcta; los dos fallos de la ejecución general corresponden a las pruebas heredadas de lanzador y marcadas. No probado con notas reales en producción.
+
+- Validación del pie de los post-its con datos de prueba: distingue Fisiología, Epidemiología y Pediatría dentro del banco original; usa el capítulo para ENAM, incluso si requiere una consulta aparte. Pruebas de componentes, API, duelos y compilación correctas. Sin inspección de cuentas reales.
+
+
+## Hemostasia · integración sobre v214
+
+- Se conserva la vista adaptable del prototipo nivel 1 y su carga diferida. Las pruebas específicas cubren el recorrido III → VII, X → Xa, Xa + Va en membrana, II → trombina y la aplicación sobre plaquetas.
+- El preview móvil simulado previo validó 390 × 844 px, gestos por teclado y ausencia de desbordamiento horizontal; no sustituye la prueba en teléfono físico.
+- Se debe revisar médicamente la secuencia educativa antes de ampliarla a otros niveles.
+
+- Explicaciones: reproducción de la captura con datos sintéticos; comprobado por pruebas de render que el caso con solo texto de IA muestra una sola etiqueta y que las fuentes y el comentario del libro, cuando existen, siguen visibles. Compilación correcta. No se accedió a sesiones reales.
+
+### Biblioteca en un dispositivo nuevo
+- Los registros de producción mostraron errores 503 al enviar un respaldo comprimido grande y una lectura de respaldo cancelada; no identifican la causa interna de D1.
+- La lógica anterior esperaba una sincronización privada sin errores antes de instalar ENAM.
+- Una prueba de interfaz con un nuevo perfil, la biblioteca piloto, catálogos aislados y una copia privada pendiente que termina en 503 confirma que la portada ENAM aparece y abre sus especialidades mientras la copia sigue pendiente.
+- Las pruebas de sincronización conservan progreso, material local y remoto. El respaldo real de la cuenta no se leyó ni se modificó para probar el cambio.
+
+### Seguimiento de ENAM v223
+- Tras publicar v223 hubo descargas directas del catálogo que se cancelaron después de 38–85 s. La captura de Biblioteca con 113 preguntas confirma que independizar el respaldo privado no resolvió el problema de transferencia.
+- Una prueba de Biblioteca carga tres partes reales cifradas/descomprimidas, provoca el corte de la segunda, comprueba que las partes 1 y 3 se descarguen una sola vez y valida que la pregunta y su imagen aparezcan sin esperar el respaldo privado. La prueba usa claves y datos sintéticos y no accede a una biblioteca personal.
+- El resultado en producción con el dispositivo y cuenta afectados queda por confirmar tras publicar.
+
+### Recompensas de corrección
+- El bono reutiliza la tarjeta de recompensas y el icono de moneda; solo aparece la línea de racha si hay bono. La lógica se comprobó con aciertos, fallos, reintentos, borrado de material y combinación de intentos de dos dispositivos.
+
+### Retiro del minijuego de Hemostasia
+- En Chromium, con datos de prueba y anchos de 390, 768 y 1280 px, el enlace antiguo abrió Mi espacio: no se ofreció Hemostasia y Pase de visita siguió disponible. El flujo de simulacro se comprobó en la prueba de integración. No se usaron cuentas ni datos de producción.
+
+## Integración de Hemostasia como videojuego · 11 de diciembre de 2026
+
+- Revisión con Chromium local a 1280 × 800 y emulación móvil de 390 × 844: la ficha abre el iframe a tamaño completo, el menú lateral queda oculto y al regresar el iframe se desmonta. El juego conserva 390 px de ancho sin desplazamiento horizontal; el botón externo se reduce a un icono en móvil.
+- En la emulación táctil, arrastrar una plaqueta a un gancho avanza al objetivo de calcio; iniciar la partida crea el contexto de Web Audio y no produce errores de JavaScript. No se completó una partida en un teléfono físico ni se escuchó la salida sonora del navegador headless.
+- El HTML adjunto se copió preservando sus bytes y se insertó únicamente el bloque `postMessage` después del cálculo del puntaje; al quitar ese bloque, el archivo coincide byte por byte con el adjunto. El JavaScript del juego pasa `node --check`.
+- Las pruebas verifican validación de origen y ventana emisora, llamada al endpoint autenticado, almacenamiento por cuenta y deduplicación del id de partida. La tabla queda en `0012_hemostasis_matches.sql`; el módulo del Worker se incluye en su paquete. El archivo del juego queda fuera de la precarga del service worker.
+- `npm test` y `npm run build` pasan. Sigue pendiente comprobar el resultado tras terminar una partida en una cuenta autenticada contra D1 real. No hay publicación ni cambios de producción.
+
+## Método de aprendizaje en sesiones de Biblioteca · 11 de diciembre de 2026
+
+- Capturas con Chromium local: escritorio 1440 × 1000 px y móvil emulado 390 × 844 px. Se revisaron la corrección inicial y la capa de recuperación; el enunciado permanece visible y la capa ocupa la zona de opciones sin cambiar su tamaño. Se probó un caso con imagen en la prueba automatizada de render.
+- Los tres botones de confianza conservan igual ancho en móvil. El contraste de los estados utiliza los colores existentes de PathoMaster y pares claros/oscuros. La hoja de estilos respeta `prefers-reduced-motion` y la capa mantiene las opciones fuera del árbol accesible mientras están ocultas.
+- Las capturas son prototipos locales con contenido sintético, no una cuenta autenticada ni un teléfono físico. Se inspeccionaron la corrección inicial en modo claro y la recuperación en modo oscuro con Chromium, incluyendo la hoja de apariencia de la aplicación.
+- `npm test`: 309/309. `npm run build`: correcto; se conserva el aviso previo del paquete JavaScript principal superior a 500 kB. No se observó desbordamiento en el viewport móvil. No fusionado ni publicado.
+
+## Jardín sin mantenimiento · 11 de diciembre de 2026
+
+- Revisé capturas con datos sintéticos en Chromium, tema claro y oscuro, móvil de 390 × 844 y escritorio de 1440 × 1000. La muestra muestra una parcela adulta con 17/20 respuestas y ocho días de inactividad para comprobar marchitez reversible.
+- No hay desbordamiento horizontal en ninguno de los tamaños. Desaparecieron las recomendaciones «Qué estudiar hoy» y el botón de riego. La gota y el matiz de marchitez aparecen solo cuando un tema incompleto lleva 5 o 7 días sin repaso; la fase adulta y el contador permanecen iguales.
+- La cabecera botánica, la planta de la parcela, el selector de planta, el orden de maduración, la alerta de gota y la señal de marchitez se leen sin desbordamiento. Capturas sintéticas revisadas durante la sesión; prueba móvil física pendiente.
+- El bloque de crecimiento documenta 5 %, 25 %, 50 % y 80 %. El umbral adulto corresponde a 240/300 o 32/40 preguntas distintas; tras diez días conserva la etapa adulta y presenta la marca de marchitez reversible. Un repaso del tema la retira. Revisión móvil física pendiente.
+
+### Icono de pistas del caso
+- En Chromium, con una sesión aislada y dos enunciados de prueba, el icono conservó 44 px de área táctil, quedó al pie derecho sin solaparse y alternó dos marcas con teclado y ratón a 390, 768 y 1280 px. El segundo caso no mostró control. No se usaron datos de producción.
+### Guardar y cerrar
+- El botón queda al pie de la tarjeta y dentro de sus márgenes en Chromium a 390, 768 y 1280 px. Con un acierto de cinco, la previsualización muestra cuatro sin responder y cero estrellas. La prueba de integración confirma el borrador cerrado y un único intento; no se tocó producción.
+
+### Cambio de planta y cierre parcial
+- En v237, abrir un refuerzo con una sesión pausada devolvía un aviso sin opción de continuar. El Jardín ya no genera riegos obligatorios de cinco: seleccionaba hasta 50 prioridades y no marcaba los aciertos de refuerzo como elegibles si la parcela ya estaba cubierta.
+- El aviso reutiliza el diálogo de sesión pausada. Las pruebas de la app usan datos aislados: cancelar, cambiar de parcela sin perder intentos y cerrar con nueve aciertos de once (dos omisiones, nueve monedas base y dos de estrellas).
+- Chromium, réplica del diálogo con el CSS compilado a 390/768/1280 px: cuadro dentro de la ventana y ambos botones de 44 px, sin recortes. El flujo y la persistencia se verificaron por separado con la app y datos aislados.
+
+### Retiro del cierre anticipado
+- La tarjeta ya no muestra «Guardar y cerrar» antes ni después de responder. La prueba de la app verifica que Pausar sesión mantiene la respuesta y el borrador; el refuerzo terminado normalmente conserva monedas y estrellas.
+- Chromium: componente Study con CSS compilado, en marcos de 390/768/1280 px. La tarjeta termina en las alternativas y conserva el icono de pistas y «Pausar sesión».
+
+### Jardín: selección repetitiva
+- v238 elegía las primeras cinco prioridades de una lista ordenada; las preguntas nuevas no participaban en esa selección. El cambio toma el ENAM de la especialidad, usa el historial académico existente y completa la ronda con errores del mismo capítulo solo si faltan preguntas nuevas.
+- Pruebas con dos preguntas nuevas: la ronda empieza con esas dos y se completa con los tres errores más frecuentes. También se verificó el aviso al cambiar de parcela, el orden variable, la exclusión de la última tanda cuando hay alternativas equivalentes y la deduplicación del historial de Repaso rápido.
+- Chromium verificó los controles a 390/768/1280 px antes del ajuste de texto. Los nuevos rótulos no son más largos y el flujo de selección se prueba con la app.
+
+### Ficha compacta y continuación de la parcela
+- Antes se repetían etapa, alerta y motivos en la ficha; el resumen siempre volvía al selector general. Ahora la gota revela solo los motivos y «Continuar» usa el origen de la ronda.
+- Con un refuerzo de prueba, el resumen conserva el saldo y las estrellas y abre otras cinco preguntas de la misma especialidad, no las ya acertadas. La ronda de diez conserva la prioridad de inéditas y limita el relleno a errores del ENAM.
+- Chrome con datos ficticios en 390/768/1280 px: ambos controles muestran solo icono y cifra, miden 44 px de alto y caben sin desborde. En formato móvil, la gota parte cerrada y revela «5 errores recurrentes» y «16 repasos pendientes».
+
+### Aviso de cambio de planta (11 de diciembre)
+La captura original daba el mismo peso a iniciar y cancelar, sin un atajo al banco pausado. El aviso prioriza Retomar y muestra los dos destinos debajo de sus acciones. Con material de prueba en Chromium se confirmó el regreso al intento pausado, Escape y el ancho sin desbordamiento a 390 y 768 px; desktop revisado visualmente. No intervino una cuenta real. La variante oscura queda definida en CSS, sin comprobación visual dedicada en esta revisión.
+
+### Indicador único de repaso
+Vista verificada en Chromium a 390 px en claro y a 1080 px en oscuro. El botón de la gota conserva un área táctil de 44 px, sin fondo ni borde. Se comprobó que abrir Cardiología muestra el motivo y mueve la gota de la parcela a su ficha. Las otras parcelas del ejemplo no muestran gota.
 
 ## Atelier del conocimiento (11 de diciembre de 2026)
 Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo-*`) a 390, 768 y 1280 px.

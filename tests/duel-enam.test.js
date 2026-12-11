@@ -28,6 +28,8 @@ test('official ENAM chapters widen the pool without mixing other banks or disput
  assert.deepEqual(pool.idsFor('epidemiologia'),[accepted[3].id]);
  assert.deepEqual(pool.idsFor('salud-publica'),accepted.slice(3,5).map(q=>q.id));
  assert.deepEqual(pool.topics.find(t=>t.id==='enam-cap-31'),{id:'enam-cap-31',label:'Gestión en Salud',count:1,group:'chapter'});
+ assert.equal(pool.byId.get(accepted[0].id).specialty,'Cardiología');
+ assert.equal(pool.byId.get(accepted[3].id).specialty,'Epidemiología');
  assert.equal(pool.byId.get(accepted[0].id).examReference,'ENAM 2023 · Tomo 1, p. 82');
  const detail=pool.byId.get(accepted[0].id).recovery;
  assert.match(detail.book,/Comentario auténtico/);
@@ -68,4 +70,47 @@ test('2026 ENAM adaptations have stable unique IDs, an exact source page and fou
   assert.equal(p.recovery.notes.filter(n=>n?.source&&n?.text).length,4);
   assert.ok(projected.idsFor('enam-cap-'+q.chapter).includes(q.id));
  }
+});
+
+test('Práctica ENAM: claves revisadas y cinco opciones compatibles',async()=>{
+ const {default:questions}=await import('../server/enam-practice-catalog.js');
+ const {byId,topics}=projectDuelLibrary({format:'pathomaster-enam',questions},'enam');
+ assert.equal(byId.size,1578);
+ assert.equal(questions.filter(q=>q.provenance.sharedPracticeCohort==='drive'&&byId.has(q.id)).length,236);
+ assert.ok(topics.length>10);
+ assert.ok([...byId.values()].some(item=>item.options.length===5));
+ for(const item of byId.values()){
+  assert.equal(item.examReference,'Práctica ENAM · No oficial');
+  assert.equal(item.recovery.notes.length,item.options.length);
+ }
+});
+
+test('ENAM habilita solo casos clínicos revisados sin saltar la evaluación de clave',async()=>{
+ const {default:rows}=await import('../server/enam-practice-catalog.js');
+ const {clinicallyReviewed}=await import('../server/duel-clinical-review.js');
+ const q=rows.find(q=>q.id.startsWith('enam-3429c574'));
+ assert.ok(q&&clinicallyReviewed(q.id));
+ const excluded={...q,id:'enam-cccccccccccccccccccccccccccccccc'};
+ const disputed={...q,provenance:{...q.provenance,keyAssessment:{kind:'ambiguous'}}};
+ const stable=item(7788,3,'Pediatría');
+ const p=projectDuelLibrary({format:'pathomaster-enam',questions:[stable,q,excluded]},'enam');
+ assert.ok(p.byId.has(q.id));
+ assert.ok(!p.byId.has(excluded.id));
+ const after=projectDuelLibrary({format:'pathomaster-enam',questions:[stable,disputed]},'enam');
+ assert.ok(!after.byId.has(q.id));
+});
+
+test('Solo el ENAM revisado puede omitir una figura complementaria sin tocar Biblioteca',()=>{
+ const withReference=item(8001,17,'Cardiología',{
+  id:'enam-537f92ad423add92fc9fa39be2698d6b',
+  prompt:'Enunciado de prueba autocontenido. Véase la imagen. ¿Cuál es la respuesta?',
+  images:['data:image/png;base64,WA=='],
+ });
+ const essential={...withReference,id:'enam-fb5fe179efa0d62d36dbd891f159301e'};
+ const payload={format:'pathomaster-enam',questions:[withReference,essential]};
+ const result=projectDuelLibrary(payload,'enam');
+ assert.equal(result.byId.size,1);
+ assert.equal(result.byId.get(withReference.id).prompt,'Enunciado de prueba autocontenido. ¿Cuál es la respuesta?');
+ assert.match(withReference.prompt,/la imagen/);
+ assert.equal(withReference.images.length,1);
 });

@@ -1,3 +1,4 @@
+import StudySignals from './StudySignals.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
 import ClinicalMedia from './ClinicalMedia.jsx';
 import {clinicalMedia,visualPrompt} from '../core/clinicalMedia.js';
@@ -9,7 +10,7 @@ import {clockText,finishRapid,moveRapid,pickRapid,rapidElapsed,resumeRapid} from
 import {ENAM_SIMULATION,isEnamMini} from '../core/studyModes.js';
 import './rapid.css';
 
-export default function RapidStudy({data,session,setSession,commit,onFinish,exit,notify}){
+export default function RapidStudy({data,session,setSession,commit,onFinish,exit,notify,onStudyFlag}){
  const [time,setTime]=useState(Date.now()),[saving,setSaving]=useState(false),[failedImages,setFailedImages]=useState({});
  const lock=useRef(false),heading=useRef(null),lastQuestion=useRef(session.index);
  const q=data.questions.find(q=>q.id===session.queue[session.index]);
@@ -64,7 +65,7 @@ export default function RapidStudy({data,session,setSession,commit,onFinish,exit
    <p>{saving?'Guardando tus respuestas y contando los aciertos…':'Guarda el intento para consultar la corrección.'}</p>
    {!saving&&<button type="button" className="primary" onClick={()=>void finish(session)}>Guardar y ver resultados</button>}
   </section>:!q?<section className="panel"><h1>Pregunta no disponible</h1><p>No se cambió tu historial.</p><button onClick={exit}>Volver al inicio</button></section>:<article className="panel question">
-   <div className="rapid-question-heading"><span className="eyebrow">{examPreview?modeLabel:q.chapterTitle}</span><span className="badge">Pregunta {session.index+1} de {total}</span></div>
+   <div className="rapid-question-heading"><span className="eyebrow">{examPreview?modeLabel:q.chapterTitle}</span><div className="pm-study-signals"><span className="badge">Pregunta {session.index+1} de {total}</span><StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag}/></div></div>
    {visibleTitle&&<h1 ref={heading} tabIndex={-1} className="rapid-question-title case-clue-title">{visibleTitle}</h1>}
    {title&&<button type="button" className="plain rapid-clue-toggle" aria-pressed={showTitle} onClick={()=>setSession(s=>({...s,showClinicalTitle:!showTitle}))}>Pistas en el título: {showTitle?'sí':'no'}</button>}
    <p ref={visibleTitle?undefined:heading} tabIndex={visibleTitle?undefined:-1} className="case">{prompt}</p>

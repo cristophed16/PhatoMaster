@@ -7,7 +7,7 @@ import {getErrorBank} from '../src/core/errorBank.js';
 import {mergeStates} from '../src/core/sync.js';
 import {crimedPayload} from './fixtures/crimed-sample.js';
 
-const oldBank={id:'enam-original',book:'ENAM 2025',chapter:'3'};
+const oldBank={id:'enam-original',options:['Una','Otra'],answer:0,book:'ENAM 2025',chapter:'3'};
 const local={questions:[oldBank],attempts:[],cards:{},settings:{retention:.9},enamBankRevision:24};
 test('CRIMED installs once with stable IDs and retains original ENAM content, history and revision',async()=>{
  const payload={...crimedPayload(),version:CRIMED_BANK_REVISION};

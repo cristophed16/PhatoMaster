@@ -22,14 +22,14 @@ test('ENAM importa preguntas privadas sin alterar IDs, historial ni numeración 
  assert.ok(previewImport(rows,next.questions).every(p=>p.duplicate));
 });
 
-test('El endpoint del banco rechaza a visitantes y cuentas ajenas antes de descifrar',async()=>{
+test('El endpoint del banco rechaza a visitantes y requiere material válido para cuentas autenticadas',async()=>{
  const worker=(await import('../server/index.js')).default;
  const url='https://pathomaster.example/api/enam-bank';
  const none=await worker.fetch(new Request(url),{});
  assert.equal(none.status,401);
  const headers={'oai-authenticated-user-id':'other','oai-authenticated-user-email':'other@example.net'};
  const other=await worker.fetch(new Request(url,{headers}),{PATHOMASTER_OWNER_ENAM_KEY:'not-an-actual-key'});
- assert.equal(other.status,404);
+ assert.equal(other.status,503);
  assert.equal(other.headers.get('cache-control'),'private, no-store');
  assert.deepEqual(await other.json(),{});
 });
@@ -82,12 +82,25 @@ test('Una figura del tomo restaurada se agrega sin reemplazar imágenes existent
  assert.deepEqual(applyEnamText(q,{...repaired,provenance:q.provenance}).images,[]);
 });
 
-test('El rol propietario se configura en el servidor y no se asigna si falta el binding',async()=>{
+test('El lote de práctica compartida exige sesión y conserva el historial de quien ya lo importó',async()=>{
  const worker=(await import('../server/index.js')).default;
- const headers={'oai-authenticated-user-id':'synthetic','oai-authenticated-user-email':'OWNER@example.org'};
- const request=()=>new Request('https://pathomaster.example/api/me',{headers});
- assert.equal((await (await worker.fetch(request(),{})).json()).owner,false);
- assert.equal((await (await worker.fetch(request(),{PATHOMASTER_OWNER_EMAIL:'owner@example.org'})).json()).owner,true);
- const bank=new Request('https://pathomaster.example/api/enam-bank',{headers});
- assert.equal((await worker.fetch(bank,{PATHOMASTER_OWNER_EMAIL:'owner@example.org'})).status,503);
+ const {installEnamPractice}=await import('../src/core/installEnam.js');
+ const url='https://pathomaster.example/api/enam-practice';
+ assert.equal((await worker.fetch(new Request(url),{})).status,401);
+ const headers={'oai-authenticated-user-id':'reader','oai-authenticated-user-email':'reader@example.net'};
+ const response=await worker.fetch(new Request(url,{headers}),{});
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('cache-control'),'private, no-store');
+ const text=await response.text(),rows=parseInput(text,'json');
+ assert.equal(rows.length,1601);
+ assert.doesNotMatch(text,/reader@example|drive\.google\.com|sourceDocument|"attempts"|"settings"/);
+ const old={...rows[0],id:'import-local',number:25};
+ const source={questions:[old],attempts:[{questionId:old.id}],cards:{[old.id]:{dueAt:'2027-01-01'}}};
+ const result=installEnamPractice(source,rows);
+ assert.equal(result.questions.length,1601);
+ assert.deepEqual(result.questions[0],old);
+ assert.equal(result.attempts,source.attempts);
+ assert.equal(result.cards,source.cards);
+ assert.equal(installEnamPractice(result,rows).questions.length,1601);
+ assert.ok(result.questions.every(q=>q.provenance.officialExam===false));
 });

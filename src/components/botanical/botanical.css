@@ -2,6 +2,7 @@
    la maceta permanecen quietos. Sin preferencia de movimiento, todo queda en su
    estado final desde el primer fotograma. */
 .bp{overflow:visible}
+.bp[data-wilted]{filter:saturate(.48) brightness(.84)}
 .bp .bp-glow,.bp .bp-mote,.bp .bp-fall{pointer-events:none}
 .bp .bp-fall,.bp .bp-mote,.bp .bp-drift,.bp .bp-puff,.bp .bp-ripple,.bp .bp-trace{opacity:0}
 @media (prefers-reduced-motion:no-preference){

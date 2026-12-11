@@ -26,7 +26,13 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
   const samples=JSON.parse(fs.readFileSync('public/pilot.json','utf8')).slice(0,2);
   let backend={...freshState(samples),enamBankRevision:ENAM_BANK_REVISION};
   let loaded=0;
+  backend={...backend,enamBankRevision:45,enamPracticeRevision:1};
   set('fetch',async(path,opt)=>{
+   if(path==='/api/enam-manifest')return new Response(null,{status:404});
+   if(path==='/api/sync-progress'){
+    if(opt?.method==='POST'){const {questions,...progress}=JSON.parse(opt.body).data;backend={...backend,...progress};}
+    return Response.json({version:1,data:{...backend,questions:[]}});
+   }
    if(path==='/api/me')return Response.json({uid:'test-crimed-owner',owner:true});
    if(path==='/pilot.json')return Response.json(samples);
    if(path==='/api/crimed-bank?revision='+CRIMED_BANK_REVISION){loaded++;return Response.json({...crimedPayload(),version:CRIMED_BANK_REVISION});}

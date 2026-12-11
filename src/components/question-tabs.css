@@ -1,0 +1,25 @@
+/* Explicación | Comentarios | Mis notas: one surface, hairline sections, no cards inside cards. */
+.panel.qt,.panel.qt-single{padding:0;overflow:hidden}
+.qt-list{display:flex;gap:1.1rem;padding:0 1.4rem;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.qt-list::-webkit-scrollbar{display:none}
+.qt-tab{border:0;border-radius:0;background:none;padding:.8rem 0 .62rem;min-height:0;font-size:.82rem;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s,border-color .15s}
+.qt-tab:hover{background:none;color:inherit}
+.qt-tab[aria-selected=true]{color:var(--green);color:light-dark(var(--green),#cfe8d6);border-bottom-color:currentColor}
+.qt-panel>.panel,.qt-single>.panel,.qt-panel>figure,.qt-single>figure{border:0;border-radius:0;margin:0;background:transparent;box-shadow:none;padding:1.3rem 1.4rem}
+.qt-panel>.panel+.panel,.qt-single>.panel+.panel,.qt-panel>*+.panel,.qt-single>*+.panel{border-top:1px solid var(--line)}
+.qt-panel .panel>h2,.qt-single .panel>h2{font-size:1rem;margin-bottom:.7rem}
+.qt-panel[hidden]{display:none}
+.qt-loading,.qt-fallback{margin:0;padding:1.2rem 1.4rem;font-size:.85rem;color:var(--muted)}
+.qt-fallback .text-button{margin-left:.5rem}
+@media(prefers-reduced-motion:no-preference){.qt-panel:not([hidden]){animation:qt-in .16s ease-out}}
+@keyframes qt-in{from{opacity:.4}to{opacity:1}}
+@media(max-width:720px){.qt-list{padding:0 1.1rem}.qt-panel>.panel,.qt-single>.panel,.qt-panel>figure,.qt-single>figure{padding:1.1rem}}
+/* Answer marks inside the options: replaces the separate «clave ENAM» boxes. */
+.option .pm-key-tag{margin-left:auto;flex-shrink:0;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.8;align-self:center;white-space:nowrap}
+.option .pm-key-tag+svg{margin-left:.35rem}
+.pm-answer-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0}
+.pm-answer-chips .badge{font-size:.7rem;font-weight:600}
+.pm-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.qt-flat{margin-top:.6rem}
+.qt-flat .qt-list{padding:0}
+.qt-flat .qt-panel>.pm-notes{padding-inline:0}

@@ -7,4 +7,3 @@ export function atelierQueue(bank,specialty,{limit=10}={}){
  const rest=bank.records.filter(r=>mine(r)&&!dueIds.has(r.id)).sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||a.id.localeCompare(b.id));
  return [...due,...rest].slice(0,Math.max(0,limit)).map(r=>r.id);
 }
-

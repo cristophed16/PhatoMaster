@@ -3,11 +3,12 @@ import {Highlighter} from 'lucide-react';
 import {getCaseReasoning} from '../core/caseReasoning.js';
 import './case-highlighter.css';
 
-export default function CaseHighlighter({prompt,question,active=false,locked=false,onActive}){
+export default function CaseHighlighter({prompt,question,active=false,locked=false,onActive,renderMeta}){
  const caseId=useId();
  const text=String(prompt??'').normalize('NFC');
  const cues=useMemo(()=>getCaseReasoning(question,{prompt:text}),[text,question]);
- const show=active&&!locked&&cues.spans.length>=2;
+ const available=!locked&&cues.spans.length>=2;
+ const show=available&&active;
  let cursor=0;
  const parts=[];
  if(show){
@@ -18,13 +19,9 @@ export default function CaseHighlighter({prompt,question,active=false,locked=fal
   }
   if(cursor<text.length)parts.push(text.slice(cursor));
  }
- return <>
-  {!locked&&<div className="case-highlight-tools">
-   <button type="button" className="case-highlight-switch" aria-controls={caseId} aria-pressed={active} onClick={()=>onActive(!active)}><Highlighter size={16} aria-hidden="true"/>{active?'Ocultar pistas':'Ver pistas del caso'}</button>
-  </div>}
-  <div id={caseId}>
-   {active&&!locked&&<p className="case-highlight-hint" role="status">{show?(cues.think||'Compara los hallazgos resaltados entre sí. ¿Qué dato pesa más al distinguir las alternativas?'):'No hay una combinación de pistas suficientemente clara para orientar este caso antes de responder.'}</p>}
-   <p className="case">{show?parts:text}</p>
-  </div>
- </>;
+ const control=available?<button type="button" className="case-highlight-switch" aria-label="Ver pistas del caso" aria-controls={caseId} aria-pressed={active} onClick={()=>onActive(!active)}><Highlighter size={16} aria-hidden="true"/></button>:null;
+ return <>{renderMeta?.(control)}<div id={caseId} className="case-highlight-stem">
+  {show&&<p className="case-highlight-hint" role="status">{cues.think||'Compara los hallazgos resaltados entre sí. ¿Qué dato pesa más al distinguir las alternativas?'}</p>}
+  <p className="case">{show?parts:text}</p>
+ </div></>;
 }

@@ -45,9 +45,15 @@ q(acid,'Una gasometría muestra pH 7,50, PaCO₂ 30 mmHg y bicarbonato 23 mmol/L
 q(acid,'Si una pérdida sostenida de ácido gástrico por vómitos causa el trastorno primario, ¿qué se espera?', 'Alcalosis metabólica',['Acidosis metabólica','Acidosis respiratoria','Alcalosis respiratoria'],'Al perder ácido gástrico, aumenta el bicarbonato plasmático de forma relativa.'),
 ];
 
+function stableDuelId(question){
+ const value=[question.prompt,...(question.options||[])].join('\u001f');
+ let a=2166136261,b=0x9e3779b9;
+ for(let i=0;i<value.length;i++){const c=value.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519);}
+ return 'duel-original-'+(a>>>0).toString(36)+(b>>>0).toString(36);
+}
 // Keep the original 32 indices stable for invitations and results already stored.
 export const questions=[...baseQuestions.map((q,i)=>({...q,topic:i<13?'epidemiologia':'fisiologia'})),
- ...medicineQuestions,...pedobQuestions,...surgpsyQuestions];
+ ...medicineQuestions,...pedobQuestions,...surgpsyQuestions].map(q=>({...q,id:q.id||stableDuelId(q)}));
 export function questionIndices(topic){
  return questions.flatMap((q,i)=>topic==='mixto'||(topic==='basicas'&&i<baseQuestions.length)||topic===q.topic?[i]:[]);
 }
@@ -55,3 +61,7 @@ export const duelCatalog=[
  ['mixto','Mixto · todas las áreas'],['medicina','Medicina interna'],['pediatria','Pediatría'],['gineco','Ginecología y Obstetricia'],
  ['cirugia','Cirugía general'],['psiquiatria','Psiquiatría'],['fisiologia','Fisiología'],['epidemiologia','Epidemiología'],
 ].map(([id,label])=>({id,label,count:questionIndices(id).length})).filter(t=>t.count>0);
+
+const topicLabels=new Map(duelCatalog.map(({id,label})=>[id,label]));
+const originalSpecialties=new Map(questions.map(q=>[q.id,topicLabels.get(q.topic)]));
+export const originalDuelSpecialty=qid=>originalSpecialties.get(qid);

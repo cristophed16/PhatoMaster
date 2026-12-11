@@ -54,3 +54,23 @@ export function earnedSpecialtyPlants(counts){
  return new Set(SPECIALTY_TRACKS.filter(t=>(counts?.[t.id]||0)>=SPECIALTY_TARGET).map(t=>t.plant));
 }
 export const specialtyTrackOfPlant=id=>SPECIALTY_TRACKS.find(t=>t.plant===id)||null;
+
+// When the threshold was first reached, not the most recent attempt or the claim date.
+export function specialtyMilestoneDates(data,counts){
+ const tracks=new Set(SPECIALTY_TRACKS.filter(t=>(counts?.[t.id]||0)>=SPECIALTY_TARGET).map(t=>t.id));
+ if(!tracks.size)return {};
+ const field=new Map();
+ for(const q of data?.questions||[]){if(q?.id&&!field.has(q.id))field.set(q.id,specialtyOfQuestion(q));}
+ const hits=new Map();
+ for(const a of data?.attempts||[]){
+  const specialty=field.get(a?.questionId);
+  if(a?.correct!==true||!tracks.has(specialty))continue;
+  const at=Date.parse(a.at);
+  if(!Number.isFinite(at)||at<0)continue;
+  if(!hits.has(specialty))hits.set(specialty,new Map());
+  const first=hits.get(specialty),prior=first.get(a.questionId);
+  if(prior==null||at<prior)first.set(a.questionId,at);
+ }
+ return Object.fromEntries([...hits].filter(([,items])=>items.size>=SPECIALTY_TARGET)
+  .map(([id,items])=>[id,[...items.values()].sort((a,b)=>a-b)[SPECIALTY_TARGET-1]]));
+}

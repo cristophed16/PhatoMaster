@@ -1,0 +1,27 @@
+.pm-question-meta,.pm-study-signals{display:flex;align-items:center;gap:.45rem;min-inline-size:0}
+.pm-question-meta{justify-content:space-between;flex-wrap:wrap;margin-block-end:.15rem}
+.pm-question-meta>.badge{white-space:normal;overflow-wrap:anywhere}
+.pm-question-meta>.pm-study-signals{margin-inline-start:auto}
+.pm-study-signals{flex-wrap:wrap;justify-content:flex-end}
+.pm-study-flag.plain{flex:none;display:inline-grid;place-items:center;min-inline-size:44px;min-block-size:44px;padding:0;color:light-dark(#28584a,#aedbc9);border:1px solid transparent;border-radius:8px;background:transparent}
+.pm-study-flag.plain:hover,.pm-study-flag.plain[aria-pressed=true]{background:light-dark(#e7f0e9,#2b473e);border-color:light-dark(#a9c8b8,#567f6e)}
+.pm-study-flag:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.pm-marked{max-inline-size:70ch}
+.pm-marked-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.pm-marked-heading>.primary{min-block-size:44px}
+.pm-marked-list{margin:1rem 0;padding:0;list-style:none}
+.pm-marked-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.75rem;padding:1rem 0;border-block-start:1px solid var(--line)}
+.pm-marked-item{min-inline-size:0;overflow-wrap:anywhere}
+.pm-marked-item small{color:light-dark(#4c6257,#b8c8bd)}
+.pm-marked-item p{margin-block:.35rem .1rem}
+.pm-marked-item .text-button{min-block-size:44px}
+.pm-marked-empty h2{margin-block:.75rem}
+.rapid-answer-detail>.pm-study-signals{margin-block-end:.5rem}
+@media (forced-colors:active){.pm-study-flag.plain[aria-pressed=true]{border-color:Highlight;color:Highlight}}
+.pm-enam-frequency,.pm-enam-frequency>summary{display:inline-flex;align-items:center;gap:.25rem;color:light-dark(#255873,#add8f1);font-size:.82rem;font-weight:650}
+.pm-enam-frequency>summary{min-block-size:44px;cursor:pointer;list-style:none}
+.pm-enam-frequency>summary::-webkit-details-marker{display:none}
+details.pm-enam-frequency{position:relative}
+.pm-enam-frequency>ul{position:absolute;z-index:5;inset-inline-end:0;min-inline-size:10rem;padding:.55rem .75rem;margin:0;list-style:none;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#182723);box-shadow:0 5px 18px #0002}
+.pm-enam-frequency>ul a{display:block;padding:.35rem 0;white-space:nowrap;color:inherit}
+.pm-signal-sr{position:absolute;inline-size:1px;block-size:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

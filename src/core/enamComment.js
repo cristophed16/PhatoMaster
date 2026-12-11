@@ -1,3 +1,4 @@
+import {cleanCommentKeyText} from './enamCommentKeys.js';
 import {isEnam} from './enam.js';
 
 // A scanned orange question number can be recognized as "D", "111", etc.
@@ -11,5 +12,5 @@ export function isolateEnamComment(value){
  return head.trim();
 }
 export function displayedComment(q){
- return isEnam(q)?isolateEnamComment(q.originalExplanation):q.originalExplanation;
+ return isEnam(q)?cleanCommentKeyText(isolateEnamComment(q.originalExplanation),q):q.originalExplanation;
 }

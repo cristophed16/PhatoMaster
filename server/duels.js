@@ -1,13 +1,14 @@
+import {completedOnly,decodeHistoryCursor,projectHistory,soloListQuery,soloTerminal} from './duel-history.js';
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
 import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} from './duel-difficulty.js';
 import {loadDuelLibrary} from './duel-library.js';
-import {kinds,skipDistance,wildcardEvents,playOrder,activeWildcard,wildcardStock,clinicalCue,discardedOptions} from './duel-wildcards.js';
+import {kinds,skipDistance,wildcardEvents,playOrder,activeWildcard,rescueSlots,wildcardStock,clinicalCue,discardedOptions} from './duel-wildcards.js';
 import {questions, deckVersion, duelCatalog, questionIndices} from './duel-bank.js';
 
 const bankNames={original:'Preguntas para duelos',enam:'ENAM · Tomos y exámenes',crimed:'Biblioteca · CRIMED'};
-const privateBanks=new Set(['enam','crimed']);
+const libraryBanks=new Set(['enam','crimed']);
 const maxLibrary=40, wildcardStreak=3;
 const durations=Array.from({length:10},(_,i)=>(i+1)*60), defaultLives=3, wait=60*60*1000, countdown=5000;
 const matchLives=deck=>deck.mode!=='boss'&&deck.v!==3&&deck.lives===5?5:defaultLives;
@@ -37,33 +38,35 @@ const questionFor=(entry,library)=>library?library.byId.get(entry.i):questions[e
 const gotRight=(entries,i,option,library)=>{const e=entries[i];return e.opts[option]===questionFor(e,library).answer;};
 const pointsPerCorrect=100;
 const correctPoints=(assisted,index)=>assisted.has(index)?50:pointsPerCorrect;
-function score(entries,answers,library,order,assisted,maxErrors){
- let correct=0,streak=0,bonus=0,unlocked=false,points=0;
+function score(entries,answers,library,order,assisted,maxErrors,rescues){
+ let correct=0,streak=0,bonus=0,unlocked=false,points=0,rescued=0;
  answers.forEach((x,i)=>{
   const right=gotRight(entries,order[i],x,library);
+  if(!right&&rescues.has(i)){rescued++;return;}
   ({streak,bonus}=advanceGardenStreak(streak,bonus,right));
   if(right){correct++;if(assisted)points+=correctPoints(assisted,order[i]);if(streak>=wildcardStreak)unlocked=true;}
  });
- const errors=answers.length-correct;return [{correct,errors,streak,eliminated:errors>=maxErrors,exhausted:answers.length===entries.length,...(assisted?{points}:{})},unlocked,bonus];
+ const errors=answers.length-correct,livesLost=errors-rescued;return [{correct,errors,...(rescued?{livesLost}:{}),streak,eliminated:livesLost>=maxErrors,exhausted:answers.length===entries.length,...(assisted?{points}:{})},unlocked,bonus];
 }
 // Row versions give a stable timeline even when both players answer concurrently.
-function matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,maxErrors){
+function matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,maxErrors,rescues){
  const log=[];
  for(const side of ['host','guest']){
   const steps=JSON.parse(row[side+'_moves']||'[]');
   if(steps.length!==answers[side].length)return null;
   steps.forEach((order,slot)=>{
    const index=orders[side][slot];
-   log.push({order,index,side,correct:gotRight(entries,index,answers[side][slot],library),value:assists?correctPoints(assists[side],index):1});
+   const correct=gotRight(entries,index,answers[side][slot],library);
+   log.push({order,index,side,correct,rescued:!correct&&rescues[side].has(slot),value:assists?correctPoints(assists[side],index):1});
   });
   for(const w of wildcards[side])log.push({order:w.order,index:w.token,side,kind:'wildcard',wildcard:w.kind});
  }
  const totals={host:0,guest:0},errors={host:0,guest:0},moments=[];
  let lastLoss,leadMove,tieMove,leader;
- for(const {side,index,correct,kind,wildcard,value} of log.sort((a,b)=>a.order-b.order)){
+ for(const {side,index,correct,rescued,kind,wildcard,value} of log.sort((a,b)=>a.order-b.order)){
   function record(kind){const m={index,side,kind,host:totals.host,guest:totals.guest};moments.push(m);return m;}
   if(kind==='wildcard'){record(kind).wildcard=wildcard;continue;}
-  if(!correct){if(++errors[side]===maxErrors)lastLoss=record('last-life');continue;}
+  if(!correct){if(!rescued&&++errors[side]===maxErrors)lastLoss=record('last-life');continue;}
   totals[side]+=value;
   if(totals.host===totals.guest){tieMove=record('tie');leader=null;continue;}
   if(totals[side]>totals[side==='host'?'guest':'host']){
@@ -139,9 +142,10 @@ function view(row,uid,now,detail=false,library=null){
   return [side,hint&&Number.isInteger(hint.token)?[{...hint,kind:'discard',order:hint.order??0}]:[]];
  }));
  const orders=Object.fromEntries(sides.map(side=>[side,playOrder(entries.length,wildcards[side])]));
- const assists=newRules?Object.fromEntries(sides.map(side=>[side,new Set(wildcards[side].map(e=>e.token))])):null;
+ const assists=newRules?Object.fromEntries(sides.map(side=>[side,new Set(wildcards[side].filter(e=>e.kind!=='rescue').map(e=>e.token))])):null;
+ const rescues=Object.fromEntries(sides.map(side=>[side,rescueSlots(wildcards[side])]));
  const lives=matchLives(deck);
- const [s1,h1,g1]=score(entries,answers.host,library,orders.host,assists?.host,lives),[s2,h2,g2]=score(entries,answers.guest,library,orders.guest,assists?.guest,lives);
+ const [s1,h1,g1]=score(entries,answers.host,library,orders.host,assists?.host,lives,rescues.host),[s2,h2,g2]=score(entries,answers.guest,library,orders.guest,assists?.guest,lives,rescues.guest);
  const role=uid===row.host?'host':'guest', other=role==='host'?'guest':'host', asyncPlay=deck.timing===correspondence;
  const players={host:{alias:row.host_alias||'Jugador 1',...s1},guest:{alias:row.guest_alias||'Jugador 2',...s2}};
  const state=asyncPlay?correspondencePhase(row,deck,now,players,role):phase(row,now,s1,s2);
@@ -181,7 +185,7 @@ function view(row,uid,now,detail=false,library=null){
    });
   }
   out.players=players;out.winner=winner;
-  if(out.comparison&&!asyncPlay){const replay=matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,lives);out.highlight=replay?.highlight??null;out.timeline=replay?.timeline??[];}
+  if(out.comparison&&!asyncPlay){const replay=matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,lives,rescues);out.highlight=replay?.highlight??null;out.timeline=replay?.timeline??[];}
   const seenSides=out.comparison?sides:[role];
   const choices=Object.fromEntries(seenSides.map(side=>[side,new Map(answers[side].map((pick,slot)=>[orders[side][slot],pick]))]));
   const length=Math.max(-1,...seenSides.flatMap(side=>[...choices[side].keys(),...wildcards[side].map(w=>w.token)]))+1;
@@ -189,7 +193,7 @@ function view(row,uid,now,detail=false,library=null){
    .sort((a,b)=>a.order-b.order).map(({order,...item})=>item);
   out.review=Array.from({length},(_,i)=>{
    const e=entries[i],q=questionFor(e,library);
-   const item={prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
+   const item={...(q.id?{questionId:q.id}:{}),prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
    if(out.comparison)item.opponentSelected=choices[other].get(i)??null;
    if(newRules){
     item.points=item.selected===null?null:item.selected===item.answer?correctPoints(assists[role],i):0;
@@ -207,14 +211,14 @@ function view(row,uid,now,detail=false,library=null){
    const cue=active?.kind==='clinical'?clinicalCue(q):null;
    if(active?.kind==='discard')hidden=discardedOptions(events.at(-1));
    out.wildcards={stock,active,choices:stock&&!active?kinds.filter(kind=>
-    kind==='discard'?q.options.length>=3:kind==='clinical'?Boolean(q.prompt):slot+skipDistance<entries.length):[],
+    kind==='discard'?q.options.length>=3:slot+skipDistance<entries.length):[],
     ...(active?.kind==='clinical'&&cue?{cue:cue.text,cueType:cue.kind}:{}),...(active?.kind==='skip'&&!active.remaining?{returned:true}:{})};
   }else{
    const hint=wildcards[role][0];
    hidden=hint?.token===token?discardedOptions(hint):[];
    out.hint={unlocked:deck.mode!=='boss'&&(role==='host'?h1:h2),used:Boolean(hint),hidden:hidden[0]??null};
   }
-  out.question={token,prompt:q.prompt,options:e.opts.map((o,i)=>hidden.includes(i)?null:q.options[o]),...(e.level?{level:e.level}:{}),...(deck.mode==='boss'?{stage:caseStages[token]}:{})};
+  out.question={token,...(q.id?{questionId:q.id}:{}),prompt:q.prompt,options:e.opts.map((o,i)=>hidden.includes(i)?null:q.options[o]),...(e.level?{level:e.level}:{}),...(deck.mode==='boss'?{stage:caseStages[token]}:{})};
  }
  return out;
 }
@@ -241,7 +245,7 @@ export async function readFischerProgress(env,uid,now=Date.now(),libraryLoader=l
    try{
     const deck=JSON.parse(row.round);
     if(deck.wildcardRules!==2||deck.timing===correspondence)continue;
-    if(privateBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>libraryLoader(env,deck.bank)).catch(()=>null));
+    if(libraryBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>libraryLoader(env,deck.bank)).catch(()=>null));
     const library=await libraries.get(deck.bank);
     if(deck.v===2&&(!library||deck.entries.some(e=>!library.byId.has(e.i)))){incomplete=true;continue;}
     if(fischerQualifies(row,uid,now,library)&&++qualifying===FISCHER_BADGE.target){
@@ -269,7 +273,7 @@ export async function readDuelWinsProgress(env,uid,now=Date.now(),libraryLoader=
   for(const row of results){
    try{
     const {deck}=parse(row);
-    if(privateBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>libraryLoader(env,deck.bank)).catch(()=>null));
+    if(libraryBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>libraryLoader(env,deck.bank)).catch(()=>null));
     const library=await libraries.get(deck.bank);
     if(deck.v===2&&(!library||deck.entries.some(e=>!library.byId.has(e.i)))){incomplete=true;continue;}
     const result=view(row,uid,now,false,library);
@@ -294,7 +298,7 @@ export async function readGardenDuelPage(env,uid,now,cursor,loadLibrary=loadDuel
  for(const row of rows){
   try{
    const {deck}=parse(row);
-   if(privateBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>loadLibrary(env,deck.bank)).catch(()=>null));
+   if(libraryBanks.has(deck.bank)&&!libraries.has(deck.bank))libraries.set(deck.bank,Promise.resolve().then(()=>loadLibrary(env,deck.bank)).catch(()=>null));
    const lib=await libraries.get(deck.bank);
    const match=view(row,uid,now,false,lib);
    if(!match&&deck.v===2){partial=true;continue;}
@@ -315,27 +319,9 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  const db=env.DB, url=new URL(req.url), sql=(q,...args)=>db.prepare(q).bind(...args);
  const query='SELECT d.*,p.alias host_alias,f.alias guest_alias FROM duels d LEFT JOIN profiles p ON p.uid=d.host LEFT JOIN profiles f ON f.uid=d.guest';
  const find=id=>sql(query+' WHERE d.id=? AND (d.host=? OR d.guest=?)',id,uid,uid).first();
- // An accepted friend may start an ENAM duel against the verified bank owner.
- // No guest can grant this capability to a third party.
- async function enamPartners(){
-  await sql('CREATE TABLE IF NOT EXISTS duel_enam_owners (uid TEXT PRIMARY KEY CHECK(length(uid)>0))').run();
-  if(owner){
-   await sql('INSERT OR IGNORE INTO duel_enam_owners(uid) VALUES(?)',uid).run();
-   return [];
-  }
-  // Historical private-bank challenges could only be hosted by the bank owner.
-  // Newly delegated ENAM decks are explicitly marked and never establish ownership.
-  const {results}=await sql(`SELECT peer AS uid FROM (
-    SELECT CASE WHEN a=? THEN b ELSE a END AS peer FROM friendships WHERE a=? OR b=?
-   ) WHERE EXISTS (SELECT 1 FROM duel_enam_owners WHERE uid=peer)
-      OR EXISTS (SELECT 1 FROM duels WHERE host=peer
-                AND json_extract(round,'$.bank') IN ('enam','crimed')
-                AND coalesce(json_extract(round,'$.enamDelegated'),0)=0)`,uid,uid,uid).all();
-  return results.map(row=>row.uid);
- }
  async function libraryFor(row){
   const {deck}=parse(row);
-  if(!privateBanks.has(deck.bank))return null;
+  if(!libraryBanks.has(deck.bank))return null;
   if(uid===row.guest||deck.enamDelegated===true){
    const [a,c]=[row.host,row.guest].sort();
    if(!await sql('SELECT 1 AS active FROM friendships WHERE a=? AND b=?',a,c).first())return null;
@@ -346,11 +332,10 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  if(req.method==='GET'){
   if(url.searchParams.get('catalog')==='1'){
    const banks=[{id:'original',label:bankNames.original,topics:duelCatalog}];
-   const enamOpponents=await enamPartners();
-   const available=owner?[...privateBanks]:enamOpponents.length?['enam']:[];
+   const available=owner?['enam','crimed']:['enam'];
    await Promise.all(available.map(async bank=>{try{
     const lib=await loadLibrary(env,bank);
-    if(lib?.topics?.length)banks.push({id:bank,label:bankNames[bank],topics:lib.topics,...(!owner?{opponents:enamOpponents}:{})});
+    if(lib?.topics?.length)banks.push({id:bank,label:bankNames[bank],topics:lib.topics});
    }catch{}}));
    banks.sort((a,b)=>['original','enam','crimed'].indexOf(a.id)-['original','enam','crimed'].indexOf(b.id));
    return json({topics:duelCatalog,banks,bossTopics});
@@ -359,6 +344,40 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   if(id!=null){if(id.length>64)return fail('Partida no disponible.',404);const row=await find(id);
    if(!row)return fail('Partida no disponible.',404);
    try{const detail=view(row,uid,now,true,await libraryFor(row));return detail?json(detail):uid===row.guest?fail('Partida no disponible.',404):unavailable();}catch{return unavailable();}}
+  const scope=url.searchParams.get('scope');
+  if(scope!==null){
+   if(!['active','invites','history'].includes(scope))return fail('Vista de partidas no disponible.');
+   const cursor=decodeHistoryCursor(url.searchParams.get('cursor'));
+   if(cursor===false||cursor&&scope!=='history')return fail('Página de partidas inválida.');
+   const {results}=await sql(...soloListQuery(scope,uid,now,turnWindow,cursor)).all();
+   if(scope==='invites')return json({duels:results.flatMap(r=>{
+    if(r.v!==deckVersion&&r.v!==2&&r.v!==3)return [];
+    const postal=r.timing===correspondence;
+    if(now>=r.created+(postal?turnWindow:wait)||libraryBanks.has(r.bank)&&!r.friendship_active)return [];
+    return [{id:r.id,state:'pending',role:'guest',opponent:r.host_alias||'Jugador 1',duration:r.duration,
+      lives:r.v!==3&&r.lives===5?5:defaultLives,...(postal?{timing:correspondence}:{}),...(r.mode==='boss'?{mode:'boss'}:{})}];
+   })});
+   const libs=new Map();
+   async function project(row){
+    try{
+     const {bank,enamDelegated}=JSON.parse(row.round);
+     let library=null;
+     if(libraryBanks.has(bank)){
+      if((uid===row.guest||enamDelegated===true)&&!row.friendship_active)return null;
+      if(!libs.has(bank))libs.set(bank,loadLibrary(env,bank));
+      library=await libs.get(bank);
+     }
+     const d=view(row,uid,now,false,library);
+     if(!d)return null;
+     // Only fields displayed in this list; details and raw answers stay on the server.
+     const {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result}=d;
+     return {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result};
+    }catch{return null;}
+   }
+   if(scope==='active')return json({duels:(await Promise.all(results.map(project))).filter(d=>d&&!soloTerminal.has(d.state))});
+   const {items,nextCursor}=await projectHistory(results,project,completedOnly);
+   return json({duels:items,nextCursor});
+  }
   const {results}=await sql(query+' WHERE (d.host=? OR d.guest=?) AND d.created>? ORDER BY d.created DESC LIMIT 20',uid,uid,now-7*86400000).all();
   return json({duels:(await Promise.all(results.map(async row=>{try{return view(row,uid,now,false,await libraryFor(row));}catch{return null;}}))).filter(Boolean)});
  }
@@ -400,8 +419,8 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   if(!['original','enam','crimed'].includes(bank))return fail('Elige un banco disponible.');
   let library=null;
   if(bank!=='original'){
-   if(!owner&&(bank!=='enam'||!(await enamPartners()).includes(friend)))return fail('Solo puedes usar el ENAM en un reto contra quien comparte ese banco.',403);
-   if(b.shareBank!==true)return fail('Confirma que compartirás solo las preguntas de esta partida.');
+   if(bank==='crimed'&&!owner)return fail('Banco no disponible.',403);
+   if(bank==='crimed'&&b.shareBank!==true)return fail('Confirma que compartirás solo las preguntas de esta partida.');
    try{library=await loadLibrary(env,bank);}catch{return unavailable();}
    if(!library)return unavailable();
   }
@@ -411,7 +430,6 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   const deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true,recent);
   deck.lives=lives;
   deck.gardenGold=gardenGoldVersion;
-  if(bank==='enam'&&!owner)deck.enamDelegated=true;
   const asyncPlay=timing===correspondence;
   if(asyncPlay){
    deck.timing=correspondence;
@@ -422,12 +440,31 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
     try{const result=view(prior,uid,now,false,await libraryFor(prior));if(result?.state==='finished'||result?.state==='expired')await sql('UPDATE duels SET ends=?,version=version+1 WHERE id=? AND version=?',now,prior.id,prior.version).run();}catch{/* inaccessible banks stay closed to review */}
    }
   }
-  const result=await sql(`INSERT INTO duels(id,host,guest,created,duration,round)
+  const insert=closed=>sql(`INSERT INTO duels(id,host,guest,created,duration,round)
    SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)
    AND NOT EXISTS(SELECT 1 FROM duels WHERE ((host=? AND guest=?) OR (host=? AND guest=?)) AND cancelled=0
-   AND COALESCE(json_extract(round,'$.timing'),'live')=? AND ((starts IS NULL AND created>?) OR ends>?))
+   AND COALESCE(json_extract(round,'$.timing'),'live')=? AND ((starts IS NULL AND created>?) OR ends>?)
+   ${closed.length?'AND NOT ('+closed.map(()=>'(id=? AND version=?)').join(' OR ')+')':''})
    AND (SELECT COUNT(*) FROM duels WHERE host=? AND created>?)<10`,
-   id,uid,friend,now,duration,JSON.stringify(deck),a,c,uid,friend,friend,uid,timing,now-(asyncPlay?turnWindow:wait),now,uid,now-wait).run();
+   id,uid,friend,now,duration,JSON.stringify(deck),a,c,uid,friend,friend,uid,timing,now-(asyncPlay?turnWindow:wait),now,
+   ...closed.flatMap(row=>[row.id,row.version]),uid,now-wait).run();
+  let result=await insert([]);
+  if(!result.meta.changes&&!asyncPlay){
+   // A clinical case can finish when both players run out of steps, before
+   // its original deadline. Recheck that state, never rewrite past results.
+   const {results}=await sql(query+` WHERE ((d.host=? AND d.guest=?) OR (d.host=? AND d.guest=?))
+    AND d.cancelled=0 AND d.starts<=? AND d.ends>? AND COALESCE(json_extract(d.round,'$.timing'),'live')='live'
+    ORDER BY d.created DESC,d.id DESC LIMIT 20`,uid,friend,friend,uid,now,now).all();
+   const closed=[];
+   for(const prior of results){
+    try{
+     if(view(prior,uid,now,false,await libraryFor(prior))?.state==='finished')closed.push(prior);
+    }catch{/* Unknown matches keep blocking until their original deadline. */}
+   }
+   // Reuse only rows whose version has not changed. A new pending reto,
+   // revoked friendship, or reaching the rate limit still blocks atomically.
+   if(closed.length)result=await insert(closed);
+  }
   if(!result.meta.changes)return fail('Ya hay un reto abierto con esa persona, no está en Amigos o alcanzaste el límite temporal.',409);
   return json(view(await find(id),uid,now,true,library),201);
  }
@@ -506,7 +543,9 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  }
  if(!Number.isInteger(b.choice)||b.choice<0||b.choice>=before.question.options.length||before.question.options[b.choice]===null)return fail('Elige una alternativa disponible.');
  const moves=before.role==='host'?'host_moves':'guest_moves';
- const r=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND "+endCondition, JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).run();
- if(!r.meta.changes)return fail('La pregunta ya fue respondida o la ronda terminó.',409);
- return read();
+ // Return the committed row in the same D1 call. The aliases were already
+ // authorized/read above; no extra profile read blocks the next question.
+ const updated=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND "+endCondition+" RETURNING *",JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).first();
+ if(!updated)return fail('La pregunta ya fue respondida o la ronda terminó.',409);
+ return json(view({...updated,host_alias:row.host_alias,guest_alias:row.guest_alias},uid,clock(),true,library));
 }

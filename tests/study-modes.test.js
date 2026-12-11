@@ -25,6 +25,7 @@ test('Simulacro mezcla áreas y especialidades; excluye otros bancos, duplicados
    enam('different-key',5,{provenance:{bank:'ENAM 2025',keyAssessment:{kind:'outdated',supportedOption:2}}}),
    enam('outdated-no-alternative',5,{provenance:{bank:'ENAM 2025',keyAssessment:{kind:'outdated',supportedOption:null}}}),
    enam('outdated-same-alternative',5,{provenance:{bank:'ENAM 2025',keyAssessment:{kind:'outdated',supportedOption:0}}}),
+   enam('banco-compartido-practica',5,{provenance:{bank:'ENAM 2025',enamPractice:true,officialExam:false}}),
    enam('just-the-name',5,{provenance:{kind:'ai',label:'Banco creado'}}),
    mock('crimed-2026-pe-50','Caso de CRIMED',{book:'CRIMED 2026',chapter:'ped',provenance:{bank:'CRIMED 2026'}}),
    mock('ordinary','Otro banco de la biblioteca'),

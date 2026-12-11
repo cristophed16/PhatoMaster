@@ -32,7 +32,13 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const other=make('other-1','4','Otra biblioteca','Este caso no debe entrar al simulacro.','Robbins');
   const qs=[missed,revenge,ped,medicine,other];
   let backend=freshState(qs);backend.attempts=[{id:'missed',questionId:first,at:new Date(Date.now()-20000).toISOString(),selected:2,correct:false,written:null,rating:1}];
+  backend={...backend,enamBankRevision:45,enamPracticeRevision:1};
   set('fetch',async(path,opt)=>{
+   if(path==='/api/enam-manifest')return new Response(null,{status:404});
+   if(path==='/api/sync-progress'){
+    if(opt?.method==='POST'){const {questions,...progress}=JSON.parse(opt.body).data;backend={...backend,...progress};}
+    return Response.json({version:1,data:{...backend,questions:[]}});
+   }
    if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false,alias:'Lucía de prueba'});
    if(path==='/pilot.json')return Response.json(qs);
    if(path==='/api/sync'){
@@ -51,7 +57,7 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const until=async(fn)=>{for(let i=0;i<70&&!fn();i++)await act(async()=>new Promise(r=>setTimeout(r,15)));assert.ok(fn());};
   const btn=(s,part)=>[...document.querySelectorAll(s)].find(b=>b.textContent.includes(part));
   const sidebar=$('#pm-navigation');
-  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Mi material','Mi progreso']);
+  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Videojuegos','Mi material','Mi progreso']);
   assert.equal(sidebar.querySelector('.pm-profile-entry strong').textContent,'Lucía de prueba');
   assert.match($('main h1').textContent,/Tu espacio de estudio/);
   assert.ok(sidebar.querySelector('[aria-label="Amigos"]'));
@@ -89,7 +95,8 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   await click($('.study .option'));
   await until(()=>btn('.study button','Terminar sesión'));
   await click(btn('.study button','Terminar sesión'));
-  assert.match($('.session-garden').textContent,/Recompensas del repaso.*Otras plantas por cuidar/);
+  assert.match($('.session-garden').textContent,/Recompensas del repaso/);
+  assert.doesNotMatch($('.session-garden').textContent,/Otras plantas por cuidar|riego urgente|regar ahora/i);
   await click(btn('.rapid-done-actions button','Aceptar'));
   await click(btn('.pm-desk-challenge-paths button','Simulacro ENAM'));
   assert.match($('[role="dialog"]').textContent,/2 de 2 preguntas nuevas/);

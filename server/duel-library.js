@@ -1,7 +1,10 @@
-import {enamRequest,getOwnerEmail} from './enam.js';
+import {withoutComplementaryEnamImage} from './duel-enam-text-only.js';
+import {clinicallyReviewed} from './duel-clinical-review.js';
+import {enamRequest,OWNER_EMAIL} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
 import extraEnam from './duel-enam-aspefam-2025.js';
+import practice from './enam-practice-catalog.js';
 import enam2026 from './duel-enam-aspefam-2026.js';
 import {ENAM_CATEGORIES} from './enam-categories.js';
 
@@ -31,11 +34,14 @@ const chapterAreas=new Map(enamAreas.flatMap(([id,,category])=>
 const crimedAreas={mi:'medicina',ped:'pediatria',go:'gineco',cir:'cirugia',ps:'psiquiatria'};
 const sources=new Set([
  'pubmed.ncbi.nlm.nih.gov','pmc.ncbi.nlm.nih.gov','www.ncbi.nlm.nih.gov','doi.org',
- 'www.gov.pe','cdn.www.gob.pe','bvs.minsa.gob.pe','www.who.int','iris.who.int','www.cdc.gov',
+ 'www.gov.pe','www.gob.pe','cdn.www.gob.pe','bvs.minsa.gob.pe','www.who.int','iris.who.int','www.cdc.gov',
  'archive.cdc.gov','stacks.cdc.gov','www.nice.org.uk','openstax.org','www.niddk.nih.gov',
  'www.acog.org','www.rcog.org.uk','www.escardio.org','www.ahajournals.org','www.heart.org',
  'www.psychiatry.org','www.nimh.nih.gov','www.aap.org','publications.aap.org',
  'www.ameriburn.org','www.fda.gov','www.accessdata.fda.gov','www.nhlbi.nih.gov','kdigo.org','goldcopd.org','ginasthma.org',
+ 'dailymed.nlm.nih.gov','ods.od.nih.gov','surgeryreference.aofoundation.org','www.boa.ac.uk',
+ 'orthoinfo.aaos.org','www.rch.org.au','www.itl.nist.gov','www.un.org','databank.worldbank.org',
+ 'guidelines.ukkidney.org','academic.oup.com','www.nccih.nih.gov','professional.diabetes.org','www.cancer.gov',
  'www.aan.com','www.idsociety.org','uroweb.org','www.paho.org','www.unesco.org',
 ]);
 function sourceFor(q,option=q.answer,fallback=true){
@@ -45,7 +51,8 @@ function sourceFor(q,option=q.answer,fallback=true){
   try{
    const u=new URL(s);
    const reviewedSupplement=['www.gob.pe','www.cancer.gov'].includes(u.hostname)&&officialCitation(q)!==null;
-   if(u.protocol==='https:'&&(sources.has(u.hostname)||reviewedSupplement)&&u.pathname.length>1)return u.href;
+   const reviewedEthics=q.id==='enam-6fce39558fdffe658c7ee659010d7a89'&&u.href==='https://www.wma.net/policies-post/wma-international-code-of-medical-ethics/';
+   if(u.protocol==='https:'&&(sources.has(u.hostname)||reviewedSupplement||reviewedEthics)&&u.pathname.length>1)return u.href;
   }catch{}
  }
  return null;
@@ -95,23 +102,25 @@ export function projectDuelLibrary(payload,bank){
  const catalog=bank==='enam'?enamAreas:areas;
  const byId=new Map(),byTopic=new Map(catalog.map(([id])=>[id,[]])),chapters=new Map();
  if(payload?.format!=='pathomaster-'+bank||!Array.isArray(payload.questions))throw Error('Banco no disponible.');
- for(const q of payload.questions){
+ for(const item of payload.questions){
+  const q=bank==='enam'?withoutComplementaryEnamImage(item):item;
   if(!q||!(bank==='enam'?/^enam-[a-f0-9]{32}$/:/^crimed-2026-(?:mi|pe|ci|go|pb|tr)-\d{2}$/).test(q.id)||byId.has(q.id))continue;
   const topic=tag(q,bank);
   if(!byTopic.has(topic)||q.provenance?.keyAssessment||q.provenance?.caseGroup||q.variantOf||(q.images?.length||0)>0)continue;
-  if(bank==='enam'&&(!q.provenance?.editorialReview?.contentHash||q.provenance?.restoredFigure))continue;
+  const practiceItem=bank==='enam'&&q.provenance?.sharedPracticeRevision===1&&q.provenance?.enamPractice===true&&q.provenance?.officialExam===false;
+  if(bank==='enam'&&(!(practiceItem||q.provenance?.editorialReview?.contentHash)||q.provenance?.restoredFigure))continue;
   const options=q.options;
-  if(!isText(q.prompt,2500)||!Array.isArray(options)||options.length!==4||options.some(o=>!isText(o,650)||optionDependent.test(o))||
-     new Set(options.map(o=>o.trim().toLocaleLowerCase('es'))).size!==4||!Number.isInteger(q.answer)||q.answer<0||q.answer>=options.length)continue;
+  if(!isText(q.prompt,2500)||!Array.isArray(options)||(options.length!==4&&!(bank==='enam'&&options.length===5))||options.some(o=>!isText(o,650)||optionDependent.test(o))||
+     new Set(options.map(o=>o.trim().toLocaleLowerCase('es'))).size!==options.length||!Number.isInteger(q.answer)||q.answer<0||q.answer>=options.length)continue;
   const explanation=q.distractors?.[q.answer];
-  if(!isText(explanation,1100)||expectsFigure.test(q.prompt)||expectsFigure.test(explanation)||traumaOrSensitive.test([q.topic,q.prompt,...options,explanation].join(' ')))continue;
+  if(!isText(explanation,1100)||expectsFigure.test(q.prompt)||expectsFigure.test(explanation)||(traumaOrSensitive.test([q.topic,q.prompt,...options,explanation].join(' '))&&!(bank==='enam'&&clinicallyReviewed(q.id))))continue;
   const source=sourceFor(q);
   if(!source)continue;
-  const reference=bank==='enam'?examReference(q):null;
+  const reference=practiceItem?'Práctica ENAM · No oficial':bank==='enam'?examReference(q):null;
   const official=bank==='enam'?officialCitation(q):null;
   const supplied=q.provenance?.caseReasoning?.findings;
   const cueFindings=(Array.isArray(supplied)?supplied:[]).filter(x=>isText(x,120)).slice(0,6);
-  byId.set(q.id,Object.freeze({prompt:q.prompt,options:Object.freeze([...options]),answer:q.answer,explanation,source,topic,cueFindings,recovery:recoveryMaterial(q,bank),...(official??(reference?{examReference:reference}:{}))}));
+  byId.set(q.id,Object.freeze({id:q.id,prompt:q.prompt,options:Object.freeze([...options]),answer:q.answer,explanation,source,topic,specialty:bank==='enam'&&isText(q.chapterTitle,100)?q.chapterTitle:catalog.find(([id])=>id===topic)?.[1],cueFindings,recovery:recoveryMaterial(q,bank),...(official??(reference?{examReference:reference}:{}))}));
   byTopic.get(topic).push(q.id);
   if(bank==='enam'){
    const n=Number(q.chapter),id=chapterId(n);
@@ -143,12 +152,11 @@ export async function loadDuelLibrary(env,bank){
  const binding=env[key];
  const existing=cache.get(bank);
  if(existing?.binding===binding)return existing.projection;
- // The owner-only public endpoints themselves remain unchanged. This request is
- // created and consumed in the Worker, never sent to a browser or across a network.
- const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:getOwnerEmail(env)});
+ // The base catalog is read inside the Worker; per-round result views control answer visibility.
+ const res=await scopes[bank](new Request('https://pathomaster.internal/duels'),env,{uid:'duel-library-worker',email:OWNER_EMAIL});
  if(!res.ok)throw Error('Banco no disponible.');
  const payload=await res.json();
- const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam,...enam2026]}:payload,bank);
+ const projection=projectDuelLibrary(bank==='enam'?{...payload,questions:[...payload.questions,...extraEnam,...enam2026,...practice]}:payload,bank);
  cache.set(bank,{binding,projection});
  return projection;
 }

@@ -23,7 +23,13 @@ test('The study launcher shows only new questions, offers a shorter session, and
   const samples=JSON.parse(fs.readFileSync('public/pilot.json','utf8')).slice(0,5).map((q,i)=>({...q,chapter:i<2?'21':'22',chapterTitle:i<2?'Sección ya respondida':'Sección nueva',prompt:i<2?'Pregunta ya contestada '+i:'Pregunta nueva '+i}));
   const basics=samples.map((q,i)=>({...q,id:`basic-${i}`,book:'ENAM 2025',chapter:'16',chapterTitle:'Ciencias Básicas',prompt:`Pregunta básica ${i+1}`}));
   let backend=freshState([...samples,...basics]);backend.attempts=[...samples.slice(0,2),...basics].map((q,i)=>({id:'history-'+i,at:'2026-12-01T00:00:00Z',correct:i===0,rating:i===0?3:1,questionId:q.id}));
+  backend={...backend,enamBankRevision:45,enamPracticeRevision:1};
   set('fetch',async(path,opt)=>{
+   if(path==='/api/enam-manifest')return new Response(null,{status:404});
+   if(path==='/api/sync-progress'){
+    if(opt?.method==='POST'){const {questions,...progress}=JSON.parse(opt.body).data;backend={...backend,...progress};}
+    return Response.json({version:1,data:{...backend,questions:[]}});
+   }
    if(path==='/api/me')return Response.json({uid:'test-new-session-render',owner:false});
    if(path==='/pilot.json')return Response.json(samples);
    if(path==='/api/sync'){
@@ -63,21 +69,23 @@ test('The study launcher shows only new questions, offers a shorter session, and
   await travel(()=>history.forward());
   assert.equal(location.hash,'#estudio');
   assert.match(document.querySelector('.study').textContent,/1 de 3/);
-  await travel(()=>document.querySelector('[aria-label="Atrás en PathoMaster"]').click());
+  assert.equal(document.querySelector('.topbar [aria-label="Atrás en PathoMaster"]'),null);
+  assert.equal(document.querySelector('.topbar [aria-label="Mi perfil"]'),null);
+  assert.ok(document.querySelector('.topbar [aria-label="Modo nocturno"]'));
+  assert.ok(document.querySelector('.topbar .connection'));
+  assert.equal(document.querySelector('.main-shell>footer'),null);
+  await click(button(document.querySelector('.study-top'),'Pausar sesión'));
   assert.equal(location.hash,'');
   assert.ok(button(document,'Continuar sesión'));
 
-  // Enter through the standard study launcher, then opt in to repeating a completed ENAM subject.
+  assert.ok(document.querySelector('.main-shell>footer'));
+  // With a session still paused, an exhausted selection offers a safe return.
   await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
-  dialog=document.querySelector('[role="dialog"]');
+  dialog=document.querySelector('[role=dialog]');
   await select(dialog.querySelectorAll('select')[1],'enam:bas');
-  assert.equal(button(dialog,'Comenzar sesión').disabled,true);
-  await click(button(dialog,'Repetir preguntas respondidas (5)'));
-  assert.match(dialog.textContent,/La ronda tendrá 5 de 5 preguntas respondidas/);
-  await click(button(dialog,'Comenzar repetición'));
-  assert.match(document.querySelector('.study').textContent,/1 de 5/);
-  assert.match(document.querySelector('.study').textContent,/Pregunta básica/);
-  assert.match(document.body.textContent,/Repetición de preguntas respondidas/);
+  assert.equal(button(dialog,'Repasar 0 preguntas').disabled,true);
+  await click(button(dialog,'Regresar a la sesión pausada'));
+  assert.match(document.querySelector('.study').textContent,/1 de 3/);
   assert.equal(backend.attempts.length,7);
 
  }finally{

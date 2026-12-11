@@ -1,5 +1,5 @@
 import {shareHash,sharedQuestion,snapshotLimit,inviteDays,validInvite} from './share-question.js';
-import {enamRequest,getOwnerEmail,isOwnerEmail} from './enam.js';
+import {enamRequest,OWNER_EMAIL} from './enam.js';
 import {crimedRequest} from './crimed.js';
 
 const encode=new TextEncoder();
@@ -10,7 +10,7 @@ const invalid=()=>response({error:'Esta invitación no está disponible. Pídele
 export async function librarySharing(req,env,person,{now=Date.now(),loadEnam=enamRequest,loadCrimed=crimedRequest}={}){
  const {uid,email}=person;
  if(!uid)return response({error:'Inicia sesión con tu propia cuenta para continuar.'},401);
- const owner=isOwnerEmail(env,email),db=env.DB,url=new URL(req.url);
+ const owner=email?.toLowerCase()===OWNER_EMAIL,db=env.DB,url=new URL(req.url);
  const bind=(sql,...args)=>db.prepare(sql).bind(...args);
  if(req.method==='GET'){
   if(!owner)return response({error:'No disponible.'},404);
@@ -84,7 +84,7 @@ export async function librarySharing(req,env,person,{now=Date.now(),loadEnam=ena
   // Only the verified invitation permits accessing these content-only handlers.
   const get=b.bank==='enam'?loadEnam:b.bank==='crimed'?loadCrimed:null;
   if(!get)return invalid();
-  return get(new Request(url.origin),env,{uid,email:getOwnerEmail(env)});
+  return get(new Request(url.origin),env,{uid,email:OWNER_EMAIL});
  }
  const {results}=await bind('SELECT content FROM library_share_parts WHERE share_id=? ORDER BY part',link.id).all();
  if(!results.length)return invalid();

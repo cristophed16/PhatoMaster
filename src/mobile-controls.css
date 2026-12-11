@@ -10,6 +10,9 @@
 .pm-session-setup label{min-inline-size:0}
 .pm-session-setup .row{gap:.5rem}
 .pm-session-setup .row button{min-width:2.75rem;flex:none}
+.pm-session-setup .pm-session-close-row{justify-content:flex-end}
+.pm-paused-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem}
+.pm-paused-actions button{min-width:0;min-height:2.75rem;padding:.55rem .7rem;line-height:1.3;text-align:center}
 .pm-session-setup .full+.text-button{margin-block-start:.25rem}
 .pm-redesign .pm-desk-session-actions{min-inline-size:0;flex-wrap:wrap}
 .pm-redesign .pm-desk-session-actions button,.pm-redesign .pm-desk-metric button{max-inline-size:100%;height:auto;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;line-height:1.32}
@@ -57,3 +60,48 @@
  .pm-redesign :is(.upload-zone,.backup-upload){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
  .pm-redesign :is(.upload-zone,.backup-upload) input[type=file]{min-inline-size:0;width:100%;max-width:100%}
 }
+
+/* Garden: make resuming the existing draft distinct from replacing it. */
+.pm-redesign .pm-garden-switch {
+ position:relative; isolation:isolate; max-inline-size:min(28rem,100%); width:100%;
+ padding:clamp(1rem,5vw,1.75rem); border:1px solid var(--switch-border);
+ box-shadow:0 16px 52px rgb(16 42 32 / .2);
+}
+.pm-garden-switch .pm-session-close-row {position:absolute;inset-block-start:.6rem;inset-inline-end:.6rem}
+.pm-garden-switch #session-title {margin:0 2.75rem 1.2rem 0;text-wrap:wrap;font-size:clamp(1.5rem,5vw,1.95rem)}
+.pm-garden-switch-actions {display:grid;gap:.55rem}
+.pm-redesign .pm-garden-switch-actions button {
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;
+ min-block-size:3.25rem;padding:.65rem .85rem;text-align:start;border-radius:.7rem;
+ transition:background-color .16s ease,border-color .16s ease;
+}
+.pm-garden-switch-actions strong,.pm-garden-switch-actions small {display:block}
+.pm-garden-switch-actions strong {font-size:.95rem}
+.pm-garden-switch-actions small {font-size:.875rem;margin-top:.15rem}
+.pm-redesign .pm-garden-switch .pm-garden-switch-resume {
+ background:#1d5649;color:#fff;border:1px solid #1d5649;
+}
+.pm-redesign .pm-garden-switch .pm-garden-switch-resume:hover {background:#16473b;border-color:#16473b}
+.pm-garden-switch-resume small {color:#d9efe6}
+
+
+.pm-garden-switch #garden-switch-note {margin:.85rem 0 .2rem;font-size:.875rem;line-height:1.45}
+.pm-redesign .pm-garden-switch .pm-garden-switch-cancel {display:block;margin-inline-start:auto;background:transparent;border:0;padding:.45rem .6rem}
+.pm-garden-switch button:focus-visible {outline:2px solid var(--switch-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce) {.pm-garden-switch-actions button {transition:none}}
+.pm-redesign .pm-garden-switch {
+ --switch-paper:light-dark(var(--pm-paper),#182723);
+ --switch-ink:light-dark(var(--pm-ink),#eeefe4);
+ --switch-secondary:light-dark(var(--pm-secondary),#b8c8bd);
+ --switch-border:light-dark(var(--pm-border),#40564d);
+ --switch-hover:light-dark(var(--pm-bg),#223630);
+ --switch-focus:light-dark(var(--pm-core),#a1d7c2);
+ border-color:var(--switch-border);color:var(--switch-ink);background:var(--switch-paper);
+}
+.pm-redesign .pm-garden-switch #session-title,.pm-redesign .pm-garden-switch .pm-session-close-row button{color:var(--switch-ink)}
+.pm-redesign .pm-garden-switch .pm-garden-switch-start {color:var(--switch-ink);border-color:var(--switch-border);background:var(--switch-paper)}
+.pm-redesign .pm-garden-switch .pm-garden-switch-start:hover {background:var(--switch-hover);border-color:var(--switch-secondary)}
+.pm-redesign .pm-garden-switch :is(.pm-garden-switch-start small,#garden-switch-note) {color:var(--switch-secondary)}
+.pm-redesign .pm-garden-switch .pm-garden-switch-cancel {color:var(--switch-ink)}
+.pm-redesign .pm-garden-switch .pm-garden-switch-cancel:hover {background:var(--switch-hover)}
+.pm-redesign .pm-garden-switch button:focus-visible {outline-color:var(--switch-focus)}
