@@ -33,7 +33,7 @@ test('profile shows only earned badges by default and separates locked badges in
   assert.equal(tab('locked').getAttribute('aria-selected'),'true');
   assert.equal(active().querySelectorAll('li[data-earned="true"],.pm-secret-badge').length,0);
   assert.equal(active().querySelectorAll('li[data-earned="false"]').length,8);
-  assert.match(active().textContent,/Constancia: 0 \/ 28 días de estudio/);
+  assert.doesNotMatch(active().textContent,/días de estudio/);
   for(const card of active().querySelectorAll('li[data-earned="false"]')){
    assert.equal(!!card.querySelector('button[aria-haspopup=dialog]'),!!card.querySelector('.pm-reward-hint'));
   }

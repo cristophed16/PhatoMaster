@@ -1,5 +1,6 @@
 import {enamMemberKey} from '../../server/enam-membership.js';
-import {isEnam} from './enam.js';
+import {ENAM_CATEGORIES,isEnam} from './enam.js';
+import {studyableQuestions} from './studyableQuestions.js';
 import {downloadEnamCatalog} from './enamDownload.js';
 import {ENAM_BANK_REVISION,ENAM_PRACTICE_REVISION,withEnamPractice,withOwnerEnam} from './installEnam.js';
 import {loadEnamManifest,saveEnamManifest,loadState,saveState} from './storage.js';
@@ -15,7 +16,7 @@ async function token(q){
  if(!pending){pending=enamMemberKey(q);tokens.set(q,pending);}
  return pending;
 }
-export async function enamCoverage(data,manifest){
+export async function enamCoverage(data,manifest,{matched}={}){
  const official=manifest.official.members,practice=manifest.practice.members;
  const expectedIds=new Set([...official,...practice].map(row=>row[0]));
  const present=new Map(),aliases=new Map(),equivalent=new Map();
@@ -38,15 +39,30 @@ export async function enamCoverage(data,manifest){
    if(id)equivalent.set(id,q);
   }));
  }
+ if(matched)for(const [id,,chapter] of [...official,...practice]){
+  const row=exact(id,chapter)?present.get(id):equivalent.get(id);
+  if(row)matched.set(id,row.id);
+ }
  const missing=(part)=>part.members.filter(([id,,chapter])=>!exact(id,chapter)&&!equivalent.has(id));
  return {official:missing(manifest.official),practice:missing(manifest.practice)};
 }
+export async function createSurgeryAchievementCatalog(data,manifest){
+ if(!validate(manifest))return null;
+ const chapters=new Set(ENAM_CATEGORIES.find(([id])=>id==='cir')[2].map(String));
+ const scope=[...manifest.official.members,...manifest.practice.members].filter(([, ,chapter])=>chapters.has(chapter));
+ if(!scope.length)return null;
+ const matched=new Map(),localToCanonical=new Map();
+ await enamCoverage({questions:studyableQuestions(data.questions)},manifest,{matched});
+ for(const [id] of scope){const local=matched.get(id);if(local&&!localToCanonical.has(local))localToCanonical.set(local,id);}
+ return {total:new Set(scope.map(([id])=>id)).size,localToCanonical};
+}
 export function createEnamRefresh({send=fetch,load=loadState,save=saveState,readIndex=loadEnamManifest,writeIndex=saveEnamManifest,now=Date.now}={}){
  let index=null,checkedAt=0,active=null,manifestUnsupported=false;
- return ({force=false,onStatus=()=>{},onSaved=()=>{}}={})=>active??=(async()=>{
+ return ({force=false,onStatus=()=>{},onSaved=()=>{},onManifest=()=>{}}={})=>active??=(async()=>{
   let state=await load();
   if(!state)return;
   index??=await readIndex().catch(()=>null);
+  if(index)onManifest(index.value);
   if(!index&&!checkedAt)onStatus({state:'loading'});
   if(force||!checkedAt||now()-checkedAt>300_000){
    const r=await send('/api/enam-manifest',{cache:'no-store',headers:index?.etag?{'If-None-Match':index.etag}:{},
@@ -57,7 +73,7 @@ export function createEnamRefresh({send=fetch,load=loadState,save=saveState,read
      if(!r.ok)throw Error('No se pudo verificar el catálogo del ENAM.');
      const value=await r.json();
      if(!validate(value))throw Error('El catálogo del ENAM necesita una actualización.');
-     index={value,etag:r.headers.get('ETag')};await writeIndex(index).catch(()=>{});
+     index={value,etag:r.headers.get('ETag')};onManifest(value);await writeIndex(index).catch(()=>{});
     }
     checkedAt=now();manifestUnsupported=false;
    }

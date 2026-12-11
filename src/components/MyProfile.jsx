@@ -76,9 +76,8 @@ function AchievementCard({item,selected,onToggle,onPreview}){
   {item.tier&&<span className="pm-profile-achievement-level">Nivel {awardLevel(item)} · {item.tier}</span>}
   <h4>{item.label}</h4><RewardHint id={item.id}/>
   <details className="pm-award-details"><summary>Requisitos</summary><p>{item.description}</p>
-   {!item.unlocked&&item.daysRequired>0&&<small className="pm-award-study-days">Constancia: {format.format(item.studyDays||0)} / {format.format(item.daysRequired)} días de estudio</small>}
   </details>
-  <div className="pm-award-card-status">{item.unlocked?<span className="pm-profile-achievement-status"><Check size={14} aria-hidden="true"/> Desbloqueado</span>:<><progress value={Math.min(Math.max(current,0),target)} max={target} aria-label={'Progreso: '+item.label}/><span className="pm-profile-achievement-status">{format.format(current)} / {format.format(target)} · Pendiente</span></>}</div>
+  <div className="pm-award-card-status">{item.unlocked?<span className="pm-profile-achievement-status"><Check size={14} aria-hidden="true"/> Desbloqueado</span>:<><progress value={Math.min(Math.max(current,0),target)} max={target} aria-label={'Progreso: '+item.label}/><span className="pm-profile-achievement-status">{format.format(current)}{item.unit==='%'?' %':''} / {format.format(target)}{item.unit==='%'?' %':''} · Pendiente</span></>}</div>
   {grantsFor(item.id).length>0&&<button type="button" className="pm-award-preview-trigger" aria-haspopup="dialog" aria-label={'Previsualizar recompensa: '+item.label} onClick={e=>onPreview(e,item)}><Eye size={15} aria-hidden="true"/> <span>Previsualizar recompensa</span></button>}
  </li>;
 }
@@ -247,7 +246,6 @@ function AchievementPreview({item,value,onClose,selection}){
    </div>}
    <section className="pm-award-preview-conditions" aria-label="Requisitos del logro"><h3>Cómo se consigue</h3>
     <p>{item.description}</p>
-    {item.daysRequired>0&&<p>Además, estudia al menos {format.format(item.daysRequired)} días distintos.</p>}
     {grants.length>0&&<RewardHint id={item.id}/>}
    </section>
   </div>
@@ -388,7 +386,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
     <dl className="pm-profile-hero-metrics">
      <div><dt>Preguntas exploradas</dt><dd>{format.format(numeric(metrics.explored))}</dd></div>
      <div><dt>Precisión</dt><dd>{accuracy}</dd></div>
-     <div><dt>Racha actual</dt><dd>{format.format(numeric(metrics.streak))} <small>{numeric(metrics.streak)===1?'día':'días'}</small></dd></div>
+     <div><dt>Mejor racha de aciertos</dt><dd>{format.format(numeric(metrics.answerStreak))}</dd></div>
     </dl>
    </section>
    <ProfileShowcase achievements={achievements} featured={saved.featured||[]} onShowAll={()=>navigate('profile-awards')} collectionLabel="Elegir logros"

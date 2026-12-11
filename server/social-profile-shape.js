@@ -7,7 +7,7 @@ const n=v=>f.format(v);
 // Each row gives one ordered track; thresholds are achievements, not hidden multipliers.
 const tracks=[
  ['practice','Práctica','attempts',[1,50,250,500,1000,1750,2750,4250,6500,10000],
-  ['Primer paso','Buen ritmo','Constancia clínica','Medio millar','Mil intentos','Jornadas de estudio','Fondo clínico','Maratón de práctica','Disciplina probada','Diez mil respuestas'],
+  ['Primer paso','Buen ritmo','Constancia clínica','Medio millar','Mil intentos','Práctica de fondo','Fondo clínico','Maratón de práctica','Disciplina probada','Diez mil respuestas'],
   v=>v===1?'Responde tu primera pregunta.':'Registra '+n(v)+' respuestas de estudio.',{1:'first'}],
  ['explore','Exploración','explored',[25,100,250,400,550,750,950,1150,1350,1600],
   ['Explorador clínico','Centena clínica','Mapa en expansión','Más allá del capítulo','Ruta amplia','Territorio clínico','Horizonte clínico','Atlas de preguntas','Atlas avanzado','Biblioteca recorrida'],
@@ -18,12 +18,12 @@ const tracks=[
  ['master','Dominio','distinctCorrect',[15,60,150,275,425,600,775,950,1150,1400],
   ['Primer territorio','Base clínica','Terreno conocido','Criterio amplio','Dominio en expansión','Criterio consolidado','Madurez clínica','Dominio versátil','Dominio avanzado','Dominio del banco'],
   v=>'Acierta '+n(v)+' preguntas distintas.',{}],
- ['streak','Rachas','bestStreak',[3,7,14,21,30,45,60,90,120,180],
-  ['Tres días de estudio','Semana completa','Dos semanas firmes','Tres semanas en racha','Mes de constancia','Cuarenta y cinco días seguidos','Sesenta días seguidos','Noventa días sin pausa','Ciento veinte días seguidos','Ciento ochenta días seguidos'],
-  v=>'Estudia '+n(v)+' días seguidos.',{3:'habit',7:'weekly'}],
- ['days','Días de estudio','activeDays',[5,14,28,45,65,90,125,175,250,365],
-  ['Cinco jornadas','Catorce jornadas','Veintiocho días activos','Cuarenta y cinco jornadas','Sesenta y cinco días de práctica','Noventa días activos','Ciento veinticinco jornadas','Ciento setenta y cinco jornadas','Doscientos cincuenta días','Un año de práctica'],
-  v=>'Estudia en '+n(v)+' días distintos; no tienen que ser seguidos.',{}],
+ ['streak','Rachas de aciertos','answerStreak',[3,7,14,21,30,45,60,90,120,180],
+  ['Tres sin fallar','Siete seguidas','Catorce claves','Pulso en racha','Guardia sostenida','Cadena de cuarenta y cinco','Sesenta sin fallar','Noventa en fila','Racha centenaria','Cadena de élite'],
+  v=>'Acierta '+n(v)+' preguntas distintas seguidas sin fallar.',{3:'habit',7:'weekly'}],
+ ['days','Colección del Jardín','plantsUnlocked',[1,2,4,6,9,12,16,21,27,33],
+  ['Primera especie','Dos especies nuevas','Vivero en marcha','Colección en flor','Nueve especies','Jardín diverso','Colección botánica','Vivero excepcional','Jardín de reserva','Colección extraordinaria'],
+  v=>'Desbloquea '+n(v)+(v===1?' especie adicional':' especies adicionales')+' del Vivero. Las iniciales no cuentan.',{}],
  ['recover','Errores superados','recovered',[5,15,35,60,100,150,225,325,450,600],
   ['Segunda oportunidad','Aprender del error','Vuelta al caso','Memoria reforzada','Cien errores superados','Ciento cincuenta recuperadas','Maestría en recuperación','Repaso de alto impacto','Cuatrocientas cincuenta recuperadas','Seiscientos errores superados'],
   v=>'Acierta '+n(v)+' preguntas distintas que antes fallaste.',{}],
@@ -57,14 +57,14 @@ export const SPECIALTY_TRACKS=Object.freeze([
 ].map(([id,name,label,plant,plantName])=>Object.freeze({id,name,label,plant,plantName})));
 const specialtyIds=new Set(SPECIALTY_TRACKS.map(t=>t.id));
 const specialtyRules=SPECIALTY_TRACKS.map(t=>({id:'esp-'+t.id,label:t.label,description:'Acierta '+SPECIALTY_TARGET+' preguntas distintas de '+t.name+'. Desbloquea '+t.plantName+' en el vivero.',
- key:'specialties.'+t.id,target:SPECIALTY_TARGET,series:'specialty',seriesLabel:'Especialidades',level:3,tier:'Plata',daysRequired:0,plant:t.plant,searchTerms:t.name+' '+t.plantName+' jardín planta'}));
+ key:'specialties.'+t.id,target:SPECIALTY_TARGET,series:'specialty',seriesLabel:'Especialidades',level:3,tier:'Plata',plant:t.plant,searchTerms:t.name+' '+t.plantName+' jardín planta'}));
 const metricOf=(metrics,key)=>key.startsWith('specialties.')?metrics?.specialties?.[key.slice(12)]:metrics?.[key];
 
-// Leave early wins accessible, but make advanced badges reward sustained study.
-const daysByLevel=[0,0,28,40,55,75,105,145,200,280];
+const surgeryRule=Object.freeze({id:'surgery-80',label:'Sutura de plata',
+ description:'Acierta al menos el 80 % de las preguntas distintas de Cirugía y especialidades quirúrgicas del banco ENAM compartido. Las pendientes cuentan en el total.',
+ key:'surgeryCoverage',target:80,unit:'%',series:'specialty',seriesLabel:'Especialidades',level:8,tier:'Oro',searchTerms:'cirugía sutura marco ENAM'});
 const rules=tracks.flatMap(([series,seriesLabel,key,thresholds,labels,description,legacy])=>
- thresholds.map((target,i)=>({id:legacy[target]||series+'-'+(i+1),label:labels[i],description:description(target),key,target,series,seriesLabel,level:i+1,tier:scale[Math.floor(i/2)],
-  daysRequired:(key==='activeDays'||key==='bestStreak')&&target>=daysByLevel[i]?0:daysByLevel[i]}))).concat(specialtyRules);
+ thresholds.map((target,i)=>({id:legacy[target]||series+'-'+(i+1),label:labels[i],description:description(target),key,target,series,seriesLabel,level:i+1,tier:scale[Math.floor(i/2)]}))).concat(specialtyRules,surgeryRule);
 export const FISCHER_POINTS_THRESHOLD=1500;
 export const FISCHER_BADGE=Object.freeze({
  id:'fischer-64',label:'Odio la medicina',description:`Gana 64 duelos configurados a 10 minutos con cero errores y más de ${String(FISCHER_POINTS_THRESHOLD).replace(/\B(?=(\d{3})+$)/g,'.')} puntos en cada uno.`,
@@ -94,7 +94,7 @@ export const ACHIEVEMENT_REWARDS=Object.freeze([
  {badge:'recover-1',kind:'milestone',id:'segunda',label:'Segunda oportunidad',detail:'Una tarjeta de tu quinto error superado.'},
  {badge:'streak-5',kind:'frame',id:'guardia-sostenida-frame',label:'Marco Guardia sostenida',detail:'Bronce cálido y un fanal de guardia grabado en el borde.'},
  {badge:'streak-5',kind:'cover',id:'guardia-sostenida-cover',label:'Portada Guardia sostenida',detail:'Un fanal encendido sobre el esmalte de una guardia nocturna.'},
- {badge:'recover-3',kind:'frame',id:'sutura-plata',label:'Marco Sutura de plata',detail:'Un marco de plata con puntadas de sutura alrededor del borde.'},
+ {badge:'surgery-80',kind:'frame',id:'sutura-plata',label:'Marco Sutura de plata',detail:'Un marco de plata con puntadas de sutura alrededor del borde.'},
  {badge:'master-4',kind:'cover',id:'atlas-de-sala-cover',label:'Portada Atlas de sala',detail:'Un atlas abierto con grabados y anotaciones de estudio.'},
 ].map(Object.freeze));
 export const REWARD_KINDS=Object.freeze(['title','frame','cover','library','milestone','avatar']);
@@ -113,10 +113,12 @@ export function privateProfile(value){
  return {...(Object.keys(rewards).length?{rewards}:{}),name:text(value?.name,48),avatar:avatars.has(value?.avatar)?value.avatar:'initials',color:colors.has(value?.color)?value.color:'blue',banner:banners.has(value?.banner)?value.banner:'aurora',bio:text(value?.bio,160),focus:text(value?.focus,55),showProfile:value?.showProfile===true,showProgress:value?.showProgress===true,showAchievements:value?.showAchievements===true,featured:Array.isArray(value?.featured)?[...new Set(value.featured.filter(x=>ids.has(x)))].slice(0,3):[]};
 }
 export function achievementsFor(metrics){
- const studyDays=Math.max(metrics?.activeDays||0,metrics?.bestStreak||0);
- return rules.map(({key,...rule})=>{const current=metricOf(metrics,key)||0;return {...rule,current,studyDays,unlocked:current>=rule.target&&studyDays>=rule.daysRequired};});
+ return rules.map(({key,...rule})=>{
+  const current=key==='surgeryCoverage'?(metrics?.surgery?.total>0?Math.floor(metrics.surgery.correct*100/metrics.surgery.total):0):metricOf(metrics,key)||0;
+  return {...rule,current,unlocked:current>=rule.target};
+ });
 }
-export const additionalSocialMetrics=['distinctCorrect','activeDays','recovered','strongRuns','perfectRuns'];
+export const additionalSocialMetrics=['distinctCorrect','activeDays','recovered','strongRuns','perfectRuns','answerStreak','plantsUnlocked'];
 export function validSocialMetrics(me){
  const required=['attempts','correct','explored','streak','bestStreak','sessions','asOf'];
  const valid=x=>Number.isSafeInteger(x)&&x>=0&&x<=10_000_000;
@@ -125,6 +127,12 @@ export function validSocialMetrics(me){
  // The added fields are optional on the wire to retain compatibility with older tabs.
  if(m.correct>m.attempts||m.explored>m.attempts||m.bestStreak>m.attempts||m.streak>m.bestStreak||m.asOf<18_000||
     m.distinctCorrect>Math.min(m.explored,m.correct)||m.activeDays>m.attempts||m.recovered>m.distinctCorrect||m.perfectRuns>m.strongRuns||m.strongRuns>m.sessions)return null;
+ if(m.answerStreak>m.distinctCorrect||m.plantsUnlocked>200)return null;
+ if(me.surgery!==undefined){
+  const {total,correct}=me.surgery||{};
+  if(!valid(total)||total<1||total>16000||!valid(correct)||correct>total||correct>m.correct)return null;
+  m.surgery={total,correct};
+ }
  // Optional per-specialty counts: known keys only, each within distinct correct answers.
  const sp=me.specialties;
  if(sp!==undefined){
@@ -145,6 +153,9 @@ export function preserveSocialMilestones(before,next){
  for(const key of new Set([...Object.keys(before.specialties||{}),...Object.keys(next.specialties||{})]))sp[key]=Math.max(before.specialties?.[key]||0,next.specialties?.[key]||0);
  // Do not let an older client erase the added fields; clamp against the current summary.
  m.distinctCorrect=Math.min(m.distinctCorrect,m.explored,m.correct);
+ m.answerStreak=Math.min(m.answerStreak,m.distinctCorrect);
+ // An older or offline tab does not erase the last verified Surgery summary.
+ if(!m.surgery&&before.surgery&&before.surgery.correct<=m.correct)m.surgery=before.surgery;
  m.recovered=Math.min(m.recovered,m.distinctCorrect);
  m.strongRuns=Math.min(m.strongRuns,m.sessions);
  m.perfectRuns=Math.min(m.perfectRuns,m.strongRuns);

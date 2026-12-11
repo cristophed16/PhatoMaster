@@ -1,10 +1,11 @@
 export {DUEL_WINS_BADGE,FISCHER_BADGE,privateProfile,achievementsFor} from '../../server/social-profile-shape.js';
-import {specialtyCounts} from './specialtyMastery.js';
+import {gardenWallet,GARDEN_SPECIES} from './gardenNursery.js';
+import {SPECIALTY_TARGET,specialtyCounts} from './specialtyMastery.js';
 export const signoutReturn='/?sesion=cerrada';
 export const signoutHref='/signout-with-chatgpt?return_to='+encodeURIComponent(signoutReturn);
 
 const dayOf=ms=>Math.floor((ms-5*3600000)/86400000); // Study calendar in Peru.
-export function studyMetrics(data,now=Date.now()){
+export function studyMetrics(data,now=Date.now(),surgeryCatalog=null){
  const history=data?.attempts||[];
  const asOf=dayOf(now),days=new Set(),seen=new Set(),solved=new Set(),missedAt=new Map(),solvedAt=new Map();
  let correct=0;
@@ -28,6 +29,25 @@ export function studyMetrics(data,now=Date.now()){
   if(day===asOf||day===asOf-1)streak=run;
  }
  let recovered=0;for(const [id,time] of missedAt)if((solvedAt.get(id)??-Infinity)>time)recovered++;
+ const streakIds=new Set();let answerStreak=0;
+ const ordered=history.map((attempt,index)=>({attempt,index,ms:Date.parse(attempt.at)||0}));
+ if(ordered.some((a,i)=>i>0&&a.ms<ordered[i-1].ms))ordered.sort((a,b)=>a.ms-b.ms||a.index-b.index);
+ for(const {attempt:a} of ordered){
+  if(a.correct===false)streakIds.clear();
+  else if(a.correct===true&&a.questionId){streakIds.add(a.questionId);answerStreak=Math.max(answerStreak,streakIds.size);}
+ }
+ const garden=data?.settings?.garden;
+ const hasPlants=garden&&(Object.keys(garden.bought||{}).length||Object.keys(garden.plantClaims||{}).length||Object.keys(garden.potted||{}).length||garden.duelEarned);
+ const specialties=specialtyCounts(data);
+ const hasSpecialtyPlants=Object.values(specialties).some(count=>count>=SPECIALTY_TARGET);
+ const owned=hasPlants||hasSpecialtyPlants?gardenWallet(data).owned:null;
+ const plantsUnlocked=owned?GARDEN_SPECIES.filter(s=>(s.price>0||s.earn)&&owned.has(s.id)).length:0;
+ let surgery;
+ if(surgeryCatalog?.total>0){
+  const canonical=new Set();
+  for(const id of solved){const member=surgeryCatalog.localToCanonical.get(id);if(member)canonical.add(member);}
+  surgery={total:surgeryCatalog.total,correct:canonical.size};
+ }
  const runs=data?.rapidRuns||[];
  let strongRuns=0,perfectRuns=0;
  for(const run of runs){
@@ -36,8 +56,7 @@ export function studyMetrics(data,now=Date.now()){
   if(5*right>=4*run.answers.length)strongRuns++;
   if(right===run.answers.length)perfectRuns++;
  }
- const specialties=specialtyCounts(data);
- return {attempts:history.length,correct,explored:seen.size,streak,bestStreak,sessions:runs.length,asOf,distinctCorrect:solved.size,activeDays:days.size,recovered,strongRuns,perfectRuns,...(Object.keys(specialties).length?{specialties}:{})};
+ return {attempts:history.length,correct,explored:seen.size,streak,bestStreak,sessions:runs.length,asOf,distinctCorrect:solved.size,activeDays:days.size,recovered,strongRuns,perfectRuns,answerStreak,plantsUnlocked,...(surgery?{surgery}:{}),...(Object.keys(specialties).length?{specialties}:{})};
 }
 export async function socialProfileRequest(body,{awards=false}={}){
  const r=await fetch('/api/social-profile'+(!body&&awards?'?logros=1':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});

@@ -14,7 +14,7 @@ function setup(){
  };
  return {call,db};
 }
-const metrics={attempts:56,correct:51,explored:32,streak:3,bestStreak:3,sessions:1,asOf:Math.floor((Date.now()-5*3600000)/86400000)};
+const metrics={attempts:56,correct:51,explored:32,streak:3,bestStreak:3,answerStreak:3,distinctCorrect:3,sessions:1,asOf:Math.floor((Date.now()-5*3600000)/86400000)};
 
 test('private by default; publishing and revoking exposes only fields selected to accepted friends',async()=>{
  const {call,db}=setup();

@@ -202,12 +202,11 @@ function care(s){return s.conservation==='restauracion'?3:s.conservation==='limp
 function Taller({progress,reveal,onOpen}){
  const [sort,setSort]=useState('pendientes'),[dir,setDir]=useState('desc');
  const key=SORTS.find(([id])=>id===sort)[2],sign=dir==='asc'?1:-1;
- const active=progress.specialties.filter(s=>s.status!=='sin-evaluar'||s.finalUnlocked).sort((a,b)=>sign*cmp(key(a),key(b))||a.name.localeCompare(b.name,'es'));
- const idle=progress.specialties.filter(s=>s.status==='sin-evaluar'&&!s.finalUnlocked);
+ const active=progress.specialties.filter(s=>s.E>0||s.finalUnlocked).sort((a,b)=>sign*cmp(key(a),key(b))||a.name.localeCompare(b.name,'es'));
  const pending=active.reduce((n,s)=>n+s.P,0);
  return <section>
   <div className="at-bar-row">
-   <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'Responde preguntas para que tus especialidades lleguen al taller.'}</p>
+   <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'El taller mostrará las especialidades cuando haya errores registrados.'}</p>
    {active.length>1&&<Sorter align="end" options={SORTS.map(([id,l])=>[id,l])} value={sort} dir={dir} onDir={setDir} onChange={v=>{setSort(v);setDir(SORTS.find(([id])=>id===v)[3]);}}/>}
   </div>
   <ul className="at-grid">{active.map(s=>{
@@ -218,7 +217,6 @@ function Taller({progress,reveal,onOpen}){
      <em className={'at-state at-state-'+(s.conservation&&s.conservation!=='impecable'?'care':s.finalUnlocked?'done':s.P?'work':'idle')}>{stateLine(s)}</em></span>
    </button></li>;
   })}</ul>
-  {idle.length>0&&<p className="at-quiet at-idle">Sin evaluar: {idle.map(s=>s.name).join(', ')}.</p>}
  </section>;
 }
 

@@ -19,9 +19,9 @@ test('rewards are limited to selected achievements, selections are typed and mus
  assert.equal(privateProfile({banner:'fischer-nocturno'}).banner,'aurora');
  const newRewards={frame:'guardia-sostenida-frame',cover:'guardia-sostenida-cover'};
  const earned=m=>achievementsFor(m).filter(a=>a.unlocked).map(a=>a.id);
- assert.deepEqual(eligibleRewards(newRewards,earned({bestStreak:30,activeDays:54})),{});
- assert.deepEqual(eligibleRewards(newRewards,earned({bestStreak:30,activeDays:55})),newRewards);
- assert.deepEqual(eligibleRewards({frame:'sutura-plata',cover:'atlas-de-sala-cover'},earned({recovered:35,distinctCorrect:275,activeDays:40})),{frame:'sutura-plata',cover:'atlas-de-sala-cover'});
+ assert.deepEqual(eligibleRewards(newRewards,earned({answerStreak:29,activeDays:300})),{});
+ assert.deepEqual(eligibleRewards(newRewards,earned({answerStreak:30,activeDays:1})),newRewards);
+ assert.deepEqual(eligibleRewards({frame:'sutura-plata',cover:'atlas-de-sala-cover'},earned({surgery:{correct:80,total:100},distinctCorrect:275})),{frame:'sutura-plata',cover:'atlas-de-sala-cover'});
  const at='2026-12-01T18:10:00.000Z',second='2026-12-02T18:10:00.000Z';
  const answers=Array.from({length:5},()=>({correct:true}));
  const attempts=[...Array(5)].flatMap((_,i)=>[{questionId:'q'+i,correct:false,at},{questionId:'q'+i,correct:true,at:second}]);
@@ -38,7 +38,7 @@ test('Mi perfil previews owned rewards, saves equipped choices and shows locked 
   const {default:MyProfile}=await import('../'+out);
   Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
   root=createRoot(document.querySelector('#root'));
-  const achievements=[...achievementsFor({explored:100,perfectRuns:1,bestStreak:7,activeDays:40,recovered:35}),{...FISCHER_BADGE,unlocked:false},{...DUEL_WINS_BADGE,unlocked:false,current:9}];
+  const achievements=[...achievementsFor({explored:100,perfectRuns:1,answerStreak:7,recovered:35,surgery:{correct:80,total:100}}),{...FISCHER_BADGE,unlocked:false},{...DUEL_WINS_BADGE,unlocked:false,current:9}];
   const writes=[];
   let openScreen;
   function Host(){
@@ -80,10 +80,11 @@ test('Mi perfil previews owned rewards, saves equipped choices and shows locked 
   await click(tabs.find(b=>b.textContent==='Todas'));
   assert.equal(button('Usar Portada Guardia sostenida'),null);
   assert.ok(rewardByName('Marco Sutura de plata').querySelector('[data-frame-seal="sutura"]'));
+  assert.match(rewardByName('Marco Sutura de plata').textContent,/80 %.*Cirugía/);
   await click(button('Previsualizar: Portada Guardia sostenida'));
   assert.ok(document.querySelector('dialog [data-reward-cover="guardia-sostenida-cover"]'));
   assert.ok(document.querySelector('dialog [data-frame-seal="fanal"]'));
-  assert.match(document.querySelector('dialog').textContent,/55 días distintos/);
+  assert.match(document.querySelector('dialog').textContent,/30 preguntas distintas seguidas sin fallar/);
   await click(button('Cerrar previsualización'));
   await click(button('Usar Marco Sutura de plata'));
   assert.equal(saved.rewards.frame,'sutura-plata');

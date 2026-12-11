@@ -1,10 +1,28 @@
 .pm-top-location{display:flex;align-items:center;gap:.72rem;min-width:0}
-.pm-top-location .breadcrumb{min-width:0;white-space:normal;line-height:1.3}
-.pm-redesign .topbar .pm-history-back{display:inline-flex;align-items:center;gap:.36rem;white-space:nowrap;min-height:2.75rem;padding:0 .57rem;color:var(--pm-core);font-size:.84rem;font-weight:700;border:1px solid var(--pm-border);border-radius:.55rem;background:var(--pm-paper)}
-.pm-redesign .topbar .pm-history-back:hover{background:#e7f3ed}
-.pm-history-back svg{flex:none}
+/* Visually independent controls, with accessible targets and no solid strip. */
+.pm-redesign .main-shell>.pm-floating-tools{
+ height:auto;min-block-size:2.75rem;justify-content:space-between;gap:.4rem;
+ background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+}
+.pm-redesign .pm-floating-tools .pm-history-back{
+ display:inline-grid;place-items:center;flex:none;inline-size:2.75rem;block-size:2.75rem;min-block-size:2.75rem;
+ padding:0;border:0;border-radius:.5rem;background:transparent;box-shadow:none;color:var(--pm-ink);
+}
+.pm-redesign .pm-floating-tools .pm-history-back:is(:hover,:active){background:transparent;color:var(--pm-focus,var(--pm-core))}
+.pm-redesign .pm-floating-tools .pm-history-back:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.pm-redesign .pm-floating-tools .pm-account-tools .connection{
+ display:flex;min-block-size:2.75rem;padding-inline:.6rem;color:var(--pm-ink);
+}
+.pm-redesign .pm-floating-tools .connection span{
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.pm-redesign .pm-floating-tools .mobile-toggle{min-inline-size:2.75rem;min-block-size:2.75rem;padding:0}
+.pm-redesign .pm-floating-tools .pm-theme-toggle:not(:hover){background:transparent;border-color:transparent;color:var(--pm-ink)}
+.pm-redesign .main-shell>footer.pm-app-signature{
+ display:block;padding-block:.25rem .8rem;border:0;background:transparent;box-shadow:none;
+}
+.pm-about-version{margin-block:1.2rem 0}
 main[tabindex="-1"]:focus{outline:none}
-@media(max-width:440px){.pm-top-location{gap:.48rem}.pm-redesign .topbar .pm-history-back{min-width:2.75rem;justify-content:center}.pm-history-back span{display:none}}
 
 /* An icon in the sidebar's top gutter leaves the brand untouched. */
 .pm-redesign .pm-sidebar-toggle{display:none}

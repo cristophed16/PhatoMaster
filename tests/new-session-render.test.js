@@ -88,6 +88,24 @@ test('The study launcher shows only new questions, offers a shorter session, and
   assert.match(document.querySelector('.study').textContent,/1 de 3/);
   assert.equal(backend.attempts.length,7);
 
+  await click(button(document.querySelector('.study-top'),'Pausar sesión'));
+  const sidebar=document.querySelector('#pm-navigation');
+  await click(sidebar.querySelector('[aria-label="Mi progreso"]'));
+  const header=document.querySelector('.pm-floating-tools');
+  const backIcon=header.querySelector('[aria-label="Atrás en PathoMaster"]');
+  assert.ok(backIcon.querySelector('svg'));
+  assert.equal(backIcon.textContent,'');
+  assert.equal(header.querySelector('.breadcrumb'),null);
+  assert.equal(document.querySelector('.main-shell>footer').textContent,'PathoMaster');
+  assert.doesNotMatch(document.body.textContent,/Un paso a la vez, con fundamento/);
+  await travel(()=>backIcon.click());
+  assert.equal(location.hash,'');
+  await click(sidebar.querySelector('[aria-label="Ajustes y respaldo"]'));
+  assert.equal(document.querySelector('main h1').textContent,'Ajustes y respaldo');
+  assert.equal(document.querySelectorAll('.pm-about-version').length,1);
+  assert.match(document.querySelector('.pm-about-version').textContent,/^v0.1 · Un paso a la vez, con fundamento\.$/);
+  assert.doesNotMatch(document.querySelector('.main-shell>footer').textContent,/v0.1/);
+
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const [key,descriptor] of originals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];

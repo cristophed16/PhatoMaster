@@ -17,6 +17,7 @@ test('method scope is limited to question sessions explicitly started from Bibli
  for(const extra of [{mode:'rapid'},{duel:true},{markedReview:true},{errorReview:'due'},{simulation:true}])
   assert.equal(isLibraryLearningSession({...librarySession(createLibraryLearningState('s')), ...extra}),false);
  assert.equal(isLibraryLearningSession({...librarySession(createLibraryLearningState('s')),gardenStudy:'tree'}),true);
+ assert.equal(isLibraryLearningSession({...librarySession(createLibraryLearningState('s')),gardenStudy:true,fromLibrary:undefined}),true);
 });
 
 test('initial answers are recorded once and incorrect questions enter reevaluation exactly once',()=>{

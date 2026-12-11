@@ -1,3 +1,4 @@
+import {gardenProtectedQuestions,isGardenStudy,refreshGardenSession} from '../core/gardenReviewTiming.js';
 import {usesEnamCommentKey} from '../core/enamCommentKeys.js';
 import QuestionTabs from './QuestionTabs.jsx';
 import StudySignals from './StudySignals.jsx';
@@ -26,7 +27,32 @@ import StudyStreak from './StudyStreak.jsx';
 import {advanceGardenReevaluation,beginLibraryReevaluation,isLibraryLearningSession,optionOrderForReevaluation,recordInitialChoice,recordReevaluationChoice,recordRetrospectiveConfidence,requiresVisibleAlternativesForRecall,revealReevaluationOptions} from '../core/libraryLearning.js';
 import './library-learning.css';
 export const dateLabel=d=>new Date(d).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-export default function Study({data,session,setSession,commit,exit,onFinish,notify,errorRecord,errorToday,onErrorReason,onStudyFlag,persistLibrarySession=async()=>{},topAction=null}){
+export default function Study(props){
+ const {data,session,setSession,onFinish,exit,notify}=props;
+ const [finishing,setFinishing]=useState(false),closing=useRef(false);
+ const garden=isGardenStudy(session);
+ const protectedUntil=useMemo(()=>garden?gardenProtectedQuestions(data):new Map(),[garden,data.attempts,data.rapidRuns,data.cards]);
+ const adjusted=refreshGardenSession(session,protectedUntil,data.attempts);
+ useEffect(()=>{
+  if(!adjusted.done&&adjusted.session!==session)setSession(current=>current===session?adjusted.session:current);
+ },[session,adjusted.session,adjusted.done,setSession]);
+ if(adjusted.done)return <section className="panel">
+  <h1>Ya no quedan preguntas para este repaso</h1>
+  <p>Las que acertaste con mucha seguridad volverán cuando toque repasarlas.</p>
+  <button type="button" className="primary" disabled={finishing} onClick={async()=>{
+   if(closing.current)return;
+   closing.current=true;setFinishing(true);
+   try{
+    if(onFinish)await onFinish(session.completedAttemptIds||[],{learning:session.learning?{...session.learning,phase:'complete'}:undefined});
+    else{setSession(null);exit();}
+   }catch(e){notify(e.message||'No se pudo terminar la sesión.');}
+   finally{closing.current=false;setFinishing(false);}
+  }}>Terminar sesión</button>
+ </section>;
+ if(adjusted.session!==session)return <p className="small muted" role="status">Preparando tu repaso…</p>;
+ return <StudySession {...props}/>;
+}
+function StudySession({data,session,setSession,commit,exit,onFinish,notify,errorRecord,errorToday,onErrorReason,onStudyFlag,persistLibrarySession=async()=>{},topAction=null}){
  const [busy,setBusy]=useState(false),[intervals,setIntervals]=useState({}),[failedImage,setFailedImage]=useState(null);const seconds=useRef(session.seconds||0),lock=useRef(false),libraryMethod=isLibraryLearningSession(session),reevaluation=libraryMethod&&session.learning.phase==='reevaluation',retryQueue=reevaluation?(session.gardenStudy&&session.learning.gardenRetryQueue||session.learning.errors):null,currentId=reevaluation?retryQueue[session.learning.reevaluationIndex]:session.queue[session.index],q=data.questions.find(q=>q.id===currentId);const attemptId=reevaluation?(session.reevaluationAttemptId||session.attemptId):session.learning?.initial?.[currentId]?.attemptId||session.attemptId;const saved=reevaluation?null:data.attempts.find(a=>a.id===attemptId),reevaluationAnswer=reevaluation?session.learning.reevaluation[currentId]:null,recordedKey=recordedStudyAnswer(q,saved),answerKey=usesEnamCommentKey(q)?studyAnswer(q):recordedKey,selectedIndex=reevaluation?reevaluationAnswer?.selectedIndex:session.selected,correct=reevaluation?reevaluationAnswer?.correct:answerKey===selectedIndex,feedback=reevaluation?Boolean(reevaluationAnswer):Boolean(saved)||session.stage==='feedback';
  useEffect(()=>{seconds.current=session.seconds||0;const t=setInterval(()=>{if(document.visibilityState==='visible')seconds.current++;},1000);return()=>clearInterval(t);},[session.attemptId]);
  useEffect(()=>{if(!q||reevaluation){setIntervals({});return;}setIntervals({});let stopped=false;(async()=>{const out={};for(const r of[1,2,3,4])out[r]=(await schedule(data.cards[q.id],q.id,r,data.settings.retention)).card.dueAt;if(!stopped)setIntervals(out);})().catch(e=>notify(e.message));return()=>{stopped=true;};},[q?.id,attemptId,data.revision,reevaluation]);

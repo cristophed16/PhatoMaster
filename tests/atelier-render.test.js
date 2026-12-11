@@ -39,6 +39,7 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   const button=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===t||b.getAttribute('aria-label')?.startsWith(t));
   assert.match(body(),/Mi taller/);
   assert.match(body(),/Dermatología/);assert.match(body(),/Cardiología/);
+  assert.doesNotMatch([...document.querySelectorAll('.at-grid .at-plaque strong')].map(x=>x.textContent).join('|'),/Hematología/,'no se muestran cursos sin errores');
   assert.match(body(),/Fase V · Obra final/);assert.match(body(),/2 errores pendientes/);
   assert.ok(data.settings.atelier?.completed?.dermatologia,'la primera finalización queda registrada');
   // Ficha: Cardiología tiene pendientes → acción académica «Desbastar» abre la sesión dirigida.

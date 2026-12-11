@@ -6,7 +6,7 @@ const valid=a=>Number.isFinite(Date.parse(a.at));
 const simplify=(row,wallet)=>({key:row.key,title:row.title,bank:row.bank,stage:row.stage,covered:row.covered,total:row.total,id:equippedGardenPlant(row,wallet)});
 
 // An announcement is read-only. Reopening a results page cannot grant any reward.
-export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=null}={},now=Date.now()){
+export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=null,surgeryCatalog=null}={},now=Date.now()){
  if(!data)return null;
  const ids=new Set(attemptIds),matches=a=>ids.has(a.id)||!!runId&&a.rapidRunId===runId;
  const attempts=(data.attempts||[]).filter(valid),runs=(data.rapidRuns||[]).filter(valid);
@@ -25,8 +25,8 @@ export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=nu
   const prev=old.get(r.key);
   return {...simplify(r,wallet),priorStage:prev?.stage??0,added:Math.max(0,r.covered-(prev?.covered??0))};
  }).sort((a,b)=>(b.stage-b.priorStage)-(a.stage-a.priorStage)||b.added-a.added);
- const existing=new Set(achievementsFor(studyMetrics(before,end)).filter(a=>a.unlocked).map(a=>a.id));
- const achievements=matched.length||run?achievementsFor(studyMetrics(after,end)).filter(a=>a.unlocked&&!existing.has(a.id)).map(a=>({id:a.id,title:a.label})): [];
+ const existing=new Set(achievementsFor(studyMetrics(before,end,surgeryCatalog)).filter(a=>a.unlocked).map(a=>a.id));
+ const achievements=matched.length||run?achievementsFor(studyMetrics(after,end,surgeryCatalog)).filter(a=>a.unlocked&&!existing.has(a.id)).map(a=>({id:a.id,title:a.label})): [];
  const earnings=gardenReviewEarnings(after.attempts,wallet.ledger.retainedEarned);
  const correctionRewards=earnings.corrections.filter(r=>ids.has(r.attemptId));
  const coins=earnings.study.filter(a=>matches(a)).length+correctionRewards.reduce((sum,r)=>sum+r.coins,0);

@@ -1,3 +1,4 @@
+import {gardenProtectedQuestions} from './gardenReviewTiming.js';
 import {studyableQuestions} from './studyableQuestions.js';
 import {optionOrderForReevaluation} from './libraryLearning.js';
 import {studyAnswer} from './studyAnswer.js';
@@ -40,9 +41,9 @@ export function gardenEnamRoundInfo(review,limit){
  return {count:Math.min(gardenEnamLimit(limit),fresh+errors),label:fresh&&errors&&fresh<GARDEN_ENAM_ROUND_SIZE?'Estudiar':fresh?'Preguntas nuevas':'Repasar errores'};
 }
 
-export function gardenEnamReviews(data,rows){
+export function gardenEnamReviews(data,rows,{now=Date.now()}={}){
  const plots=new Map(),titles=new Map(),categories=new Map(),seen=answeredQuestionIds(data);
- const misses=missCounts(data);
+ const misses=missCounts(data),protectedUntil=gardenProtectedQuestions(data,now);
  for(const q of studyableQuestions(data.questions)){
   if(!isEnam(q)||!gardenQuestion(q))continue;
   add(plots,gardenPlotKey(q),q);
@@ -59,7 +60,7 @@ export function gardenEnamReviews(data,rows){
   const fresh=[],errors=[];
   for(const q of pool){
    if(!seen.has(q.id))fresh.push(q);
-   else if(misses.has(q.id))errors.push({q,misses:misses.get(q.id)});
+   else if(!protectedUntil.has(q.id)&&misses.has(q.id))errors.push({q,misses:misses.get(q.id)});
   }
   out.set(row.key,{fresh,errors});
  }

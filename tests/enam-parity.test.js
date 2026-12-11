@@ -139,3 +139,31 @@ test('Library ENAM categories and every Garden plot use the same currently study
  assert.equal(unansweredQuestions(data,'enam:bas').length,142);
  assert.deepEqual(data,original);
 });
+
+test('Sutura uses the shared surgery catalog, not the attempted count or a partial download',async()=>{
+ const {createSurgeryAchievementCatalog}=await import('../src/core/enamManifest.js');
+ const {studyMetrics,achievementsFor}=await import('../src/core/private-profile.js');
+ const {validSocialMetrics,eligibleRewards}=await import('../server/social-profile-shape.js');
+ const surgery=Array.from({length:10},(_,i)=>officialExample(i<8?5:8,i));
+ const outside=officialExample(16,0);
+ const official=surgery.slice(0,8),practice=surgery.slice(8);
+ const manifest={format:'pathomaster-enam-manifest',official:{version:45,members:await enamMembers([...official,outside])},practice:{version:1,members:await enamMembers(practice)}};
+ const local=[...surgery.slice(0,6),{...surgery[6],id:'local-legacy-surgery-id',options:surgery[6].options.toReversed()},outside];
+ const at='2026-12-11T12:00:00.000Z';
+ const attempt=(q,i)=>({id:'surgery-test-'+i,questionId:q.id,at,correct:true});
+ let data={questions:local,attempts:[...local.map(attempt),attempt(local[0],42)]},scope=await createSurgeryAchievementCatalog(data,manifest);
+ const find=m=>achievementsFor(m).find(a=>a.id==='surgery-80');
+ let m=studyMetrics(data,Date.parse(at),scope);
+ assert.deepEqual(m.surgery,{total:10,correct:7});
+ assert.equal(m.answerStreak,8,'repeated question did not inflate the streak');
+ assert.equal(find(m).current,70);
+ assert.equal(find(m).unlocked,false);
+ assert.equal(find({...m,recovered:1000}).unlocked,false);
+ assert.deepEqual(validSocialMetrics(m)?.surgery,m.surgery);
+ data={questions:[...local,surgery[7]],attempts:[...data.attempts,attempt(surgery[7],43)]};
+ scope=await createSurgeryAchievementCatalog(data,manifest);
+ m=studyMetrics(data,Date.parse(at),scope);
+ assert.equal(find(m).unlocked,true);
+ assert.deepEqual(eligibleRewards({frame:'sutura-plata'},achievementsFor(m).filter(a=>a.unlocked).map(a=>a.id)),{frame:'sutura-plata'});
+ assert.equal(validSocialMetrics({...m,surgery:{correct:11,total:10}}),null);
+});

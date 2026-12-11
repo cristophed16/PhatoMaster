@@ -21,7 +21,7 @@ test('profile has a real internal route and logout uses the platform-owned, same
  assert.equal(signoutReturn,'/?sesion=cerrada');
 });
 
-test('study badges reflect real history, unique questions and consecutive days',()=>{
+test('study badges reflect distinct answers and not the activity calendar',()=>{
  const now=Date.parse('2026-12-08T12:30:00Z');
  const attempts=[
   {id:'1',questionId:'a',correct:true,at:'2026-12-06T20:00:00Z'},
@@ -34,17 +34,18 @@ test('study badges reflect real history, unique questions and consecutive days',
  assert.equal(values.correct,3);
  assert.equal(values.streak,3);
  assert.equal(values.bestStreak,3);
+ assert.equal(values.answerStreak,2);
  const late=studyMetrics({attempts},now+4*86400000);
  assert.equal(late.streak,0);assert.equal(late.bestStreak,3);
- assert.deepEqual(achievementsFor(values).filter(a=>a.unlocked&&['first','habit','rapid'].includes(a.id)).map(a=>a.id),['first','habit','rapid']);
+ assert.deepEqual(achievementsFor(values).filter(a=>a.unlocked&&['first','habit','rapid'].includes(a.id)).map(a=>a.id),['first','rapid']);
  assert.deepEqual(privateProfile({featured:['first','first','bad','habit','rapid','weekly'],showProgress:'yes',bio:'x'.repeat(200),banner:'unknown'}).featured,['first','habit','rapid']);
 });
 
 test('100 achievements are organized in 10 strictly increasing series, keeping the eight old identifiers',()=>{
  const every=achievementsFor({});
- assert.equal(every.length,113);
- assert.equal(new Set(every.map(a=>a.id)).size,113);
- assert.equal(new Set(every.map(a=>a.label)).size,113);
+ assert.equal(every.length,114);
+ assert.equal(new Set(every.map(a=>a.id)).size,114);
+ assert.equal(new Set(every.map(a=>a.label)).size,114);
  const all=every.filter(a=>a.series!=='specialty');
  assert.equal(all.length,100);
  const series=Object.groupBy(all,r=>r.series);
@@ -76,14 +77,23 @@ test('recovered questions require a later correct attempt, and scoring badges co
  assert.equal(achievementsFor(m).find(a=>a.id==='recover-2').unlocked,false);
 });
 
-test('before four weeks of actual study at most two badges per series can be earned',()=>{
- const m={attempts:12000,correct:10000,explored:2000,distinctCorrect:1800,recovered:800,bestStreak:27,activeDays:27,sessions:400,strongRuns:300,perfectRuns:250};
- const early=achievementsFor(m);
- assert.equal(early.filter(a=>a.unlocked).length,20);
- assert.ok(early.filter(a=>a.level>2).every(a=>!a.unlocked));
- const after=achievementsFor({...m,activeDays:28});
- assert.ok(after.find(a=>a.id==='practice-3').unlocked);
- assert.ok(!after.find(a=>a.id==='practice-4').unlocked);
+test('no achievement requires the passage of days',()=>{
+ const effort={attempts:12000,correct:10000,explored:2000,distinctCorrect:1800,recovered:800,answerStreak:30,plantsUnlocked:9,sessions:400,strongRuns:300,perfectRuns:250};
+ const fast=achievementsFor({...effort,activeDays:1,bestStreak:1});
+ assert.deepEqual(fast,achievementsFor({...effort,activeDays:365,bestStreak:365}));
+ assert.ok(fast.find(a=>a.id==='practice-10').unlocked);
+ assert.ok(fast.find(a=>a.id==='streak-5').unlocked);
+ assert.ok(fast.find(a=>a.id==='days-5').unlocked);
+ assert.equal(fast.find(a=>a.id==='days-6').unlocked,false);
+ assert.ok(fast.every(a=>!('daysRequired' in a)&&!/días|semanas|meses/i.test(a.description)));
+});
+
+test('Garden collection excludes starter plants and only counts earned or bought species',()=>{
+ const at=Date.parse('2026-12-04T12:00:00Z');
+ const base={attempts:[],questions:[],settings:{garden:{retainedEarned:[{id:'old-reward',at,coins:50}],bought:{sunflower:{at:at+1,price:50},blueberry:{at:at+2,price:56}}}}};
+ assert.equal(studyMetrics(base,at+10).plantsUnlocked,1);
+ assert.equal(studyMetrics({},at+10).plantsUnlocked,0);
+ assert.equal(achievementsFor(studyMetrics(base,at+10)).find(a=>a.id==='days-1').unlocked,true);
 });
 
 test('profile shop, privacy, editor, and awards have independent history entries',()=>{
