@@ -277,7 +277,7 @@ test('comprar una obra descuenta del mismo saldo del vivero y no cambia el progr
 test('no se venden obras gratuitas, sin recursos completos ni con precio manipulado',()=>{
  const data=state(coinQuestions(500),coins(500));
  assert.throws(()=>edit(data,{kind:'buy',item:'sculpture',id:'cratera'},DAY0+DAY),/venta/);
- assert.throws(()=>edit(data,{kind:'buy',item:'sculpture',id:'pensador-rodin'},DAY0+DAY),/venta/);
+ assert.throws(()=>edit(data,{kind:'buy',item:'sculpture',id:'pensador-zikaras'},DAY0+DAY),/venta/);
  const forged={...data,settings:{...data.settings,atelier:{bought:{'sculpture:venus-de-milo':{at:DAY0+DAY,price:1}}}}};
  assert.equal(gardenWallet(forged).atelierOwned.has('sculpture:venus-de-milo'),false);
  assert.equal(gardenWallet(forged).balance,500);
@@ -410,11 +410,11 @@ test('completación rápida y D8: el acierto adelantado actualiza FSRS pero no a
 });
 
 test('un cambio de catálogo no retira una obra comprada ni devuelve el oro',()=>{
- const kept=normalizeAtelier({bought:{'sculpture:pensador-rodin':{at:5,price:160},'sculpture:david':{at:6,price:999}}});
- assert.deepEqual(Object.keys(kept.bought),['sculpture:pensador-rodin'],'precio de catálogo válido aunque la obra no esté a la venta; precio inventado rechazado');
+ const kept=normalizeAtelier({bought:{'sculpture:pensador-zikaras':{at:5,price:150},'sculpture:david':{at:6,price:999}}});
+ assert.deepEqual(Object.keys(kept.bought),['sculpture:pensador-zikaras'],'precio de catálogo válido aunque la obra no esté a la venta; precio inventado rechazado');
  const qs=Array.from({length:200},(_,i)=>q('cat'+i));
- const data=state(qs,qs.map((x,i)=>hit('cat'+i,0)),{atelier:{bought:{'sculpture:pensador-rodin':{at:Date.parse(at(1)),price:160}}}});
+ const data=state(qs,qs.map((x,i)=>hit('cat'+i,0)),{atelier:{bought:{'sculpture:pensador-zikaras':{at:Date.parse(at(1)),price:150}}}});
  const w=gardenWallet(data);
- assert.ok(w.atelierOwned.has('sculpture:pensador-rodin'));
- assert.equal(w.balance,200-160);
+ assert.ok(w.atelierOwned.has('sculpture:pensador-zikaras'));
+ assert.equal(w.balance,200-150);
 });
