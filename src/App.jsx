@@ -58,7 +58,7 @@ const profileViews={profile:'overview','profile-shop':'shop','profile-edit':'edi
 const extraPageTitles={evidence:scienceTitle,'ward-round':'Pase de visita','profile-shop':'Tienda','profile-edit':'Editar perfil','profile-privacy':'Privacidad','profile-awards':'Logros','rapid-complete':'Repaso guardado','study-complete':'Práctica completada'};
 const singleEnamChapter=(data,key)=>({...data,questions:data.questions.filter(q=>isEnam(q)&&(q.book+'::'+q.chapter)===key)});
 const examSession=(queue,extra={})=>({queue,index:0,mode:'exam',stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0,...extra});
-const mobileTabs=[['home','Inicio',LayoutDashboard],['library','Biblioteca',BookOpen],['duels','Duelos',Swords],['stats','Progreso',Sprout],['atelier','Atelier',Landmark]];
+const mobileTabs=[['home','Inicio',LayoutDashboard],['stats','Progreso',Sprout],['duels','Duelos',Swords],['atelier','Atelier',Landmark]]; // Biblioteca sigue en «Más»; Duelos queda al centro.
 export default function App(){const[data,setData]=useState(null),[route,setRoute]=useState(()=>routeFor(window.location.hash,window.history.state)),[session,setSession]=useState(null),[toast,setToast]=useState(''),[fatal,setFatal]=useState(''),[mobile,setMobile]=useState(false),[online,setOnline]=useState(navigator.onLine),[config,setConfig]=useState(null);const [syncStatus,setSyncStatus]=useState('Pendiente de sincronizar');
  const appearanceDevice=useMemo(()=>window.matchMedia?.(THEME_MEDIA),[]);
  const [appearance,setAppearance]=useState(()=>readTheme(window));

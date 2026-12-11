@@ -179,3 +179,4 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - La barra de accesos rápidos del móvil flota sobre el contenido como un panel de vidrio: translúcida, con desenfoque del fondo, borde luminoso y sombra suave. Igual en todas las pestañas, en claro y oscuro (`src/mobile-glass.css`).
 - Respaldo opaco si el navegador no admite desenfoque o si el usuario pide menos transparencia; sin animación con movimiento reducido; contorno de sistema en colores forzados.
 - Comprobado a 390 px en Inicio, Atelier y modo oscuro; el desenfoque se verificó sobre un fondo de alto contraste.
+- Ajuste: barra más transparente (fondo al 36 % en claro y 40 % en oscuro) y cinco accesos: Inicio, Progreso, Duelos (al centro), Atelier y Más. La Biblioteca sigue disponible en «Más».

@@ -10,4 +10,3 @@
 @media (max-width:720px){[data-pm-page=atelier] main,[data-pm-page=atelier] main>.at{min-height:calc(100dvh - 60px)}}
 .atelier-loading{padding:2rem;color:#5e574d}
 /* Acceso propio en la barra móvil: seis columnas (cinco secciones y «Más»). */
-@media (max-width:720px){.pm-redesign nav.pm-mobile-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
