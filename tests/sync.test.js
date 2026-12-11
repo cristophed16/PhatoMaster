@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {createSyncCoordinator,mergeStates,requestSync} from '../src/core/sync.js';
 import {syncRequest} from '../server/sync.js';
+import {createLibraryLearningState,librarySessionSnapshot} from '../src/core/libraryLearning.js';
 test('two devices combine attempts exactly once and replay FSRS',async()=>{
  const base={schemaVersion:1,questions:[{id:'q'}],attempts:[],cards:{},settings:{retention:.9}};
  const a={id:'a',questionId:'q',rating:3,retention:.9,at:'2026-12-01T12:00:00Z'};
@@ -13,6 +14,18 @@ test('two devices combine attempts exactly once and replay FSRS',async()=>{
  const merged=await mergeStates(left,right);
  assert.equal(merged.attempts.length,2);assert.equal(merged.cards.q.reps,2);
  const repeated=await mergeStates(merged,left);assert.equal(repeated.attempts.length,2);assert.deepEqual(repeated.cards,merged.cards);
+});
+test('Library learning sync merges active session checkpoints and retrospective confidence without a second FSRS event',async()=>{
+ const learning=createLibraryLearningState('same-session'),session={fromLibrary:true,mode:'exam',queue:['q'],index:0,attemptId:'attempt',learning};
+ const base={schemaVersion:1,questions:[{id:'q'}],cards:{},rapidRuns:[],settings:{retention:.9},settingsUpdatedAt:'2026-12-11T09:00:00.000Z'};
+ const attempt={id:'attempt',questionId:'q',at:'2026-12-11T09:00:00.000Z',mode:'exam',confidence:null,answerText:'',reasoning:'',selected:1,correct:false,answerKey:0,written:null,rating:1,seconds:4};
+ const local={...base,attempts:[{...attempt,retrospectiveConfidence:'verySure',retrospectiveConfidenceAt:'2026-12-11T10:00:00.000Z'}],settings:{...base.settings,libraryStudySession:librarySessionSnapshot(session,4,'2026-12-11T10:00:00.000Z')}};
+ const remote={...base,settingsUpdatedAt:'2026-12-11T10:30:00.000Z',attempts:[attempt],settings:{...base.settings,libraryStudySession:librarySessionSnapshot(session,5,'2026-12-11T10:30:00.000Z')}};
+ const merged=await mergeStates(local,remote);
+ assert.equal(merged.settings.libraryStudySession.revision,5);
+ assert.equal(merged.attempts.length,1);
+ assert.equal(merged.attempts[0].retrospectiveConfidence,'verySure');
+ assert.equal(merged.cards.q.reps,1);
 });
 function database(){
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync('drizzle/0001_sync.sql','utf8'));sqlite.exec(readFileSync('drizzle/0006_sync_progress.sql','utf8'));
