@@ -8,19 +8,31 @@ import sys, os
 from PIL import Image
 
 SOURCES = {  # id del catálogo -> (plantilla de fase, plantilla de retrato o None)
- 'cratera': ('set3/cratera_fase{n}.png', None),
- 'cabeza-cicladica': ('set3/cabeza_cicladica_fase{n}.png', None),
- 'gato-egipcio': ('set5/gato_fase{n}_completa.png', 'set5/gato_fase5_retrato.png'),
- 'david': ('set5/david_fase{n}.png', None),
- 'atenea': ('set5/atenea_fase{n}_retrato.png', None),
- 'atenea-varvakeion': ('set3/atenea_varvakeion_fase{n}.png', None),
- 'hercules': ('set3/hercules_fase{n}.png', None),
- 'venus-de-milo': ('set5/venus_fase{n}_completa.png', 'set5/venus_fase5_retrato.png'),
- 'laocoonte': ('set5/laocoonte_fase{n}_retrato.png', None),
- 'marco-aurelio': ('set3/marco_aurelio_fase{n}.png', None),
- 'socrates': ('set5/socrates_fase{n}.png', None),
- 'epicuro': ('set3/epicuro_fase{n}.png', None),
- 'sejmet': ('set5/diosa_leona_fase{n}_completa.png', 'set5/diosa_leona_fase5_retrato.png'),
+ # Fases: encuadre «arch» (4:5, cámara 1,3× más alejada, misma base) para que cada obra quepa bajo el arco del nicho.
+ 'cratera': ('arch/cratera_fase{n}.png', None),
+ 'cabeza-cicladica': ('arch/cabeza_cicladica_fase{n}.png', None),
+ 'gato-egipcio': ('arch/gato_fase{n}.png', 'set5/gato_fase5_retrato.png'),
+ 'david': ('arch/david_fase{n}.png', None),
+ 'atenea': ('arch/atenea_fase{n}.png', None),
+ 'atenea-varvakeion': ('arch/atenea_varvakeion_fase{n}.png', None),
+ 'hercules': ('arch/hercules_fase{n}.png', None),
+ 'venus-de-milo': ('arch/venus_fase{n}.png', 'set5/venus_fase5_retrato.png'),
+ 'laocoonte': ('arch/laocoonte_fase{n}.png', None),
+ 'marco-aurelio': ('arch/marco_aurelio_fase{n}.png', None),
+ 'socrates': ('arch/socrates_fase{n}.png', None),
+ 'epicuro': ('arch/epicuro_fase{n}.png', None),
+ 'sejmet': ('arch/diosa_leona_fase{n}.png', 'set5/diosa_leona_fase5_retrato.png'),
+}
+
+# Vista ampliada (rectangular, sin arco): se conserva el encuadre cercano original de la obra final.
+DETAIL = {
+ 'cratera': 'set3/cratera_fase5.png', 'cabeza-cicladica': 'set3/cabeza_cicladica_fase5.png',
+ 'gato-egipcio': 'set5/gato_fase5_completa.png', 'david': 'set5/david_fase5.png',
+ 'atenea': 'set5/atenea_fase5_retrato.png', 'atenea-varvakeion': 'set3/atenea_varvakeion_fase5.png',
+ 'hercules': 'set3/hercules_fase5.png', 'venus-de-milo': 'set5/venus_fase5_completa.png',
+ 'laocoonte': 'set5/laocoonte_fase5_retrato.png', 'marco-aurelio': 'set3/marco_aurelio_fase5.png',
+ 'socrates': 'set5/socrates_fase5.png', 'epicuro': 'set3/epicuro_fase5.png',
+ 'sejmet': 'set5/diosa_leona_fase5_completa.png',
 }
 
 def fit(im, w, h):
@@ -43,7 +55,9 @@ def main(src, out='public/atelier'):
             im = Image.open(f).convert('RGB')
             fit(im, 480, 600).save(os.path.join(d, f'fase{n}.webp'), quality=80, method=6)
             if n == 5:
-                fit(im, 960, 1200).save(os.path.join(d, 'detalle.webp'), quality=84, method=6)
+                det = os.path.join(src, DETAIL.get(sid, ''))
+                big = Image.open(det).convert('RGB') if DETAIL.get(sid) and os.path.exists(det) else im
+                fit(big, 960, 1200).save(os.path.join(d, 'detalle.webp'), quality=84, method=6)
         if retrato and os.path.exists(os.path.join(src, retrato)):
             fit(Image.open(os.path.join(src, retrato)).convert('RGB'), 960, 1200).save(os.path.join(d, 'retrato.webp'), quality=84, method=6)
         print('ok', sid)
