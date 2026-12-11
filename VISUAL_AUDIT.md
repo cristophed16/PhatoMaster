@@ -133,3 +133,9 @@ El control anterior dejaba una columna de iconos de 72 px en Duelos. Con una par
 
 ## Plantas de especialidad (9 de diciembre de 2026)
 Revisión en galería a 3× por especie y fase, y en la app con un perfil sintético aislado (escritorio 1280 px, móvil 390 px). Corregido tras la primera ronda: mimosa con hojas apelotonadas y pompones diminutos (foliolos más finos, abanico más abierto, pompones ×1,5), manzanilla con flores pequeñas y tallos pelados, capullos de dedalera invisibles en fase 3, flores pequeñas en peonía y quina. Pendiente: no verificado en Safari, Firefox ni en teléfonos reales; tema oscuro sin revisar para estas especies.
+
+## Atelier del conocimiento (11 de diciembre de 2026)
+Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo-*`) a 390, 768 y 1280 px.
+- Corregido: imágenes de nicho con ancho 0 (el `align-items` global de botones), título heredando el verde global, una sola columna en móvil y pestañas partidas en dos líneas.
+- Pendiente: la cabeza de Laocoonte se ve de espaldas; los renders de David, Atenea, Venus, gato y Laocoonte son anteriores a la corrección de puntas de las fases II–III; Sócrates algo inclinado en la fase V.
+- No verificado: la app real con una cuenta y sincronización entre dos dispositivos; lectores de pantalla reales; rendimiento en un móvil físico.

@@ -1,5 +1,5 @@
 import {mergeGardenNursery} from './gardenNursery.js';
-import {mergeAtelier} from './atelier.js';
+import {mergeAtelier} from './atelierLedger.js';
 import {mergeReviewZone} from './accountTime.js';
 import {mergeErrorReason} from './errorReasons.js';
 import {mergeRapidRuns} from './rapid.js';

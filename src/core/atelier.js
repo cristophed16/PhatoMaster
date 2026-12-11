@@ -7,7 +7,8 @@ import {getErrorBank,reviewDay} from './errorBank.js';
 import {isMissedAttempt} from './errorReasons.js';
 import {SPECIALTY_TRACKS,specialtyOfQuestion} from './specialtyMastery.js';
 import {accountTimeZone} from './accountTime.js';
-import {DEFAULT_MATERIAL,DEFAULT_SCENE,FREE_SCULPTURES,materialById,sceneById,sculptureById} from './atelierCatalog.js';
+import {DEFAULT_MATERIAL} from './atelierCatalog.js';
+import {activeScene,atelierOwned,equippedSculpture,normalizeAtelier} from './atelierLedger.js';
 
 // Umbrales en porcentaje entero. Cada versión rige desde `from` (ms); un ajuste futuro se añade
 // como versión nueva para no reinterpretar el pasado.
@@ -18,8 +19,6 @@ const rulesAt=ts=>ATELIER_RULESETS.reduce((cur,r)=>r.from<=ts?r:cur,ATELIER_RULE
 export const ATELIER_ACTIONS=Object.freeze({1:'Desbastar',2:'Dar forma',3:'Esculpir',4:'Pulir',
  contemplar:'Contemplar',revisar:'Revisar errores',limpieza:'Limpiar',restauracion:'Restaurar'});
 
-const specialtyIds=new Set(SPECIALTY_TRACKS.map(t=>t.id));
-const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 
 /** Fase previa a la obra final, con comparaciones enteras: nunca se redondea a 100 %. */
 export function atelierPhase(S,E,rules=ATELIER_RULESETS.at(-1)){
@@ -41,7 +40,8 @@ function conserve(s,rules){
  else if(s.conservation==='restauracion'&&s.S*100>=rules.restoreBelow*s.E)s.conservation='limpieza';
 }
 
-export function atelierProgress(data,{now=new Date(),timeZone}={}){
+export function atelierProgress(data,{now=new Date(),timeZone,wallet}={}){
+ const owned=atelierOwned(wallet);
  timeZone??=accountTimeZone(data);
  const nowMs=new Date(now).getTime();
  const ledger=normalizeAtelier(data?.settings?.atelier);
@@ -112,78 +112,11 @@ export function atelierProgress(data,{now=new Date(),timeZone}={}){
    evaluated:n,firstAttemptErrorRate:n?(firstMissed.get(t.id)||0)/n:null,
    topics:[...(topics.get(t.id)||[])].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3).map(([title,pending])=>({title,pending})),
    history:s.history,
-   sculpture:equippedSculpture(ledger,t.id),material:ledger.material[t.id]?.id||DEFAULT_MATERIAL,
+   sculpture:equippedSculpture(ledger,t.id,owned),material:ledger.material[t.id]?.id||DEFAULT_MATERIAL,
   };
  });
- return {specialties,bank,scene:ledger.scene?.id||DEFAULT_SCENE};
+ return {specialties,bank,scene:activeScene(ledger,owned)};
 }
 
-/** Sesión dirigida: pendientes de la especialidad, primero los vencidos (D8). */
-export function atelierQueue(bank,specialty,{limit=10}={}){
- const mine=r=>r.dueDay!==null&&specialtyOfQuestion(r.question)===specialty;
- const due=bank.due.filter(mine),dueIds=new Set(due.map(r=>r.id));
- const rest=bank.records.filter(r=>mine(r)&&!dueIds.has(r.id)).sort((a,b)=>a.dueDay.localeCompare(b.dueDay)||a.id.localeCompare(b.id));
- return [...due,...rest].slice(0,Math.max(0,limit)).map(r=>r.id);
-}
-
-// ---------- Personalización y recibos de finalización (settings.atelier) ----------
-const stamp=(x,ok)=>x&&ok(x.id)&&validTime(x.at)?{id:x.id,at:x.at}:null;
-export function normalizeAtelier(x){
- const equipped={},material={},completed={};
- for(const [k,v] of Object.entries(x?.equipped||{}))if(specialtyIds.has(k)){const e=stamp(v,id=>sculptureById.has(id));if(e)equipped[k]=e;}
- for(const [k,v] of Object.entries(x?.material||{}))if(specialtyIds.has(k)){const e=stamp(v,id=>materialById.has(id));if(e)material[k]=e;}
- for(const [k,v] of Object.entries(x?.completed||{}))if(specialtyIds.has(k)&&validTime(v?.at))completed[k]={at:v.at};
- const scene=stamp(x?.scene,id=>sceneById.has(id));
- return {equipped,material,completed,...(scene&&{scene})};
-}
-const later=(l,r)=>!r?l:!l?r:l.at>r.at||l.at===r.at&&l.id>=r.id?l:r;
-export function mergeAtelier(a,b){
- if(!a&&!b)return undefined;
- const l=normalizeAtelier(a),r=normalizeAtelier(b),out={equipped:{},material:{},completed:{}};
- for(const k of ['equipped','material'])for(const id of [...new Set([...Object.keys(l[k]),...Object.keys(r[k])])].sort())out[k][id]=later(l[k][id],r[k][id]);
- // La primera finalización es un hecho histórico: gana la más antigua.
- for(const id of [...new Set([...Object.keys(l.completed),...Object.keys(r.completed)])].sort()){
-  const x=l.completed[id],y=r.completed[id];
-  out.completed[id]=!y||x&&x.at<=y.at?x:y;
- }
- const scene=later(l.scene,r.scene);
- return scene?{...out,scene}:out;
-}
-
-export const ownedSculptures=()=>new Set(FREE_SCULPTURES);
-export function equippedSculpture(ledger,specialty){
- const chosen=ledger.equipped[specialty]?.id;
- if(chosen&&ownedSculptures().has(chosen))return chosen;
- const i=SPECIALTY_TRACKS.findIndex(t=>t.id===specialty);
- return FREE_SCULPTURES[Math.max(0,i)%FREE_SCULPTURES.length];
-}
-
-export function editAtelier(data,action,now=Date.now()){
- if(!validTime(now))throw Error('Fecha no válida.');
- const ledger=normalizeAtelier(data?.settings?.atelier);
- const at=prev=>Math.max(now,(prev?.at??-1)+1);
- if(action.kind==='equip'||action.kind==='material'){
-  if(!specialtyIds.has(action.specialty))throw Error('Especialidad desconocida.');
-  const slot=action.kind==='equip'?'equipped':'material';
-  if(action.kind==='equip'&&!ownedSculptures().has(action.id))throw Error('Esta obra todavía no está en tu colección.');
-  if(action.kind==='material'&&!materialById.get(action.id)?.free)throw Error('Este material todavía no está disponible.');
-  const prev=ledger[slot][action.specialty];
-  if(prev?.id===action.id)return data;
-  ledger[slot][action.specialty]={id:action.id,at:at(prev)};
- }else if(action.kind==='scene'){
-  if(!sceneById.get(action.id)?.free)throw Error('Este escenario todavía no está disponible.');
-  if(ledger.scene?.id===action.id)return data;
-  ledger.scene={id:action.id,at:at(ledger.scene)};
- }else throw Error('Acción desconocida.');
- return {...data,settings:{...data.settings,atelier:mergeAtelier(ledger,null)}};
-}
-
-/** Guarda la fecha de las finalizaciones derivadas que aún no tienen recibo. Idempotente. */
-export function recordAtelierCompletions(data,progress){
- const ledger=normalizeAtelier(data?.settings?.atelier);
- let changed=false;
- for(const s of progress.specialties){
-  if(s.completedAt!=null&&!ledger.completed[s.id]){ledger.completed[s.id]={at:s.completedAt};changed=true;}
- }
- return changed?{...data,settings:{...data.settings,atelier:mergeAtelier(ledger,null)}}:data;
-}
+export {atelierQueue} from './atelierQueue.js';
+export {normalizeAtelier,mergeAtelier,editAtelier,recordAtelierCompletions,equippedSculpture,atelierOwned} from './atelierLedger.js';

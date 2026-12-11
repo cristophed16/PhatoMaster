@@ -5,6 +5,8 @@ import {ATELIER_SCULPTURES,FREE_SCULPTURES} from '../src/core/atelierCatalog.js'
 import {accountTimeZone,mergeReviewZone,setAccountTimeZone,withInferredZone} from '../src/core/accountTime.js';
 import {getErrorBank} from '../src/core/errorBank.js';
 import {mergeStates} from '../src/core/sync.js';
+import {gardenWallet} from '../src/core/gardenNursery.js';
+const edit=(data,action,now)=>editAtelier(data,action,gardenWallet(data),now);
 
 // Datos aislados e identificados: preguntas «atelier-test-*», zona fija de Lima.
 const timeZone='America/Lima';
@@ -177,19 +179,19 @@ test('exactamente tres obras gratuitas, disponibles desde el inicio y equipables
  const data=state([q('a')],[miss('a',0)]);
  const s=derm(data);
  assert.ok(FREE_SCULPTURES.includes(s.sculpture));
- assert.throws(()=>editAtelier(data,{kind:'equip',specialty:'dermatologia',id:'david'},10),/colección/);
+ assert.throws(()=>edit(data,{kind:'equip',specialty:'dermatologia',id:'david'},10),/colección/);
 });
 
 test('cambiar escultura, material o escenario no modifica el progreso académico',()=>{
  const qs=[q('a'),q('b')],data=state(qs,[...cycle('a',0),miss('b',30)]);
  const before=derm(data);
- let next=editAtelier(data,{kind:'equip',specialty:'dermatologia',id:'gato-egipcio'},1000);
- next=editAtelier(next,{kind:'material',specialty:'dermatologia',id:'carrara'},1001);
- next=editAtelier(next,{kind:'scene',id:'marmol'},1002);
+ let next=edit(data,{kind:'equip',specialty:'dermatologia',id:'gato-egipcio'},1000);
+ next=edit(next,{kind:'material',specialty:'dermatologia',id:'carrara'},1001);
+ next=edit(next,{kind:'scene',id:'marmol'},1002);
  const after=derm(next);
  assert.equal(after.sculpture,'gato-egipcio');
  for(const k of ['E','S','P','phase','percent','conservation','restorations','completedAt','history'])assert.deepEqual(after[k],before[k]);
- assert.equal(editAtelier(next,{kind:'equip',specialty:'dermatologia',id:'gato-egipcio'},2000),next);
+ assert.equal(edit(next,{kind:'equip',specialty:'dermatologia',id:'gato-egipcio'},2000),next);
 });
 
 test('fusión de la personalización: gana la elección más reciente y la primera finalización más antigua',()=>{
@@ -245,4 +247,84 @@ test('rendimiento con un banco grande: 13 especialidades, 20 000 intentos',()=>{
  const ms=performance.now()-t;
  assert.equal(p.specialties.find(s=>s.id==='dermatologia').E,800);
  assert.ok(ms<2000,'tardó '+Math.round(ms)+' ms');
+});
+
+// ---------- Economía compartida (D7) ----------
+// Cada primer acierto limpio de una pregunta da 1 moneda en el monedero existente.
+const coins=(n,day=0)=>Array.from({length:n},(_,i)=>({...hit('coin'+i,day),gardenGrowth:true}));
+const coinQuestions=n=>Array.from({length:n},(_,i)=>q('coin'+i,'Pediatría'));
+const DAY0=Date.parse(at(0));
+
+test('comprar una obra descuenta del mismo saldo del vivero y no cambia el progreso académico',()=>{
+ const data=state([...coinQuestions(120),q('a')],[...coins(120),miss('a',1)]);
+ const before=gardenWallet(data).balance;
+ assert.equal(before,120);
+ const academic=derm(data);
+ const bought=edit(data,{kind:'buy',item:'sculpture',id:'david'},DAY0+5*DAY);
+ const w=gardenWallet(bought);
+ assert.equal(w.balance,10);assert.ok(w.atelierOwned.has('sculpture:david'));
+ assert.equal(edit(bought,{kind:'buy',item:'sculpture',id:'david'},DAY0+6*DAY),bought);
+ const after=derm(bought);
+ for(const k of ['E','S','P','phase','percent','conservation'])assert.deepEqual(after[k],academic[k]);
+ assert.throws(()=>edit(bought,{kind:'buy',item:'sculpture',id:'atenea'},DAY0+7*DAY),/suficientes/);
+ const equipped=edit(bought,{kind:'equip',specialty:'dermatologia',id:'david'},DAY0+8*DAY);
+ assert.equal(atelierProgress(equipped,{now:at(400),wallet:gardenWallet(equipped)}).specialties.find(s=>s.id==='dermatologia').sculpture,'david');
+});
+
+test('no se venden obras gratuitas, sin recursos completos ni con precio manipulado',()=>{
+ const data=state(coinQuestions(500),coins(500));
+ assert.throws(()=>edit(data,{kind:'buy',item:'sculpture',id:'cratera'},DAY0+DAY),/venta/);
+ assert.throws(()=>edit(data,{kind:'buy',item:'sculpture',id:'pensador-rodin'},DAY0+DAY),/venta/);
+ const forged={...data,settings:{...data.settings,atelier:{bought:{'sculpture:venus-de-milo':{at:DAY0+DAY,price:1}}}}};
+ assert.equal(gardenWallet(forged).atelierOwned.has('sculpture:venus-de-milo'),false);
+ assert.equal(gardenWallet(forged).balance,500);
+});
+
+test('compras concurrentes en dos dispositivos: sin descubierto ni duplicados tras sincronizar',async()=>{
+ const base={...state(coinQuestions(150),coins(150)),schemaVersion:1,revision:1,settingsUpdatedAt:''};
+ const a=edit(base,{kind:'buy',item:'sculpture',id:'david'},DAY0+3*DAY);        // 110
+ assert.throws(()=>edit(base,{kind:'buy',item:'sculpture',id:'venus-de-milo'},DAY0+3*DAY+1),/suficientes/);
+ const c=edit(base,{kind:'buy',item:'sculpture',id:'atenea'},DAY0+3*DAY+2);       // 90
+ const merged=await mergeStates({...a,settingsUpdatedAt:'2'},{...c,settingsUpdatedAt:'1'});
+ const w=gardenWallet(merged);
+ assert.ok(w.balance>=0);
+ assert.equal(w.atelierOwned.has('sculpture:david'),true);
+ assert.equal(w.atelierOwned.has('sculpture:atenea'),false); // no alcanzaba tras la primera compra
+ assert.equal(w.balance,40);
+ const twice=await mergeStates(merged,{...a,settingsUpdatedAt:'0'});
+ assert.equal(Object.keys(twice.settings.atelier.bought).length,2);
+ assert.equal(gardenWallet(twice).balance,40);
+});
+
+test('el Atelier no otorga monedas: finalizaciones, fases y restauraciones no cambian el saldo',()=>{
+ const qs=[q('a'),q('b')];
+ const data=state(qs,[...cycle('a',0),miss('b',30),...cure('b',30)]);
+ const progress=atelierProgress(data,{now:at(400)});
+ assert.equal(progress.specialties.find(s=>s.id==='dermatologia').restorations,1);
+ const recorded=recordAtelierCompletions(data,progress);
+ assert.notEqual(recorded,data);
+ // El saldo es el del monedero existente (primeros aciertos limpios), con o sin datos del Atelier.
+ assert.equal(gardenWallet(recorded).balance,gardenWallet(data).balance);
+ const noAtelier={...data,settings:{...data.settings,atelier:undefined}};
+ assert.equal(gardenWallet(recorded).balance,gardenWallet(noAtelier).balance);
+});
+
+test('escenario: solo se aplica uno adquirido; los escenarios no tocan el progreso',()=>{
+ const data=state(coinQuestions(100),coins(100));
+ assert.throws(()=>edit(data,{kind:'scene',id:'nocturno'},DAY0+DAY),/colección/);
+ const bought=edit(data,{kind:'buy',item:'scene',id:'nocturno'},DAY0+DAY);
+ const next=edit(bought,{kind:'scene',id:'nocturno'},DAY0+DAY+1);
+ assert.equal(atelierProgress(next,{now:at(10),wallet:gardenWallet(next)}).scene,'nocturno');
+ assert.equal(gardenWallet(next).balance,40);
+});
+
+test('ninguna obra adquirible sin sus cinco fases y su ficha',async()=>{
+ const {ATELIER_SCULPTURES:all}=await import('../src/core/atelierCatalog.js');
+ const {existsSync}=await import('node:fs');
+ for(const s of all.filter(x=>x.ready)){
+  for(const n of [1,2,3,4,5])assert.ok(existsSync('public/atelier/'+s.id+'/fase'+n+'.webp'),s.id+' fase '+n);
+  assert.ok(existsSync('public/atelier/'+s.id+'/detalle.webp'),s.id+' detalle');
+  if(s.retrato)assert.ok(existsSync('public/atelier/'+s.id+'/retrato.webp'),s.id+' retrato');
+  assert.ok(s.note&&s.allegory&&s.author,s.id+' ficha');
+ }
 });
