@@ -1,0 +1,13 @@
+/* El Atelier es una sección propia: su sala cubre toda el área de contenido, sin márgenes del resto de la app. */
+.pm-redesign[data-pm-page=atelier] .main-shell,[data-pm-page=atelier] .main-shell{background:#f2eee7}
+[data-pm-page=atelier] .main-shell:has(.at[data-scene=renacentista]){background:#e9dcc3}
+[data-pm-page=atelier] .main-shell:has(.at[data-scene=nocturno]){background:#141311}
+:root[data-pm-theme=dark] [data-pm-page=atelier] .main-shell:has(.at[data-scene=marmol]){background:#141311}
+@media (prefers-color-scheme:dark){:root:not([data-pm-theme=light]) [data-pm-page=atelier] .main-shell:has(.at[data-scene=marmol]){background:#141311}}
+[data-pm-page=atelier] .topbar{background:transparent!important;border-bottom-color:transparent!important}
+[data-pm-page=atelier] main{padding:0!important;max-width:none!important;margin:0!important;min-height:calc(100dvh - 73px)}
+[data-pm-page=atelier] main>.at{min-height:calc(100dvh - 73px)}
+@media (max-width:720px){[data-pm-page=atelier] main,[data-pm-page=atelier] main>.at{min-height:calc(100dvh - 60px)}}
+.atelier-loading{padding:2rem;color:#5e574d}
+/* Acceso propio en la barra móvil: seis columnas (cinco secciones y «Más»). */
+@media (max-width:720px){.pm-redesign nav.pm-mobile-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}

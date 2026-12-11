@@ -50,7 +50,8 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   await act(async()=>button('Cerrar').click());
   // Museo: distingue colección y obras terminadas.
   await act(async()=>button('Mi museo').click());
-  assert.match(body(),/3 obras en tu colección/);assert.match(body(),/Terminada en Dermatología/);
+  assert.equal(document.querySelectorAll('.at-grid-museo .at-niche').length,3);assert.match(body(),/Terminada en Dermatología/);
+ assert.doesNotMatch(body(),/El conocimiento no se encuentra terminado|Intuición|Claridad|Integración/,'sin lema ni alegorías');
   // Tienda: comprar descuenta del saldo compartido y no toca el progreso.
   await act(async()=>button('Tienda').click());
   const before=gardenWallet(data).balance;
@@ -59,6 +60,7 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   assert.ok(gardenWallet(data).atelierOwned.has('sculpture:david'));
   assert.doesNotMatch(body(),/Próximamente|El pensador/,'las obras sin recursos no aparecen');
  assert.equal(document.querySelectorAll('.at-soon').length,0);
+ assert.doesNotMatch(body(),/cinco fases|no adelantan fases/,'la tienda no revela las fases ni explica de más');
   assert.equal(document.querySelectorAll('button[aria-label^="Adquirir El pensador"]').length,0);
  }finally{
   if(root)await act(async()=>root.unmount());

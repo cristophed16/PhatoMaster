@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,Maximize2,X} from 'lucide-react';
+import {Maximize2,X} from 'lucide-react';
 import {atelierProgress} from '../core/atelier.js';
 import {editAtelier,recordAtelierCompletions} from '../core/atelierLedger.js';
 import {ATELIER_COLLECTIONS,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,sculptureById} from '../core/atelierCatalog.js';
@@ -8,7 +8,7 @@ import './atelier.css';
 
 const PHASES={1:'Fase I · Bloque',2:'Fase II · Silueta',3:'Fase III · Tallado',4:'Fase IV · Refinado',5:'Fase V · Obra final'};
 const CONSERVATION={impecable:'Impecable',limpieza:'Necesita limpieza',restauracion:'Necesita restauración'};
-const collectionName=id=>ATELIER_COLLECTIONS.find(([c])=>c===id)?.[1]||'';
+
 const pct=n=>n==null?'—':n.toLocaleString('es-PE',{maximumFractionDigits:1})+'\u00a0%';
 const plural=(n,one,many)=>n+' '+(n===1?one:many);
 const dateLabel=at=>at?new Intl.DateTimeFormat('es-PE',{dateStyle:'medium'}).format(new Date(at)):'—';
@@ -84,9 +84,7 @@ function Ficha({spec,owned,onClose,onStudy,onEdit,busy}){
    </button>
   </div>
   <div className="at-ficha-copy">
-   <p className="at-eyebrow">{collectionName(s.collection)}</p>
    <h2>{s.name}</h2>
-   <p className="at-allegory">Alegoría de {s.allegory.toLowerCase()}</p>
    <p className="at-note">{[s.author,s.period].filter(Boolean).join(' · ')}{s.note&&<><br/>{s.note}</>}</p>
    <div className="at-rule"/>
    <h3 className="at-spec">{spec.name}</h3>
@@ -106,15 +104,15 @@ function Ficha({spec,owned,onClose,onStudy,onEdit,busy}){
    </dl>
    {spec.topics.length>0&&<><h4 className="at-mini">Temas con más errores pendientes</h4><ol className="at-topics">{spec.topics.map(t=><li key={t.title}>{t.title||'Sin capítulo'} <small>{t.pending}</small></li>)}</ol></>}
    <Chart history={spec.history}/>
-   {spec.finalUnlocked&&<p className="at-disclaimer">Una obra terminada significa que superaste todos los errores que registraste en esta especialidad. No es una certificación de dominio de toda la disciplina.</p>}
-   {spec.conservation&&spec.conservation!=='impecable'&&<p className="at-quiet">Tu obra necesita algunos cuidados. Su forma está intacta: resolver los errores pendientes le devolverá el brillo.</p>}
+   {spec.finalUnlocked&&<p className="at-disclaimer">Superaste todos tus errores registrados; no certifica el dominio de toda la disciplina.</p>}
+   {spec.conservation&&spec.conservation!=='impecable'&&<p className="at-quiet">Tu obra necesita algunos cuidados.</p>}
    <div className="at-actions">
     {spec.action&&<button type="button" className="at-primary" disabled={busy} onClick={act}>{spec.action}</button>}
-    <label className="at-select">Obra en esta especialidad<select value={spec.sculpture} disabled={busy} onChange={e=>onEdit({kind:'equip',specialty:spec.id,id:e.target.value})}>
+    <label className="at-select">Escultura<select value={spec.sculpture} disabled={busy} onChange={e=>onEdit({kind:'equip',specialty:spec.id,id:e.target.value})}>
      {options.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}
     </select></label>
    </div>
-   <p className="at-quiet">Cambiar de obra conserva el progreso, la fase, la conservación y el historial.</p>
+   
   </div>
   {zoom&&<Zoom id={s.id} onClose={()=>setZoom(false)}/>}
  </Dialog>;
@@ -135,17 +133,15 @@ function Taller({progress,reveal,onOpen}){
  const active=progress.specialties.filter(s=>s.status!=='sin-evaluar'||s.finalUnlocked).sort((a,b)=>by(a,b)||a.name.localeCompare(b.name,'es'));
  const idle=progress.specialties.filter(s=>s.status==='sin-evaluar'&&!s.finalUnlocked);
  const pending=active.reduce((n,s)=>n+s.P,0);
- return <section aria-labelledby="at-taller-title">
-  <div className="at-head">
-   <div><p className="at-eyebrow">El taller</p><h2 id="at-taller-title">Mi taller</h2>
-   <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'Responde preguntas para que tus especialidades lleguen al taller.'}</p></div>
-   {active.length>1&&<label className="at-select">Ordenar<select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
+ return <section>
+  <div className="at-bar-row">
+   <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'Responde preguntas para que tus especialidades lleguen al taller.'}</p>
+   {active.length>1&&<select className="at-control" aria-label="Ordenar" value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>}
   </div>
   <ul className="at-grid">{active.map(s=>{
    const art=sculptureById.get(s.sculpture);
    return <li key={s.id}><button type="button" className="at-niche" onClick={()=>onOpen(s.id)} aria-label={s.name+': '+art.name+', '+(PHASES[s.phase]||'sin fase')+', '+stateLine(s)}>
     <Work id={art.id} phase={imagePhase(s)} conservation={s.conservation} alt="" reveal={reveal[s.id]}/>
-    <span className="at-plinth" aria-hidden="true"/>
     <span className="at-plaque"><strong>{s.name}</strong><small>{PHASES[s.phase]||'Sin fase'}{s.E?' · '+pct(s.percent):''}</small>
      <em className={'at-state at-state-'+(s.conservation&&s.conservation!=='impecable'?'care':s.finalUnlocked?'done':s.P?'work':'idle')}>{stateLine(s)}</em></span>
    </button></li>;
@@ -161,68 +157,65 @@ function Museo({progress,owned,scene,onScene,onZoom,busy}){
  const works=ATELIER_SCULPTURES.filter(s=>s.ready&&owned.has('sculpture:'+s.id))
   .filter(s=>filter==='todas'||(filter==='terminadas'?finishedBy.has(s.id):!finishedBy.has(s.id)));
  const scenes=ATELIER_SCENES.filter(x=>owned.has('scene:'+x.id));
- return <section aria-labelledby="at-museo-title">
-  <div className="at-head">
-   <div><p className="at-eyebrow">Sala · {ATELIER_SCENES.find(x=>x.id===scene)?.name}</p><h2 id="at-museo-title">Mi museo</h2>
-   <p className="at-sub">{plural(ATELIER_SCULPTURES.filter(s=>s.ready&&owned.has('sculpture:'+s.id)).length,'obra en tu colección','obras en tu colección')} · {plural(finishedBy.size,'terminada en el taller','terminadas en el taller')}</p></div>
-   {scenes.length>1&&<label className="at-select">Escenario<select value={scene} disabled={busy} onChange={e=>onScene(e.target.value)}>{scenes.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
-  </div>
-  <div className="at-chips" role="group" aria-label="Filtrar obras">
-   {[['todas','Toda la colección'],['terminadas','Terminadas'],['coleccion','Solo adquiridas']].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
+ return <section>
+  <div className="at-bar-row">
+   <div className="at-chips" role="group" aria-label="Filtrar obras">
+   {[['todas','Toda la colección'],['terminadas','Terminadas'],['coleccion','Sin terminar']].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
+   </div>
+   {scenes.length>1&&<select className="at-control" aria-label="Escenario" value={scene} disabled={busy} onChange={e=>onScene(e.target.value)}>{scenes.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>}
   </div>
   {works.length?<ul className="at-grid at-grid-museo">{works.map(s=>{
    const done=finishedBy.get(s.id);
    return <li key={s.id}><button type="button" className="at-niche" onClick={()=>onZoom(s.id)} aria-label={'Ampliar '+s.name}>
     <Work id={s.id} phase={5} alt=""/>
-    <span className="at-plinth" aria-hidden="true"/>
-    <span className="at-plaque"><strong>{s.name}</strong><small>{s.allegory}</small>
+    <span className="at-plaque"><strong>{s.name}</strong><small>{[s.author,s.period].filter(Boolean).join(' · ')}</small>
      <em className={'at-state at-state-'+(done?'done':'idle')}>{done?'Terminada en '+done.map(x=>x.name).join(', '):'En tu colección'}</em></span>
    </button></li>;
   })}</ul>:<p className="at-quiet">No hay obras con este filtro.</p>}
-  <p className="at-quiet">Adquirir una obra la añade a tu colección. Terminarla depende de superar los errores de la especialidad donde la expones.</p>
+  
  </section>;
 }
 
 function Tienda({owned,balance,onBuy,busy}){
- const [collection,setCollection]=useState('todas'),[state,setState]=useState('todas'),[order,setOrder]=useState('coleccion'),[open,setOpen]=useState(null);
+ const [collection,setCollection]=useState('todas'),[state,setState]=useState('todas'),[order,setOrder]=useState('coleccion');
  const status=s=>s.free||owned.has('sculpture:'+s.id)?'adquirida':s.ready?'disponible':'proximamente';
  // Solo se muestran obras con sus cinco fases y recursos definitivos (sin huecos ni «próximamente»).
  let list=ATELIER_SCULPTURES.filter(s=>s.ready&&(collection==='todas'||s.collection===collection)&&(state==='todas'||status(s)===state));
  if(order==='precio')list=[...list].sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name,'es'));
  const scenes=ATELIER_SCENES.filter(x=>!x.free);
- return <section aria-labelledby="at-tienda-title">
-  <div className="at-head"><div><p className="at-eyebrow">Catálogo de adquisiciones</p><h2 id="at-tienda-title">Tienda de esculturas</h2>
-   <p className="at-sub at-balance"><GoldCoin size={18}/> {balance} monedas de oro · las compras no adelantan fases ni resuelven errores</p></div></div>
-  <div className="at-filters">
-   <label className="at-select">Colección<select value={collection} onChange={e=>setCollection(e.target.value)}><option value="todas">Todas</option>{ATELIER_COLLECTIONS.filter(([id])=>ATELIER_SCULPTURES.some(x=>x.ready&&x.collection===id)).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>
-   <label className="at-select">Estado<select value={state} onChange={e=>setState(e.target.value)}><option value="todas">Todos</option><option value="disponible">Disponibles</option><option value="adquirida">Adquiridas</option></select></label>
-   <label className="at-select">Orden<select value={order} onChange={e=>setOrder(e.target.value)}><option value="coleccion">Por colección</option><option value="precio">Por precio</option></select></label>
+ return <section>
+  <div className="at-bar-row">
+   <p className="at-balance" aria-label={balance+' monedas de oro'}><GoldCoin size={20}/>{balance}</p>
+   <div className="at-filters">
+   <select className="at-control" aria-label="Colección" value={collection} onChange={e=>setCollection(e.target.value)}><option value="todas">Todas las colecciones</option>{ATELIER_COLLECTIONS.filter(([id])=>ATELIER_SCULPTURES.some(x=>x.ready&&x.collection===id)).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select>
+   <select className="at-control" aria-label="Estado" value={state} onChange={e=>setState(e.target.value)}><option value="todas">Todas</option><option value="disponible">Disponibles</option><option value="adquirida">Adquiridas</option></select>
+   <select className="at-control" aria-label="Orden" value={order} onChange={e=>setOrder(e.target.value)}><option value="coleccion">Por colección</option><option value="precio">Por precio</option></select>
+   </div>
   </div>
   <ul className="at-catalog">{list.map(s=>{
    const st=status(s);
    return <li key={s.id} className="at-item">
     <div className="at-item-art">{s.ready?<Work id={s.id} phase={5} alt={s.name}/>:<div className="at-soon" aria-hidden="true"/>}</div>
     <div className="at-item-copy">
-     <p className="at-eyebrow">{collectionName(s.collection)}</p>
-     <h3>{s.name}</h3><p className="at-allegory">{s.allegory}</p>
+     <h3>{s.name}</h3>
      {s.ready&&<p className="at-note">{[s.author,s.period].filter(Boolean).join(' · ')}</p>}
      <div className="at-item-foot">
       {st==='adquirida'?<span className="at-owned">{s.free?'Incluida':'En tu colección'}</span>
        :st==='proximamente'?<span className="at-owned">Próximamente</span>
        :<button type="button" className="at-buy" disabled={busy||balance<s.price} onClick={()=>onBuy('sculpture',s.id)} aria-label={'Adquirir '+s.name+' por '+s.price+' monedas de oro'}><GoldCoin size={16}/>{s.price}</button>}
-      {s.ready&&<button type="button" className="at-link" aria-expanded={open===s.id} onClick={()=>setOpen(open===s.id?null:s.id)}>Ver sus cinco fases</button>}
+      
      </div>
     </div>
-    {open===s.id&&<ol className="at-phases" aria-label={'Fases de '+s.name}>{[1,2,3,4,5].map(n=><li key={n}><img src={atelierImage(s.id,n)} alt={PHASES[n]} loading="lazy" decoding="async"/><small>{PHASES[n].split(' · ')[1]}</small></li>)}</ol>}
+    
    </li>;
   })}</ul>
-  <h3 className="at-mini">Escenarios del museo</h3>
+  <h3 className="at-group">Escenarios</h3>
   <ul className="at-scenes">{scenes.map(x=><li key={x.id}><span className={'at-scene-swatch at-swatch-'+x.id} aria-hidden="true"/><span><strong>{x.name}</strong><small>{x.detail}</small></span>
    {owned.has('scene:'+x.id)?<span className="at-owned">En tu colección</span>:<button type="button" className="at-buy" disabled={busy||balance<x.price} onClick={()=>onBuy('scene',x.id)} aria-label={'Adquirir '+x.name+' por '+x.price+' monedas de oro'}><GoldCoin size={16}/>{x.price}</button>}</li>)}</ul>
  </section>;
 }
 
-export default function Atelier({data,wallet,commit,onStudy,onBack,notify}){
+export default function Atelier({data,wallet,commit,onStudy,notify}){
  const [view,setView]=useState('taller'),[open,setOpen]=useState(null),[zoom,setZoom]=useState(null),[busy,setBusy]=useState(false);
  const progress=useMemo(()=>atelierProgress(data,{wallet}),[data,wallet]);
  const owned=wallet.atelierOwned;
@@ -249,8 +242,7 @@ export default function Atelier({data,wallet,commit,onStudy,onBack,notify}){
  const tabs=[['taller','Mi taller'],['museo','Mi museo'],['tienda','Tienda']];
  return <div className="at" data-scene={progress.scene}>
   <header className="at-top">
-   <button type="button" className="at-back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true"/>Mi progreso</button>
-   <div className="at-title"><p className="at-eyebrow">Atelier del conocimiento</p><h1>El conocimiento no se encuentra terminado. Se esculpe.</h1></div>
+   <h1 className="at-sr">Atelier del conocimiento</h1>
    <div className="at-tabs" role="tablist" aria-label="Atelier">{tabs.map(([id,label])=><button key={id} type="button" role="tab" id={'at-tab-'+id} aria-selected={view===id} aria-controls="at-panel" onClick={()=>setView(id)}>{label}</button>)}</div>
   </header>
   <div id="at-panel" role="tabpanel" aria-labelledby={'at-tab-'+view}>

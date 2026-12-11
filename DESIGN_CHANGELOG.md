@@ -157,3 +157,12 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Ajustes: «Zona horaria de la cuenta».
 - Comprobado con datos sintéticos `atelier-demo-*` en móvil 390 px, tableta 768 px y escritorio 1280 px, claro, oscuro y nocturno.
 - Atelier, preparación para publicar: renders corregidos (Laocoonte de frente, Sócrates recto, sin puntas en las fases II–III), Sejmet disponible, tienda sin obras incompletas y precio visible en el botón de compra. Comprobado en 390, 820 y 1440 px, oscuro y nocturno.
+
+## Atelier: sección propia y diseño depurado (11 de diciembre de 2026)
+- El Atelier deja de estar dentro de Mi progreso: tiene su propia entrada «Atelier» en el menú lateral y en la barra móvil (seis columnas).
+- La sala cubre toda el área de contenido, incluida la barra superior, sin márgenes del fondo de la app; sigue el escenario elegido.
+- Se retiran el lema y los títulos repetidos: la vista empieza con «Mi taller · Mi museo · Tienda» y cada panel solo con sus controles.
+- Tienda sin vista previa de las cinco fases, sin alegorías y sin textos explicativos; el saldo se muestra como moneda y cifra.
+- Las esculturas se ven completas dentro del arco (contenidas y fundidas con el fondo del nicho), nunca recortadas por el marco.
+- Todas las esculturas de pago cuestan más de 100 monedas; los precios anteriores se conservan en `prior` para los recibos existentes.
+- Comprobado en 390 y 1440 px, en la app real (ruta #atelier con identidad simulada) y en el arnés; 0 imágenes fallidas, contraste correcto en los cuatro temas.
