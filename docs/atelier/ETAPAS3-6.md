@@ -13,7 +13,7 @@ Rama `claude/inspiring-thompson-jriqxo`. Sin pull request, sin fusionar con main
 Ninguna. Campos opcionales nuevos en `settings`: `atelier.{bought,equipped,material,completed,scene}` y `reviewZone`. Fusión: compras y finalizaciones conservan la más antigua; equipamiento, material y escenario, la más reciente.
 
 ## Pruebas
-`npm test`: 261/261. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
+`npm test`: 263/263. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
 
 ## Correcciones tras RESPUESTA_EDITH_3.md
 - **Permanencia de la fase V (D5):** `sealAtelierCompletions` (src/core/atelier.js) se ejecuta dentro de `saveState` (src/core/storage.js). Sella la primera finalización en cuanto se guarda el acierto que la produce, y, si se eliminan preguntas, la sella antes con la evidencia previa al borrado. Solo recalcula cuando llega un acierto de una pregunta con un fallo previo o se borran preguntas.
@@ -27,6 +27,11 @@ Ninguna. Campos opcionales nuevos en `settings`: `atelier.{bought,equipped,mater
 - **Pruebas directas** (`tests/atelier-persistence.test.js`): `saveState` real con IndexedDB simulada escribe el recibo sin abrir el Atelier; cambio de zona que completa la obra y la sella; reasignación de especialidad; precios en `prior`; relojes desfasados (fija el comportamiento actual, riesgo aceptado por EDITH).
 - **Pruebas ampliadas:** el cambio de zona comprueba `dueDay` y E/S/P; la completación rápida compara la tarjeta FSRS con la calificación esperada y verifica que repetir la sincronización no la recalcula.
 - El banco no tiene un campo `todayErrors`; la prueba verifica `lastMissDay`, `dueDay`, `streak` y E/S/P.
+
+## Correcciones tras RESPUESTA_EDITH_5.md
+- **D5, reimportación:** el sellado también se ejecuta al añadir una pregunta que ya tenía intentos guardados (por ejemplo, al volver a importar una pregunta eliminada).
+- **Pruebas por `saveState` real:** cambio de zona, reasignación de especialidad y reimportación escriben el recibo en la base local.
+- **Recibos con precio anterior integrados:** `normalizeAtelier` y el monedero conservan una compra de una obra real cuyo precio cambió (`prior`), y cobran el precio pagado.
 
 ## Pendiente / no verificado
 - Precios propuestos (80–180 de oro; escenarios 60–80): requieren aprobación.

@@ -4,8 +4,8 @@ import 'fake-indexeddb/auto';
 import {freshState,selectProfile,saveState,loadState} from '../src/core/storage.js';
 import {atelierProgress,sealAtelierCompletions} from '../src/core/atelier.js';
 import {setAccountTimeZone} from '../src/core/accountTime.js';
-import {receiptPricesOf} from '../src/core/atelierCatalog.js';
-import {atelierPurchase} from '../src/core/atelierLedger.js';
+import {receiptPricesOf,sculptureById} from '../src/core/atelierCatalog.js';
+import {atelierPurchase,normalizeAtelier} from '../src/core/atelierLedger.js';
 import {gardenWallet} from '../src/core/gardenNursery.js';
 
 // Datos aislados e identificados: perfil «atelier-persist-*», preguntas «atelier-persist-*».
@@ -73,4 +73,44 @@ test('relojes desfasados: comportamiento actual documentado (una compra anterior
  const w=gardenWallet(skewed);
  assert.equal(w.atelierOwned.has('sculpture:david'),false);
  assert.equal(w.balance,120,'sin sobregiro: el oro no se descuenta');
+});
+
+test('saveState sella la fase V al cambiar la zona de cuenta, al reasignar una especialidad y al reimportar una pregunta',async()=>{
+ const derm=d=>atelierProgress(d,{now:'2026-06-30T00:00:00Z'}).specialties.find(x=>x.id==='dermatologia');
+ // Zona: mismo historial que la prueba anterior; en Lima no completa, en Tokio sí.
+ selectProfile('atelier-persist-zona',false);
+ const miss=Date.parse('2026-03-01T14:30:00Z'),h=x=>new Date(miss+x*3600000).toISOString(),id='atelier-persist-z2';
+ const attempts=[{id:'z2-m',questionId:id,at:h(0),correct:false,rating:1},...[0,3,10,24].map((k,i)=>({id:'z2-'+i,questionId:id,at:h(1+k*24),correct:true,rating:3}))];
+ let s=await saveState({...freshState([{id,chapterTitle:'Dermatología',prompt:'z'}]),settings:zone('America/Lima'),attempts});
+ assert.equal(s.settings.atelier,undefined);
+ s=await saveState(setAccountTimeZone(s,'Asia/Tokyo',10));
+ assert.ok((await loadState()).settings.atelier.completed.dermatologia,'zona');
+ // Reasignación: el ciclo completo estaba en Cardiología y pasa a Dermatología.
+ selectProfile('atelier-persist-reasigna',false);
+ s=await saveState({...freshState([q('r2','Cardiología')]),settings:zone('America/Lima'),attempts:cycle('r2',0)});
+ assert.ok(s.settings.atelier.completed.cardiologia);
+ s=await saveState({...s,questions:[q('r2','Dermatología')]});
+ assert.ok((await loadState()).settings.atelier.completed.dermatologia,'reasignación');
+ // Reimportación: los intentos estaban guardados sin la pregunta; al volver, su historial completa la obra.
+ selectProfile('atelier-persist-reimporta',false);
+ s=await saveState({...freshState([]),settings:zone('America/Lima'),attempts:cycle('i1',0)});
+ assert.equal(s.settings.atelier,undefined);
+ s=await saveState({...s,questions:[q('i1')]});
+ assert.ok((await loadState()).settings.atelier.completed.dermatologia,'reimportación');
+ assert.equal(derm(await loadState()).phase,5);
+});
+
+test('normalizeAtelier conserva un recibo con precio anterior de una obra real del catálogo',()=>{
+ const david=sculptureById.get('david');
+ sculptureById.set('david',{...david,price:150,prior:[david.price]});
+ try{
+  const ledger=normalizeAtelier({bought:{'sculpture:david':{at:5,price:david.price},'sculpture:atenea':{at:6,price:1}}});
+  assert.deepEqual(ledger.bought,{'sculpture:david':{at:5,price:david.price}});
+  assert.ok(atelierPurchase('sculpture:david',{at:7,price:150}),'el precio nuevo también es válido');
+  const qs=Array.from({length:200},(_,i)=>q('np'+i));
+  const data={...freshState(qs),settings:{...zone('America/Lima'),atelier:{bought:{'sculpture:david':{at:Date.parse(at(2)),price:david.price}}}},
+   attempts:qs.map((x,i)=>({id:'np-'+i,questionId:x.id,at:at(1),correct:true,rating:3}))};
+  const w=gardenWallet(data);
+  assert.ok(w.atelierOwned.has('sculpture:david'));assert.equal(w.balance,200-david.price,'se cobra el precio pagado, no el nuevo');
+ }finally{sculptureById.set('david',david);}
 });
