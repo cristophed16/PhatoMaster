@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gardenSoundEvent} from '../src/core/gardenSoundEvents.js';
-const row=(key,stage,needsWater=false)=>({key,stage,needsWater});
+const row=(key,stage)=>({key,stage});
 
-test('la primera visita no suena y guarda la foto del jardín',()=>{
- const {event,snapshot}=gardenSoundEvent(null,[row('a',2,true)],[]);
+test('la primera visita no suena y guarda la etapa de cada parcela',()=>{
+ const {event,snapshot}=gardenSoundEvent(null,[row('a',2)],[]);
  assert.equal(event,null);
- assert.deepEqual(snapshot,{plots:{a:[2,1]},earned:[]});
+ assert.deepEqual(snapshot,{plots:{a:[2]},earned:[]});
 });
-test('crecer, regar y ganar un logro suenan con esa prioridad',()=>{
- const prev=gardenSoundEvent(null,[row('a',2,true),row('b',1)],[]).snapshot;
- assert.equal(gardenSoundEvent(prev,[row('a',2,false),row('b',1)],[]).event,'water');
- assert.equal(gardenSoundEvent(prev,[row('a',2,false),row('b',2)],[]).event,'grow');
- assert.equal(gardenSoundEvent(prev,[row('a',2,false),row('b',2)],['peony']).event,'achievement');
+test('crecer y ganar un logro siguen sonando; estados antiguos de sed no generan avisos',()=>{
+ const old={plots:{a:[2,1],b:[1,1]},earned:[]};
+ assert.equal(gardenSoundEvent(old,[{...row('a',2),needsWater:true},row('b',1)],[]).event,null);
+ assert.equal(gardenSoundEvent(old,[{...row('a',2),needsWater:true},row('b',2)],[]).event,'grow');
+ assert.equal(gardenSoundEvent(old,[{...row('a',2),needsWater:true},row('b',2)],['peony']).event,'achievement');
 });
 test('sin cambios, parcelas nuevas o fotos dañadas no suenan',()=>{
  const prev=gardenSoundEvent(null,[row('a',2)],['peony']).snapshot;

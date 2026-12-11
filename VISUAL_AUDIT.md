@@ -197,3 +197,10 @@ Revisión en galería a 3× por especie y fase, y en la app con un perfil sinté
 - Los tres botones de confianza conservan igual ancho en móvil. El contraste de los estados utiliza los colores existentes de PathoMaster y pares claros/oscuros. La hoja de estilos respeta `prefers-reduced-motion` y la capa mantiene las opciones fuera del árbol accesible mientras están ocultas.
 - Las capturas son prototipos locales con contenido sintético, no una cuenta autenticada ni un teléfono físico. Se inspeccionaron la corrección inicial en modo claro y la recuperación en modo oscuro con Chromium, incluyendo la hoja de apariencia de la aplicación.
 - `npm test`: 309/309. `npm run build`: correcto; se conserva el aviso previo del paquete JavaScript principal superior a 500 kB. No se observó desbordamiento en el viewport móvil. No fusionado ni publicado.
+
+## Jardín sin mantenimiento · 11 de diciembre de 2026
+
+- Comparé capturas antes/después con datos sintéticos en Chromium, tema oscuro, móvil de 390 × 844 y escritorio de 1440 × 1000. La cabecera botánica, la planta de la parcela, el selector de planta, el orden de maduración y las secciones de colección e historial siguen visibles.
+- No hay desbordamiento horizontal en ninguno de los tamaños. En la interfaz desaparecieron «Qué estudiar hoy», la gota, los estados de riego/marchitamiento y el botón de regar; la ficha indica que el progreso se conserva durante los descansos.
+- Capturas: `garden-phase2-before-mobile.png`, `garden-phase2-after-mobile.png`, `garden-phase2-before-desktop.png`, `garden-phase2-after-desktop.png` (datos sintéticos, no una cuenta real). La prueba móvil física queda pendiente.
+- El bloque de crecimiento documenta 5 %, 25 % y 50 % y explica que la adultez ya obtenida se conserva. No se cambió aún el umbral de la fase adulta; queda pendiente revisar y acordar ese hito antes de continuar.

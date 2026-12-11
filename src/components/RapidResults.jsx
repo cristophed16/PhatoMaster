@@ -23,9 +23,9 @@ import './rapid.css';
 const dateLabel=iso=>new Date(iso).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'});
 const letter=x=>String.fromCharCode(65+x);
 const filters=[['all','Todas'],['wrong','Desaciertos'],['right','Aciertos']];
-export default function RapidResults({data,resultId,openResult,start,retry,reviewWeakest,onSaveExit,onErrorReason,onCare,onGarden,onStudyFlag}){
+export default function RapidResults({data,resultId,openResult,start,retry,reviewWeakest,onSaveExit,onErrorReason,onGarden,onStudyFlag}){
  const runs=rapidHistory(data.rapidRuns),run=runs.find(r=>r.id===resultId);
- if(run)return <Review key={run.id} data={data} run={run} runs={runs} back={()=>openResult(null)} start={()=>start(run.scope)} retry={retry?()=>retry(run):undefined} reviewWeakest={reviewWeakest} onCare={onCare} onGarden={onGarden} onErrorReason={onErrorReason} onStudyFlag={onStudyFlag} onSaveExit={onSaveExit?()=>onSaveExit(run.id):undefined}/>;
+ if(run)return <Review key={run.id} data={data} run={run} runs={runs} back={()=>openResult(null)} start={()=>start(run.scope)} retry={retry?()=>retry(run):undefined} reviewWeakest={reviewWeakest} onGarden={onGarden} onErrorReason={onErrorReason} onStudyFlag={onStudyFlag} onSaveExit={onSaveExit?()=>onSaveExit(run.id):undefined}/>;
  return <section className="rapid-results">
   <div className="page-heading"><h1>Repaso rápido</h1><button type="button" className="primary" onClick={()=>start('all')}><Timer size={18}/>Iniciar repaso rápido</button></div>
   <div className="panel"><h2>Resultados guardados</h2>
@@ -33,7 +33,7 @@ export default function RapidResults({data,resultId,openResult,start,retry,revie
   </div>
  </section>;
 }
-function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onErrorReason,onCare,onGarden,onStudyFlag}){
+function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onErrorReason,onGarden,onStudyFlag}){
  const [filter,setFilter]=useState('all'),[open,setOpen]=useState({});
  const [leaving,setLeaving]=useState(false),[exitError,setExitError]=useState('');
  async function saveAndExit(){
@@ -78,7 +78,7 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
    {queue.length>0&&retry&&<button type="button" className="primary" onClick={retry}><RotateCcw size={18}/>Repetir solo desaciertos ({queue.length})</button>}
    <button type="button" onClick={start}>{simulation?'Otro simulacro ENAM':'Otro repaso de este tema'}</button>
   </section>
-  <SessionGardenRewards report={rewards} onCare={onCare} onGarden={onGarden}/>
+  <SessionGardenRewards report={rewards} onGarden={onGarden}/>
   {simulation&&!run.retry&&breakdown.sections.length>0&&<section className="panel enam-sim-breakdown" aria-labelledby="enam-sim-breakdown">
    <h2 id="enam-sim-breakdown">Resultados por especialidad</h2>
    {weakest&&<p>Donde más puntos perdiste: <strong>{weakest.title}</strong> ({weakest.misses} {weakest.misses===1?'desacierto':'desaciertos'}).</p>}

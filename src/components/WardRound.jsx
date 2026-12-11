@@ -8,7 +8,7 @@ import './ward-round.css';
 
 const letters='ABCD';
 
-export default function WardRound({onExit,data,onCare,onGarden}){
+export default function WardRound({onExit,data,onGarden}){
  const [caseId,setCaseId]=useState(null);
  const [answers,setAnswers]=useState([]);
  const [picked,setPicked]=useState(null);
@@ -69,7 +69,7 @@ export default function WardRound({onExit,data,onCare,onGarden}){
     <p>Revisa qué dato cambió cada decisión y por qué no encajan las demás alternativas.</p>
     <button type="button" className="pm-ward-btn" onClick={()=>reset(ward.id)}>Repetir caso</button>
    </article>
-   {garden&&<><p className="small muted">Este caso no suma monedas ni cambia tus plantas.</p><SessionGardenRewards report={garden} onCare={onCare} onGarden={onGarden} practiceOnly/></>}
+   {garden&&<><p className="small muted">Este caso no suma monedas ni cambia tus plantas.</p><SessionGardenRewards report={garden} onGarden={onGarden} practiceOnly/></>}
    {ward.steps.map((s,i)=><article className="pm-ward-card" key={s.stage}>
     <p className="pm-ward-tag">{i+1}. {s.stage} · {answers[i]===s.answer?'Acierto':'Desacierto'}</p>
     <h3>{s.prompt}</h3>

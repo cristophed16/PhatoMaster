@@ -7,7 +7,7 @@ import {build} from 'esbuild';
 import {GARDEN_SPECIES} from '../src/core/gardenNursery.js';
 import {buildProgressGarden,gardenPlotKey} from '../src/core/progressGarden.js';
 
-test('Bioética at 22/22 renders closed buds; only a qualifying later round opens the three heads',async()=>{
+test('Bioética keeps its species artwork; old maintenance records do not create new adult-stage progress',async()=>{
  const outfile='src/GardenPlant.render-test.mjs';
  try{
   await build({entryPoints:['src/components/GardenPlant.jsx'],outfile,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
@@ -38,8 +38,8 @@ test('Bioética at 22/22 renders closed buds; only a qualifying later round open
   const premature=followup.map((a,i)=>({...a,at:new Date(full+5+i).toISOString(),gardenWater:{key,id:'old-water',dueAt:full,index:i}}));
   assert.doesNotMatch(render(full+11,[...attempts,...premature]),/data-sunflower-head="open"/);
   assert.match(render(due+5,[...attempts,...premature]),/data-sunflower-head="bud"/);
-  const adult=render(due+5,[...attempts,...followup]);
-  assert.equal((adult.match(/data-sunflower-head="open"/g)||[]).length,3);
-  assert.doesNotMatch(adult,/data-sunflower-head="bud"/);
+  const noNewThreshold=render(due+5,[...attempts,...followup]);
+  assert.equal((noNewThreshold.match(/data-sunflower-head="open"/g)||[]).length,0);
+  assert.equal((noNewThreshold.match(/data-sunflower-head="bud"/g)||[]).length,3);
  }finally{await unlink(outfile).catch(()=>{});}
 });

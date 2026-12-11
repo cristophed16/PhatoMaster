@@ -14,18 +14,10 @@
 .session-garden-pot,.session-garden-mini{display:grid;place-items:center;border-radius:.55rem;background:light-dark(#e6eedc,#284033)}
 .session-garden-pot :is(svg),.session-garden-mini :is(svg){width:100%;height:auto;display:block}
 .session-garden-plots strong,.session-garden-plots span,.session-garden-plots small{display:block}
-.session-garden-plots small,.session-garden-plots li div>span,.session-garden-suggest small{color:var(--reward-soft);font-size:.75rem;line-height:1.33}
 .session-garden-plots li div>span{margin:.12rem 0}
 .session-garden-achievements{display:flex;gap:.36rem;flex-wrap:wrap;padding-block:.35rem .6rem!important}
 .session-garden-achievements li{padding:.24rem .45rem;color:light-dark(#6f491b,#ffdda0);background:light-dark(#fff2d4,#4d3519);border-radius:.42rem;font-size:.8rem;display:flex;align-items:center;gap:.3rem}
-.session-garden-suggest{border-block-start:1px solid var(--reward-line);padding-block-start:.6rem}
-.session-garden-suggest h3{font-size:.9rem;margin:0 0 .4rem}
-.session-garden-suggest ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.35rem}
-.session-garden-suggest button{display:grid;grid-template-columns:2.3rem minmax(0,1fr) auto;gap:.38rem;align-items:center;min-block-size:44px;width:100%;padding:.26rem .38rem;color:inherit;border-color:var(--reward-line);background:light-dark(#fdfdf8,#23382e);text-align:start;overflow-wrap:anywhere}
-.session-garden-suggest button small{display:block;margin-block-start:.1rem}
-.session-garden-suggest button strong{font-size:.84rem;line-height:1.16;display:block}
 .session-garden-all{margin:.3rem 0 .6rem;min-height:44px}
 .session-garden-plots li div>span span{display:inline}
 
 .session-garden-pot{position:relative}
-.session-garden-drop{position:absolute;inset-block-start:.3rem;inset-inline-end:.3rem;z-index:1;color:inherit}

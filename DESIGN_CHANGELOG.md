@@ -318,3 +318,10 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - El resumen separa precisión inicial, recuperaciones, pendientes y perfil de confianza. El punto de control y la confianza opcional se guardan en el borrador local y en el canal de progreso existente para recuperar la sesión entre dispositivos; no requiere migración.
 - El alcance se limita a sesiones iniciadas explícitamente desde Biblioteca. Duelos, simulacros, repaso rápido y banco de errores mantienen sus flujos.
 - No se añadieron afirmaciones médicas ni se presenta el método combinado como validado. Pruebas automatizadas: 309/309; compilación correcta. Queda pendiente validación en teléfono físico. No fusionado ni publicado.
+
+## Jardín sin mantenimiento · 11 de diciembre de 2026
+
+- Se retiraron del jardín activo el riego, el marchitamiento, las alertas de agua, las recomendaciones de estudio basadas en parcelas y el inicio de sesiones para cuidarlas. El jardín vuelve a representar crecimiento acumulado, colección y personalización; la inactividad no cambia las etapas.
+- Se conservan plantas, especies, ilustraciones, cinco fases, compras, fondos, elecciones de maceta, animaciones, sonidos y monedas ya obtenidas. Los antiguos registros de riego se consultan solo para reconstruir hitos adultos y conservar pagos históricos; ya no crean tareas nuevas. No se requiere migración.
+- Las etapas acumulativas existentes siguen en 5 %, 25 % y 50 %. No fijé un nuevo umbral para la adultez: queda pendiente de revisión antes de cambiar cómo se obtiene la fase adulta.
+- Pruebas específicas del jardín: 16/16; compilación de producción correcta. La suite completa ejecuta 243 pruebas, con 16 fallos ajenos a esta fase, incluidos imports y fixtures de ENAM existentes. No fusionado ni publicado.

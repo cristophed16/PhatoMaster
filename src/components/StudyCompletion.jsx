@@ -5,7 +5,7 @@ import StudyStars from './StudyStars.jsx';
 import GardenBackdrop from './GardenBackdrop.jsx';
 import './rapid-completion.css';
 
-export default function StudyCompletion({report,libraryLearning,scene,onAccept,onContinue,onCare,onGarden}){
+export default function StudyCompletion({report,libraryLearning,scene,onAccept,onContinue,onGarden}){
  return <section className={scene?'panel rapid-done has-scene':'panel rapid-done'} aria-labelledby="study-done-title">
   {scene&&<div className="rapid-done-scene"><GardenBackdrop scene={scene}/></div>}
   {report?.stars!=null?<StudyStars stars={report.stars} coins={report.starCoins} total={report.starTotal}/>:<div className="rapid-done-seal"><Check size={26} aria-hidden="true"/></div>}
@@ -18,7 +18,7 @@ export default function StudyCompletion({report,libraryLearning,scene,onAccept,o
     <div><strong>Errores con alta confianza</strong><span>{libraryLearning.errorsWithHighConfidence}</span></div>
     <div className="library-learning-summary-confidence"><strong>Confianza inicial</strong><span>Dudé {libraryLearning.initialConfidence.hesitant} · Seguro {libraryLearning.initialConfidence.sure} · Muy seguro {libraryLearning.initialConfidence.verySure}</span></div>
    </section>}
-   <SessionGardenRewards report={report} onCare={onCare} onGarden={onGarden}/>
+   <SessionGardenRewards report={report} onGarden={onGarden}/>
   </>}
   <div className="rapid-done-actions">
    {report&&<button type="button" className="primary" onClick={onContinue}><ClipboardList size={18} aria-hidden="true"/>Continuar</button>}
