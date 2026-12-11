@@ -113,7 +113,7 @@ test('rapid mode shows neither grades nor comments until last answer, then lists
    assert.equal(notes.indexOf(detail.querySelector('.answer-note.keyed')),list[1].answer);
    assert.equal(notes.indexOf(detail.querySelector('.answer-note.missed')),(list[1].answer+1)%list[1].options.length);
    assert.match(detail.querySelector('.answer-note.missed').textContent,/Tu elección/);
-   assert.match(body(),/Comentario del libro/);assert.match(body(),/1 de 1 intento previo fue correcto/);
+   assert.match(body(),/Contenido generado por IA/);assert.match(body(),/1 de 1 intento previo fue correcto/);
    const retryButton=()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Repetir solo desaciertos'));
    await click(retryButton());assert.match(body(),/0 de 1 marcadas/);assert.doesNotMatch(body(),/Clave del banco|Comentario del libro/);
    await click(buttons()[(list[1].answer+1)%list[1].options.length]);

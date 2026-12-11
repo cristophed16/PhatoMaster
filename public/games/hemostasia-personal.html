@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemostasia</title>
+<meta name="claude:search" content="Minijuego educativo de hemostasia: el jugador sella una herida armando la cascada de la coagulación con el dedo, arrastrando plaquetas a los ganchos de von Willebrand, juntando calcio y formando la tenasa y la protrombinasa. Tiene vía extrínseca y vía intrínseca, cuatro rangos de dificultad, barras de volemia y de trombosis, sonidos y puntaje. Juego de puzle y simulación en un lienzo vertical para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lámina de fisiología moderna, clínica y tranquila; recompensas claras sin castigo.
+   IDEA: un corte de vaso sanguíneo con la herida abierta, como en el atlas de fisiología.
+   PICTURE: el lienzo del vaso ocupa la pantalla: tejido, pared, herida y plasma en carriles.
+   COLOUR and TYPE: colores con significado (verde vitamina K, azul cofactor, morado plaqueta, turquesa calcio); Roboto.
+   LAYOUT: una columna de 480 px máx: barras, pasos, objetivo, mensaje, lienzo, simplificaciones. */
+:root{color-scheme:dark;
+ --bg:#120b0c;--bg2:#1a0f11;--panel:#1f1517;--panel2:#2a1b1e;--line:#3c2b2e;--line2:#52393d;
+ --ink:#f5ece9;--mute:#b49c99;--red:#ef4a44;--red2:#b42d2b;--gold:#e8b33a;
+ --grn:#5cb85c;--blu:#7aaef0;--pur:#8b7bf0;--teal:#4cc9a0;--acc:#ef4a44;--chipon:#3a1b1c}
+body.cb{--red:#2f8fd8;--acc:#2f8fd8;--chipon:#153046}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(120% 60% at 50% -8%,#2a1012 0%,rgba(42,16,18,0) 60%),radial-gradient(90% 50% at 50% 108%,#1c0e14 0%,rgba(0,0,0,0) 55%)}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 48px}
+h1{font-family:Rubik,sans-serif;font-size:46px;line-height:.95;margin:0;font-weight:800;letter-spacing:-.5px;text-wrap:balance}
+h2{font-family:Rubik,sans-serif;font-size:15px;margin:24px 0 10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--panel);min-height:46px;padding:9px 14px;transition:border-color .12s,background .12s,transform .06s}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{font-family:Rubik,sans-serif;font-weight:700;font-size:18px;letter-spacing:.01em;color:#fff;border:0;
+ background:linear-gradient(180deg,#f4554e,#c62f2c);box-shadow:0 8px 22px -8px rgba(239,74,68,.7),0 0 0 1px rgba(255,120,110,.35) inset}
+button.pri:active{box-shadow:0 4px 14px -8px rgba(239,74,68,.7),0 0 0 1px rgba(255,120,110,.35) inset}
+button:disabled{opacity:.4;cursor:default}
+/* hero */
+.hero{position:relative;margin:0 -14px;aspect-ratio:360/215;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(130% 80% at 50% 0%,rgba(0,0,0,0) 40%,rgba(10,4,5,.5) 100%),
+ linear-gradient(0deg,var(--bg) 2%,rgba(18,11,12,.4) 32%,rgba(18,11,12,0) 60%)}
+.heroText{position:absolute;left:16px;right:16px;bottom:12px;z-index:2}
+.heroText .tag{display:inline-block;font-family:Rubik,sans-serif;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.heroText h1{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.heroText p{margin:6px 0 0;color:#e7cfcb;font-size:14px;max-width:30ch;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.lv{display:grid;gap:10px}
+.lvc{text-align:left;padding:13px 14px 13px 16px;display:grid;gap:3px;position:relative;background:var(--panel);overflow:hidden}
+.lvc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+.lvc.sel::before{background:var(--red)}
+.lvc .top{display:flex;align-items:center;gap:8px}
+.lvc b{font-family:Rubik,sans-serif;font-size:17px;font-weight:700}
+.lvc.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,0 10px 24px -16px rgba(239,74,68,.8)}
+.badge{font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--mute)}
+.ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ranks button.sel,.tg button[aria-pressed=true]{background:var(--chipon);border-color:var(--red);color:#fff}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;background:currentColor;box-shadow:0 0 7px currentColor}
+.bar{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:10px;font-weight:500}
+.volHead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px}
+.volHead span:first-child{font-family:Rubik,sans-serif;font-weight:700;font-size:17px;letter-spacing:.02em}
+#volT{font-family:Rubik,sans-serif;font-weight:800;font-size:32px;line-height:1;color:#ff6a62;text-shadow:0 0 18px rgba(239,74,68,.55)}
+.trk{height:11px;border-radius:999px;background:#2a1b1e;position:relative;overflow:hidden;margin:4px 0 6px;border:1px solid var(--line)}
+.trk.big{height:26px;border:1px solid var(--line2);box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.trk.big .mark{top:-3px;bottom:-3px;width:3px;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.trk.big.low{animation:pulseLow 1s infinite}
+@keyframes pulseLow{50%{box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(239,74,68,.45)}}
+@media (prefers-reduced-motion:reduce){.trk.big.low{animation:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(239,74,68,.45)}}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .2s}
+#volF{background:linear-gradient(90deg,#b42d2b,#ef4a44);box-shadow:0 0 10px rgba(239,74,68,.5)}
+#thrF{background:linear-gradient(90deg,#d98a1f,#f2a52b);box-shadow:0 0 10px rgba(242,165,43,.45)}
+.mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.7);left:60%}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.steps span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.steps span.on{background:var(--chipon);border-color:var(--red);color:#fff}
+.steps span.ok{text-decoration:line-through;opacity:.55}
+#obj{font-weight:600;font-size:17px;height:46px;margin:6px 0 2px;line-height:1.25;overflow:hidden}
+#msg{font-size:14px;color:var(--mute);height:80px;overflow:hidden;line-height:1.45}
+.inv{visibility:hidden}
+.hud{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:500}
+.cv{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:360/440;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .1s;border:1px solid var(--line);box-shadow:0 20px 50px -24px rgba(0,0,0,.9)}
+.cv.err{box-shadow:0 0 0 4px var(--red) inset}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+#game{padding-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 15px}
+summary{cursor:pointer;font-weight:600;min-height:30px}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0;font-size:15px}
+.end{position:fixed;inset:0;background:rgba(6,2,3,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.end.on{display:flex}
+.endc{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px -20px #000}
+.endc h2{margin-top:0}
+.big{font-family:Rubik,sans-serif;font-size:52px;font-weight:800;line-height:1;margin:8px 0;background:linear-gradient(180deg,#ffd98a,#e8b33a);-webkit-background-clip:text;background-clip:text;color:transparent}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.hide{display:none!important}
+.trt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trt button{font-size:15px}.trt button.ok{background:#1f6b3a;color:#fff;border-color:transparent}.trt button.bad{text-decoration:line-through;opacity:.6}
+.trt button.pulse{animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 4px var(--acc)}}
+@media (prefers-reduced-motion:reduce){.trt button.pulse{animation:none;box-shadow:0 0 0 3px var(--acc)}.trk i{transition:none}}
+.card2{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:16px;padding:14px 16px;margin:14px 0;position:relative;overflow:hidden}
+#dailyCard{box-shadow:0 0 0 1px rgba(232,179,58,.18),0 14px 30px -20px rgba(232,179,58,.4)}
+#dailyCard::before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(232,179,58,.22),transparent 70%)}
+.card2 b{font-family:Rubik,sans-serif;font-size:16px;font-weight:700}.card2 .row{margin-top:12px}
+input{font:inherit;color:inherit;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.brow{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.brow.me{background:var(--chipon);border-radius:10px;padding-inline:10px;border-bottom-color:transparent}
+.brow .pos{color:var(--gold);text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.brow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .rk{color:var(--mute);font-size:12px;font-weight:400}
+.brow .sc{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-family:Rubik,sans-serif}
+.brow .sc small{display:block;font-weight:400;color:var(--mute);font-size:11px;font-family:Roboto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(8px);background:#f5ece9;color:#1a0f11;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:.25s;z-index:9;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 10px 30px -8px #000}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <div class="hero"><canvas id="hero"></canvas>
+   <div class="heroText"><span class="tag">Minijuego de coagulación · Alfa</span>
+    <h1>Hemostasia</h1>
+    <p>Sella la herida armando la cascada con el dedo.</p></div>
+  </div>
+  <div id="dailyCard" class="card2"></div>
+  <h2>Nivel</h2>
+  <div class="lv" id="lvls"></div>
+  <h2>Rango</h2>
+  <div class="ranks" id="ranks"></div>
+  <p class="mute" id="rankInfo"></p>
+  <h2>Paciente</h2>
+  <div class="ranks" id="pats"></div>
+  <p class="mute" id="patInfo"></p>
+  <div class="row"><button class="pri" id="play" style="flex:1">Jugar</button></div>
+  <h2>Ajustes</h2>
+  <div class="tg" id="tgl"></div>
+  <h2>Tus puntajes</h2>
+  <div id="board"></div>
+ </section>
+
+ <section id="game" class="hide">
+  <div class="volHead"><span>Volemia</span><span id="volT">100%</span></div>
+  <div class="trk big" id="volTrk"><i id="volF" style="width:100%"></i><span class="mark"></span></div>
+  <div class="bar"><span>Riesgo de trombosis</span><span id="thrT">0%</span></div>
+  <div class="trk"><i id="thrF" style="width:0"></i></div>
+  <div class="steps" id="steps"></div>
+  <div id="obj"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  <div class="cv" id="cvw"><canvas id="cv"></canvas></div>
+  <div id="patBox" class="hide"><p class="mute" id="patCard" style="margin-top:10px"></p><div class="trt" id="trt"></div></div>
+  <div class="row"><button id="pause">Pausa</button><button id="quit">Salir</button></div>
+  <details><summary>Lo que este nivel simplifica</summary><ul id="simp"></ul></details>
+ </section>
+</div>
+<div class="end" id="end"><div class="endc" id="endc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const W=360,H=440,HOLES=[120,150,180,210,240],HY=104,WT=92,WB=116,HOLES5=[88,134,180,226,272];
+const PLY=192,CAY=237,FT=287,FB=405,FL=22,FR=338,R=15;
+const FLOW={aprendiz:7,interno:14,residente:20,especialista:26};
+const RANKS={
+ aprendiz:{n:'Aprendiz',ghost:1,guide:'always',obj:'always',msgs:1,bleed:0,mult:0,d:'Mano fantasma, sin sangrado ni tiempo. Sin puntaje.'},
+ interno:{n:'Interno',ghost:0,guide:'always',obj:'always',msgs:1,bleed:1,mult:1,d:'Círculos guía siempre. Sangrado y trombosis. × 1'},
+ residente:{n:'Residente',ghost:0,guide:'err',obj:'err',msgs:1,bleed:1,mult:1.5,d:'Guías solo tras 2 errores en el mismo paso. × 1,5'},
+ especialista:{n:'Especialista',ghost:0,guide:'never',obj:'never',msgs:0,bleed:1,mult:2,d:'Sin ninguna ayuda. Mensajes al final. × 2'}};
+const RK=Object.keys(RANKS);
+// ---------- niveles como datos ----------
+const KIND={VII:{z:1,c:'vk'},X:{z:1,c:'vk'},II:{z:1,c:'vk'},IX:{z:1,c:'vk'},XI:{z:1,c:'cf'},XII:{z:1,c:'cf'},XIII:{z:1,c:'cf'},
+ Xa:{c:'vk'},IXa:{c:'vk'},XIa:{c:'cf'},Va:{c:'cf'},VIIIa:{c:'cf'}};
+const common=(o)=>[
+ {step:o,piece:'Xa',to:{site:'membrane',state:null},ca:1,fx:'state',state:'Xa',cond:g=>o===3||!g.sites.some(s=>s.state==='Xa'||s.state==='pro')},
+ {step:o+1,piece:'Va',to:{site:'membrane',state:'Xa'},fx:'state',state:'pro'},
+ {step:o+2,piece:'II',to:{site:'membrane',state:'pro'},fx:'cleave',product:'IIa',frag:'F1+2'},
+ {step:o+3,piece:'XIII',to:{hook:'fib'},fx:'seal'}];
+const comSteps=[
+ {l:'Xa a la membrana + Ca²⁺',o:'Arrastra el Xa a una membrana.',m:'El Xa se ancla a los fosfolípidos con puentes de Ca²⁺ (residuos Gla, que dependen de la vitamina K).'},
+ {l:'+ Va = protrombinasa',o:'Arrastra un Va al Xa de la membrana.',m:'Xa + Va + Ca²⁺ sobre fosfolípidos = protrombinasa. El Va acelera la reacción unas 300 000 veces.'},
+ {l:'II → IIa',o:'Arrastra un II (protrombina) a la protrombinasa.',m:'La protrombinasa corta la protrombina y libera F1+2. La trombina viaja a una plaqueta y convierte el fibrinógeno en fibrina (salen FPA y FPB).'},
+ {l:'Fibrina + XIIIa',o:'Arrastra un XIII a una plaqueta con fibrina.',m:'La trombina activa al XIII; el XIIIa entrecruza la fibrina y el tapón queda estable.'}];
+const PLAT={l:'Plaquetas',o:'Arrastra una plaqueta a un gancho dorado.',m:'La plaqueta se adhiere al factor de von Willebrand (los ganchos) sobre el colágeno expuesto: tapón primario. Sin fibrina se suelta a los 15 s.'};
+const LEVELS=[
+ {id:1,name:'Vía extrínseca + común',test:'TP',site:'receptor',tfpi:1,distract:['XII','XI','IX'],
+  intro:'Lo que mide el TP: factor tisular, VII, X, V, II y fibrinógeno.',
+  steps:[PLAT,
+   {l:'III + VII → VIIa + Ca²⁺',o:'Traza del factor III (FT) a un VII sin levantar el dedo.',m:'El factor tisular se une al VII y lo activa: tenasa extrínseca (FT–VIIa + Ca²⁺). Es la vía que mide el TP.'},
+   {l:'X → Xa',o:'Arrastra un X a la tenasa extrínseca.',m:'La tenasa corta al X y libera el péptido de activación. Lleva pronto el Xa a la membrana: el TFPI lo busca.'},...comSteps],
+  rules:[{step:0,piece:'P',to:{hook:'empty'},fx:'stick'},
+   {step:1,trace:1,piece:'VII',ca:1,state:'ten'},
+   {step:2,piece:'X',to:{site:'receptor',state:'ten'},fx:'cleave',product:'Xa',frag:'péptido'},...common(3)],
+  supply:[{k:'VII',n:2,f:0},{k:'X',n:3,f:0},{k:'II',n:3,f:0},{k:'Va',n:2,f:0},{k:'XIII',n:2,f:5}],
+  next(g){const S=g.sites,st=s=>S.some(x=>x.state===s);
+   if(!g.hooks.some(h=>h.s!=='empty'))return 0;
+   if(!st('pro')){if(st('Xa'))return 4;if(free(g,'Xa'))return 3;if(st('ten'))return 2;return 1}
+   return tail(g,5)},
+  hints:{X:'El X lo corta la tenasa extrínseca (FT–VIIa).',II:'La protrombina la corta la protrombinasa (Xa + Va en la membrana).',Va:'El Va se une al Xa que ya está en la membrana.',Xa:'El Xa se ancla a la membrana de fosfolípidos.',XIII:'El XIII actúa sobre la fibrina ya formada en una plaqueta.'},
+  simp:['El factor V aparece ya activo (Va); en el cuerpo lo activa la trombina.','Una trombina forma la fibrina de una plaqueta; en el cuerpo la trombina se amplifica y además activa plaquetas, V, VIII y XI.','El fibrinógeno no es una pieza: la trombina lo convierte en fibrina al llegar.','El XIII se activa al llegar a la fibrina; en realidad lo corta la trombina.','La plaqueta se pega directo al vWF; se omiten GPIb, la activación y la agregación por GPIIb/IIIa.','El calcio se cuenta como un recurso: cada complejo gasta 1.','El TFPI solo actúa cuando atrapa Xa libre, y apaga la tenasa unos segundos.','La vía intrínseca no participa: es el nivel 2.']},
+ {id:2,name:'Vía intrínseca + común',test:'TTPa',site:'surface',tfpi:0,distract:['VII'],
+  intro:'Lo que mide el TTPa: XII, XI, IX, VIII, X, V, II y fibrinógeno. En la hemofilia A (VIII) o B (IX) se rompe aquí.',
+  steps:[PLAT,
+   {l:'XII → XIIa',o:'Arrastra el XII a la superficie con carga negativa.',m:'El XII se activa por contacto con una superficie de carga negativa. Su déficit alarga el TTPa pero no da sangrado.'},
+   {l:'XI → XIa',o:'Arrastra un XI al XIIa.',m:'El XIIa corta al XI: sale XIa.'},
+   {l:'IX → IXa + Ca²⁺',o:'Arrastra un IX sobre un XIa.',m:'El XIa activa al IX con ayuda del Ca²⁺. Sin IX (hemofilia B) la cascada se corta aquí.'},
+   {l:'IXa a la membrana + Ca²⁺',o:'Arrastra el IXa a una membrana.',m:'El IXa, dependiente de vitamina K, se ancla a los fosfolípidos con Ca²⁺.'},
+   {l:'+ VIIIa = tenasa intrínseca',o:'Arrastra un VIIIa al IXa de la membrana.',m:'IXa + VIIIa + Ca²⁺ = tenasa intrínseca, unas 50 veces más eficaz que la extrínseca. Sin VIII (hemofilia A) no se forma.'},
+   {l:'X → Xa',o:'Arrastra un X a la tenasa intrínseca.',m:'La tenasa intrínseca corta al X y libera el péptido de activación: sale Xa.'},...comSteps],
+  rules:[{step:0,piece:'P',to:{hook:'empty'},fx:'stick'},
+   {step:1,piece:'XII',to:{site:'surface',state:null},fx:'state',state:'XIIa'},
+   {step:2,piece:'XI',to:{site:'surface',state:'XIIa'},fx:'cleave',product:'XIa',frag:'péptido'},
+   {step:3,piece:'IX',to:{piece:'XIa'},ca:1,fx:'cleave',product:'IXa',frag:'péptido'},
+   {step:4,piece:'IXa',to:{site:'membrane',state:null},ca:1,fx:'state',state:'IXa',cond:g=>!g.sites.some(s=>s.state==='IXa'||s.state==='tenI')},
+   {step:5,piece:'VIIIa',to:{site:'membrane',state:'IXa'},fx:'state',state:'tenI'},
+   {step:6,piece:'X',to:{site:'membrane',state:'tenI'},fx:'cleave',product:'Xa',frag:'péptido'},...common(7)],
+  supply:[{k:'XII',n:1,f:0},{k:'XI',n:2,f:0},{k:'IX',n:2,f:0},{k:'VIIIa',n:1,f:3},{k:'X',n:2,f:4},{k:'Va',n:1,f:6},{k:'II',n:2,f:7},{k:'XIII',n:2,f:9}],
+  next(g){const S=g.sites,st=s=>S.some(x=>x.state===s);
+   if(!g.hooks.some(h=>h.s!=='empty'))return 0;
+   if(!st('pro')){if(st('Xa'))return 8;if(free(g,'Xa'))return 7;if(st('tenI'))return 6;if(st('IXa'))return 5;if(free(g,'IXa'))return 4;if(free(g,'XIa'))return 3;if(st('XIIa'))return 2;return 1}
+   return tail(g,9)},
+  hints:{XII:'El XII se activa al contacto con la superficie de carga negativa.',XI:'Al XI lo activa el XIIa.',IX:'Al IX lo activa el XIa, con Ca²⁺.',IXa:'El IXa se ancla a una membrana libre.',VIIIa:'El VIIIa se une al IXa que ya está en la membrana.',X:'En esta vía el X lo corta la tenasa intrínseca (IXa + VIIIa).',II:'La protrombina la corta la protrombinasa (Xa + Va en la membrana).',Va:'El Va se une al Xa que ya está en la membrana.',Xa:'El Xa va a la membrana libre, no a la de la tenasa.',XIII:'El XIII actúa sobre la fibrina ya formada en una plaqueta.'},
+  simp:['El XII se activa al tocar una superficie de carga negativa; se omiten la precalicreína y el cininógeno de alto peso molecular.','El VIIIa y el Va aparecen ya activos; en el cuerpo los activa la trombina.','En el cuerpo la coagulación no empieza por el XII: su déficit alarga el TTPa sin causar sangrado. Lo verás en el nivel 3.','Una trombina forma la fibrina de una plaqueta; se omite la amplificación.','El calcio se cuenta como un recurso: cada paso con Ca²⁺ gasta 1.']},
+ {id:3,name:'Así ocurre en el cuerpo',test:'—',locked:1,intro:'Modelo celular: iniciación, amplificación y propagación sobre la plaqueta. En diseño.'}];
+function free(g,k){return g.pieces.some(p=>p.k===k&&!p.anim&&!p.dead)}
+function tail(g,iII){if(g.hooks.some(h=>h.s==='plt'&&!h.tgt))return iII;if(g.hooks.some(h=>h.s==='empty'))return 0;return iII+1}
+
+// ---------- guardado ----------
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SET=Object.assign({music:1,sfx:1,vib:1,cb:0,calm:0},ls.get('hemo.settings',{}));
+const PROG=Object.assign({unl:{1:['aprendiz']},best:{}},ls.get('hemo.progress',{}));
+if(matchMedia('(prefers-reduced-motion: reduce)').matches&&ls.get('hemo.settings',null)===null)SET.calm=1;
+const saveS=()=>ls.set('hemo.settings',SET),saveP=()=>ls.set('hemo.progress',PROG);
+document.body.classList.toggle('cb',!!SET.cb);
+let selL=1,selR='aprendiz',selP='sano';
+const VKZ=['II','VII','IX','X'];
+const PATS={sano:{n:'Sano',d:'Sin alteraciones de la coagulación.',lv:[1,2]},
+ warf:{n:'Warfarina',d:'Fibrilación auricular, toma warfarina. INR 4,5: TP prolongado. Los factores II, VII, IX y X salen sin carboxilar (borde punteado).',lv:[1,2],
+  simp:['La vitamina K tarda horas en el cuerpo; aquí tarda 20 s.','Todos los factores dependientes de vitamina K salen sin carboxilar; en el cuerpo el VII cae primero por su vida media corta.','La warfarina tampoco deja carboxilar las proteínas C y S; aquí no aparecen.']},
+ hep:{n:'Heparina',d:'En hemodiálisis con heparina no fraccionada: TTPa prolongado. La antitrombina potenciada (AT·H) caza Xa libre y trombina en vuelo.',lv:[1,2],
+  simp:['La heparina potencia a la antitrombina, que inactiva sobre todo la trombina y el Xa; aquí la AT persigue a ambos.','La protamina neutraliza la heparina al instante; la antitrombina vuelve a su ritmo lento normal y aquí deja de verse.']},
+ hemoA:{n:'Hemofilia A',d:'Hemofilia A grave (VIII < 1 %): TTPa prolongado y TP normal. Sin VIII no se forma la tenasa intrínseca.',lv:[2],
+  simp:['El concentrado de VIII llega ya como VIIIa.','En la hemofilia A leve también sirve la desmopresina; aquí no aparece.']}};
+const PK=Object.keys(PATS),PMULT=1.25;
+const TREAT={vitk:{n:'Vitamina K',ok:{warf:'La vitamina K deja volver a carboxilar II, VII, IX y X, pero tarda: los factores se corrigen poco a poco.'},no:'La vitamina K solo revierte el efecto de la warfarina.'},
+ ccp:{n:'Complejo protrombínico',ok:{warf:'El complejo protrombínico trae II, VII, IX y X ya carboxilados: corrige al instante.'},no:{hep:'El complejo protrombínico no frena a la heparina: su antídoto es la protamina.',hemoA:'El complejo protrombínico trae IX, no VIII: sirve en la hemofilia B, no en la A.',_:'El complejo protrombínico repone II, VII, IX y X: es para revertir la warfarina.'}},
+ prot:{n:'Protamina',ok:{hep:'La protamina se une a la heparina y la neutraliza: la antitrombina deja de cazar tan rápido.'},no:'La protamina solo neutraliza la heparina.'},
+ f8:{n:'Factor VIII',ok:{hemoA:'El concentrado de factor VIII repone lo que falta en la hemofilia A: ya puedes formar la tenasa intrínseca.'},no:'El factor VIII solo corrige la hemofilia A.'}};
+const DIS_MSG={XII:'El XII es de la vía intrínseca, la que mide el TTPa. No participa en la vía extrínseca (TP).',XI:'El XI es de la vía intrínseca (TTPa). En la vía extrínseca no interviene.',IX:'El IX es de la vía intrínseca y de su tenasa. No forma parte de la vía extrínseca del TP.',VII:'El VII es de la vía extrínseca (TP). El TTPa no lo mide: aquí es un señuelo.'};
+
+// ---------- audio ----------
+let AC=null,mus=null,sfxEnds=[],chain=0,nextBeat=0;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,o={}){const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();
+ os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.12,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ os.connect(g).connect(a.destination);os.start(t);os.stop(t+d+.02)}
+const ST=n=>2**(n/12);
+function sfx(n){if(!SET.sfx)return;const a=ac();if(!a)return;const now=a.currentTime;sfxEnds=sfxEnds.filter(e=>e>now);if(sfxEnds.length>=3)return;
+ const k=ST(Math.min(chain,5));let d=.2;
+ if(n==='ok'){tone(523*k,.08);tone(659*k,.09,{at:.07});d=.16}
+ else if(n==='cx'){[523,659,784].forEach((f,i)=>tone(f*k,.26-i*.03,{at:i*.03,v:.08}));d=.3}
+ else if(n==='cut'){tone(1900,.06,{type:'square',v:.05,to:900});d=.08}
+ else if(n==='ca'){tone(1800,.1,{to:2500,v:.07});d=.1}
+ else if(n==='err'){tone(260,.2,{type:'triangle',to:170,v:.14})}
+ else if(n==='seal'){tone(320,.4,{to:960,v:.08});d=.4}
+ else if(n==='pop'){tone(300,.15,{to:110,v:.12});d=.15}
+ else if(n==='tfpi'){tone(620,.5,{type:'triangle',to:300,v:.08});d=.5}
+ else if(n==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.32,{at:i*.24,v:.1}));d=1.2}
+ else if(n==='lose'){tone(196,.4,{v:.12});tone(147,.45,{at:.38,v:.12});d=.8}
+ sfxEnds.push(now+d);if(mus){mus.g.gain.cancelScheduledValues(now);mus.g.gain.setValueAtTime(mus.lv*.4,now);mus.g.gain.linearRampToValueAtTime(mus.lv,now+.3)}}
+function vib(ms){if(SET.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function musicStart(){if(!SET.music||mus)return;const a=ac();if(!a)return;const g=a.createGain();g.gain.value=.025;g.connect(a.destination);
+ const os=[110,164.8,220,277.2].map((f,i)=>{const o=a.createOscillator();o.frequency.value=f;const og=a.createGain();og.gain.value=i===3?.3:1;
+ const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.07+i*.03;lg.gain.value=.4;l.connect(lg).connect(og.gain);l.start();o.connect(og).connect(g);o.start();return [o,l]});
+ mus={g,os,lv:.025}}
+function musicStop(){if(!mus)return;try{mus.os.forEach(([o,l])=>{o.stop();l.stop()})}catch(e){}mus.g.disconnect();mus=null}
+function heart(){if(!SET.sfx)return;tone(62,.13,{v:.25});tone(55,.12,{at:.16,v:.18})}
+
+// ---------- menú ----------
+const $=id=>document.getElementById(id);
+function unl(l){return PROG.unl[l]||[]}
+function renderMenu(){
+ $('lvls').innerHTML=LEVELS.map(L=>{const ok=!L.locked&&(L.id===1||unl(L.id).length);
+  return `<button class="lvc ${L.id===selL?'sel':''}" data-l="${L.id}" ${ok?'':'disabled'}><div class="top"><b>${L.id} · ${L.name}</b><span class="badge">${L.test}</span></div><span class="mute">${L.intro}</span>${ok?'':`<span class="mute">${L.locked?'Disponible cuando su diseño esté completo.':'Se desbloquea al ganar el nivel '+(L.id-1)+' en rango Interno.'}</span>`}</button>`}).join('');
+ $('ranks').innerHTML=RK.map(r=>`<button data-r="${r}" class="${r===selR?'sel':''}" ${unl(selL).includes(r)?'':'disabled'}>${RANKS[r].n}${unl(selL).includes(r)?'':' (bloqueado)'}</button>`).join('');
+ $('rankInfo').textContent=RANKS[selR].d.replace(/\.?$/,'.')+' Ganar una partida desbloquea el rango siguiente.';
+ if(!PATS[selP].lv.includes(selL))selP='sano';
+ const PCOL={sano:'--grn',warf:'--gold',hep:'--blu',hemoA:'--red'};
+ $('pats').innerHTML=PK.map(k=>{const ok=PATS[k].lv.includes(selL);return `<button data-p="${k}" class="${k===selP?'sel':''}" ${ok?'':'disabled'}><i class="dot" style="color:var(${PCOL[k]})"></i>${PATS[k].n}${ok?'':' · N2'}</button>`}).join('');
+ $('patInfo').textContent=PATS[selP].d+(selP==='sano'?'':' Elige el tratamiento correcto durante la partida. Puntaje × 1,25.')+(selL===1&&selP==='sano'?' En la hemofilia A el TP es normal: la vía extrínseca está intacta. Pruébala en el nivel 2.':'');
+ const T=[['music','Música'],['sfx','Efectos'],['vib','Vibración'],['cb','Daltonismo'],['calm','Menos movimiento']];
+ $('tgl').innerHTML=T.map(([k,n])=>`<button data-t="${k}" aria-pressed="${!!SET[k]}">${n}</button>`).join('');
+ renderDaily();renderBoard()}
+$('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;selL=+b.dataset.l;if(!unl(selL).includes(selR))selR=unl(selL).slice(-1)[0]||'aprendiz';renderMenu()};
+$('pats').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;selP=b.dataset.p;renderMenu()};
+$('ranks').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;selR=b.dataset.r;renderMenu()};
+$('tgl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;SET[k]=SET[k]?0:1;saveS();document.body.classList.toggle('cb',!!SET.cb);renderMenu()};
+$('play').onclick=()=>{ac();start(selL,selR,selP)};
+if(!PROG.unl[1])PROG.unl[1]=['aprendiz'];
+
+// ---------- juego ----------
+const cv=$('cv'),gcx=cv.getContext('2d');let cx=gcx,G=null,raf=0,last=0;
+function pal(){const dk=true,cb=SET.cb;
+ return {dk,tis:dk?'#2e2c2b':'#d9d1c9',wall:dk?'#a3302c':'#e07a63',lum:dk?'#4a1717':'#fbe7e3',lane:dk?'rgba(255,120,120,.22)':'rgba(160,60,60,.2)',
+  vk:cb?'#E69F00':'#5cb85c',cf:cb?'#56B4E9':'#7aaef0',blood:cb?'#0072B2':'#e04848',thr:cb?'#F0E442':'#f2a52b',plt:'#7b6cf0',ca:'#4cc9a0',tfpi:'#f08cc0',gold:'#e8b33a',tf:dk?'#e08a74':'#a9483a',
+  zym:dk?'#5e5e5e':'#8d8d8d',txt:dk?'#f2f2f2':'#2a2524',mem:dk?'rgba(232,179,58,.35)':'rgba(232,179,58,.45)'}}
+let P=pal();
+function sites(L){const t=L.site;return [{t,x:100,y:124,state:null,off:0},{t,x:260,y:124,state:null,off:0},
+ {t:'membrane',x:6,y:132,w:68,h:30,state:null},{t:'membrane',x:286,y:132,w:68,h:30,state:null}]}
+function start(l,r,pat,opt){pat=pat||'sano';const L=LEVELS[l-1];
+ G={L,r,R:RANKS[r],t:0,vol:100,thr:0,thrMax:0,ca:0,err:0,stepErr:0,errLog:{},cur:0,maxStep:0,done:{},pieces:[],ions:[],plts:[],
+  hooks:HOLES.map(x=>({x,s:'empty',tm:15,a:0,fa:0,tgt:0,sa:0})),sites:sites(L),thrs:[],tfpi:null,frags:[],drops:[],fx:[],
+  daily:!!(opt&&opt.daily),pat,ucx:pat==='warf',vitK:null,hep:pat==='hep',f8:pat!=='hemoA',ats:[],used:{},over:0,paused:0,resets:0,idle:0,drag:null,trace:null,down:0,flash:0,msgs:[],xaAge:0,sealT:-1,id:0,spawnCd:{}};
+ for(let i=0;i<7;i++)G.ions.push({x:20+i*52,y:CAY,ph:Math.random()*6,dir:1,a:1});
+ for(let i=0;i<4;i++)G.plts.push({x:40+i*85,y:PLY,a:1});
+ if(G.hep)for(let i=0;i<2;i++)G.ats.push({x:60+i*160,y:FT+30+i*60,st:'roam'});
+ L.supply.forEach(s=>{if(s.f===0&&!(s.k==='VIIIa'&&!G.f8))for(let i=0;i<s.n;i++)addPiece(s.k)});
+ if(r!=='aprendiz')(L.distract||[]).forEach(k=>addPiece(k,null,1));
+ heroStop();$('menu').classList.add('hide');$('game').classList.remove('hide');$('end').classList.remove('on');
+ const disNote=(r!=='aprendiz'&&L.distract)?['Flotan factores de la otra vía como señuelo ('+L.distract.join(', ')+'); llevarlos a un sitio cuenta como error. Debes recordar cuáles pertenecen a esta vía.']:[];
+ $('simp').innerHTML=L.simp.concat(disNote,PATS[pat].simp||[]).map(s=>`<li>${s}</li>`).join('');
+ $('patBox').classList.toggle('hide',pat==='sano');$('patCard').textContent='Paciente: '+PATS[pat].d;
+ $('trt').innerHTML=Object.keys(TREAT).map(k=>`<button data-k="${k}">${TREAT[k].n}</button>`).join('');
+ $('msg').textContent=G.R.msgs?L.intro+' Al arrastrar dejas una línea: si su punta toca otro factor, vuelve a empezar. Ojo: la sangre fluye y arrastra los factores'+(r!=='aprendiz'&&L.distract?', y entre ellos hay señuelos de la otra vía que no debes usar.':'.'):'';$('msg').classList.toggle('hide',!G.R.msgs);$('pause').textContent='Pausa';
+ chain=0;P=pal();resize();musicStart();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);updUI(1)}
+function spot(){let best=null,bd=-1;for(let i=0;i<24;i++){const x=FL+Math.random()*(FR-FL),y=FT+Math.random()*(FB-FT);let d=1e9;G.pieces.forEach(p=>{if(!p.dead)d=Math.min(d,Math.hypot(p.x-x,p.y-y))});if(d>bd){bd=d;best={x,y}}}return best}
+function addPiece(k,at,dis){const s=spot(),p={id:++G.id,k,x:at?at.x:s.x,y:at?at.y:s.y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,fl:0,ok:0,a:1,dis:!!dis,ucx:G.ucx&&VKZ.includes(k)&&!dis};
+ if(!at){p.x=Math.random()<.5?FL:FR;tw(p,s.x,s.y,.6)}G.pieces.push(p);return p}
+function tw(o,x,y,d,cb){o.anim={x0:o.x,y0:o.y,x1:x,y1:y,t:0,d,cb}}
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+addEventListener('resize',()=>{if(G)resize()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{P=pal()});
+new MutationObserver(()=>{P=pal()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// mensajes y errores
+function say(t){if(G.R.msgs)$('msg').textContent=t;else if(!G.msgs.includes(t))G.msgs.push(t)}
+function error(t,o){G.err++;G.stepErr++;G.errLog[G.cur]=(G.errLog[G.cur]||0)+1;chain=0;sfx('err');vib(80);G.flash=.4;if(o)o.fl=.4;say(t)}
+function success(step){chain++;if(!G.done[step]){G.done[step]=1;say(G.L.steps[step].m)}vib(15)}
+function spendCa(to){G.ca--;G.fx.push({k:'cafly',x:180,y:140,x1:to.x,y1:to.y,t:0,d:.3})}
+
+// ---------- entrada ----------
+function pt(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+function siteAt(p){return G.sites.find(s=>s.t==='membrane'?(p.x>s.x-10&&p.x<s.x+s.w+10&&p.y>s.y-10&&p.y<s.y+s.h+12):Math.hypot(p.x-s.x,p.y-s.y-16)<28)}
+function pieceAt(p,ex){let b=null,bd=24;G.pieces.forEach(q=>{if(q===ex||q.anim||q.dead)return;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}});return b}
+function hookAt(p){return G.hooks.find(h=>Math.abs(p.x-h.x)<15&&Math.abs(p.y-HY)<22)}
+cv.addEventListener('pointerdown',e=>{if(!G||G.over||G.paused)return;ac();const p=pt(e);G.idle=0;G.down=1;cv.setPointerCapture(e.pointerId);
+ const ion=G.ions.find(i=>i.a===1&&Math.hypot(i.x-p.x,i.y-p.y)<22);
+ if(ion){if(G.ca<6){G.ca++;ion.a=.99;sfx('ca');G.fx.push({k:'plus',x:ion.x,y:ion.y,t:0,d:.4})}return}
+ const pc=pieceAt(p);
+ if(pc){if(pc.k==='VII'&&!pc.dis&&G.L.rules.some(r=>r.trace)){G.tapVII=pc;return}G.drag={o:pc,hx:pc.x,hy:pc.y,plt:0,tr:[{x:pc.x,y:pc.y},{x:p.x,y:p.y}],on:null};return}
+ const pl=G.plts.find(q=>q.a===1&&Math.hypot(q.x-p.x,q.y-p.y)<22);
+ if(pl){G.drag={o:pl,hx:pl.x,hy:pl.y,plt:1,tr:[{x:pl.x,y:pl.y},{x:p.x,y:p.y}],on:null};return}
+ const s=siteAt(p);
+ if(s&&G.L.rules.some(r=>r.trace)&&s.t==='receptor'&&!s.state){G.trace={s,x:p.x,y:p.y,on:null,tr:[{x:s.x,y:s.y+12},{x:p.x,y:p.y}]}}});
+cv.addEventListener('pointermove',e=>{if(!G||!G.down)return;const p=pt(e);G.idle=0;
+ if(G.drag){const d=G.drag,o=d.o,a=d.tr[d.tr.length-1],x=Math.max(4,Math.min(W-4,p.x)),y=Math.max(4,Math.min(H-4,p.y));
+  const q=hitAlong(a,{x,y},o);o.x=x;o.y=y;addPt(d.tr,x,y);d.on=null;
+  if(q){if(q.k!=='TFPI'&&q.k!=='AT'&&!d.plt&&G.L.rules.some(r=>r.piece===o.k&&r.to&&r.to.piece===q.k))d.on=q;else resetLine(q,o)}}
+ if(G.trace){const T=G.trace,a=T.tr[T.tr.length-1];T.x=p.x;T.y=p.y;const q=hitAlong(a,p,null);addPt(T.tr,p.x,p.y);T.on=null;
+  if(q){if(q.k==='VII')T.on=q;else{G.fx.push({k:'trail',pts:T.tr,t:0,d:.45});G.trace=null;error(`El factor tisular se une al VII, no al ${q.k}. La línea se reinicia.`,q)}}}});
+function tipCheck(){const g=G;
+ if(g.drag){const d=g.drag,o=d.o,t={x:o.x,y:o.y},q=hitAlong(t,t,o);
+  if(q&&q!==d.on){if(q.k!=='TFPI'&&q.k!=='AT'&&!d.plt&&g.L.rules.some(r=>r.piece===o.k&&r.to&&r.to.piece===q.k))d.on=q;else resetLine(q,o)}else if(!q)d.on=null}
+ if(g.trace){const T=g.trace,t={x:T.x,y:T.y},q=hitAlong(t,t,null);
+  if(q&&q!==T.on){if(q.k==='VII')T.on=q;else{g.fx.push({k:'trail',pts:T.tr,t:0,d:.45});g.trace=null;error(`El factor ${q.k} chocó con la línea: el factor tisular se une al VII. La línea se reinicia.`,q)}}else if(!q)T.on=null}}
+function addPt(tr,x,y){const l=tr[tr.length-1];if(Math.hypot(l.x-x,l.y-y)>3)tr.push({x,y});else{l.x=x;l.y=y}}
+function segD(a,b,c){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let t=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a.x+dx*t-c.x,a.y+dy*t-c.y)}
+function hitAlong(a,b,ex){let best=null,bd=1e9;
+ G.pieces.forEach(q=>{if(q===ex||q.dead)return;const d=segD(a,b,q);if(d<R+1){const e=Math.hypot(q.x-a.x,q.y-a.y);if(e<bd){bd=e;best=q}}});
+ if(G.tfpi&&segD(a,b,G.tfpi)<R+1)best=best||{k:'TFPI',x:G.tfpi.x,y:G.tfpi.y};
+ G.ats.forEach(t=>{if(t.st==='roam'&&segD(a,b,t)<R+1)best=best||{k:'AT',x:t.x,y:t.y}});return best}
+function resetLine(q,o){const d=G.drag;G.fx.push({k:'trail',pts:d.tr,t:0,d:.45});G.drag=null;tw(o,d.hx,d.hy,.3);G.resets++;chain=0;
+ if(q.fl!==undefined)q.fl=.4;o.fl=.4;sfx('pop');vib(60);if(G.R.msgs)$('msg').textContent=`La línea tocó ${q.k==='TFPI'?'al TFPI':q.k==='AT'?'a la antitrombina':'al factor '+q.k}: vuelve a empezar desde su sitio.`}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(G){if(G.drag){const d=G.drag;tw(d.o,d.hx,d.hy,.25)}G.drag=null;G.trace=null;G.tapVII=null;G.down=0}});
+function up(e){if(!G||!G.down)return;G.down=0;const p=pt(e);
+ if(G.tapVII){const q=G.tapVII;G.tapVII=null;if(Math.hypot(q.x-p.x,q.y-p.y)<26)error('El VII no se activa tocándolo: necesita unirse al factor tisular. Traza desde el III.',q);return}
+ if(G.trace){const T=G.trace;G.trace=null;const q=pieceAt(p);if(q&&q.k==='VII'){
+   if(G.ca<1){error('Sin Ca²⁺ no se forma el complejo: los factores se anclan a la membrana con puentes de calcio.',q);return}
+   if(q.ucx){error(`Warfarina: el ${q.k} no está carboxilado (le faltan los residuos Gla) y no se une al Ca²⁺ ni a la membrana. Hace falta un tratamiento.`,q);return}
+   if(T.s.state){return}spendCa(T.s);q.dead=1;tw(q,T.s.x,T.s.y+20,.3,()=>{q.gone=1});T.s.state='ten';T.s.pa=0;sfx('cx');success(1)}return}
+ if(!G.drag)return;const d=G.drag,o=d.o;G.drag=null;
+ if(d.plt){const h=hookAt(o);const rule=G.L.rules.find(r=>r.piece==='P');
+  if(h&&h.s==='empty'){o.a=0;o.respawn=0;h.s='plt';h.tm=15;h.a=0;h.tgt=0;sfx('ok');success(0);return}
+  if(siteAt(o))error('Las plaquetas se pegan a los ganchos dorados (vWF) de la herida.',o);
+  tw(o,d.hx,d.hy,.25);return}
+ const h=hookAt(o),s=h?null:siteAt(o),q=(h||s)?null:pieceAt(o,o);
+ if(o.dis){if(h||s)error(DIS_MSG[o.k]||`El ${o.k} no participa en esta vía.`,o);tw(o,d.hx,d.hy,.25);return}
+ const tgt=h?{hook:h}:s?{site:s}:q?{piece:q}:null;
+ if(!tgt){if(o.y>FT-12&&o.y<FB+12&&o.x>FL-10&&o.x<FR+10){o.x=Math.max(FL,Math.min(FR,o.x));o.y=Math.max(FT,Math.min(FB,o.y));return}tw(o,d.hx,d.hy,.25);return}
+ const rule=G.L.rules.find(r=>r.piece===o.k&&!r.trace&&match(r.to,tgt));
+ if(!rule||(rule.cond&&!rule.cond(G))){if(q&&!G.L.rules.some(r=>r.piece===o.k&&r.to.piece)){tw(o,d.hx,d.hy,.25);return}
+  error(G.L.hints[o.k]||`El ${o.k} no actúa ahí.`,o);tw(o,d.hx,d.hy,.25);return}
+ const at=h?{x:h.x,y:HY}:s?(s.t==='membrane'?{x:s.x+s.w/2,y:s.y+s.h/2}:{x:s.x,y:s.y+20}):{x:q.x,y:q.y};
+ if(o.ucx){const q=o;error(`Warfarina: el ${q.k} no está carboxilado (le faltan los residuos Gla) y no se une al Ca²⁺ ni a la membrana. Hace falta un tratamiento.`,o);tw(o,d.hx,d.hy,.25);return}
+ if(rule.ca&&G.ca<1){error('Sin Ca²⁺ no se forma el complejo: este paso necesita calcio.',o);tw(o,d.hx,d.hy,.25);return}
+ if(rule.ca)spendCa(at);
+ apply(rule,o,tgt,at)}
+function match(to,t){if(to.hook)return t.hook&&t.hook.s===to.hook&&(to.hook!=='plt'||1);
+ if(to.site)return t.site&&t.site.t===to.site&&t.site.state===to.state&&!t.site.off;
+ if(to.piece)return t.piece&&t.piece.k===to.piece;return false}
+function apply(r,o,t,at){o.dead=1;
+ if(r.fx==='seal'){tw(o,at.x,at.y,.25,()=>{o.gone=1;t.hook.s='sealed';t.hook.sa=0;sfx('seal');G.fx.push({k:'lbl',x:at.x,y:at.y-26,txt:'XIIIa',t:0,d:1.4})});success(r.step);return}
+ if(r.fx==='state'){tw(o,at.x,at.y,.25,()=>{o.gone=1;t.site.state=r.state;t.site.pa=0;sfx('cx')});success(r.step);return}
+ if(r.fx==='cleave'){tw(o,at.x,at.y,.25,()=>{sfx('cut');G.fx.push({k:'cut',x:at.x,y:at.y,t:0,d:.45});
+   setTimeout(()=>{if(!G||G.over)return;o.gone=1;G.frags.push({x:at.x,y:at.y,txt:r.frag,t:0});
+    if(r.product==='IIa')launchThrombin(at);else{const n=addPiece(r.product,{x:at.x,y:at.y});const s=spot();tw(n,s.x,s.y,.6)}},450)});success(r.step)}}
+$('trt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!G||G.over||G.paused)return;const k=b.dataset.k,T=TREAT[k];if(G.used[k])return;G.used[k]=1;b.disabled=true;
+ const ok=T.ok[G.pat];if(!ok){b.classList.add('bad');const m=typeof T.no==='string'?T.no:(T.no[G.pat]||T.no._);error(m);return}
+ b.classList.add('ok');sfx('cx');vib(15);if(G.R.msgs)$('msg').textContent=ok;else G.msgs.push(ok);
+ if(k==='ccp'){G.ucx=false;G.pieces.forEach(p=>{if(p.ucx){p.ucx=false;G.fx.push({k:'lbl',x:p.x,y:p.y-22,txt:'+Gla',t:0,d:1})}})}
+ if(k==='vitk'){G.vitK=G.t;G.pieces.forEach(p=>{p.cvAt=4+Math.random()*16})}
+ if(k==='prot'){G.hep=false;G.ats.forEach(a=>G.fx.push({k:'lbl',x:a.x,y:a.y,txt:'AT',t:0,d:1}));G.ats=[];G.thrs.forEach(t=>{})}
+ if(k==='f8'){G.f8=true}};
+function blocked(g){const r=g.L.rules.find(r=>r.step===g.cur);if(!r)return 0;
+ if(g.ucx&&g.vitK===null&&(r.trace||VKZ.includes(r.piece)))return 'warf';
+ if(!g.f8&&r.piece==='VIIIa')return 'hemoA';if(g.hep&&!g.used.prot)return 'hep';return 0}
+const BLK={warf:'Warfarina: II, VII, IX y X no están carboxilados. Elige un tratamiento.',hemoA:'Hemofilia A: no hay VIII para la tenasa intrínseca. Elige un tratamiento.',hep:'Heparina: la antitrombina caza Xa y trombina. Elige su antídoto o date prisa.'};
+function launchThrombin(at){const h=G.hooks.filter(h=>h.s==='plt'&&!h.tgt).sort((a,b)=>Math.abs(a.x-at.x)-Math.abs(b.x-at.x))[0];
+ if(h)h.tgt=1;const th={x:at.x,y:at.y,h:h||null,tx:h?h.x:(at.x<180?-20:380),ty:h?HY:PLY};G.thrs.push(th);
+ if(G.hep){const a=G.ats.filter(a=>a.st==='roam').sort((a,b)=>Math.hypot(a.x-th.x,a.y-th.y)-Math.hypot(b.x-th.x,b.y-th.y))[0];if(a){a.st='chase';a.th=th}}}
+
+// ---------- simulación ----------
+function update(dt){const g=G;if(g.over||g.paused)return;g.t+=dt;g.idle+=dt;
+ const frozen=false,flow=FLOW[g.r],yc=(FT+FB)/2,hh=(FB-FT)/2+18;g.flowPh=(g.flowPh||0)+dt*flow;
+ // pasos
+ const c=g.L.next(g);g.maxStep=Math.max(g.maxStep,c);if(c!==g.cur){g.cur=c;g.stepErr=0;g.ghostT=0}
+ // suministro
+ const live=g.pieces.filter(p=>!p.dead&&!p.dis).length;g.L.supply.forEach(s=>{if(g.maxStep<s.f||(s.k==='VIIIa'&&!g.f8))return;const n=g.pieces.filter(p=>p.k===s.k&&!p.dead).length;
+  if(n>=s.n||(n>0&&live>=14))return;g.spawnCd[s.k]=(g.spawnCd[s.k]||0)+dt;if(g.spawnCd[s.k]>(n===0?.5:1.5)){g.spawnCd[s.k]=0;addPiece(s.k)}});
+ g.pieces=g.pieces.filter(p=>!p.gone);
+ g.pieces.forEach(p=>{p.fl=Math.max(0,p.fl-dt);if(p.anim){const a=p.anim;a.t+=dt;const k=Math.min(1,a.t/a.d),e=1-(1-k)**3;p.x=a.x0+(a.x1-a.x0)*e;p.y=a.y0+(a.y1-a.y0)*e;if(k>=1){p.anim=null;a.cb&&a.cb()}return}
+  if(p.dead||(g.drag&&g.drag.o===p)||frozen)return;
+  p.vx+=(Math.random()-.5)*10*dt;p.vy+=(Math.random()-.5)*10*dt;const sp=Math.hypot(p.vx,p.vy);if(sp>6){p.vx*=6/sp;p.vy*=6/sp}
+  const prof=Math.max(.3,1-((p.y-yc)/hh)**2);p.x+=(flow*prof+p.vx)*dt;p.y+=p.vy*dt;if(p.x>W+R)p.x=-R;if(p.x<-R)p.x=W+R;if(p.y<FT){p.y=FT;p.vy=Math.abs(p.vy)}if(p.y>FB){p.y=FB;p.vy=-Math.abs(p.vy)}});
+ tipCheck();
+ // separación: nunca se superponen
+ const fr=g.pieces.filter(p=>!p.anim&&!p.dead&&!(g.drag&&g.drag.o===p));
+ for(let it=0;it<3;it++)for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const a=fr[i],b=fr[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=2*R+8;
+  if(d<m){if(d<.01){dx=1;dy=0;d=1}const push=(m-d)/2;a.x-=dx/d*push;a.y-=dy/d*push;b.x+=dx/d*push;b.y+=dy/d*push;
+   [a,b].forEach(p=>{p.y=Math.max(FT,Math.min(FB,p.y))})}}
+ // iones y plaquetas libres
+ g.ions.forEach(i=>{if(i.a<1){i.a-=dt*2.5;if(i.a<=0){i.a=1;i.x=i.dir>0?-10:W+10}}else if(!frozen){i.x+=i.dir*12*dt;i.ph+=dt;if(i.x>W+12)i.x=-12;if(i.x<-12)i.x=W+12}i.y=CAY+Math.sin(i.ph)*5});
+ g.plts.forEach(q=>{if(q.anim){const a=q.anim;a.t+=dt;const k=Math.min(1,a.t/a.d);q.x=a.x0+(a.x1-a.x0)*k;q.y=a.y0+(a.y1-a.y0)*k;if(k>=1)q.anim=null;return}
+  if(q.a===0){q.respawn=(q.respawn||0)+dt;if(q.respawn>2){q.respawn=0;q.a=1;q.x=-14;q.y=PLY}return}
+  if(!frozen&&!(g.drag&&g.drag.o===q)){q.x+=8*dt;if(q.x>W+14)q.x=-14}});
+ // ganchos
+ g.hooks.forEach(h=>{h.a=Math.min(1,h.a+dt*4);if(h.s==='fib'||h.s==='sealed')h.fa=Math.min(1,h.fa+dt/1.1);if(h.s==='sealed')h.sa=Math.min(1,h.sa+dt);
+  if(h.s==='plt'&&g.R.bleed){h.tm-=dt;if(h.tm<=0){h.s='empty';h.tgt=0;h.fa=0;sfx('pop');g.fx.push({k:'off',x:h.x,y:HY,t:0,d:.6});say('Una plaqueta se soltó: sin fibrina el tapón primario no dura.')}}});
+ // trombina
+ g.thrs.forEach(t=>{if(t.done)return;if(t.h&&t.h.s!=='plt'){t.h.tgt=0;const n=g.hooks.filter(h=>h.s==='plt'&&!h.tgt)[0];t.h=n||null;if(n){n.tgt=1;t.tx=n.x;t.ty=HY}else{t.tx=t.x<180?-20:380;t.ty=PLY}}
+  const dx=t.tx-t.x,dy=t.ty-t.y,d=Math.hypot(dx,dy),sp=150*dt;
+  if(d<=sp){t.done=1;if(t.h){t.h.s='fib';t.h.fa=0;t.h.tgt=0;sfx('seal');g.frags.push({x:t.h.x-10,y:HY-14,txt:'FPA',t:0},{x:t.h.x+10,y:HY-14,txt:'FPB',t:0})}
+   else if(g.R.bleed){g.thr=Math.min(100,g.thr+24);say('La trombina no encontró plaqueta que sellar: sube el riesgo de trombosis. Prepara plaquetas antes de cortar protrombina.')}}
+  else{t.x+=dx/d*sp;t.y+=dy/d*sp}});g.thrs=g.thrs.filter(t=>!t.done);
+ // vitamina K en curso
+ if(g.ucx&&g.vitK!==null){const el=g.t-g.vitK;g.pieces.forEach(p=>{if(p.ucx&&(el>=(p.cvAt||20)||el>=20)){p.ucx=false;g.fx.push({k:'lbl',x:p.x,y:p.y-22,txt:'+Gla',t:0,d:1})}});if(el>=20)g.ucx=false}
+ // antitrombina potenciada por heparina
+ if(g.hep){const ap=g.r==='aprendiz'?.6:1;
+  g.ats.forEach(a=>{if(a.st==='gone'){a.rt=(a.rt||0)+dt;if(a.rt>6){a.st='roam';a.rt=0;a.x=-16;a.y=FT+20+Math.random()*(FB-FT-40)}return}
+   if(a.st==='chase'){const t=a.th;if(!g.thrs.includes(t)){a.st='roam';return}const dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy),sp=200*ap*dt;
+    if(d<18){t.done=1;if(t.h)t.h.tgt=0;a.st='gone';g.frags.push({x:t.x,y:t.y,txt:'IIa–AT',t:0});sfx('tfpi');say('La antitrombina potenciada por la heparina inactivó una trombina en vuelo.');return}
+    a.x+=dx/d*Math.min(d,sp);a.y+=dy/d*Math.min(d,sp);return}
+   const xa=g.pieces.filter(p=>p.k==='Xa'&&!p.dead&&!p.anim);
+   if(xa.length){const tg=xa.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0],dx=tg.x-a.x,dy=tg.y-a.y,d=Math.hypot(dx,dy),sp=50*ap*dt;
+    if(d<26){tg.dead=1;tg.gone=1;a.st='gone';g.frags.push({x:tg.x,y:tg.y,txt:'Xa–AT',t:0});sfx('tfpi');say('La antitrombina potenciada por la heparina inactivó un Xa libre.');return}
+    a.x+=dx/d*sp;a.y+=dy/d*sp}
+   else{const prof=Math.max(.3,1-((a.y-yc)/hh)**2);a.x+=flow*prof*dt;if(a.x>W+R)a.x=-R}
+   if(a.st==='roam')a.y=Math.max(FT,Math.min(FB,a.y))})}
+ // TFPI (nivel 1)
+ if(g.L.tfpi){const xa=g.pieces.filter(p=>p.k==='Xa'&&!p.dead&&!p.anim);
+  if(xa.length&&!g.tfpi){g.xaAge+=dt;if(g.xaAge>(g.r==='aprendiz'?5:2.5)){g.tfpi={x:W+16,y:FT+40,st:'hunt'};g.xaAge=0}}else if(!xa.length)g.xaAge=0;
+  const T=g.tfpi;if(T){if(T.st==='hunt'){if(!xa.length){T.st='leave'}else if(!frozen){const tg=xa.sort((a,b)=>Math.hypot(a.x-T.x,a.y-T.y)-Math.hypot(b.x-T.x,b.y-T.y))[0];
+     const dx=tg.x-T.x,dy=tg.y-T.y,d=Math.hypot(dx,dy),sp=(g.r==='aprendiz'?28:42)*dt;
+     if(d<26){tg.dead=1;tg.gone=1;const ten=g.sites.find(s=>s.state==='ten');T.st='bound';T.ten=ten||null;T.tx=ten?ten.x:W+30;T.ty=ten?ten.y+20:FT}else{T.x+=dx/d*sp;T.y+=dy/d*sp}}}
+   else if(T.st==='bound'){const dx=T.tx-T.x,dy=T.ty-T.y,d=Math.hypot(dx,dy),sp=90*dt;
+    if(d<=sp){if(T.ten&&T.ten.state==='ten'){T.ten.state=null;T.ten.off=8;sfx('tfpi');say('El TFPI se unió al Xa libre y juntos apagaron la tenasa extrínseca. Lleva el Xa a la membrana más rápido.')}g.tfpi=null}else{T.x+=dx/d*sp;T.y+=dy/d*sp}}
+   else{T.x+=40*dt;if(T.x>W+20)g.tfpi=null}}}
+ g.sites.forEach(s=>{if(s.off){s.off=Math.max(0,s.off-dt)}s.pa=Math.min(1,(s.pa||0)+dt/.4)});
+ // volemia, trombosis
+ if(g.R.bleed){const wsum=g.hooks.reduce((a,h)=>a+(h.s==='empty'?1:h.s==='plt'?.35:h.s==='fib'?.12:0),0);g.vol=Math.max(0,g.vol-.5*wsum/5*dt);
+  g.thr=Math.max(0,g.thr-3.5*dt);g.thrMax=Math.max(g.thrMax,g.thr);
+  if(g.vol<70&&SET.sfx){nextBeat-=dt;if(nextBeat<=0){heart();nextBeat=.5+(g.vol-60)/10*.4}}
+  if(mus){mus.lv=g.vol<75?.04:.025}
+  if(g.vol<60)return finish(0,'Shock hipovolémico: se perdió el 40 % de la sangre.');
+  if(g.thr>=100)return finish(0,'Trombosis: demasiada trombina sin plaquetas que sellar.')}
+ // gotas
+ g.hooks.forEach(h=>{const w=h.s==='empty'?1:h.s==='plt'?.35:h.s==='fib'?.12:0;if(Math.random()<w*dt*(SET.calm?3:9))g.drops.push({x:h.x+(Math.random()-.5)*14,y:WT,vy:-20-Math.random()*30,vx:(Math.random()-.5)*14,t:0})});
+ g.drops.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});g.drops=g.drops.filter(d=>d.t<1.8&&d.y>-4);
+ g.frags.forEach(f=>{f.t+=dt;f.y-=10*dt});g.frags=g.frags.filter(f=>f.t<1.8);
+ g.fx.forEach(f=>f.t+=dt);g.fx=g.fx.filter(f=>f.t<(f.d||1));g.flash=Math.max(0,g.flash-dt);
+ // victoria
+ if(g.hooks.every(h=>h.s==='sealed')){if(g.sealT<0){g.sealT=0;if(!SET.calm)for(let i=0;i<30;i++)g.fx.push({k:'spark',x:HOLES[i%5],y:HY,vx:(Math.random()-.5)*150,vy:-50-Math.random()*150,t:0,d:1.1})}g.sealT+=dt;if(g.sealT>1.3)finish(1)}}
+
+// ---------- dibujo ----------
+function ring(x,y,r,col,ph){cx.save();cx.setLineDash([4,4]);cx.lineDashOffset=SET.calm?0:-ph*14;cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke();cx.restore()}
+function hxc(c){if(c[0]!=='#')return null;let s=c.slice(1);if(s.length===3)s=s.replace(/./g,m=>m+m);return [parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16)]}
+function mix(c,t,up){const a=hxc(c);if(!a)return c;const b=up?255:0;return `rgb(${a.map(v=>Math.round(v+(b-v)*t)).join(',')})`}
+const gcache=new Map();
+function orbGrad(col,r){let m=gcache.get(cx);if(!m){m=new Map();gcache.set(cx,m)}const key=col+'|'+Math.round(r);let g=m.get(key);if(!g){g=cx.createRadialGradient(-r*.34,-r*.42,r*.12,0,0,r*1.06);g.addColorStop(0,mix(col,.52,1));g.addColorStop(.5,col);g.addColorStop(1,mix(col,.24,0));m.set(key,g)}return g}
+function ball(x,y,r,fill,stroke,txt,tc,fs){
+ if(!SET.calm&&r>6){cx.fillStyle='rgba(50,8,8,.16)';cx.beginPath();cx.ellipse(x,y+r*.72,r*.92,r*.4,0,0,7);cx.fill()}
+ cx.save();cx.translate(x,y);cx.fillStyle=hxc(fill)?orbGrad(fill,r):fill;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.restore();
+ if(stroke){cx.lineWidth=3;cx.strokeStyle=stroke;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke()}
+ else if(r>6){cx.lineWidth=1.2;cx.strokeStyle='rgba(255,255,255,.32)';cx.beginPath();cx.arc(x,y,r-.7,3.55,5.2);cx.stroke()}
+ if(txt){cx.fillStyle=tc||'#fff';cx.font=`500 ${fs||13}px Roboto,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y+.5)}}
+function lbl(t,x,y,col,fs){cx.fillStyle=col;cx.font=`${fs||11}px Roboto,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x,y)}
+function drawPiece(p){const K=KIND[p.k],col=P[K.c];cx.globalAlpha=p.a;
+ if(p.ucx){ball(p.x,p.y,R,P.zym,null,p.k,'#fff',13);cx.save();cx.setLineDash([3,3]);cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.stroke();cx.restore()}
+ else if(K.z)ball(p.x,p.y,R,P.zym,col,p.k,'#fff',p.k.length>3?11:13);else ball(p.x,p.y,R,col,null,p.k,'#0f2a1a',p.k.length>3?11:13);
+ if(p.fl>0){cx.strokeStyle='#ff3b3b';cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,R+3,0,7);cx.stroke()}cx.globalAlpha=1}
+function guides(){const g=G,R0=g.R;let show=R0.guide==='always'||(R0.guide==='err'&&g.stepErr>=2);const rule=g.L.rules.find(r=>r.step===g.cur);if(!rule)return{src:[],dst:[]};
+ let src=[],dst=[];
+ if(rule.ca&&g.ca<1){src=g.ions.filter(i=>i.a===1).map(i=>({x:i.x,y:i.y,r:14}));return{src,dst,show,ca:1}}
+ if(rule.trace){src=g.sites.filter(s=>s.t==='receptor'&&!s.state&&!s.off).map(s=>({x:s.x,y:s.y+12,r:20}));dst=g.pieces.filter(p=>p.k==='VII'&&!p.dead&&!p.anim&&!p.ucx).map(p=>({x:p.x,y:p.y,r:20}))}
+ else if(rule.piece==='P'){src=g.plts.filter(q=>q.a===1&&q.x>8&&q.x<W-8).map(q=>({x:q.x,y:q.y,r:19}));dst=g.hooks.filter(h=>h.s==='empty').map(h=>({x:h.x,y:HY,r:16}))}
+ else{src=g.pieces.filter(p=>p.k===rule.piece&&!p.dead&&!p.anim&&!p.ucx).map(p=>({x:p.x,y:p.y,r:20}));
+  if(rule.to.hook)dst=g.hooks.filter(h=>h.s===rule.to.hook).map(h=>({x:h.x,y:HY,r:16}));
+  else if(rule.to.piece)dst=g.pieces.filter(p=>p.k===rule.to.piece&&!p.dead&&!p.anim).map(p=>({x:p.x,y:p.y,r:20}));
+  else dst=g.sites.filter(s=>s.t===rule.to.site&&s.state===rule.to.state&&!s.off&&(!rule.cond||rule.cond(g))).map(s=>s.t==='membrane'?{x:s.x+s.w/2,y:s.y+s.h/2,r:30}:{x:s.x,y:s.y+20,r:22})}
+ return{src,dst,show}}
+function draw(){cx=gcx;const g=G,sc=cv.width/W;cx.setTransform(sc,0,0,sc,0,0);const ph=performance.now()/1000;
+ if(!P._lum){const lg=cx.createLinearGradient(0,WB,0,H);lg.addColorStop(0,mix(P.lum,.16,1));lg.addColorStop(1,mix(P.lum,.05,0));P._lum=lg;
+  const tg=cx.createLinearGradient(0,0,0,WT);tg.addColorStop(0,mix(P.tis,.16,1));tg.addColorStop(1,P.tis);P._tis=tg;
+  const wg=cx.createLinearGradient(0,WT,0,WB);wg.addColorStop(0,mix(P.wall,.18,1));wg.addColorStop(1,mix(P.wall,.08,0));P._wall=wg}
+ cx.fillStyle=P.lum;cx.fillRect(0,0,W,H);cx.fillStyle=P._lum;cx.fillRect(0,WB,W,H-WB);
+ cx.fillStyle=P._tis;cx.fillRect(0,0,W,WT);lbl('tejido',28,16,P.dk?'#ddd':'#5d554f',12);
+ // gotas
+ cx.fillStyle=P.blood;g.drops.forEach(d=>{cx.globalAlpha=Math.max(0,1-d.t/1.8);cx.beginPath();cx.arc(d.x,d.y,2.6,0,7);cx.fill()});cx.globalAlpha=1;
+ // pared con herida
+ cx.fillStyle=P._wall||P.wall;cx.fillRect(0,WT,W,WB-WT);cx.fillStyle=P.wall;cx.fillRect(0,425,W,15);
+ g.hooks.forEach(h=>{cx.fillStyle=P.dk?'#1f0c0c':'#6e2a22';cx.fillRect(h.x-14,WT,28,WB-WT);
+  cx.strokeStyle=P.gold;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(h.x-7,HY-7);cx.lineTo(h.x,HY+5);cx.lineTo(h.x+7,HY-7);cx.stroke()});
+ // carriles
+ cx.save();cx.setLineDash([4,5]);cx.strokeStyle=P.lane;cx.lineWidth=1;[214,262].forEach(y=>{cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()});cx.restore();
+ if(!SET.calm){cx.strokeStyle=P.lane;cx.lineWidth=1.5;const yc=(FT+FB)/2,hh=(FB-FT)/2+18;
+  [300,325,346,368,392].forEach((y,i)=>{const pr=Math.max(.3,1-((y-yc)/hh)**2),off=((g.flowPh||0)*pr+i*47)%60;cx.beginPath();for(let x=off-60;x<W;x+=60){cx.moveTo(x,y);cx.lineTo(x+14*pr+4,y)}cx.stroke()})}
+ lbl('flujo →',W-30,FB+12,P.dk?'#c99':'#a77',10);
+ // plaquetas pegadas
+ g.hooks.forEach(h=>{if(h.s==='empty')return;const s=.7+.3*Math.min(1,h.a*1.3)+(h.a<1?Math.sin(h.a*Math.PI)*.12:0);
+  ball(h.x,HY,13*s,P.plt,null,'P','#fff',12);
+  if(h.s==='plt'){cx.strokeStyle=P.gold;cx.lineWidth=2.5;cx.beginPath();cx.arc(h.x,HY,15.5,-Math.PI/2,-Math.PI/2+Math.PI*2*h.tm/15);cx.stroke();
+   if(g.R.bleed)lbl(Math.ceil(h.tm)+'',h.x,WT-9,P.dk?'#fff':'#2a2524',11)}
+  else{cx.globalAlpha=h.s==='sealed'?1:.35+.35*h.fa;cx.strokeStyle=P.gold;cx.lineWidth=h.s==='sealed'?2.2:1.4;
+   for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(h.x-14,HY+k*6-6);cx.lineTo(h.x+14,HY+k*6+6);cx.stroke();cx.beginPath();cx.moveTo(h.x-14,HY+k*6+6);cx.lineTo(h.x+14,HY+k*6-6);cx.stroke()}
+   cx.globalAlpha=1;cx.strokeStyle=P.gold;cx.lineWidth=2;cx.strokeRect(h.x-14.5,WT+.5,29,WB-WT-1)}});
+ if(g.sealT>=0){const k=Math.min(1,g.sealT/1.2);cx.fillStyle='rgba(255,230,150,.35)';cx.fillRect(HOLES[0]-15,WT,(HOLES[4]-HOLES[0]+30)*k,WB-WT)}
+ // sitios
+ g.sites.forEach(s=>{if(s.t==='membrane'){cx.fillStyle=P.mem;cx.strokeStyle=P.gold;cx.lineWidth=1.5;rr(s.x,s.y,s.w,s.h,6);cx.fill();cx.stroke();
+   const mx=s.x+s.w/2,my=s.y+s.h/2;
+   if(!s.state)lbl('membrana',mx,my,P.dk?'#f3c969':'#8a5a00',12);
+   else{const two=s.state==='pro'||s.state==='tenI',a=s.state==='Xa'||s.state==='pro'?'Xa':'IXa',b=s.state==='pro'?'Va':'VIIIa';
+    const o=two?12*(s.pa||1):0;ball(mx-o,my,12,P.vk,null,a,'#0f2a1a',a.length>2?9:11);if(two)ball(mx+o,my,12,P.cf,null,b,'#0f2a1a',b.length>2?8:11);ball(mx-o+(two?12:0),my-14,4.5,P.ca);
+    if(two){cx.save();cx.setLineDash([3,3]);cx.strokeStyle=P.dk?'#fff':'#333';cx.lineWidth=1;rr(mx-30,my-20,60,36,14);cx.stroke();cx.restore();
+     lbl(s.state==='pro'?'protrombinasa':'tenasa intrínseca',mx,s.y+s.h+9,P.dk?'#f3c969':'#8a5a00',10.5)}}}
+  else if(s.t==='receptor'){cx.strokeStyle=s.off?'#888':P.tf;cx.lineWidth=3;cx.beginPath();cx.moveTo(s.x,WB);cx.lineTo(s.x,WB+12);cx.moveTo(s.x,WB+12);cx.lineTo(s.x-8,WB+22);cx.moveTo(s.x,WB+12);cx.lineTo(s.x+8,WB+22);cx.stroke();
+   if(s.state==='ten'){const o=10*(s.pa||1);ball(s.x-o,s.y+26,11,P.tf,null,'III','#fff',10);ball(s.x+o,s.y+26,11,P.vk,null,'VIIa','#0f2a1a',9);ball(s.x,s.y+12,4.5,P.ca);
+    cx.save();cx.setLineDash([3,3]);cx.strokeStyle=P.dk?'#fff':'#333';cx.lineWidth=1;rr(s.x-25,s.y+11,50,30,12);cx.stroke();cx.restore();lbl('tenasa ext.',s.x,s.y+49,P.tf,10.5)}
+   else lbl(s.off?'bloqueado '+Math.ceil(s.off)+' s':'III (FT)',s.x,s.y+33,s.off?'#999':P.tf,11.5)}
+  else{cx.strokeStyle=P.dk?'#ccc':'#555';cx.lineWidth=1.5;for(let k=-1;k<=1;k++)lbl('–',s.x+k*10,WB+8,P.dk?'#eee':'#333',14);
+   if(s.state==='XIIa')ball(s.x,s.y+22,12,P.cf,null,'XIIa','#0f2a1a',9);else lbl('superficie (–)',s.x,s.y+24,P.dk?'#ddd':'#444',10.5)}});
+ // calcio
+ cx.fillStyle=P.ca;rr(140,128,80,24,7);cx.fill();lbl('Ca²⁺ × '+g.ca,180,140,'#062b20',13);
+ g.ions.forEach(i=>{cx.globalAlpha=Math.max(0,i.a);ball(i.x,i.y,11*(i.a<1?i.a:1),P.ca,null,i.a===1?'Ca':'','#062b20',11);cx.globalAlpha=1});
+ // plaquetas libres
+ g.plts.forEach(q=>{if(q.a)ball(q.x,q.y,14,P.plt,null,'P','#fff',13)});
+ // piezas
+ g.pieces.forEach(p=>{if(!(g.drag&&g.drag.o===p))drawPiece(p)});
+ // TFPI, trombina
+ if(g.tfpi){ball(g.tfpi.x,g.tfpi.y,15,P.tfpi,null,'TFPI','#4a0d2c',9);if(g.tfpi.st==='bound')ball(g.tfpi.x+16,g.tfpi.y,11,P.vk,null,'Xa','#0f2a1a',10)}
+ g.thrs.forEach(t=>ball(t.x,t.y,12,P.thr,null,'IIa','#3a2500',11));
+ g.ats.forEach(a=>{if(a.st!=='gone')ball(a.x,a.y,15,'#b48ad9',a.st==='chase'?'#fff':null,'AT·H','#2a1240',9)});
+ // fragmentos y efectos
+ g.frags.forEach(f=>{cx.globalAlpha=Math.max(0,1-f.t/1.8);cx.fillStyle=P.dk?'#555':'#ccc';const w=f.txt.length*6+10;rr(f.x-w/2,f.y-8,w,16,5);cx.fill();lbl(f.txt,f.x,f.y,P.dk?'#eee':'#333',10);cx.globalAlpha=1});
+ g.fx.forEach(f=>{const k=f.t/f.d;if(f.k==='plus'){cx.globalAlpha=1-k;lbl('+1 Ca²⁺',f.x,f.y-14-k*18,P.ca,12);cx.globalAlpha=1}
+  else if(f.k==='cafly'){ball(f.x+(f.x1-f.x)*k,f.y+(f.y1-f.y)*k,4.5,P.ca)}
+  else if(f.k==='cut'&&!SET.calm){cx.strokeStyle='#fff';cx.lineWidth=2;cx.globalAlpha=1-k;const r=8+k*10;cx.beginPath();cx.moveTo(f.x-r,f.y-r);cx.lineTo(f.x+r,f.y+r);cx.moveTo(f.x+r,f.y-r);cx.lineTo(f.x-r,f.y+r);cx.stroke();cx.globalAlpha=1}
+  else if(f.k==='off'){cx.globalAlpha=1-k;cx.save();cx.translate(f.x+k*40,f.y+k*30);cx.rotate(SET.calm?0:k*4);ball(0,0,13,P.plt,null,'P','#fff',12);cx.restore();cx.globalAlpha=1}
+  else if(f.k==='trail'){cx.globalAlpha=1-k;poly(f.pts,'#ff3b3b',4);cx.globalAlpha=1}
+  else if(f.k==='lbl'){cx.globalAlpha=1-k;lbl(f.txt,f.x,f.y,P.cf,11);cx.globalAlpha=1}
+  else if(f.k==='spark'){const xx=f.x+f.vx*f.t,yy=f.y+f.vy*f.t+120*f.t*f.t;cx.globalAlpha=Math.max(0,1-k);cx.fillStyle=k<.5?'#fff7d8':P.gold;cx.beginPath();cx.arc(xx,yy,2.6,0,7);cx.fill();cx.globalAlpha=1}});
+ // guías y mano fantasma
+ const gd=guides();
+ if(gd.show){gd.src.forEach(s=>ring(s.x,s.y,s.r,P.dk?'#fff':'#333',ph));gd.dst.forEach(s=>ring(s.x,s.y,s.r,P.gold,ph))}
+ if(g.R.ghost&&g.idle>1.2&&!g.down&&gd.src.length){const s=gd.src[0],d=gd.dst.length?gd.dst.slice().sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0]:s;
+  const c=((g.idle-1.2)%2.8)/2.8;let k=c<.12?0:c<.65?(c-.12)/.53:1;k=1-(1-k)**2;const x=s.x+(d.x-s.x)*k,y=s.y+(d.y-s.y)*k,al=c<.1?c*10:c>.85?(1-c)/.15:1;
+  if(!SET.calm){cx.save();cx.globalAlpha=al*.6;cx.setLineDash([2,5]);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(x,y);cx.stroke();cx.restore();
+   cx.globalAlpha=al*.55;ball(x,y,13,'#fff');cx.globalAlpha=1}}
+ // trazo
+ if(g.trace){const T=g.trace;poly(T.tr,P.tf,4);if(T.on)ring(T.on.x,T.on.y,R+4,P.vk,ph)}
+ if(g.drag){const d=g.drag;poly(d.tr,d.plt?P.plt:P[KIND[d.o.k].c],3.5);if(d.on)ring(d.on.x,d.on.y,R+4,P.gold,ph)}
+ if(g.drag){const o=g.drag.o;if(g.drag.plt)ball(o.x,o.y,14,P.plt,null,'P','#fff',13);else drawPiece(o)}}
+function poly(pts,col,w){if(pts.length<2)return;cx.save();cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);pts.forEach(q=>cx.lineTo(q.x,q.y));cx.stroke();cx.restore()}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+
+// ---------- interfaz ----------
+let lastStepsKey='';
+function updUI(force){const g=G,showObj=g.R.obj==='always'||(g.R.obj==='err'&&g.stepErr>=2);
+ $('volT').textContent=Math.round(g.vol)+'%';$('volF').style.width=g.vol+'%';$('volTrk').classList.toggle('low',g.R.bleed&&g.vol<70);$('thrT').textContent=Math.round(g.thr)+'%';$('thrF').style.width=g.thr+'%';
+ const key=g.cur+'|'+Object.keys(g.done).join(',')+'|'+showObj;
+ if(key!==lastStepsKey||force){lastStepsKey=key;$('steps').classList.toggle('hide',g.R.obj==='never');$('steps').classList.toggle('inv',!showObj);$('obj').classList.toggle('hide',g.R.obj==='never');
+  $('steps').innerHTML=g.L.steps.map((s,i)=>`<span class="${i===g.cur?'on':g.done[i]?'ok':''}">${s.l}</span>`).join('')}
+ const rule=g.L.rules.find(r=>r.step===g.cur);
+ const bl=blocked(g),showG=g.R.guide==='always'||(g.R.guide==='err'&&g.stepErr>=2);
+ document.querySelectorAll('#trt button').forEach(b=>b.classList.toggle('pulse',!!bl&&showG&&!b.disabled));
+ $('obj').textContent=showObj?(bl&&bl!=='hep'?BLK[bl]:(g.ucx&&g.vitK!==null&&rule&&(rule.trace||VKZ.includes(rule.piece)))?'La vitamina K está actuando: usa los factores de borde continuo.':bl==='hep'&&g.cur<2?BLK.hep:(rule&&rule.ca&&g.ca<1)?'Toca iones de Ca²⁺ para juntar calcio.':g.L.steps[g.cur].o):'';
+ $('hudL').textContent=`Nivel ${g.L.id} · ${g.R.n}`+(g.pat!=='sano'?' · '+PATS[g.pat].n:'');$('hudR').textContent=(g.R.bleed?Math.floor(g.t)+' s · ':'')+'errores: '+g.err;
+ $('cvw').classList.toggle('err',g.flash>0)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G){update(dt);if(G){draw();updUI()}}if(G&&!G.ended)raf=requestAnimationFrame(loop)}
+$('pause').onclick=()=>{if(!G||G.over)return;G.paused=!G.paused;$('pause').textContent=G.paused?'Seguir':'Pausa';if(G.paused)musicStop();else musicStart()};
+$('quit').onclick=()=>exitGame();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.paused){G.paused=1;$('pause').textContent='Seguir';musicStop()}});
+function exitGame(){cancelAnimationFrame(raf);musicStop();G=null;$('game').classList.add('hide');$('end').classList.remove('on');$('menu').classList.remove('hide');renderMenu();heroStart()}
+
+function finish(win,why){const g=G;if(g.over)return;g.over=1;musicStop();sfx(win?'win':'lose');
+ const t=Math.round(g.t),V=Math.round(g.vol),Tm=Math.round(g.thrMax);let score=0;
+ if(win&&g.R.mult)score=Math.max(0,Math.round((10*V+4*Math.max(0,200-t)-3*Tm-25*g.err)*g.R.mult*(g.pat==='sano'?1:PMULT)));
+ // Envía el resultado al contenedor autenticado sin alterar el guardado local ni el puntaje.
+ if(window.parent!==window)window.parent.postMessage({type:'pathomaster:hemostasis-result',gameId:window.crypto.randomUUID(),score,won:!!win,level:g.L.id,rank:g.r,patient:g.pat,seconds:t,volemia:V,maxThrombosis:Tm,errors:g.err},window.location.origin);
+ let unlockTxt='';
+ if(win){const L=g.L.id,list=PROG.unl[L]||(PROG.unl[L]=[]),i=RK.indexOf(g.r);if(!list.includes(g.r))list.push(g.r);
+  const nx=RK[i+1];if(nx&&!list.includes(nx)){list.push(nx);unlockTxt=`Desbloqueaste el rango ${RANKS[nx].n} en este nivel.`}
+  if(L===1&&i>=1&&!(PROG.unl[2]||[]).length){PROG.unl[2]=['aprendiz'];unlockTxt+=' Desbloqueaste el nivel 2: vía intrínseca.'}
+  const k=L+'-'+g.r+(g.pat==='sano'?'':'-'+g.pat),b=PROG.best[k],cur={s:score,t,v:V,e:g.err,tm:Tm};
+  if(!b||(g.r==='aprendiz'?t<b.t:score>b.s))PROG.best[k]=cur;saveP()}
+ const worst=Object.entries(g.errLog).sort((a,b)=>b[1]-a[1])[0];
+ const errRows=Object.entries(g.errLog).map(([s,n])=>`<tr><td>${g.L.steps[s].l}</td><td class="n">${n}</td></tr>`).join('');
+ $('endc').innerHTML=`<h2 style="margin-top:0">${win?'Herida sellada':'Partida perdida'}</h2>
+  ${win?'':`<p>${why}</p>`}
+  ${win&&g.R.mult?`<div class="big">${score.toLocaleString('es')}</div><p class="mute">(10 × volemia + 4 × máx(0, 200 − tiempo) − 3 × trombosis máx. − 25 × errores) × ${String(g.R.mult).replace('.',',')}${g.pat==='sano'?'':' × 1,25 (paciente)'}</p>`:''}
+  <table><tr><td>Tiempo</td><td class="n">${t} s</td></tr><tr><td>Volemia final</td><td class="n">${V}%</td></tr><tr><td>Trombosis máxima</td><td class="n">${Tm}%</td></tr><tr><td>Errores</td><td class="n">${g.err}</td></tr><tr><td>Líneas reiniciadas</td><td class="n">${g.resets}</td></tr></table>
+  ${unlockTxt?`<p><b>${unlockTxt}</b></p>`:''}
+  ${errRows?`<h2>Errores por paso</h2><table>${errRows}</table>`:''}
+  ${worst&&worst[1]>=2?`<p class="mute">Te costó «${g.L.steps[worst[0]].l}». ${g.L.steps[worst[0]].m}</p>`:''}
+  ${g.msgs.length?`<h2>Lo que pasó</h2><ul>${g.msgs.map(m=>`<li>${m}</li>`).join('')}</ul>`:''}
+  <div class="row"><button class="pri" id="again">Repetir</button><button id="tomenu">Menú</button></div>`;
+ $('end').classList.add('on');$('again').onclick=()=>start(g.L.id,g.r,g.pat);$('tomenu').onclick=exitGame;$('again').focus()}
+// ---------- amigos, apodo y reto del día ----------
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dailyCfg(){const d=new Date(),n=d.getFullYear()*372+d.getMonth()*31+d.getDate(),pats=['sano','warf','hep'];return {lvl:1,rank:'interno',pat:pats[n%3],date:todayStr()}}
+let boardTab='tu';
+function toast(t){const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function renderDaily(){const c=dailyCfg(),el=$('dailyCard');
+ el.innerHTML=`<b>Reto del día</b><p class="mute" style="margin:4px 0 0">Un caso distinto cada día para practicar: Nivel ${c.lvl} · ${RANKS[c.rank].n} · ${PATS[c.pat].n}.</p><div class="row"><button class="pri" id="playDaily" style="flex:1">Jugar el reto</button></div>`;
+ $('playDaily').onclick=()=>{ac();start(c.lvl,c.rank,c.pat,{daily:1})}}
+function renderBoard(){const el=$('board');if(!el)return;
+ const rows=Object.keys(PROG.best).sort().map(key=>{const p=key.split('-'),l=p[0],r=p[1],pt=p[2],b=PROG.best[key];if(!RANKS[r])return'';return `<tr><td>N${l}</td><td>${RANKS[r].n}</td><td>${PATS[pt||'sano'].n}</td><td class="n">${r==='aprendiz'?'—':b.s.toLocaleString('es')}</td><td class="n">${b.t}s</td><td class="n">${b.v}%</td><td class="n">${b.e}</td></tr>`}).join('');
+ el.innerHTML=rows?`<div class="scroll"><table><tr><th>Nivel</th><th>Rango</th><th>Paciente</th><th class="n">Puntaje</th><th class="n">Tiempo</th><th class="n">Vol.</th><th class="n">Err.</th></tr>${rows}</table></div>`:'<p class="mute">Aún no has ganado ninguna partida. Tus mejores puntajes se guardan en este dispositivo.</p>'}
+
+// ---------- banner animado del menú (modo atracción) ----------
+const hcanvas=$('hero'),hcx=hcanvas.getContext('2d');let hraf=0,hlast=0,HO=null;
+const HW=360,HH=215,HHY=40,HWT=26,HWB=52;
+function hresize(){const r=hcanvas.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);if(!r.width)return;hcanvas.width=Math.round(r.width*dpr);hcanvas.height=Math.round(r.height*dpr)}
+function heroStart(){hresize();if(HO){if(!hraf){hlast=performance.now();hraf=requestAnimationFrame(heroLoop)}return}
+ const cast=[['VII','vk',1],['X','vk',1],['II','vk',1],['Va','cf',0],['IX','vk',1],['VIIIa','cf',0],['XI','cf',1],['Xa','vk',0]];
+ HO={pcs:cast.map(c=>({k:c[0],c:c[1],z:c[2],x:30+Math.random()*300,y:72+Math.random()*120,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5})),
+  ions:Array.from({length:5},()=>({x:Math.random()*HW,ph:Math.random()*6})),drops:[],t:0,g:null};
+ hlast=performance.now();cancelAnimationFrame(hraf);hraf=requestAnimationFrame(heroLoop)}
+function heroStop(){cancelAnimationFrame(hraf);hraf=0}
+function heroLoop(now){const dt=Math.min(.05,(now-hlast)/1000);hlast=now;if(HO){heroUpd(dt);heroDraw()}if(HO&&!document.hidden&&!$('menu').classList.contains('hide'))hraf=requestAnimationFrame(heroLoop);else hraf=0}
+function heroUpd(dt){const o=HO;o.t+=dt;const yc=(72+HH)/2,hh=(HH-72)/2+20;
+ o.pcs.forEach(p=>{p.vx+=(Math.random()-.5)*8*dt;p.vy+=(Math.random()-.5)*8*dt;const s=Math.hypot(p.vx,p.vy);if(s>5){p.vx*=5/s;p.vy*=5/s}
+  const pr=Math.max(.3,1-((p.y-yc)/hh)**2);p.x+=(13*pr+p.vx)*dt;p.y+=p.vy*dt;if(p.x>HW+16)p.x=-16;if(p.x<-16)p.x=HW+16;if(p.y<66){p.y=66;p.vy=Math.abs(p.vy)}if(p.y>HH-14){p.y=HH-14;p.vy=-Math.abs(p.vy)}});
+ const fr=o.pcs;for(let it=0;it<2;it++)for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++){const a=fr[i],b=fr[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=2*R+6;if(d<m){if(d<.01){dx=1;dy=0;d=1}const pu=(m-d)/2;a.x-=dx/d*pu;a.y-=dy/d*pu;b.x+=dx/d*pu;b.y+=dy/d*pu}}
+ o.ions.forEach(i=>{i.x+=14*dt;if(i.x>HW+12)i.x=-12;i.ph+=dt});
+ if(!SET.calm&&Math.random()<dt*4)o.drops.push({x:HOLES5[Math.floor(Math.random()*5)]+(Math.random()-.5)*12,y:HWT,vx:(Math.random()-.5)*12,vy:-18-Math.random()*26,t:0});
+ o.drops.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});o.drops=o.drops.filter(d=>d.t<1.6&&d.y>-4)}
+function heroDraw(){cx=hcx;const sc=hcanvas.width/HW;if(!sc)return;cx.setTransform(sc,0,0,sc,0,0);const o=HO,P2=pal();
+ if(!o.g){const lg=cx.createLinearGradient(0,HWB,0,HH);lg.addColorStop(0,'#3c1517');lg.addColorStop(1,'#170a0c');o.g=lg;
+  const tg=cx.createLinearGradient(0,0,0,HWT);tg.addColorStop(0,'#2d2523');tg.addColorStop(1,'#231513');o.tg=tg;
+  const wg=cx.createLinearGradient(0,HWT,0,HWB);wg.addColorStop(0,'#b5392f');wg.addColorStop(1,'#7c2922');o.wg=wg}
+ cx.fillStyle='#2a0f12';cx.fillRect(0,0,HW,HH);cx.fillStyle=o.g;cx.fillRect(0,HWT,HW,HH-HWT);
+ cx.fillStyle=o.tg;cx.fillRect(0,0,HW,HWT);
+ cx.fillStyle=P2.blood;o.drops.forEach(d=>{cx.globalAlpha=Math.max(0,1-d.t/1.6);cx.beginPath();cx.arc(d.x,d.y,2.4,0,7);cx.fill()});cx.globalAlpha=1;
+ cx.fillStyle=o.wg;cx.fillRect(0,HWT,HW,HWB-HWT);
+ HOLES5.forEach(x=>{cx.fillStyle='#481314';cx.fillRect(x-14,HWT,28,HWB-HWT);
+  cx.save();cx.globalAlpha=.85;cx.strokeStyle=P2.gold;cx.lineWidth=1.5;for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(x-13,HHY+k*5-5);cx.lineTo(x+13,HHY+k*5+5);cx.stroke();cx.beginPath();cx.moveTo(x-13,HHY+k*5+5);cx.lineTo(x+13,HHY+k*5-5);cx.stroke()}cx.restore();
+  ball(x,HHY,11,P2.plt,null,'P','#fff',11)});
+ if(!SET.calm){cx.strokeStyle='rgba(255,150,150,.13)';cx.lineWidth=1.4;const yc=(72+HH)/2,hh=(HH-72)/2+20;[94,120,150,186].forEach((y,i)=>{const pr=Math.max(.3,1-((y-yc)/hh)**2),off=(o.t*42*pr+i*47)%60;cx.beginPath();for(let xx=off-60;xx<HW;xx+=60){cx.moveTo(xx,y);cx.lineTo(xx+14*pr+4,y)}cx.stroke()})}
+ o.ions.forEach(i=>ball(i.x,160+Math.sin(i.ph)*6,8,P2.ca,null,'','',10));
+ o.pcs.forEach(p=>{const col=P2[p.c];if(p.z)ball(p.x,p.y,R,P2.zym,col,p.k,'#fff',p.k.length>3?11:13);else ball(p.x,p.y,R,col,null,p.k,'#0f2a1a',p.k.length>3?11:13)})}
+if(window.ResizeObserver){new ResizeObserver(()=>{if(!$('menu').classList.contains('hide')){hresize();if(HO)heroDraw()}}).observe(hcanvas)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('menu').classList.contains('hide'))heroStart()});
+
+renderMenu();
+heroStart();
+}
+</script>
+</body>
+</html>

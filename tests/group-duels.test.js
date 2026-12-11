@@ -11,7 +11,8 @@ function setup(){
  db.exec(readFileSync('drizzle/0000_friends.sql','utf8'));
  for(const uid of ['a','b','c','d','e','f','g','h','i'])db.prepare('INSERT INTO profiles(uid,alias) VALUES(?,?)').run(uid,uid.toUpperCase());
  for(const uid of ['b','c','d','e','f','g','h'])db.prepare('INSERT INTO friendships VALUES(?,?)').run('a',uid);
- const DB={prepare(q){return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
+ const statements=[];
+ const DB={prepare(q){statements.push(q);return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
  const req=(b,path='',origin='https://test.test',uid)=>new Request('https://test.test/api/group-duels'+path,{method:b?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...(uid?{'oai-authenticated-user-id':uid}:{})},body:b?JSON.stringify(b):undefined});
  const call=(uid,t,b,path='',origin,opts)=>groupDuelRequest(req(b,path,origin,uid),{DB},uid,t,opts);
  const read=async(uid,t,id)=>({body:await (await call(uid,t,null,'?id='+id)).json()});
@@ -30,7 +31,7 @@ function setup(){
   const deck=JSON.parse(db.prepare('SELECT deck FROM group_duels WHERE id=?').get(id).deck),q=deck[idx];
   return q.opts.indexOf(questions[q.id].answer);
  };
- return {db,req,DB,call,read,create,open,correct};
+ return {db,req,DB,call,read,create,open,correct,statements};
 }
 
 test('group lobby requires three players, shows only invitations addressed to friends, and fixes one shared start',async()=>{
@@ -59,7 +60,7 @@ test('group lobby requires three players, shows only invitations addressed to fr
  for(const uid of ['a','b','c']){
   const {body}=await read(uid,6005,id);
   assert.equal(body.state,'playing');
-  assert.deepEqual(Object.keys(body.question),['token','prompt','options','level']);
+  assert.deepEqual(Object.keys(body.question),['token','questionId','prompt','options','level']);
   assert.equal(body.ranking,undefined);assert.equal(body.review,undefined);
   assert.equal(body.players.some(p=>'answers'in p),false);
   payloads.push(body.question);
@@ -112,14 +113,15 @@ test('eight players can start and a cancelled lobby never reveals its deck',asyn
  assert.equal((await read('b',1002,other)).body.question,undefined);
 });
 
-test('ENAM group rooms require explicit owner consent and are scoped to participants',async()=>{
+test('ENAM group rooms work for a regular account and are scoped to participants',async()=>{
  const {call}=setup();
  const byId=new Map([['q1',{...questions[0],examReference:'ENAM 2020 · Tomo 1, p. 30'}],['q2',questions[1]],['q3',questions[2]]]);
  const opts={owner:true,loadLibrary:async()=>({topics:[{id:'mixto',label:'Mixto',count:3}],byId,idsFor:()=>[...byId.keys()]})};
  const input={action:'create',friends:['b','c'],duration:60,lives:3,bank:'enam'};
- assert.equal((await call('a',1000,input,'',undefined,opts)).status,403);
- assert.equal((await call('a',1000,{...input,consent:true},'',undefined,{...opts,owner:false})).status,403);
- const made=await call('a',1000,{...input,consent:true},'',undefined,opts);
+ const reader={...opts,owner:false};
+ const catalog=await call('a',1000,null,'?catalog=1',undefined,reader);
+ assert.ok((await catalog.json()).banks.some(b=>b.id==='enam'));
+ const made=await call('a',1000,input,'',undefined,reader);
  assert.equal(made.status,201);
  const {id}=await made.json();
  for(const uid of ['b','c'])await call(uid,1001,{action:'accept',id},'',undefined,{...opts,owner:false});
@@ -161,4 +163,21 @@ test('the next group deck skips recent questions answered by a returning guest w
  const next=await r.json();
  const deck=JSON.parse(db.prepare('SELECT deck FROM group_duels WHERE id=?').get(next.id).deck);
  assert.ok(deck.every(e=>e.id!==starting[0].id));
+});
+
+test('answer POST returns only the next active question with two database statements for the host',async()=>{
+ const {db,call,correct,open,statements}=setup();const {id}=await open();
+ statements.length=0;
+ const response=await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)});
+ assert.equal(response.status,200);
+ const next=await response.json();
+ assert.equal(next.self.correct,1);assert.equal(next.question.token,1);
+ assert.deepEqual(Object.keys(next.question),['token','questionId','prompt','options','level']);
+ assert.equal(next.review,undefined);assert.equal(next.timeline,undefined);
+ assert.equal(next.question.answer,undefined);assert.equal(next.question.explanation,undefined);
+ assert.equal(statements.length,2);
+ assert.match(statements[0],/^SELECT/);assert.match(statements[1],/^UPDATE.* RETURNING \*/);
+ assert.equal((await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)})).status,409);
+ assert.equal((await call('a',99999,{action:'answer',id,token:1,choice:correct(id,1)})).status,409);
+ db.close();
 });

@@ -10,6 +10,9 @@
 .pm-session-setup label{min-inline-size:0}
 .pm-session-setup .row{gap:.5rem}
 .pm-session-setup .row button{min-width:2.75rem;flex:none}
+.pm-session-setup .pm-session-close-row{justify-content:flex-end}
+.pm-paused-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.5rem}
+.pm-paused-actions button{min-width:0;min-height:2.75rem;padding:.55rem .7rem;line-height:1.3;text-align:center}
 .pm-session-setup .full+.text-button{margin-block-start:.25rem}
 .pm-redesign .pm-desk-session-actions{min-inline-size:0;flex-wrap:wrap}
 .pm-redesign .pm-desk-session-actions button,.pm-redesign .pm-desk-metric button{max-inline-size:100%;height:auto;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;line-height:1.32}

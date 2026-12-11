@@ -1,5 +1,5 @@
 import {buildProgressGarden,gardenPlotKey,gardenPriorities} from './progressGarden.js';
-import {equippedGardenPlant,gardenStudyRewardEntries,gardenWallet} from './gardenNursery.js';
+import {equippedGardenPlant,gardenReviewEarnings,gardenWallet} from './gardenNursery.js';
 import {achievementsFor,studyMetrics} from './private-profile.js';
 
 const valid=a=>Number.isFinite(Date.parse(a.at));
@@ -33,7 +33,10 @@ export function sessionGardenRewards(data,{attemptIds=[],runId=null,specialty=nu
  const suggestions=[...priority,...preferred].slice(0,3).map(r=>({...simplify(r,wallet),reason:urgency(r)}));
  const existing=new Set(achievementsFor(studyMetrics(before,end)).filter(a=>a.unlocked).map(a=>a.id));
  const achievements=matched.length||run?achievementsFor(studyMetrics(after,end)).filter(a=>a.unlocked&&!existing.has(a.id)).map(a=>({id:a.id,title:a.label})): [];
- const coins=gardenStudyRewardEntries(after.attempts).filter(a=>matches(a)).length;
+ const earnings=gardenReviewEarnings(after.attempts,wallet.ledger.retainedEarned);
+ const correctionRewards=earnings.corrections.filter(r=>ids.has(r.attemptId));
+ const coins=earnings.study.filter(a=>matches(a)).length+correctionRewards.reduce((sum,r)=>sum+r.coins,0);
+ const errorStreakBonus=correctionRewards.reduce((sum,r)=>sum+r.bonus,0);
  const watering=matched.length===5&&matched.every(a=>a.gardenWater?.kind!=='bloom'&&a.gardenWater?.id&&a.gardenWater.id===matched[0].gardenWater.id);
- return {coins,plots,suggestions,achievements,watering,attempted:run?.answers?.length??matched.length,right:run?.answers?.filter(a=>a.correct).length??matched.filter(a=>a.correct).length};
+ return {coins,...(errorStreakBonus?{errorStreakBonus}:{}),plots,suggestions,achievements,watering,attempted:run?.answers?.length??matched.length,right:run?.answers?.filter(a=>a.correct).length??matched.filter(a=>a.correct).length};
 }

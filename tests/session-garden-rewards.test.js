@@ -5,7 +5,7 @@ import {freshState} from '../src/core/storage.js';
 import {gardenWallet} from '../src/core/gardenNursery.js';
 const now=Date.parse('2026-12-08T21:00:00Z');
 const q=(id,chapter,title)=>({id,book:'ENAM 2025',chapter,chapterTitle:title,options:['A','B'],answer:0});
-const questions=[q('m1','17','Cardiología'),q('m2','17','Cardiología'),q('n1','24','Neumología'),q('n2','24','Neumología'),q('u1','10','Urología')];
+const questions=[q('m1','17','Cardiología'),q('m2','17','Cardiología'),q('m3','17','Cardiología'),q('n1','24','Neumología'),q('n2','24','Neumología'),q('u1','10','Urología')];
 const a=(id,questionId,correct,ms,extra={})=>({id,questionId,correct,at:new Date(ms).toISOString(),rating:correct?3:1,...extra});
 
 test('study completion attributes only first clean hits and shows changed plants plus other suggestions',()=>{

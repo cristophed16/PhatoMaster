@@ -32,6 +32,12 @@ test('study screen renders selectable buttons, open responses, and corrective fe
     provenance:{kind:'bibliographic',bank:'ENAM 2025',label:'ENAM 2021 · Tomo 2, p. 244',textRevision:3,optionEvidence:['didactic','book',null,null],optionCitations:[[{title:'Estudio con referencia directa',url:'https://pubmed.ncbi.nlm.nih.gov/15733628/'}],[],[],[]]}};
   const renderEnam=(stage,selected)=>renderToStaticMarkup(React.createElement(Study,{data:{questions:[enam],cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[enam.id],mode:'exam',stage,selected,attemptId:'exam-enam',answerText:'',reasoning:''}}));
   assert.doesNotMatch(renderEnam('options',null),/Alternativa por alternativa|hallazgo cardinal/);
+  for(const html of [renderEnam('feedback',0),screen(0,'exam','feedback',questions[0].answer)]){
+   assert.match(html,/option correct/);
+   assert.match(html,/Alternativa por alternativa/);
+   assert.doesNotMatch(html,/feedback success|Coincide con la clave ENAM|Compara el dato decisivo/);
+   assert.match(html,/pm-sr-only" role="status">Respuesta correcta/);
+  }
   const correction=renderEnam('feedback',1);
   assert.match(correction,/Alternativa por alternativa/);
   assert.doesNotMatch(correction,/No es la clave/);

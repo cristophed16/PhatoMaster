@@ -1,22 +1,49 @@
-import {appendImported,parseInput,previewImport,validateQuestion} from './importer.js';
+import {downloadEnamCatalog} from './enamDownload.js';
+import {appendImported,parseQuestionRows,previewImport,validateQuestion} from './importer.js';
 import {isEnam} from './enam.js';
 import {loadState,saveState} from './storage.js';
 
 export const ENAM_BANK_REVISION=45;
+export const ENAM_PRACTICE_REVISION=1;
+// If synchronization wins the IndexedDB transaction, apply the already downloaded bank
+// to that newer state. Do not redownload it or replace a newer attempt or setting.
+async function installOnLatest(data,persist,revision,target,apply){
+ for(let attempt=0;attempt<3;attempt++){
+  const base=await loadState()||data;
+  if(base[revision]>=target)return base;
+  try{return await persist(apply(base));}
+  catch(e){if(!e.message?.includes('otra pestaña')||attempt===2)throw e;}
+ }
+}
+let practiceInFlight;
+export function withEnamPractice(data,persist=saveState,request=()=>fetch('/api/enam-practice',{cache:'no-store'})){
+ if(data.enamPracticeRevision>=ENAM_PRACTICE_REVISION)return Promise.resolve(data);
+ return practiceInFlight??=(async()=>{
+  const r=await request();
+  if(!r.ok)throw Error('No se pudo cargar la práctica ENAM.');
+  const payload=await r.json();
+  if(payload.format!=='pathomaster-enam-practice'||payload.version!==ENAM_PRACTICE_REVISION)throw Error('Práctica ENAM no disponible.');
+  const items=parseQuestionRows(payload.questions,{},8000);
+  if(!items.length||items.some(q=>!isEnam(q)||q.provenance?.officialExam!==false||validateQuestion(q).length))throw Error('Práctica ENAM incompleta.');
+  return installOnLatest(data,persist,'enamPracticeRevision',ENAM_PRACTICE_REVISION,base=>installEnamPractice(base,items));
+ })().finally(()=>{practiceInFlight=undefined;});
+}
+export function installEnamPractice(base,items){
+ // Keep the old ID and progress when a reader imported the same question before.
+ const entries=previewImport(items,base.questions.filter(isEnam));
+ const add=appendImported(base.questions,entries.filter(p=>!p.duplicate&&!p.errors.length));
+ return {...base,enamPracticeRevision:ENAM_PRACTICE_REVISION,questions:[...base.questions,...add]};
+}
 let inFlight;
-export function withOwnerEnam(data,persist=saveState,request=()=>fetch('/api/enam-bank',{cache:'no-store'})){
+export function withOwnerEnam(data,persist=saveState,request=()=>downloadEnamCatalog()){
  if(data.enamBankRevision>=ENAM_BANK_REVISION)return Promise.resolve(data);
  return inFlight??=(async()=>{
-  const r=await request();
-  if(!r.ok)throw new Error('No se pudo cargar el banco privado ENAM');
-  const text=await r.text(),payload=JSON.parse(text);
+  const received=await request();
+  const payload=received instanceof Response?await received.json():received;
   if(payload.format!=='pathomaster-enam'||payload.version!==ENAM_BANK_REVISION)throw new Error('Formato del banco ENAM no disponible');
-  const items=parseInput(text,'json');
+  const items=parseQuestionRows(payload.questions,{},8000);
   if(!items.length||items.some(q=>!isEnam(q)||validateQuestion(q).length))throw new Error('Banco ENAM incompleto');
-  // Use the current revision, not the snapshot from the initial network fetch.
-  const base=await loadState()||data;
-  if(base.enamBankRevision>=ENAM_BANK_REVISION)return base;
-  return persist(reviseOwnerEnam(base,items));
+  return installOnLatest(data,persist,'enamBankRevision',ENAM_BANK_REVISION,base=>reviseOwnerEnam(base,items));
  })().finally(()=>{inFlight=undefined;});
 }
 export function reviseOwnerEnam(base,items){

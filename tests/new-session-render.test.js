@@ -67,17 +67,13 @@ test('The study launcher shows only new questions, offers a shorter session, and
   assert.equal(location.hash,'');
   assert.ok(button(document,'Continuar sesión'));
 
-  // Enter through the standard study launcher, then opt in to repeating a completed ENAM subject.
+  // With a session still paused, an exhausted selection offers a safe return.
   await click([...document.querySelectorAll('.pm-home-simple button')].find(b=>b.textContent.includes('Solo marcar claves')));
-  dialog=document.querySelector('[role="dialog"]');
+  dialog=document.querySelector('[role=dialog]');
   await select(dialog.querySelectorAll('select')[1],'enam:bas');
-  assert.equal(button(dialog,'Comenzar sesión').disabled,true);
-  await click(button(dialog,'Repetir preguntas respondidas (5)'));
-  assert.match(dialog.textContent,/La ronda tendrá 5 de 5 preguntas respondidas/);
-  await click(button(dialog,'Comenzar repetición'));
-  assert.match(document.querySelector('.study').textContent,/1 de 5/);
-  assert.match(document.querySelector('.study').textContent,/Pregunta básica/);
-  assert.match(document.body.textContent,/Repetición de preguntas respondidas/);
+  assert.equal(button(dialog,'Repasar 0 preguntas').disabled,true);
+  await click(button(dialog,'Regresar a la sesión pausada'));
+  assert.match(document.querySelector('.study').textContent,/1 de 3/);
   assert.equal(backend.attempts.length,7);
 
  }finally{

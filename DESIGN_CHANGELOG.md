@@ -1,29 +1,99 @@
 # Historial de diseño
 
+## 10 de diciembre de 2026 — Crecimiento del jardín a mitad del banco
+
+- Brote al 5 % de preguntas distintas respondidas; crecimiento al 25 %; floración al 50 %.
+- El fruto queda disponible 24 horas después de alcanzar la mitad y aprobar el repaso de maduración. Ya no hace falta responder todo el banco para abrirlo.
+- Las reglas de riego, premios, saldo y sincronización permanecen iguales.
+
+
+## 10 de diciembre de 2026 — El fondo equipado viste todo el jardín
+
+- La portada muestra el paisaje del fondo equipado, con un velo de su color a la izquierda para que el título se lea y los iconos sobre una píldora discreta.
+- «Qué estudiar hoy», «Mis parcelas» y la ficha de la planta toman la paleta del fondo (claro y oscuro) y un motivo propio, solo con CSS: arena rastrillada (Patio zen), cristales del invernadero, arcos y suelo de barro (Claustro), estrellas y luciérnagas (Crepúsculo), franja de hierba con flores (Pradera).
+- Clásico conserva el diseño original. Sin animaciones nuevas; los motivos pasan por detrás de la maceta, no del texto.
+
+## Fondos del jardín con ilustraciones
+
+- Patio zen: arena rastrillada con bambú; la maceta se apoya sobre la arena.
+- Invernadero: cristales y hojas que asoman por los márgenes.
+- Claustro: arco de piedra, pilastras y suelo de losas en perspectiva.
+- Crepúsculo y Pradera: colinas, hierba, juncos, enredaderas y flores.
+- Las miniaturas de «Qué estudiar hoy» muestran la planta entera con su maceta y conservan la gota de sed.
+- Estilos CSS, legibles en claro y oscuro.
+
+
+
+## 9 de diciembre de 2026 — Música grabada en cada fondo del jardín
+
+- La música generada por notas se sustituye por una grabación real por fondo, todas con licencia CC0 de OpenGameArt (autores y enlaces en `public/garden-music/CREDITOS.md`): Clásico «Gnosia Parks and Gardens» (Tozan), Patio zen «Tyhosi Garden 3» (Tozan), Invernadero «Forget Me Not» (Kistol), Claustro botánico «The Bard's Tale» (RandomMind), Crepúsculo «Yoiyami Core Theme – Deep Blue Ambient Piano» (Yoiyami) y Pradera suave «Meadow Thoughts» (Écrivain).
+- AAC 64 kbps estéreo, volumen igualado (−19 a −22 LUFS y ganancia por pieza), fundidos en el bucle; 6,7 MB en total.
+- No entran en la caché sin conexión: cada pieza se descarga solo al escuchar su fondo.
+- Un único reproductor: al cambiar de fondo la pieza anterior se apaga en ~0,3 s antes de que entre la nueva. La nota musical la apaga; el altavoz sigue controlando ambiente y efectos, que siguen siendo sintetizados.
+
+
+## 9 de diciembre de 2026 — Estrellas al terminar una sesión de estudio
+
+- Al terminar una sesión aparecen 0 a 3 estrellas: ★★★ todas correctas, ★★ al menos el 70 %, ★ al menos el 50 %, ninguna por debajo.
+- Las metas se redondean a favor del jugador: hacia abajo, salvo que el decimal supere 0,51 (5 preguntas: 70 % = 3,5 → 3 aciertos, 50 % = 2,5 → 2; 7 preguntas: 70 % = 4,9 → 5).
+- Una moneda extra por estrella (+3, +2, +1) en sesiones de 5 preguntas o más. Se guarda en `settings.garden.studyStars` (solo los intentos de la sesión); estrellas y monedas se recalculan con los intentos sincronizados, un intento no cuenta en dos sesiones y la fusión entre dispositivos conserva ambas.
+- «Cómo ganar monedas» del jardín añade las estrellas.
+
+- Al cambiar de fondo (en la vista previa o al equiparlo) el sonido anterior se corta en una fracción de segundo antes de que entre el nuevo: nunca suenan dos fondos a la vez.
+- Vivero más suave: se abre deslizándose (desde abajo en móvil), el indicador de pestaña se desliza entre Plantas y Fondos, el contenido entra de lado según la dirección, la hoja mantiene la misma altura y las pestañas quedan fijas arriba al desplazarse. Sin animaciones con movimiento reducido.
+
+- La etiqueta «nuevo» del icono de música pasa al borde inferior del icono, centrada y ligeramente superpuesta, en amarillo claro de moneda.
+
+## 9 de diciembre de 2026 — Racha en las sesiones de estudio
+
+- Las sesiones de estudio muestran «En racha · N» junto a «Capítulo · Pregunta» desde 3 aciertos seguidos, con la misma llama de los duelos: blanca, amarilla, naranja, roja, celeste, azul y morada cada 3 aciertos.
+- La racha cuenta los aciertos consecutivos de la sesión, se corta con un error y se conserva al pausar y reanudar. Se calcula con los intentos ya guardados: no añade datos ni cambia la repetición espaciada.
+- El repaso rápido no la muestra, porque allí no se revela si cada respuesta fue correcta.
+
+## 9 de diciembre de 2026 — Distribución del jardín
+
+- Cabecera más compacta: los datos pasan a pastillas con icono (fruto, parcelas, agua); en móvil solo icono y número.
+- Desaparece la barra «Fondo del jardín»: los fondos son la pestaña «Fondos» del vivero.
+- «Qué estudiar hoy» en tarjetas: muestran la miniatura de la planta elegida para esa parcela en su fase actual (con la gota si necesita agua) y una flecha.
+- El vivero ya no es una barra: se abre con un icono de cesta en la cabecera (con el saldo en pequeño) como hoja emergente con dos pestañas, «Plantas» y «Fondos». Las reglas de monedas pasan a «Cómo crecen las plantas y cómo ganar monedas», con la moneda y «+1» en cada forma de ganarlas. Filtros en píldoras: Todas, Disponibles, Mías, Logros y los niveles. Tarjetas más compactas: tocar la planta abre su ficha; el estado es «Tuya», «Ganada», el progreso del logro o el precio.
+- «Mis parcelas» en tarjetas: tres columnas en móvil y más por fila en escritorio, sombra de suelo en lugar de la doble línea de estante, nombres largos con guion. La página en móvil pasa de unos 3.600 px a unos 2.500 px de alto.
+
+## 9 de diciembre de 2026 — Música en la vista previa de fondos
+
+- Al abrir la tienda de fondos suena el ambiente y la música del fondo seleccionado; cambia con transición suave al elegir otro.
+- Icono de nota musical pequeño en la esquina superior derecha de la vista previa: al tocarlo se tacha y silencia la previsualización. La elección se recuerda.
+- Etiqueta dorada diminuta «nuevo» en la esquina inferior derecha del icono, superpuesta ligeramente, durante las tres primeras aperturas o hasta tocarlo.
+- La previsualización es independiente de los iconos del jardín: suena aunque el jardín esté silenciado y, al cerrar la tienda, el audio vuelve al estado elegido en el jardín.
+
+## 9 de diciembre de 2026 — Tienda de fondos más estética
+
+- Cada fondo tiene una leyenda breve en cursiva bajo la vista previa.
+- Tocar la vista previa «despierta el paisaje»: una onda y cuatro luciérnagas salen del punto tocado (instantáneo con movimiento reducido).
+- Etiqueta «Vista previa» sin píldora; en Crepúsculo pasa a color claro para leerse sobre el cielo oscuro.
+- Las miniaturas sin saldo muestran la moneda y el precio como las disponibles; el aviso «Saldo insuficiente» queda en el botón principal.
+
+## 9 de diciembre de 2026 — Sonido del jardín
+
+- Ambiente propio por fondo, sintetizado en la app: viento y pájaros (Clásico, Pradera), agua y campanillas (Patio zen), lluvia en el cristal (Invernadero), fuente (Claustro) y grillos (Crepúsculo). Al cambiar de fondo, el sonido cambia con una transición suave.
+- Música generativa suave en una escala distinta por fondo, sin bucles repetidos.
+- Efectos: monedas al comprar, campanilla al equipar, agua al volver a una parcela regada, brote al crecer una planta y acorde al ganar una planta de logro.
+- Encendido a volumen bajo (unos −32 dB de media) y solo en «Progreso». En la esquina superior derecha, dos iconos independientes: nota musical (música) y altavoz (ambiente y efectos); al apagarlos se tachan y la elección se recuerda. Con ambos apagados el audio se detiene; se pausa con la pestaña oculta.
+- El acceso a los fondos pasa a ser un icono de pincel: lo que puede expresarse con un icono no lleva botón de texto.
+
+## 9 de diciembre de 2026 — Fondos del jardín
+
+- Cinco fondos ilustrados a 500 monedas (Patio zen, Invernadero, Claustro botánico, Crepúsculo, Pradera suave) más el Clásico gratuito. El detalle vive en los bordes y un halo deja el centro en calma detrás de la maceta.
+- La tarjeta de la planta activa muestra la escena equipada; el texto sigue en la superficie crema. «Mis parcelas» solo gana una franja de 3 px con el tono del fondo.
+- Selector en una hoja sobre «Progreso»: vista previa con la planta activa, estados Equipado, Desbloqueado, 500 y Saldo insuficiente, y confirmación antes de cobrar.
+- Las compras de fondos comparten saldo y orden cronológico con las plantas y se fusionan entre dispositivos; gana el último fondo equipado.
+
 ## 9 de diciembre de 2026 — Plantas de especialidad
 
 - 13 plantas nuevas que no se compran: cada una se gana al acertar 30 preguntas distintas de una especialidad y llega con un logro de perfil («Especialidades», nivel Plata). Medicina interna: árbol de la quina; Infectología: hongo de Fleming; Cardiología: dedalera (digital); Neumología: pulmonaria; Neurología: mimosa sensitiva; Hematología: drago; Pediatría: manzanilla; Nefrología: cola de caballo; Gastroenterología: hepática; Endocrinología: planta de la insulina; Dermatología: caléndula; Ginecología y obstetricia: peonía; Psiquiatría: hierba de San Juan.
 - Cada una con anatomía, maceta con guiño a su especialidad, cinco fases (semilla, brote, desarrollo, capullos, madurez) y ambiente propio: esporas, resina que gotea, gotas de agua, chispas, pétalos que caen.
 - Vivero: filtro «Logros»; las bloqueadas se ven en sepia con la especialidad y una barra «n/30 aciertos»; las ganadas dicen «Ganada». Una parcela de la especialidad luce su planta automáticamente si el estudiante no eligió otra.
 - Perfil: la medalla del logro es la propia planta y la recompensa dice «<planta> para tu jardín».
-- Capturas: `docs/botanical-redesign/especialidades/`.
 - Animación propia por especie, además del viento y el ambiente: esporas que salen de las láminas (hongo), campanas que oscilan y ECG que se traza en la maceta (dedalera), flores que viran de rosa a azul (pulmonaria), foliolos que se pliegan como al tacto (mimosa), vetas de lava que laten (drago), lígulas que respiran y curva de crecimiento trazada (manzanilla), ondas donde caen las gotas (cola de caballo), tépalos que se abren y cierran (hepática), flores crepé que aletean y celdas de miel que brillan (insulina), capítulos que siguen al sol (caléndula), copas y capullos que se abren (peonía), florecillas por turnos y tira de corteza que cuelga (quina), estambres que laten y sol que brilla (hierba de San Juan). Solo en la planta en foco; 60 fps por planta; nada con movimiento reducido. GIF: `docs/botanical-redesign/especialidades/animaciones.gif`.
-
-## 9 de diciembre de 2026 — Viento en el jardín
-
-- Ráfagas de viento cada 5–10 s que cruzan las plantas visibles de izquierda a derecha. La copa se dobla a favor del viento con un desplazamiento que es nulo en el sustrato y crece con la altura: tronco bajo y maceta quietos, sin inclinar la planta.
-- Las hojas aletean con un rebote amortiguado, más en lo alto de la copa; los sauces barren sus cortinas.
-- Árboles y arbustos sueltan hojas de su propia especie que caen volteando y se posan en el sustrato o la repisa.
-- Cada ráfaga mueve como mucho cinco plantas (siempre la del detalle). 59–60 fps en Chromium sin interfaz durante la ráfaga. Sin ráfagas con movimiento reducido.
-
-## 9 de diciembre de 2026 — Rediseño botánico
-
-- Motor SVG procedimental nuevo para las 23 especies del vivero y del jardín (`src/components/botanical/`), con troncos de grosor variable, ramificación natural, hojas paramétricas, flores con anatomía propia y macetas con material y perspectiva.
-- Fases anatómicas por especie: semilla, brote, crecimiento, capullos y adulto. Las reglas de maduración y los identificadores no cambian.
-- Animación orgánica local (hojas, ramillas, pétalos, partículas y brillos) solo en la planta enfocada o en detalle; la planta y la maceta no se inclinan. Sin animación con movimiento reducido.
-- La sed se indica solo con la gota; la planta no cambia de dibujo.
-- Ficha de detalle con la ilustración ampliada y acciones a todo el ancho en móvil.
-- Comparativas en `docs/botanical-redesign/`. Pendiente de aprobación antes de publicar.
 
 ## 8 de diciembre de 2026
 
@@ -128,11 +198,6 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 - Se elimina la postura de inclinación de las 23 plantas y la rotación al crecer las hojas. Se conserva el crecimiento animado por escala y la gotita como aviso de riego.
 
-### Segunda intervención botánica
-
-- Agujas en mechones para el bonsái lunar, alas y cresta para el fénix, diferencias de silueta para ceibo y sauce y mayor presencia en el crecimiento vegetativo de la lavanda.
-- Cabecera del jardín con especies del motor botánico. El vivero monta sus plantas al abrirse y las retira del DOM al cerrarse.
-
 ## Barra lateral y valoración FSRS
 
 - Los accesos se agrupan en Estudiar, Mi material y Mi progreso, con Amigos separado. En escritorio se pueden plegar a iconos u ocultar. La cuenta usa su avatar y el nombre configurado, o su alias de Amigos.
@@ -148,3 +213,100 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 ## Ocultar el menú lateral en un paso
 El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.
+
+## Biblioteca: organización y confirmación de sesión · 9 de diciembre de 2026
+
+- Se añadió «Organizar biblioteca» para reordenar estanterías y eliminar un libro completo tras confirmar. El borrado también limpia su parcela, preguntas y progreso asociados, excluye ENAM/CRIMED y conserva las monedas ya ganadas en el jardín. Las respuestas de otros libros dentro de una sesión rápida mixta se mantienen.
+- Al estudiar un capítulo con una sesión pausada, la confirmación usa el nombre del capítulo y presenta dos acciones: «Repasar N preguntas» y «Regresar a la sesión pausada». Se quitó «TU PRÓXIMA SESIÓN» del cuadro.
+- Validación disponible: `git diff --check` y `npm run build` pasaron. Sin revisión visual manual ni ejecución de pruebas automatizadas en esta edición.
+
+## Banderas en Duelos · 9 de diciembre de 2026
+
+- La bandera de repaso aparece junto al enunciado durante el duelo y junto a la pregunta en la comparación posterior, también en partidas grupales. La marca se determina con el ID de pregunta y el registro local del propio jugador; no modifica la puntuación, el banco ni las respuestas.
+- Sin revisión visual manual en esta edición.
+
+## Copiar preguntas de la revisión de Duelos · 9 de diciembre de 2026
+
+- Se añadió una acción de copiar por pregunta en la revisión posterior del duelo, en partidas individuales y grupales. El texto copiado contiene únicamente el enunciado y las alternativas etiquetadas. El icono da confirmación accesible al copiar y no se muestra durante la partida.
+
+## Marcar preguntas durante Duelos · 9 de diciembre de 2026
+
+- La bandera ahora permite marcar o quitar la marca durante el duelo y en cada pregunta de la revisión individual y grupal. Se reutiliza el guardado local y la sincronización existentes de «Preguntas marcadas»; las preguntas sin un ID de biblioteca no muestran la acción.
+- En la revisión, la bandera queda junto al icono de copiar, y en la pregunta activa se coloca debajo del enunciado. Se actualizan los nombres accesibles para reflejar la acción actual.
+- `git diff --check` y `npm run build` pasaron. Sin revisión manual en navegador ni capturas por tamaño de pantalla.
+
+## Eliminación del banco CRIMED · 9 de diciembre de 2026
+
+- «Organizar biblioteca» ahora permite eliminar CRIMED con confirmación. Se quitan sus preguntas, intentos, tarjetas, marcas y parcelas; se conservan las monedas ya ganadas.
+- La opción se sincroniza y evita que la instalación automática vuelva a añadir el banco eliminado. El acceso CRIMED se oculta tras el borrado.
+- `git diff --check` y `npm run build` pasaron. Sin revisión visual manual en esta edición.
+
+## Marcas de repaso para preguntas de cualquier origen · 9 de diciembre de 2026
+
+- Las preguntas marcadas que no pertenecen a la biblioteca local se guardan como snapshots sincronizables y aparecen en «Preguntas marcadas» con sus alternativas y, cuando la fuente las devuelve, la respuesta y explicación.
+- El banco original de Duelos recibe IDs estables; las marcas de preguntas en partidas individuales y grupales se pueden guardar y quitar. Las marcas externas se consultan desde la lista; los controles de repaso dentro de FSRS siguen reservados a preguntas de la biblioteca.
+- `git diff --check` y `npm run build` pasaron. Sin pruebas automatizadas ni revisión visual manual en esta edición.
+
+## Preguntas marcadas de cualquier origen · 9 de diciembre de 2026
+
+- Se guardan snapshots sincronizables para preguntas marcadas que no existen en la biblioteca local; el listado ahora muestra sus enunciados, alternativas y los datos disponibles de la revisión.
+- El banco original de Duelos recibe IDs estables, tanto en duelos individuales como grupales. Las preguntas externas se pueden desmarcar desde la lista; el botón de repaso FSRS queda disponible para preguntas de la biblioteca.
+- `git diff --check` y `npm run build` pasaron. No se ejecutaron pruebas automatizadas ni se hizo revisión visual en navegador.
+
+## Post-its de Mi biblioteca · 10 de diciembre de 2026
+
+- Anotaciones muestra el texto antes que el caso, con la especialidad al pie y un selector de cinco tonos por nota, guardado localmente por cuenta y navegador. Al abrir la tarjeta se ve la pregunta de origen.
+- Conserva las páginas de 30 y la caché privada corta. Las notas largas o con imágenes se abren dentro del papel bajo demanda. No requiere migraciones.
+
+- El post-it de una pregunta de Duelo usa el área de esa pregunta en el catálogo, incluso en partidas mixtas y notas previas. Si no hay datos suficientes, la tarjeta no inventa una especialidad.
+
+
+## Hemostasia · integración sobre v214
+
+- Integrado el minijuego nivel 1, sus controles y pruebas en la fuente actual del Site. La migración de puntuaciones se ordenó como `0011_hemostasis_scores.sql`, después de las migraciones existentes de v214 (`0009_duel_history_indexes.sql` y `0010_study_notes.sql`). El archivo de publicación debe incluir también la carpeta raíz `drizzle/` para que Sites aplique el esquema antes de subir el Worker.
+- El endpoint requiere autenticación; la tabla registra el mejor resultado semanal por nivel y rango. Se mantienen el banco de preguntas y FSRS sin cambios.
+- Sigue pendiente la revisión médica del contenido indicado en el documento y reforzar la verificación antitrampas del puntaje antes de usarlo en competición.
+
+## Explicaciones sin texto repetido · 10 de diciembre de 2026
+
+- Estudio, resultados de repaso rápido y ficha de pregunta comparten la presentación del comentario. Se omite el aviso de cotejo sin contenido y no se duplica la etiqueta de IA. Los comentarios auténticos y el texto explicativo se conservan.
+
+### ENAM en un dispositivo nuevo
+- Biblioteca carga el catálogo ENAM y su práctica compartida sin esperar la copia privada de la cuenta.
+- Los intentos y ajustes siguen su canal de progreso: no vuelven a escribir la biblioteca si sus preguntas y revisiones siguen iguales.
+- Si falla el guardado de una biblioteca, se conserva la copia que pudo leerse y se reintenta con pausa, sin bloquear el progreso.
+
+### Descarga del Banco ENAM
+- El catálogo cifrado conservó su formato y contenido. Para el navegador actual se entrega comprimido en partes de 512 KiB; si una parte falla, se solicita nuevamente sin repetir las que llegaron.
+- Biblioteca muestra el avance y ofrece reintentar si la descarga no termina. El navegador anterior conserva el endpoint JSON.
+
+### Monedas en el banco de errores
+- Las rondas de preguntas falladas dan una moneda por primera corrección y una extra cada tres correcciones consecutivas, usando la regla de Duelos. El resultado muestra el bono en su misma tarjeta de recompensas.
+- Los intentos sincronizados determinan las recompensas. Reabrir un resultado o repetir una corrección no vuelve a pagarla. La puntuación competitiva y FSRS no cambian.
+
+## Escena temática en sesiones de Biblioteca · 10 de diciembre de 2026
+
+- Las sesiones estándar iniciadas desde Biblioteca muestran en los márgenes el fondo equipado del jardín. Cada acierto agrega un detalle discreto; el resumen conserva la escena hasta aceptar o continuar.
+- La barra de avance adopta el motivo del paisaje y un icono permite encender o apagar su música, apagada inicialmente y recordada en este dispositivo. La escena entra con un fundido breve y respeta movimiento reducido.
+- La tarjeta de pregunta, la navegación y las sesiones de duelo y repaso rápido no reciben estos elementos. No cambian FSRS, respuestas, progreso, economía ni sincronización.
+- Pendiente: la prueba móvil con una cuenta que tenga un fondo comprado y control de música real depende de acceso a sesión autenticada.
+
+### Paisaje durante el riego
+- El riego y la maduración iniciados desde Mi progreso → Jardín muestran también el fondo equipado y sus detalles por acierto; el resumen lo conserva hasta aceptar. La música continúa disponible solo en sesiones iniciadas desde Biblioteca.
+
+### Control compacto de orden en Parcelas
+- El orden de maduración queda en un icono discreto de filtro con una flecha pequeña que indica la dirección actual.
+- El control ocupa la esquina superior derecha de la caja «Mis parcelas», separado de los filtros por banco.
+
+### Fondo de Mi progreso
+- Mi progreso reutiliza la capa de la sesión con la escena equipada. Clásico conserva el fondo azul pálido; las demás pantallas no cambian.
+
+### Retiro del minijuego de Hemostasia
+- Se retiran el juego, sus accesos desde navegación, inicio y resumen, y su marcador. El enlace anterior vuelve a Mi espacio.
+- Se conservan las preguntas, el progreso académico y los datos históricos; no se modifican migraciones.
+
+## Hemostasia como videojuego independiente · 11 de diciembre de 2026
+
+- «Videojuegos» abre una ficha para Hemostasia. El HTML nuevo vive en `public/games/` y solo se monta en un iframe del mismo origen al iniciar la partida; el botón externo regresa a la ficha y el desmontaje libera el documento embebido.
+- El documento original conserva su guardado local. Su único cambio es un mensaje al finalizar la partida con id, puntaje calculado por el propio juego, resultado, nivel, rango, paciente, tiempo, volemia, trombosis máxima y errores. El servidor valida el mensaje de entrada y lo guarda por cuenta con clave única por partida; no paga monedas ni altera progresión.
+- Pruebas en Chromium de escritorio y móvil emulado cubren la entrada/salida, el ocultamiento del menú, el arrastre de una plaqueta, la inicialización de Web Audio y el ancho adaptable. Las pruebas de interfaz y endpoint cubren origen, ventana emisora, autenticación y deduplicación. Pendiente verificación en teléfono físico y de una partida completa con D1 real. Pendiente revisión médica antes de ampliar contenido. No publicado.

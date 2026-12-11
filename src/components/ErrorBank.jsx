@@ -1,3 +1,4 @@
+import DuelMistakeBank from './DuelMistakeBank.jsx';
 import React,{useState} from 'react';
 import {CalendarDays,Check,History,RotateCcw,Target} from 'lucide-react';
 import {ERROR_REVIEW_GAPS,errorReviewDayLabel} from '../core/errorBank.js';
@@ -6,7 +7,7 @@ import './error-bank.css';
 
 const tabs=[['pending','Hoy'],['all','Historial'],['confusions','Confusiones']];
 
-export default function ErrorBank({bank,limit,start,resume,title='Mi banco de errores',tab='pending',onTab,confusions=[],onConfusion,resumeConfusion}) {
+export default function ErrorBank({bank,limit,start,resume,title='Mi banco de errores',tab='pending',onTab,confusions=[],onConfusion,resumeConfusion,duelMistakes,onDuelReview}) {
  const [reason,setReason]=useState(null);
  const [frequentOnly,setFrequentOnly]=useState(false);
  const [shown,setShown]=useState(10);
@@ -23,10 +24,10 @@ export default function ErrorBank({bank,limit,start,resume,title='Mi banco de er
   {resume&&<section className="panel" aria-label="Repaso pausado"><button type="button" className="primary" onClick={resume}>Continuar el repaso pausado</button></section>}
   {resumeConfusion&&<section className="panel" aria-label="Reto pausado"><button type="button" className="primary" onClick={resumeConfusion}>Continuar reto</button></section>}
    <div className="eb-tabs" role="group" aria-label="Vista del banco de errores">
-    {tabs.map(([key,label])=><button type="button" key={key} aria-pressed={tab===key} onClick={()=>{onTab?.(key);setShown(10);}}>
-     {label}<span className="badge">{key==='pending'?pending:key==='all'?bank.records.length:confusions.length}</span></button>)}
+    {(duelMistakes?[...tabs,['duels','Duelos']]:tabs).map(([key,label])=><button type="button" key={key} aria-pressed={tab===key} onClick={()=>{onTab?.(key);setShown(10);}}>
+     {label}<span className="badge">{key==='pending'?pending:key==='all'?bank.records.length:key==='duels'?Object.values(duelMistakes).filter(item=>!item.reviewed).length:confusions.length}</span></button>)}
    </div>
-   {tab==='confusions'?<section className="panel" aria-labelledby="eb-confusions">
+   {tab==='duels'&&duelMistakes?<DuelMistakeBank records={duelMistakes} onReview={onDuelReview}/>:tab==='confusions'?<section className="panel" aria-labelledby="eb-confusions">
     <h2 id="eb-confusions"><Target size={19} aria-hidden="true"/>Confusiones recurrentes</h2>
     {confusions.length?<ul className="eb-list eb-confusion-list">{confusions.map(topic=><li key={topic.id} className="eb-row">
      <div><strong>{topic.label}</strong><span className="small muted">{topic.missCount} preguntas falladas</span></div>

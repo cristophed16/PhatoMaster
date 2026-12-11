@@ -7,8 +7,8 @@ import {clinicalTransferGroups} from '../content/clinical-transfer.js';
 export const ENAM_SIMULATION='enam:simulation';
 export const isEnamMini=value=>value?.scopeLabel?.startsWith('Miniensayo ENAM · ')===true;
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const verifiedEnam=q=>q?.provenance?.bank===ENAM_BANK||
- (q?.book===ENAM_BANK&&q.provenance?.label==='Biblioteca compartida'&&/^enam-[a-f0-9]{32}$/.test(q.id));
+const verifiedEnam=q=>q?.provenance?.enamPractice!==true&&q?.provenance?.officialExam!==false&&(q?.provenance?.bank===ENAM_BANK||
+ (q?.book===ENAM_BANK&&q.provenance?.label==='Biblioteca compartida'&&/^enam-[a-f0-9]{32}$/.test(q.id)));
 const eligibleKey=q=>{
  const a=q?.provenance?.keyAssessment;
  return q&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&

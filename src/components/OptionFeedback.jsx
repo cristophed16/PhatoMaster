@@ -1,3 +1,4 @@
+import {usesEnamCommentKey,cleanCommentKeyNote} from '../core/enamCommentKeys.js';
 import {studyAnswer} from '../core/studyAnswer.js';
 import {isCrimed} from '../core/crimed.js';
 import {clinicalContext} from '../core/clinicalContext.js';
@@ -35,7 +36,8 @@ function KeyAssessment({question,assessment,gradedKey}){
 export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question)}){
  const titleId=useId();
  if(!isEnam&&!notes.some(Boolean))return null;
- const evidence=question.provenance?.optionEvidence,assessment=isEnam?keyAssessmentFor(question):null;
+ const corrected=isEnam&&usesEnamCommentKey(question),key=corrected?studyAnswer(question):gradedKey;
+ const evidence=question.provenance?.optionEvidence,assessment=isEnam&&!corrected?keyAssessmentFor(question):null;
  const crimed=isCrimed(question);
  const sources=Array.isArray(question.provenance?.optionSources)?question.provenance.optionSources.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
  return <section className="panel option-feedback" aria-labelledby={titleId}>
@@ -43,13 +45,13 @@ export default function OptionFeedback({question,notes,selected,isEnam,gradedKey
   {assessment&&<KeyAssessment question={question} assessment={assessment} gradedKey={gradedKey}/>}
   <ol className="option-feedback-list">
    {question.options.map((option,i)=>{
-    const keyed=i===gradedKey,chosen=i===selected,reason=notes[i], context=!reason&&clinicalContext(option);
+    const keyed=i===key,chosen=i===selected,reason=cleanCommentKeyNote(notes[i],question), context=!reason&&clinicalContext(option);
     const optionCitations=question.provenance?.optionCitations?.[i];
     const citations=Array.isArray(optionCitations)?optionCitations.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
     return <li className={keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'} key={i}>
      <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+i)}</span><strong>{option}</strong></div>
      {(keyed||chosen)&&<div className="answer-note-labels">
-      {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span>}
+      {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {corrected?'Correcta':isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span>}
       {chosen&&<span className={keyed?"badge":"badge red"}>Tu elección</span>}
      </div>}
      {reason?<><p>{reason}</p>

@@ -6,6 +6,15 @@ import {CARE_REVISION_AT,WATER_INTERVAL,WATER_SIZE,WATER_URGENT,cleanGardenHit,g
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
+export function sortGardenMaturity(rows,direction='desc'){
+ const multiplier=direction==='asc'?1:-1;
+ return [...rows].sort((a,b)=>{
+  const stageOrder=(a.stage-b.stage)*multiplier;
+  if(stageOrder)return stageOrder;
+  const aProgress=a.total>0?a.covered/a.total:0,bProgress=b.total>0?b.covered/b.total:0;
+  return (aProgress-bProgress)*multiplier;
+ });
+}
 // Nombres de las fases 3 y 4 cuando la anatomía de la especie no es «flor y fruto».
 const SPECIES_STAGES={
  sunflower:['Con capullos','Girasol adulto'],
@@ -18,6 +27,9 @@ const SPECIES_STAGES={
 };
 export const gardenStageLabel=(stage,species)=>stage>=3&&SPECIES_STAGES[species]?.[stage-3]||GARDEN_STAGES[stage];
 const DAY=WATER_INTERVAL;
+// Fases visuales de crecimiento: brote al 5%, crecimiento al 25%, flor al 50%.
+const SPROUT_PROGRESS=.05,GROWING_PROGRESS=.25,FLOWER_PROGRESS=.5;
+const progressTarget=(total,fraction)=>Math.min(total,Math.max(1,Math.ceil(total*fraction)));
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
 const normalized=s=>String(s||'').trim().toLocaleLowerCase('es');
@@ -71,9 +83,11 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
  for(const patch of patches.values()){
   const byId=new Map(patch.questions.map(q=>[q.id,q]));
   const latest=new Map(), days=new Map(), total=patch.questions.length, needed=Math.min(3,total);
-  let coveredAt=null,fruit=false;
+  const sproutTarget=progressTarget(total,SPROUT_PROGRESS),growingTarget=progressTarget(total,GROWING_PROGRESS),flowerTarget=progressTarget(total,FLOWER_PROGRESS);
+  let coveredAt=null,flowerAt=null,fruit=false;
   for(const a of patch.attempts){
    latest.set(a.questionId,a);
+   if(flowerAt===null&&latest.size>=flowerTarget)flowerAt=a.ts;
    if(!fruit&&a.ts<CARE_REVISION_AT&&coveredAt!==null&&a.ts-coveredAt>=DAY){
     const day=reviewDay(a.ts,timeZone);
     const dayAnswers=days.get(day)||new Set();
@@ -87,11 +101,11 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const firstAt=patch.attempts[0]?.ts;
   const waterDueAt=total>=WATER_SIZE&&firstAt!=null?(Math.max(firstAt,lastWatered??firstAt)+DAY):null;
   const needsWater=waterDueAt!==null&&timestamp>=waterDueAt;
-  const maturityAt=coveredAt===null?null:coveredAt+DAY;
+  const maturityAt=flowerAt===null?null:flowerAt+DAY;
   fruit=fruit||maturityAt!==null&&waterings.some(r=>r.firstAt>=maturityAt);
   // Fruit is a permanent milestone; the watering cue never revokes it.
   const covered=latest.size;
-  const stage=covered===0?0:fruit?4:covered===total?3:covered/total>=.5?2:1;
+  const stage=covered===0?0:fruit?4:covered>=flowerTarget?3:covered>=growingTarget?2:covered>=sproutTarget?1:0;
   const recent=[...latest.values()].sort((a,b)=>b.ts-a.ts).filter(a=>timestamp-a.ts<=30*DAY).slice(0,20);
   const errors=recent.filter(isMissedAttempt).length, sample=recent.length;
   const topics=new Map();
@@ -117,7 +131,7 @@ export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={
   const weak=sample>=3&&errors>0;
   const priority=wilted?5:needsWater?4:patch.due.length?3:weak?2:reassess||stale?1:0;
   const fresh=patch.questions.filter(q=>!latest.has(q.id));
-  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,fruit,wilted,needsWater,lastWatered,waterDueAt,maturityAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
+  rows.push({...patch,attempts:undefined,total,covered,stage,coveredAt,flowerAt,fruit,wilted,needsWater,lastWatered,waterDueAt,maturityAt,stale,reassess,fresh,latest,topic,commonReason,errors,sample,priority,
    score:errors/(sample+3),overdue:patch.due.length});
  }
  return rows.sort(compare);

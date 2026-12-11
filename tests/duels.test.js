@@ -5,18 +5,20 @@ import {readFileSync} from 'node:fs';
 import {duelRequest} from '../server/duels.js';
 import {questions} from '../server/duel-bank.js';
 import worker from '../server/index.js';
+import {duelMistakes} from '../src/core/duelMistakes.js';
 function setup(){
  const db=new DatabaseSync(':memory:');
  for(const f of ['0000_friends','0001_sync','0002_duels','0003_duel_moves','0004_duel_wildcard'])db.exec(readFileSync('drizzle/'+f+'.sql','utf8'));
  for(const [uid,alias] of [['a','Cris'],['b','Rival'],['c','Invitado ajeno']])db.prepare('INSERT INTO profiles(uid,alias) VALUES(?,?)').run(uid,alias);
  db.exec("INSERT INTO friendships VALUES('a','b')");
- const DB={prepare(q){return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
+ const statements=[];
+ const DB={prepare(q){statements.push(q);return {bind(...args){const s=db.prepare(q);return {run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})};}}}};
  const createRequest=(b,path='',origin='https://example.org',uid)=>new Request('https://example.org/api/duels'+path,{method:b?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...(uid?{'oai-authenticated-user-id':uid}:{})},body:b?JSON.stringify(b):undefined});
  const call=(uid,time,b,path='',origin,scope)=>duelRequest(createRequest(b,path,origin,uid),{DB},uid,time,scope);
  const correct=(id,t)=>{const e=JSON.parse(db.prepare('SELECT round FROM duels WHERE id=?').get(id).round).entries[t];return e.opts.indexOf(questions[e.i].answer);};
  const open=async(time=1000)=>{const r=await call('a',time,{action:'create',friend:'b',duration:60});assert.equal(r.status,201);return (await r.json()).id;};
  const play=async(time=1000)=>{const id=await open(time);const result=await call('b',time,{action:'accept',id});assert.equal(result.status,200);return id;};
- return {db,DB,createRequest,call,correct,open,play};
+ return {db,DB,createRequest,call,correct,open,play,statements};
 }
 async function assertLobbyResult(call,id,time,hostResult,guestResult){
  for(const [uid,expected] of [['a',hostResult],['b',guestResult]]){
@@ -49,7 +51,7 @@ test('duels are private to friends; only the invitee can accept and both clocks 
  assert.deepEqual(a.question,b.question);
  assert.equal(a.opponentUid,'b');assert.equal(b.opponentUid,'a');
  await assertLobbyResult(call,id,6003,undefined,undefined);
- assert.deepEqual(Object.keys(a.question),['token','prompt','options','level']);
+ assert.deepEqual(Object.keys(a.question),['token','questionId','prompt','options','level']);
  assert.equal(a.review,undefined);assert.equal(a.players,undefined);
 });
 test('elimination overrides raw score; duplicate/stale answers and late answers are rejected',async()=>{
@@ -233,27 +235,29 @@ test('three correct answers unlock one wildcard per player, hiding two wrong opt
  assert.equal((await call('b',66000,{action:'hint',id,token:3})).status,409);
 });
 
-test('ENAM can be selected by accepted friends against the owner, without broader library access',async()=>{
+test('Any authenticated pair of friends can choose ENAM without exposing other banks or answers',async()=>{
  const {call,db}=setup();
  const ids=Array.from({length:42},(_,i)=>'private-id-'+i);
  const byId=new Map(ids.map((id,i)=>[id,{prompt:'Pregunta reservada '+i,options:['A','B','C','D'],answer:0,explanation:'Razón',source:'https://www.cdc.gov/x',topic:'cirugia',examReference:'ENAM 2022 · Tomo 1, p. 110'}]));
  let loads=0;const loadLibrary=async()=>{loads++;return {byId,topics:[{id:'mixto',label:'Mixto',count:42},{id:'enam-cap-6',label:'Traumatología',count:42,group:'chapter'}],idsFor:()=>ids}};
  const go=(u,t,b,path)=>call(u,t,b,path,undefined,{owner:u==='a',loadLibrary});
  const guestCatalog=await (await go('b',1000,null,'?catalog=1')).json();
- assert.deepEqual(guestCatalog.banks.map(x=>x.id),['original']);assert.equal(loads,0);
+ assert.deepEqual(guestCatalog.banks.map(x=>x.id),['original','enam']);assert.equal(loads,1);
  const cat=await (await go('a',1000,null,'?catalog=1')).json();
  assert.deepEqual(cat.banks.map(x=>x.id),['original','enam','crimed']);assert.doesNotMatch(JSON.stringify(cat),/Pregunta reservada|private-id/);
  const create={action:'create',bank:'enam',topic:'enam-cap-6',duration:600,friend:'a',shareBank:true};
  const peerCatalog=await (await go('b',1000,null,'?catalog=1')).json();
  assert.deepEqual(peerCatalog.banks.map(x=>x.id),['original','enam']);
- assert.deepEqual(peerCatalog.banks[1].opponents,['a']);
+ assert.equal(peerCatalog.banks[1].opponents,undefined);
  assert.doesNotMatch(JSON.stringify(peerCatalog),/Pregunta reservada|private-id/);
  db.exec("INSERT INTO friendships VALUES('b','c')");
- assert.deepEqual((await (await go('c',1000,null,'?catalog=1')).json()).banks.map(x=>x.id),['original']);
- assert.equal((await go('b',1000,{...create,friend:'c'})).status,403);
+ assert.deepEqual((await (await go('c',1000,null,'?catalog=1')).json()).banks.map(x=>x.id),['original','enam']);
+ const betweenFriends=await go('b',1000,{...create,friend:'c',shareBank:false});
+ assert.equal(betweenFriends.status,201);
+ assert.equal((await betweenFriends.json()).bank,'enam');
+ assert.equal((await go('a',1000,{...create,friend:'c'})).status,409);
  assert.equal((await go('b',1000,{...create,bank:'crimed'})).status,403);
- assert.equal((await go('b',1000,{...create,shareBank:false})).status,400);
- assert.equal((await go('a',1000,{...create,friend:'b',shareBank:false})).status,400);
+ assert.equal((await go('a',1000,{...create,friend:'b',bank:'crimed',shareBank:false})).status,400);
  const response=await go('a',1000,{...create,friend:'b',shareComparison:true});
  assert.equal(response.status,201);
  const {id,totalQuestions}=await response.json();assert.equal(totalQuestions,40);
@@ -270,16 +274,14 @@ test('ENAM can be selected by accepted friends against the owner, without broade
  const review=await (await go('b',606000,null,'?id='+id)).json();
  assert.equal(review.review[0].examReference,'ENAM 2022 · Tomo 1, p. 110');
  assert.doesNotMatch(JSON.stringify(b),/private-id|opponentSelected|explanation/);
- db.exec("DELETE FROM duel_enam_owners");
- assert.deepEqual((await (await go('b',606000,null,'?catalog=1')).json()).banks[1].opponents,['a']);
  const rematch=await go('b',606000,{action:'rematch',id,shareBank:true});
  assert.equal(rematch.status,201);
  const delegated=await rematch.json();
  assert.equal(delegated.bank,'enam');
- assert.deepEqual((await (await go('c',606001,null,'?catalog=1')).json()).banks.map(x=>x.id),['original']);
+ assert.deepEqual((await (await go('c',606001,null,'?catalog=1')).json()).banks.map(x=>x.id),['original','enam']);
  db.exec("DELETE FROM friendships WHERE a='a' AND b='b'");
- const afterRevocation=await (await go('b',606001,null)).json();
- assert.ok(!afterRevocation.duels.some(d=>d.id===delegated.id));
+ const afterRevocation=await go('a',606001,null,'?id='+delegated.id);
+ assert.equal(afterRevocation.status,404);
  db.exec("DELETE FROM friendships");
  assert.equal((await go('b',6200,null,'?id='+id)).status,404);
 });
@@ -433,7 +435,7 @@ test('an unresolved tactical skip ends blank, and no-comparison games disclose o
  assert.deepEqual(other.wildcardHistory,[]);assert.deepEqual(other.review,[]);
 });
 
-test('a curated clinical clue is sent only to the player who spends it',async()=>{
+test('retired clinical clues cannot be activated and old ones remain private with their score',async()=>{
  const {call,correct,db}=setup();
  const {id}=await (await call('a',1000,{action:'create',friend:'b',duration:180,topic:'epidemiologia',wildcards:true,shareComparison:true})).json();
  const deck=JSON.parse(db.prepare('SELECT round FROM duels WHERE id=?').get(id).round);
@@ -444,13 +446,17 @@ test('a curated clinical clue is sent only to the player who spends it',async()=
  await call('b',1000,{action:'accept',id,wildcards:true,shareComparison:true});
  for(let i=0;i<3;i++)await call('a',6200,{action:'answer',id,token:i,choice:correct(id,i)});
  const before=await (await call('a',6400,null,'?id='+id)).json();
- assert.equal(before.wildcards.cue,undefined);assert.ok(before.wildcards.choices.includes('clinical'));
- const pick=await (await call('a',6500,{action:'wildcard',id,token:3,kind:'clinical'})).json();
+ assert.equal(before.wildcards.cue,undefined);assert.deepEqual(before.wildcards.choices,['discard','skip']);
+ assert.equal((await call('a',6500,{action:'wildcard',id,token:3,kind:'clinical'})).status,409);
+ db.prepare('UPDATE duels SET host_hint=? WHERE id=?').run(JSON.stringify([{token:3,slot:3,kind:'clinical',order:before.version+1}]),id);
+ const pick=await (await call('a',6500,null,'?id='+id)).json();
  assert.equal(pick.wildcards.cue,'800 personas inicialmente sanas');assert.equal(pick.wildcards.cueType,'finding');assert.equal(pick.question.token,3);
  const rival=await (await call('b',6500,null,'?id='+id)).json();
  assert.equal(rival.wildcards.cue,undefined);
  assert.equal(rival.rival.wildcards,undefined);
  assert.equal((await call('a',6600,{action:'wildcard',id,token:3,kind:'discard'})).status,409);
+ const answer=await (await call('a',6700,{action:'answer',id,token:3,choice:correct(id,3)})).json();
+ assert.equal(answer.self.points,350);
  const final=await (await call('b',186000,null,'?id='+id)).json();
  assert.deepEqual(final.wildcardHistory,[{side:'host',index:3,kind:'clinical'}]);
 });
@@ -574,7 +580,7 @@ test('settled duels count every correct answer and a coin for each complete bloc
   assert.equal((await call(uid,6100+token,{action:'answer',id,token,choice})).status,200);
  };
  for(let n=0;n<8;n++){
-  if(n===4)assert.equal((await call('a',6104,{action:'wildcard',id,token:n,kind:'discard'})).status,200);
+  if(n===7)assert.equal((await call('a',6107,{action:'wildcard',id,token:n,kind:'discard'})).status,200);
   await hit('a',n,n!==3);
  }
  await hit('b',0);
@@ -601,4 +607,112 @@ test('new classic duels deprioritize questions answered by the invited player as
  const nextA=await (await call('a',71001,null,'?id='+next)).json();
  const nextB=await (await call('b',71001,null,'?id='+next)).json();
  assert.deepEqual(nextA.question,nextB.question);
+});
+
+test('answer POST returns only the next active question with two database statements for the host',async()=>{
+ const {db,call,correct,play,statements}=setup();const id=await play();
+ statements.length=0;
+ const response=await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)});
+ assert.equal(response.status,200);
+ const next=await response.json();
+ assert.equal(next.self.correct,1);assert.equal(next.question.token,1);
+ assert.deepEqual(Object.keys(next.question),['token','questionId','prompt','options','level']);
+ assert.equal(next.review,undefined);assert.equal(next.timeline,undefined);
+ assert.equal(next.question.answer,undefined);assert.equal(next.question.explanation,undefined);
+ assert.equal(statements.length,2);
+ assert.match(statements[0],/^SELECT/);assert.match(statements[1],/^UPDATE.* RETURNING \*/);
+ assert.equal((await call('a',6600,{action:'answer',id,token:0,choice:correct(id,0)})).status,409);
+ assert.equal((await call('a',99999,{action:'answer',id,token:1,choice:correct(id,1)})).status,409);
+ db.close();
+});
+
+test('a finished clinical case does not block a new live mode before the old clock ends',async()=>{
+ const {call,db}=setup();
+ const create={action:'create',duration:600,topic:'medicina',friend:'b',mode:'boss'};
+ const response=await call('a',1000,create);
+ assert.equal(response.status,201);
+ const {id}=await response.json();
+ await call('b',1000,{action:'accept',id});
+ for(const uid of ['a','b'])for(let token=0;token<3;token++){
+  const answer=await call(uid,6200,{action:'answer',id,token,choice:0});
+  assert.equal(answer.status,200);
+ }
+ const result=await (await call('a',6300,null,'?id='+id)).json();
+ assert.equal(result.state,'finished');
+ const old=db.prepare('SELECT * FROM duels WHERE id=?').get(id);
+ assert.ok(old.ends>6300);
+ const next=await call('a',6300,{...create,mode:'classic',topic:'mixto'});
+ assert.equal(next.status,201);
+ assert.deepEqual(db.prepare('SELECT * FROM duels WHERE id=?').get(id),old);
+ assert.equal((await call('a',6301,create)).status,409,'an actually pending invitation still blocks duplicates');
+ db.close();
+});
+
+
+test('Historic Rescate preserves lives, streak and earned points, spends all stock and still records the mistake',async()=>{
+ const {call,correct,db}=setup();
+ const {id}=await (await call('a',1000,{action:'create',friend:'b',duration:600,topic:'epidemiologia',shareComparison:true,wildcards:true})).json();
+ await call('b',1000,{action:'accept',id,shareComparison:true,wildcards:true});
+ const get=async(now=6200)=>(await call('a',now,null,'?id='+id)).json();
+ const move=(action,token,extra)=>call('a',6200,{action,id,token,...extra});
+ const answer=(token,right)=>move('answer',token,{choice:(correct(id,token)+Number(!right))%4});
+ const rescue=token=>move('wildcard',token,{kind:'rescue'});
+ assert.equal((await rescue(0)).status,409);
+ for(let i=0;i<9;i++)assert.equal((await answer(i,true)).status,200);
+ const before=await get();
+ assert.equal(before.wildcards.stock,3);
+ assert.equal(before.wildcards.choices.includes('rescue'),false);
+ assert.equal((await rescue(9)).status,409);
+ const hits=await Promise.all([answer(9,false),answer(9,false)]);
+ assert.deepEqual(hits.map(r=>r.status).sort(),[200,409]);
+ const ordinary=await hits.find(r=>r.ok).json();
+ assert.equal(ordinary.wildcards.stock,3);
+ assert.equal(ordinary.self.streak,0);
+ db.prepare('UPDATE duels SET host_hint=? WHERE id=?').run(JSON.stringify([{kind:'rescue',token:9,slot:9,order:ordinary.version}]),id);
+ const saved=await get();
+ assert.equal(saved.ends,before.ends);
+ assert.equal(saved.question.token,10);
+ assert.equal(saved.self.errors,1);
+ assert.equal(saved.self.livesLost,0);
+ assert.equal(saved.self.streak,9);
+ assert.equal(saved.self.points,900);
+ assert.equal(saved.self.correct,9);
+ assert.equal(saved.wildcards.stock,0);
+ assert.equal((await rescue(10)).status,409);
+ assert.equal((await answer(10,false)).status,200);
+ const normal=await get();
+ assert.equal(normal.rescueUsed,undefined);
+ assert.equal(normal.self.livesLost,1);
+ assert.equal(normal.self.errors,2);
+ assert.equal(normal.self.streak,0);
+ const final=await get(606000);
+ assert.equal(final.review[9].points,0);
+ assert.deepEqual(final.wildcardHistory,[{side:'host',index:9,kind:'rescue'}]);
+ assert.equal(final.timeline.filter(e=>e.wildcard==='rescue').length,1);
+ assert.equal(Object.keys(duelMistakes(final,'a')).length,2);
+ assert.ok(Object.values(duelMistakes(final,'a')).some(q=>q.duel.endsWith(':9')));
+});
+
+test('New duels lose a life on a miss even with wildcards in stock',async()=>{
+ const {call,correct}=setup();
+ const {id}=await (await call('a',1000,{action:'create',friend:'b',duration:240,topic:'epidemiologia',wildcards:true})).json();
+ await call('b',1000,{action:'accept',id,wildcards:true});
+ const post=(action,token,extra)=>call('a',6200,{action,id,token,...extra});
+ for(let i=0;i<3;i++)await post('answer',i,{choice:correct(id,i)});
+ const next=await (await post('answer',3,{choice:correct(id,3)})).json();
+ assert.equal(next.rescueUsed,undefined);
+ assert.equal(next.self.points,400);
+ assert.equal(next.self.streak,4);
+ assert.equal(next.wildcards.stock,1);
+ assert.equal(next.wildcards.active,null);
+ for(let i=4;i<6;i++)await post('answer',i,{choice:correct(id,i)});
+ const miss=await (await post('answer',6,{choice:(correct(id,6)+1)%4})).json();
+ assert.equal(miss.rescueUsed,undefined);
+ assert.equal(miss.self.errors,1);
+ assert.equal(miss.self.streak,0);
+ assert.equal(miss.wildcards.stock,2);
+ assert.equal(miss.self.livesLost??miss.self.errors,1);
+ const final=await (await call('a',246000,null,'?id='+id)).json();
+ assert.equal(final.review[3].points,100);
+ assert.deepEqual(final.wildcardHistory,[]);
 });

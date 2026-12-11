@@ -11,7 +11,7 @@ import {freshState} from '../src/core/storage.js';
 
 test('home launches standalone Pase de visita, gives a safe transfer empty state and records a fresh mixed simulation',async()=>{
  const file='src/App.new-study-modes-render-test.mjs';
- const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example'});
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example/#hemostasia'});
  const originals=new Map();
  const set=(k,value)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value,writable:true,configurable:true});};
  let root;
@@ -23,7 +23,7 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   const base=JSON.parse(readFileSync('public/pilot.json','utf8')).slice(0,6);
   const questions=base.slice(0,5).map((q,i)=>({...q,id:`test-enam-modes-${i}`,book:'ENAM 2025',chapter:i<3?'3':'5',chapterTitle:i<3?'Pediatría':'Cirugía General',prompt:`Caso ENAM de prueba número ${i}`,images:[],answer:1,provenance:{bank:'ENAM 2025',label:'ENAM ficticio para prueba'}}));
   questions.push({...base[5],id:'crimed-2026-mi-99',book:'CRIMED 2026',chapter:'mi',chapterTitle:'Medicina interna',prompt:'Caso CRIMED excluido',provenance:{bank:'CRIMED 2026'}});
-  let backend=freshState(questions);
+  let backend=freshState(questions),gameRecords=[];
   backend.attempts=[{id:'solved',questionId:questions[0].id,at:new Date().toISOString(),rating:3,correct:true}];
   set('fetch',async(path,opt)=>{
    if(path==='/api/me')return Response.json({uid:'test-study-modes-render',owner:false});
@@ -31,6 +31,9 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
    if(path==='/api/sync'){
     if(opt?.method==='POST')backend=JSON.parse(opt.body).data;
     return Response.json({version:1,data:backend});
+   }
+   if(path==='/api/hemostasis-matches'){
+    gameRecords.push(JSON.parse(opt.body));return Response.json({ok:true,duplicate:false});
    }
    throw Error('Unexpected test fetch '+path);
   });
@@ -42,6 +45,29 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   const click=async el=>{assert.ok(el);await act(async()=>el.click());};
   const home=()=>document.querySelector('.pm-study-home');
   const dialog=()=>document.querySelector('[role="dialog"]');
+  assert.equal(dom.window.location.hash,'','El enlace antiguo vuelve a Mi espacio');
+  assert.ok(home());
+  assert.equal(named(document.querySelector('#pm-primary-nav'),/^Hemostasia$/),undefined);
+  assert.equal(named(home(),/^Hemostasia/),undefined);
+  await click(named(document.querySelector('#pm-primary-nav'),/^Videojuegos$/));
+  assert.equal(dom.window.location.hash,'#videojuegos');
+  assert.equal(document.querySelector('#pm-primary-nav [aria-current="page"]')?.getAttribute('aria-label'),'Videojuegos');
+  assert.match(document.body.textContent,/Hemostasia/);
+  await click(named(document,/^Jugar/));
+  assert.equal(dom.window.location.hash,'#videojuego-hemostasia');
+  assert.equal(document.querySelector('.pm-hemostasis-fullscreen iframe')?.getAttribute('src'),'/games/hemostasia-personal.html');
+  assert.equal(document.querySelector('.app')?.getAttribute('data-pm-nav-hidden'),'true');
+  const frame=document.querySelector('.pm-hemostasis-fullscreen iframe');
+  const result={type:'pathomaster:hemostasis-result',gameId:'8f18a5d1-6e87-4d10-8a11-cd28ea7c7439',score:1234,won:true,level:1,rank:'interno',patient:'sano',seconds:37,volemia:92,maxThrombosis:12,errors:1};
+  const send=(data,origin='https://pathomaster.example',source=frame.contentWindow)=>dom.window.dispatchEvent(new dom.window.MessageEvent('message',{origin,source,data}));
+  await act(async()=>{send(result);await new Promise(r=>setTimeout(r,0));});
+  await act(async()=>{send(result);send(result,'https://attacker.example');send(result,'https://pathomaster.example',dom.window);await new Promise(r=>setTimeout(r,0));});
+  assert.equal(gameRecords.length,1);
+  assert.deepEqual(gameRecords[0],result);
+  await click(named(document,/^Volver a Videojuegos$/));
+  assert.equal(dom.window.location.hash,'#videojuegos');
+  assert.equal(document.querySelector('.pm-hemostasis-fullscreen iframe'),null);
+  await click(named(document.querySelector('#pm-primary-nav'),/^Mi espacio$/));
   await click(named(home(),/^Pase de visita/));
   assert.equal(dom.window.location.hash,'#pase-de-visita');
   assert.ok(named(document,/^Empezar caso:/));

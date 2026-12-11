@@ -40,6 +40,13 @@ test('feedback separates evidence from scoring and does not show unverified asse
   assert.doesNotMatch(corrected,/class="answer-note missed"/);
   const prior=renderToStaticMarkup(React.createElement(Feedback,{question:ortho,isEnam:true,selected:3,notes:ortho.distractors,gradedKey:0}));
   assert.match(prior,/Este intento se guardó con la clave impresa/);
+  const bookCorrected={...ortho,id:'enam-e933809d3d4b707a5b048d9d2f4d1234'};
+  const singleKey=renderToStaticMarkup(React.createElement(Feedback,{question:bookCorrected,isEnam:true,selected:0,
+   gradedKey:0,notes:['No se busca causar la muerte. La A está impresa como clave, pero contradice el comentario del libro.',...ortho.distractors.slice(1)]}));
+  assert.doesNotMatch(singleKey,/Clave impresa|impresa como clave|La evidencia discrepa|Alternativa respaldada/);
+  assert.match(singleKey,/<li class="answer-note keyed">.*?Ortotanasia/);
+  assert.match(singleKey,/<li class="answer-note missed">.*?Eutanasia/);
+  assert.match(singleKey,/No se busca causar la muerte/);
   const historical=render({...q,provenance:{keyAssessment:{...assessment,kind:'historical',supportedOption:null}}});
   assert.match(historical,/Clave histórica: contrástala con la evidencia actual/);
   assert.match(historical,/Clave ENAM:<\/strong> A\. Manejo histórico/);
@@ -95,4 +102,23 @@ test('an explicit supported ENAM discrepancy grades Ortotanasia without rewritin
   assert.equal(next.attempts[0].answerKey,3);
   assert.equal(next.questions[0].answer,0);
  }
+});
+
+test('the reviewed magnesium question has one teaching key and no obsolete key in the rationale',async()=>{
+ const {usesEnamCommentKey}=await import('../src/core/enamCommentKeys.js');
+ const {displayedComment}=await import('../src/core/enamComment.js');
+ const {getStudyContent}=await import('../src/core/studyContent.js');
+ const {studyAnswer,recordedStudyAnswer}=await import('../src/core/studyAnswer.js');
+ const question={...ortho,id:'enam-ad0414a9ee37dbb78ea972bb0d670ee9',answer:1,
+  options:['Suspender el sulfato de magnesio','Indicar betametasona','Otra intervención','Otra opción'],
+  distractors:['Primero se interrumpe la infusión.','No revierte la depresión respiratoria. La clave impresa B no coincide con el comentario.',null,null],
+  originalExplanation:'El comentario indica detener la infusión. La clave impresa marca B, pero contradice el comentario.',
+  provenance:{...ortho.provenance,keyAssessment:{...assessment,bankAnswer:1,supportedOption:0}}};
+ assert.equal(usesEnamCommentKey(question),true);
+ assert.equal(studyAnswer(question),0);
+ assert.equal(recordedStudyAnswer(question,{answerKey:1}),1);
+ assert.equal(displayedComment(question),'El comentario indica detener la infusión.');
+ assert.equal(getStudyContent(question,false).notes[1],'No revierte la depresión respiratoria.');
+ assert.equal(usesEnamCommentKey({...question,provenance:{...question.provenance,keyAssessment:{...question.provenance.keyAssessment,kind:'ambiguous'}}}),false);
+ assert.equal(usesEnamCommentKey({...question,id:'enam-'+'2'.repeat(32)}),false);
 });

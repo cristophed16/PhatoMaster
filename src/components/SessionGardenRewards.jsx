@@ -15,6 +15,7 @@ export default function SessionGardenRewards({report,onCare,onGarden,practiceOnl
    <h2 id={title}>{practiceOnly?'Tu próximo cultivo':'Recompensas del repaso'}</h2>
    {!practiceOnly&&report.coins>0&&<p className="session-garden-gold"><GoldCoin size={29}/><strong aria-hidden="true">+{report.coins}</strong><span className="pm-coin-sr">{report.coins} {report.coins===1?'moneda ganada':'monedas ganadas'}</span></p>}
   </header>
+  {!practiceOnly&&report.errorStreakBonus>0&&<p className="small muted">+{report.errorStreakBonus} por racha</p>}
   {report.achievements?.length>0&&<ul className="session-garden-achievements" aria-label="Logros desbloqueados">{report.achievements.map(a=><li key={a.id}><Trophy size={15} aria-hidden="true"/> {a.title}</li>)}</ul>}
   {report.plots.length>0&&<ul className="session-garden-plots" aria-label="Parcelas que repasaste">{report.plots.slice(0,3).map(p=><li key={p.key}>
    <span className="session-garden-pot">{p.needsWater&&<Droplet className="session-garden-drop" size={15} aria-label="Necesita agua" role="img"/>}<GardenPlant id={p.id} stage={p.stage} animate={p.stage>p.priorStage}/></span>

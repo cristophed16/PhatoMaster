@@ -1,3 +1,5 @@
+import {mergeDuelMistakes} from './duelMistakes.js';
+import {mergeStudyFlags,mergeStudyFlagSnapshots} from './studyFlags.js';
 import {mergeGardenNursery} from './gardenNursery.js';
 import {mergeErrorReason} from './errorReasons.js';
 import {mergeRapidRuns} from './rapid.js';
@@ -24,8 +26,20 @@ export async function mergeStates(local,remote){
   questions.set(q.id,current);
  }
  const enamBankRevision=Math.max(local.enamBankRevision||0,remote.enamBankRevision||0);
+ const enamPracticeRevision=Math.max(local.enamPracticeRevision||0,remote.enamPracticeRevision||0);
  const crimedBankRevision=Math.max(local.crimedBankRevision||0,remote.crimedBankRevision||0);
- return {...await mergeProgress(local,remote),...(enamBankRevision&&{enamBankRevision}),...(crimedBankRevision&&{crimedBankRevision}),questions:[...questions.values()]};
+ const progress=await mergeProgress(local,remote);
+ const allQuestions=[...questions.values()],crimedBankDisabled=progress.settings.crimedBankDisabled===true;
+ const removedCrimedIds=crimedBankDisabled?new Set(allQuestions.filter(isCrimed).map(q=>q.id)):null;
+ const mergedQuestions=crimedBankDisabled?allQuestions.filter(q=>!isCrimed(q)):allQuestions;
+ if(crimedBankDisabled){
+  const isRemovedCrimedId=id=>removedCrimedIds.has(id)||/^crimed-2026-/.test(id||'');
+  progress.attempts=progress.attempts.filter(a=>!isRemovedCrimedId(a.questionId));
+  progress.cards=Object.fromEntries(Object.entries(progress.cards).filter(([id])=>!isRemovedCrimedId(id)));
+  progress.rapidRuns=(progress.rapidRuns||[]).map(run=>{const answers=(run.answers||[]).filter(a=>!isRemovedCrimedId(a.questionId));return answers.length?{...run,answers}:null;}).filter(Boolean);
+  progress.settings={...progress.settings,studyFlags:Object.fromEntries(Object.entries(progress.settings.studyFlags||{}).filter(([id])=>!/^crimed-2026-/.test(id))),studyFlagSnapshots:Object.fromEntries(Object.entries(progress.settings.studyFlagSnapshots||{}).filter(([id])=>!/^crimed-2026-/.test(id))),garden:{...(progress.settings.garden||{}),potted:Object.fromEntries(Object.entries(progress.settings.garden?.potted||{}).filter(([key])=>!key.startsWith('crimed::')))}};
+ }
+ return {...progress,...(enamBankRevision&&{enamBankRevision}),...(enamPracticeRevision&&{enamPracticeRevision}),...(crimedBankRevision&&{crimedBankRevision}),questions:mergedQuestions};
 }
 async function mergeProgress(local,remote){
  if(!remote)return local;
@@ -36,7 +50,14 @@ async function mergeProgress(local,remote){
  for(const a of history){const result=await schedule(replayed.has(a.questionId)?cards[a.questionId]:null,a.questionId,a.rating,a.retention||.9,new Date(a.at));cards[a.questionId]=result.card;replayed.add(a.questionId);}
  const baseSettings=(local.settingsUpdatedAt||'')>(remote.settingsUpdatedAt||'')?local.settings:remote.settings;
  const garden=mergeGardenNursery(local.settings.garden,remote.settings.garden);
- const settings=garden?{...baseSettings,garden}:baseSettings;
+ const studyFlags=mergeStudyFlags(local.settings.studyFlags,remote.settings.studyFlags);
+ const studyFlagSnapshots=Object.fromEntries(Object.entries(mergeStudyFlagSnapshots(local.settings.studyFlagSnapshots,remote.settings.studyFlagSnapshots)).filter(([id,entry])=>studyFlags[id]?.active&&studyFlags[id].at===entry.at));
+ const settings={...baseSettings,...(garden&&{garden}),...(local.settings.crimedBankDisabled||remote.settings.crimedBankDisabled?{crimedBankDisabled:true}:{}),...(Object.keys(studyFlagSnapshots).length?{studyFlagSnapshots}:{})};
+ if(Object.keys(studyFlags).length)settings.studyFlags=studyFlags;
+ else delete settings.studyFlags;
+ const duelMistakes=mergeDuelMistakes(local.settings.duelMistakes,remote.settings.duelMistakes);
+ if(settings.crimedBankDisabled)for(const [id,item] of Object.entries(duelMistakes))if(item.bank==='crimed')delete duelMistakes[id];
+ if(Object.keys(duelMistakes).length)settings.duelMistakes=duelMistakes;else delete settings.duelMistakes;
  const rapidRuns=mergeRapidRuns(local.rapidRuns,remote.rapidRuns);
  return {...local,...(rapidRuns.length&&{rapidRuns}),attempts:history,cards,settings,settingsUpdatedAt:[local.settingsUpdatedAt||'',remote.settingsUpdatedAt||''].sort().at(-1)};
 }
@@ -57,6 +78,8 @@ export async function requestSync(body,send=fetch,route='/api/sync'){
    options.body='{"version":'+JSON.stringify(body.version)+',"data":'+snapshot+'}';
   }
  }
+ // Keep an unreachable private backup from holding future syncs indefinitely.
+ if(!body&&route==='/api/sync'&&typeof AbortSignal.timeout==='function')options.signal=AbortSignal.timeout(30_000);
  const r=await send(route,options);
  if(r.ok&&r.headers.get('Content-Type')===PACKED){
   const version=r.headers.get('X-Pathomaster-Sync-Version');
@@ -73,10 +96,13 @@ const progressSnapshot=s=>({schemaVersion:1,questions:[],attempts:s.attempts,car
 const comparable=s=>JSON.stringify({...s,revision:0});
 const compareProgress=s=>JSON.stringify(progressSnapshot(s));
 const sameProgress=(left,right)=>compareProgress(left)===compareProgress(right);
-const compareBooks=s=>s.questions.map(q=>[q.id,q.updatedAt,q.provenance?.textRevision]).concat([[s.enamBankRevision,s.crimedBankRevision]]);
+const compareBooks=s=>s.questions.map(q=>[q.id,q.updatedAt,q.provenance?.textRevision,q.provenance?.crimedRevision]).concat([[s.enamBankRevision,s.enamPracticeRevision,s.crimedBankRevision]]);
+// Keep the legacy envelope readable without rewriting megabytes whenever only progress changes.
+const sameLibrary=(a,b)=>JSON.stringify(a.questions)===JSON.stringify(b.questions)&&
+ ['enamBankRevision','enamPracticeRevision','crimedBankRevision','baseline'].every(key=>JSON.stringify(a[key])===JSON.stringify(b[key]));
 export function createSyncCoordinator({load=loadState,save=saveState,readWrite=requestSync,now=Date.now}={}){
  let running=null,blocked=null;
- async function segment(progress){
+ async function segment(progress,{fallbackProgress=false}={}){
   const route=progress?'/api/sync-progress':'/api/sync';
   const project=progress?progressSnapshot:s=>s;
   const equal=progress?sameProgress:(a,b)=>comparable(a)===comparable(b);
@@ -85,9 +111,12 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
     const local=await load(),remote=await readWrite(undefined,undefined,route);
     const merged=!remote.data||equal(local,remote.data)?local:await (progress?mergeProgress:mergeStates)(local,remote.data);
     let uploadError;
-    if(!remote.data||!equal(remote.data,merged)){
+    const needsUpload=!remote.data||(progress
+     ? !equal(remote.data,merged)
+     : !sameLibrary(remote.data,merged)||(fallbackProgress&&!sameProgress(remote.data,merged)));
+    if(needsUpload){
      try{await readWrite({version:remote.version,data:project(merged)},undefined,route);}
-     catch(e){if(progress||e.status!==413)throw e;uploadError=e;}
+     catch(e){if(progress||![413,503].includes(e.status))throw e;uploadError=e;}
     }
     const latest=await load();
     if(latest.revision!==local.revision)continue;
@@ -107,11 +136,11 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
   const signature=JSON.stringify(compareBooks(local));
   if(!force&&blocked?.signature===signature&&now()<blocked.until)libraryError=blocked.error;
   else{
-   try{data=await segment(false);blocked=null;}
+   try{data=await segment(false,{fallbackProgress:!!progressError});blocked=null;}
    catch(e){
     libraryError=e;
     data=await load()||data;
-    if(e.status===413)blocked={signature:JSON.stringify(compareBooks(data)),until:now()+120_000,error:e};
+    if([413,503].includes(e.status))blocked={signature:JSON.stringify(compareBooks(data)),until:now()+120_000,error:e};
    }
   }
   // A successful legacy sync can add previously backed-up history to this device.

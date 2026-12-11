@@ -104,3 +104,11 @@ test('specialty plants name their stages by their own anatomy',()=>{
  assert.equal(gardenStageLabel(4,'tomato'),'Con fruto');
  for(const t of SPECIALTY_TRACKS)assert.notEqual(gardenStageLabel(4,t.plant),'Con fruto',t.plant);
 });
+
+test('todas las especies del vivero tienen leyenda e historia', async()=>{
+ const {GARDEN_LORE}=await import('../src/components/garden-lore.js');
+ for(const s of GARDEN_SPECIES){
+  const l=GARDEN_LORE[s.id];
+  assert.ok(l&&l.legend&&l.historyLabel&&l.history,'falta la leyenda de '+s.id);
+ }
+});

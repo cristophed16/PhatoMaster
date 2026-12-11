@@ -51,7 +51,7 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   const until=async(fn)=>{for(let i=0;i<70&&!fn();i++)await act(async()=>new Promise(r=>setTimeout(r,15)));assert.ok(fn());};
   const btn=(s,part)=>[...document.querySelectorAll(s)].find(b=>b.textContent.includes(part));
   const sidebar=$('#pm-navigation');
-  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Mi material','Mi progreso']);
+  assert.deepEqual([...sidebar.querySelectorAll('.sidebar-label')].map(x=>x.textContent),['Estudiar','Videojuegos','Mi material','Mi progreso']);
   assert.equal(sidebar.querySelector('.pm-profile-entry strong').textContent,'Lucía de prueba');
   assert.match($('main h1').textContent,/Tu espacio de estudio/);
   assert.ok(sidebar.querySelector('[aria-label="Amigos"]'));

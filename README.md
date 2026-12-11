@@ -1,19 +1,6 @@
-# PathoMaster | versión de Sites 161
+# PathoMaster 0.1 — documentación técnica
 
-Snapshot del código publicado, incluido el Vivero con 20 especies desbloqueables, el Jardín de progreso, las animaciones SVG, los Duelos y su recuperación, y la personalización. El repositorio conserva cliente, servidor, recursos, migraciones y pruebas. La guía de la versión inicial se conserva debajo como referencia histórica; no describe todas las funciones de hoy.
-
-## Trabajar en esta versión
-
-```sh
-npm ci
-npm test
-npm run build
-npx vite --host 127.0.0.1
-```
-
-La última línea inicia solo el cliente local. Para funciones de cuentas, bancos privados, sincronización o duelos se necesita el Worker con sus bindings. Consulta [Configuración y continuidad](docs/despliegue.md) antes de conectar un entorno o publicar un cambio. No hay despliegue automático a partir de este repositorio.
-
-## Referencia histórica (v0.1)
+Aplicación educativa privada. MVP con progreso local en el navegador. No dispone todavía de un ensayo propio de eficacia ni certifica competencia clínica.
 
 ## Disponible
 

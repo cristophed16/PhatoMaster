@@ -1,7 +1,9 @@
+import {downloadEnamCatalog} from './core/enamDownload.js';
+import {duelMistakes,updateDuelMistakes} from './core/duelMistakes.js';
 import {gardenRoundOptions} from './core/gardenCare.js';
 import {sessionGardenRewards} from './core/sessionGardenRewards.js';
 import StudyCompletion from './components/StudyCompletion.jsx';
-import {gardenWallet,editGardenNursery,addGardenDuelRewards} from './core/gardenNursery.js';
+import {gardenWallet,editGardenNursery,addGardenDuelRewards,addStudyStars,gardenStarRewardEntries,studyStarSessionId} from './core/gardenNursery.js';
 import ProgressGarden from './components/ProgressGarden.jsx';
 import {buildProgressGarden,gardenStudyQueue} from './core/progressGarden.js';
 import {setErrorReason} from './core/errorReasons.js';
@@ -25,7 +27,7 @@ import {newRapidSession,newRapidRetry,pauseRapid,resumeRapid} from './core/rapid
 import RapidStudy from './components/RapidStudy.jsx';
 import RapidResults from './components/RapidResults.jsx';
 import RapidCompletion from './components/RapidCompletion.jsx';
-import {withOwnerEnam,ENAM_BANK_REVISION} from './core/installEnam.js';
+import {withOwnerEnam,withEnamPractice,ENAM_BANK_REVISION,ENAM_PRACTICE_REVISION} from './core/installEnam.js';
 import {categoriesIn, isEnam} from './core/enam.js';
 import {synchronize} from './core/sync.js';
 import {CRIMED_ALL,CRIMED_CASES,CRIMED_PRIORITY,CRIMED_VISUAL,crimedScopeLabel,crimedSpecialties,isCrimed,isCrimedScope,withQuestionScope} from './core/crimed.js';
@@ -34,11 +36,19 @@ import Crimed from './components/Crimed.jsx';
 import FriendsHub from './components/FriendsHub.jsx';
 import {groupRoute,useGroupRooms} from './components/GroupDuels.jsx';
 import {DuelInvitePopup,useDuelInvites,groupDuelInvites} from './components/DuelInvites.jsx';
-import React,{useState,useEffect,useRef,useMemo} from 'react';
+import React,{useState,useEffect,useRef,useMemo,lazy,Suspense} from 'react';
+const StudyScene=lazy(()=>import('./components/StudyScene.jsx')),SessionMusic=lazy(()=>import('./components/SessionMusic.jsx'));
+import {setCollabOwner} from './core/collabApi.js';
+import {featureEnabled,switchOffFeature} from './core/features.js';
+const MyLibrary=lazy(()=>import('./components/library/MyLibrary.jsx'));
+const VideoGames=lazy(()=>import('./components/VideoGames.jsx'));
+const HemostasisFrame=lazy(()=>import('./components/HemostasisFrame.jsx'));
+import MarkedQuestions from './components/MarkedQuestions.jsx';
+import {markedQuestions,markedQueue,setStudyFlag} from './core/studyFlags.js';
 import ErrorBank from './components/ErrorBank.jsx';
 import {errorBankQueue,getErrorBank} from './core/errorBank.js';
 import {recurringConfusions} from './core/recurringConfusions.js';
-import {LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun} from 'lucide-react';
+import {Bookmark,LayoutDashboard,BookOpen,Upload,Sprout,Settings,ArrowLeft,Brain,RotateCcw,FileQuestion,Wifi,WifiOff,Menu,PanelLeftClose,PanelLeftOpen,X,Users,Ellipsis,Timer,Swords,Moon,Sun,Flag,Gamepad2} from 'lucide-react';
 import {selectProfile,loadState,freshState,saveState,loadDraft,saveDraft} from './core/storage.js';
 import {buildNewQueue,buildRepeatQueue,answeredQuestions,unansweredQuestions,groups} from './core/scheduler.js';
 import Study from './components/Study.jsx';
@@ -47,10 +57,10 @@ import Insights from './components/Insights.jsx';
 import Evidence,{scienceTitle} from './components/Evidence.jsx';
 import Library from './components/Library.jsx';
 import Preferences from './components/Preferences.jsx';
-const nav=[['home','Mi espacio',LayoutDashboard],['library','Biblioteca',BookOpen],['crimed','CRIMED',FileQuestion],['import','Importar material',Upload],['stats','Mi progreso',Sprout],['rapid-results','Repaso rápido',Timer],['errors','Mi banco de errores',RotateCcw],['friends','Amigos',Users],['settings','Ajustes y respaldo',Settings]];
-const navGroups=[['Estudiar',['home']],['Mi material',['library']],['Mi progreso',['stats','errors']],[null,['friends']]];
+const nav=[['home','Mi espacio',LayoutDashboard],['games','Videojuegos',Gamepad2],['library','Biblioteca',BookOpen],['my-library','Mi biblioteca',Bookmark],['crimed','CRIMED',FileQuestion],['import','Importar material',Upload],['stats','Mi progreso',Sprout],['rapid-results','Repaso rápido',Timer],['errors','Mi banco de errores',RotateCcw],['marked','Preguntas marcadas',Flag],['friends','Amigos',Users],['settings','Ajustes y respaldo',Settings]];
+const navGroups=[['Estudiar',['home']],['Videojuegos',['games']],['Mi material',['library','my-library']],['Mi progreso',['stats','errors','marked']],[null,['friends']]];
 const profileViews={profile:'overview','profile-shop':'shop','profile-edit':'edit','profile-privacy':'privacy','profile-awards':'awards'};
-const extraPageTitles={evidence:scienceTitle,'ward-round':'Pase de visita','profile-shop':'Tienda','profile-edit':'Editar perfil','profile-privacy':'Privacidad','profile-awards':'Logros','rapid-complete':'Repaso guardado','study-complete':'Práctica completada'};
+const extraPageTitles={evidence:scienceTitle,'ward-round':'Pase de visita',games:'Videojuegos','hemostasis-game':'Hemostasia','profile-shop':'Tienda','profile-edit':'Editar perfil','profile-privacy':'Privacidad','profile-awards':'Logros','rapid-complete':'Repaso guardado','study-complete':'Práctica completada'};
 const singleEnamChapter=(data,key)=>({...data,questions:data.questions.filter(q=>isEnam(q)&&(q.book+'::'+q.chapter)===key)});
 const examSession=(queue,extra={})=>({queue,index:0,mode:'exam',stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0,...extra});
 const mobileTabs=[['home','Inicio',LayoutDashboard],['library','Biblioteca',BookOpen],['duels','Duelos',Swords],['stats','Progreso',Sprout]];
@@ -135,7 +145,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   setSocialAudience(result);setSocialUnavailable(false);
   return result;
  }
- async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)||routeRef.current.page==='duels'){
+ async function fetchAudience(awards=Object.hasOwn(profileViews,routeRef.current.page)){
   const before=audienceRef.current;
   try{
    const response=await socialProfileRequest(undefined,{awards});
@@ -164,7 +174,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const [dismissedDuels,setDismissedDuels]=useState([]),[studyPausedForDuel,setStudyPausedForDuel]=useState(false);
  const socialOnline=Boolean(data&&online&&!fatal);
  const duelInvites=useDuelInvites(socialOnline);
- const groupRooms=useGroupRooms(profileId.current,socialOnline);
+ const groupRooms=useGroupRooms(profileId.current,socialOnline,requestedDuel==='grupo');
  const nextInvite=[...duelInvites,...groupDuelInvites(groupRooms.rooms,groupRoute)].find(invite=>invite.id!==requestedDuel&&!dismissedDuels.includes(invite.id));
  function dismissInvite(id){setDismissedDuels(old=>[...old.slice(-39),id]);}
  function openInvite(id){
@@ -173,12 +183,44 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  }
  const [reviewClock,setReviewClock]=useState(0);
  const [gardenSelection,setGardenSelection]=useState(null),[studyCompletion,setStudyCompletion]=useState(null);
+ // La escena y su música pertenecen solo a sesiones normales abiertas desde Biblioteca.
+ const libraryStudy=page==='study'&&!!session?.fromLibrary&&session.mode!=='rapid'&&!session.duel&&!studyPausedForDuel;
+ const gardenStudyActive=page==='study'&&!!session?.gardenStudy&&session.mode!=='rapid'&&!session.duel&&!studyPausedForDuel;
+ const sceneStudy=libraryStudy||gardenStudyActive;
+ const gardenLedger=data?.settings?.garden;
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ const studyScene=useMemo(()=>sceneStudy?gardenWallet(data).scene:null,[sceneStudy,gardenLedger]);
+ const sceneAttemptIds=sceneStudy?[...(session.completedAttemptIds||[]),session.attemptId].join('|'):'';
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ const doneScene=page==='study-complete'?studyCompletion?.scene||null:null,gardenScene=page==='stats'&&data?gardenWallet(data).scene:null,shellScene=studyScene||doneScene||(gardenScene==='clasico'?null:gardenScene);
+ const sceneGrowth=useMemo(()=>{if(!sceneAttemptIds)return 0;const ids=new Set(sceneAttemptIds.split('|'));let n=0;for(const a of data.attempts||[])if(a.correct&&ids.has(a.id))n++;return n;},[sceneAttemptIds,data?.attempts]);
  const gardenBusy=useRef(false);
  const [crimedFailed,setCrimedFailed]=useState(false);
+ const enamLoad=useRef(null);
+ const [enamDownload,setEnamDownload]=useState(null);
+ function refreshEnam(){
+  if(!enamLoad.current){
+   enamLoad.current=(async()=>{
+    let current=await loadState();
+    if(!current)return;
+    const show=next=>setData(prev=>!prev||next.revision>=prev.revision?next:prev);
+    if((current.enamBankRevision||0)<ENAM_BANK_REVISION){
+     setEnamDownload({state:'loading'});
+     try{
+      current=await withOwnerEnam(current,saveState,()=>downloadEnamCatalog(fetch,(done,total)=>setEnamDownload({state:'loading',percent:Math.round(100*done/total)})));
+      show(current);setEnamDownload(null);
+     }catch{setEnamDownload({state:'error'});}
+    }else setEnamDownload(null);
+    try{if((current.enamPracticeRevision||0)<ENAM_PRACTICE_REVISION){current=await withEnamPractice(current);show(current);}}catch{}
+   })().finally(()=>{enamLoad.current=null;});
+  }
+  return enamLoad.current;
+ }
  const profileMetrics=useMemo(()=>studyMetrics(data),[data?.attempts,data?.questions,data?.rapidRuns,reviewClock]);
  const profileAchievements=useMemo(()=>[...achievementsFor(profileMetrics),{...DUEL_WINS_BADGE,current:socialAudience?.duelWinsProgress??null,unlocked:socialAudience?.duelWins===true},{...FISCHER_BADGE,current:socialAudience?.fischerProgress??null,unlocked:socialAudience?.fischer===true}],[profileMetrics,socialAudience?.duelWins,socialAudience?.duelWinsProgress,socialAudience?.fischer,socialAudience?.fischerProgress]);
  const rewardDates=useMemo(()=>Object.hasOwn(profileViews,page)?rewardMilestoneDates(data):null,[page,data?.attempts,data?.rapidRuns]);
  const legacyData=useMemo(()=>data?withQuestionScope(data,q=>!isCrimed(q)):null,[data]);
+ const marked=useMemo(()=>markedQuestions(data),[data?.questions,data?.settings?.studyFlags,data?.settings?.studyFlagSnapshots]);
  const legacyErrors=useMemo(()=>getErrorBank(legacyData||{}),[legacyData,reviewClock]);
  const crimedErrors=useMemo(()=>getErrorBank({questions:data?.questions.filter(isCrimed),attempts:data?.attempts}),[data,reviewClock]);
  const gardenRows=useMemo(()=>page==='stats'&&data?buildProgressGarden(data,{reviewBanks:[legacyErrors,crimedErrors]}):[],[page,data,legacyErrors,crimedErrors]);
@@ -198,15 +240,14 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   return()=>{clearInterval(id);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
  },[]);const timer=useRef(),isOwner=useRef(false);async function syncNow(force=false){
   if(!navigator.onLine){setSyncStatus('Sin conexión · guardado local');return;}
+  // The shared catalog must be available even while a private backup is stalled.
+  void refreshEnam().catch(()=>{});
   setSyncStatus('Sincronizando…');
   try{
    let result=await synchronize({force:force===true});
    const show=()=>setData(current=>!current||result.data.revision>=current.revision?result.data:current);
    show();
-   if(!result.libraryError&&isOwner.current&&(result.data.enamBankRevision||0)<ENAM_BANK_REVISION){
-    try{await withOwnerEnam(result.data);result=await synchronize();show();}catch{}
-   }
-   if(!result.libraryError&&isOwner.current&&!hasCrimedBank(result.data)){
+   if(!result.libraryError&&isOwner.current&&!result.data.settings.crimedBankDisabled&&!hasCrimedBank(result.data)){
     try{
      const installed=await withOwnerCrimed(result.data);setCrimedFailed(false);
      if(hasCrimedBank(installed)){setData(current=>!current||installed.revision>=current.revision?installed:current);result=await synchronize();show();}
@@ -219,7 +260,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   }catch(e){setSyncStatus('Guardado local · se reintentará automáticamente');}
  }
  function notify(msg){setToast(msg);clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),9000);}async function commit(next){const s=await saveState(next);setData(s);void syncNow();return s;}
- useEffect(()=>{(async()=>{const identity=await fetch('/api/me',{cache:'no-store'});if(identity.status===401)throw new Error('Inicia sesión con ChatGPT para abrir tu perfil.');if(!identity.ok)throw new Error('No se pudo conectar con el servidor. Vuelve a intentarlo.');const {uid,owner,alias}=await identity.json();setAccountAlias(typeof alias==='string'?alias:'');if(!uid)throw new Error('Identidad no disponible.');isOwner.current=owner;profileId.current=uid;selectProfile(uid,owner);let d=await loadState();if(!d){const r=await fetch('/pilot.json');if(!r.ok)throw new Error('No se pudo cargar el material piloto.');d=await saveState({...freshState(await r.json()),...(!owner?{baseline:null}:{})});}if(d.schemaVersion!==1)throw new Error('Versión de datos incompatible. No se modificó el progreso.');setData(d);const draft=await loadDraft();setSession(draft?.mode==='rapid'?(d.rapidRuns||[]).some(r=>r.id===draft.runId)?null:pauseRapid(draft,draft.lastObservedAt??draft.runningSince??Date.now()):draft);void syncNow();})().catch(e=>setFatal(e.message));const on=()=>setOnline(navigator.onLine);window.addEventListener('online',on);window.addEventListener('offline',on);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',on);clearTimeout(timer.current);};},[]);
+ useEffect(()=>{(async()=>{const identity=await fetch('/api/me',{cache:'no-store'});if(identity.status===401){setCollabOwner('');throw new Error('Inicia sesión con ChatGPT para abrir tu perfil.');}if(!identity.ok)throw new Error('No se pudo conectar con el servidor. Vuelve a intentarlo.');const {uid,owner,alias,studyNotes}=await identity.json();if(studyNotes===false){switchOffFeature('notes');switchOffFeature('library');}setAccountAlias(typeof alias==='string'?alias:'');if(!uid)throw new Error('Identidad no disponible.');setCollabOwner(uid);isOwner.current=owner;profileId.current=uid;selectProfile(uid,owner);let d=await loadState();if(!d){const r=await fetch('/pilot.json');if(!r.ok)throw new Error('No se pudo cargar el material piloto.');d=await saveState({...freshState(await r.json()),...(!owner?{baseline:null}:{})});}if(d.schemaVersion!==1)throw new Error('Versión de datos incompatible. No se modificó el progreso.');setData(d);const draft=await loadDraft();setSession(draft?.mode==='rapid'?(d.rapidRuns||[]).some(r=>r.id===draft.runId)?null:pauseRapid(draft,draft.lastObservedAt??draft.runningSince??Date.now()):draft);void syncNow();})().catch(e=>setFatal(e.message));const on=()=>setOnline(navigator.onLine);window.addEventListener('online',on);window.addEventListener('offline',on);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',on);clearTimeout(timer.current);};},[]);
  useEffect(()=>{if(!data)return;
   const persist=()=>saveDraft(session?.mode==='rapid'?{...session,lastObservedAt:Date.now()}:session).catch(e=>notify('No se pudo guardar el borrador: '+e.message));
   const t=setTimeout(persist,session?.mode==='rapid'?0:300);
@@ -280,7 +321,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   }
  },[route,!!data]);
  function resume(){setStudyPausedForDuel(false);setSession(s=>resumeRapid(s));go('study');}
- function configure(mode='written',chapter='all',repeatAnswered=false){setConfig({mode,chapter,repeatAnswered,limit:chapter===CRIMED_CASES?6:chapter===CRIMED_VISUAL?10:data.settings.sessionSize,lockedCrimed:isCrimedScope(chapter)});}
+ function configure(mode='written',chapter='all',repeatAnswered=false,origin){setConfig({mode,chapter,repeatAnswered,...(origin?{origin}:{}),limit:chapter===CRIMED_CASES?6:chapter===CRIMED_VISUAL?10:data.settings.sessionSize,lockedCrimed:isCrimedScope(chapter)});}
  function openSimulation(){setConfig({special:'simulation',limit:20});}
  function openRevenge(){setConfig({special:'revenge',bank:data.questions.some(isEnam)||!data.questions.some(isCrimed)?'enam':'crimed',limit:data.settings.sessionSize});}
  function reviewWeakest(result){setConfig({special:'weak-review',focus:result});}
@@ -365,6 +406,8 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
      setData(current=>!current||saved.revision>=current.revision?saved:current);
      void syncNow();
      if(action.kind==='buy')notify('Planta añadida a tu colección.');
+     if(action.kind==='buy-scene')notify('Fondo desbloqueado. Ya puedes equiparlo.');
+     if(action.kind==='equip-scene')notify('Fondo equipado en tu jardín.');
      return true;
     }catch(e){if(!/Los datos cambiaron en otra pestaña/.test(e.message))throw e;}
    }
@@ -389,7 +432,47 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   setSession(examSession(topic.queue,{confusionDrill:topic.label,scopeBank:confusionBank==='crimed'?'crimed':undefined}));
   go('study');
  }
+ async function saveStudyFlag(id,active,question=null){
+  try{
+   for(let i=0;i<3;i++){
+    const current=await loadState();
+    if(!current)throw Error('No se pudo abrir tu progreso.');
+    const next=setStudyFlag(current,id,active,Date.now(),question);
+    if(next===current)return;
+    try{
+     const saved=await saveState(next,{preserveSettingsClock:true});
+     setData(latest=>!latest||saved.revision>=latest.revision?saved:latest);
+     void syncNow();return;
+    }catch(e){if(i===2||!e.message.includes('otra pestaña'))throw e;}
+   }
+  }catch(e){notify(e.message||'No se pudo guardar la marca.');}
+ }
+ async function saveDuelMistakes(rows,uid=profileId.current){
+  if(!Object.keys(rows).length||!uid||profileId.current!==uid)return;
+  try{
+   for(let i=0;i<3;i++){
+    const current=await loadState();
+    if(!current||profileId.current!==uid)return;
+    const next=updateDuelMistakes(current,rows);
+    if(next===current)return;
+    try{
+     const saved=await saveState(next,{preserveSettingsClock:true});
+     if(profileId.current===uid){setData(latest=>!latest||saved.revision>=latest.revision?saved:latest);void syncNow();}
+     return;
+    }catch(e){if(i===2||!e.message.includes('otra pestaña'))throw e;}
+   }
+  }catch(e){notify('No se guardaron los desaciertos del duelo. Puedes volver a abrir el resultado.');}
+ }
+ function collectDuelMistakes(result,uid,group){return saveDuelMistakes(duelMistakes(result,uid,group),uid);}
+ function startMarked(id,confirmed=false){
+  const queue=markedQueue(data,{id});
+  if(!queue.length){setConfig(null);notify('No hay preguntas marcadas para repasar.');return;}
+  if(session&&!confirmed){setConfig({markedReview:{id,count:queue.length}});return;}
+  setSession(examSession(queue,{markedReview:true}));
+  go('study');
+ }
  function start(){
+  if(config.markedReview){startMarked(config.markedReview.id,true);return;}
   if(config.garden){startGarden(config.garden.key,true);return;}
   if(config.confusion){startConfusion(config.confusion.id,true);return;}
   if(config.special){startSpecial();return;}
@@ -403,7 +486,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   if(config.mode==='rapid'){
    const title=crimedScopeLabel(data,config.chapter)||(config.chapter==='all'?'ENAM y otros libros':config.chapter==='enam:all'?'ENAM · todas las categorías':categoriesIn(data).find(g=>g.key===config.chapter)?.title||groups(data).find(g=>g.key===config.chapter)?.title||'Selección de preguntas');
    setSession({...newRapidSession(queue,config.chapter,config.repeatAnswered?title+' · Repetición':title),repeatAnswered:config.repeatAnswered,scopeBank:isCrimedScope(config.chapter)?'crimed':undefined});
-  }else setSession({queue,index:0,mode:config.mode,repeatAnswered:config.repeatAnswered,scopeBank:isCrimedScope(config.chapter)?'crimed':undefined,stage:config.mode==='exam'?'options':'write',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
+  }else setSession({queue,index:0,mode:config.mode,repeatAnswered:config.repeatAnswered,scopeBank:isCrimedScope(config.chapter)?'crimed':undefined,...(config.origin==='library'&&config.mode!=='rapid'?{fromLibrary:true}:{}),stage:config.mode==='exam'?'options':'write',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
   setConfig(null);go('study');
  }
  function startRetry(run,confirmed=false){
@@ -417,7 +500,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   const queue=errorBankQueue(isCrimedReview?crimedErrors:legacyErrors,{...plan,limit:data.settings.sessionSize});
   if(!queue.length){setConfig(null);notify('No hay preguntas pendientes en esta ronda.');return;}
   if(session&&!confirmed){setConfig({errorReview:plan,count:queue.length});return;}
-  setSession({queue,index:0,mode:'exam',errorReview:plan.kind,scopeBank:isCrimedReview?'crimed':undefined,stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
+  setSession({queue,index:0,mode:'exam',errorReview:plan.kind,errorCoinRound:crypto.randomUUID(),scopeBank:isCrimedReview?'crimed':undefined,stage:'options',answerText:'',reasoning:'',confidence:null,selected:null,written:null,attemptId:crypto.randomUUID(),seconds:0});
   setConfig(null);go('study');
  }
  function showRapidResult(id){go('rapid-results',id||'');}
@@ -534,7 +617,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  if(leavingSession)return <div className="boot" role="status"><h1>Cerrando sesión…</h1></div>;
  if(fatal)return <div className="boot"><Brain size={40}/><h1>{signedOut?'Cerraste sesión en PathoMaster':fatal.includes('Inicia sesión')?'Inicia sesión en PathoMaster':'No pudimos abrir tus datos'}</h1><p>{signedOut?'Tu progreso sigue guardado.':fatal}</p>{fatal.includes('Inicia sesión')?<a className="primary" href={signInHref} target="_top">Iniciar sesión con ChatGPT</a>:<><p>Los datos existentes no se borraron.</p><button onClick={()=>location.reload()}>Volver a intentar</button></>}</div>;if(!data)return <div className="boot"><img src="/icon.svg" width="64" alt=""/><h1>PathoMaster</h1><p>Preparando tu espacio de aprendizaje…</p></div>;
  if(libraryToken)return <AcceptSharedLibrary accept={acceptLibraryInvite} cancel={()=>closeLibraryInvite()}/>;
- const canCrimed=isOwner.current||data.questions.some(isCrimed);
+ const canCrimed=!data.settings.crimedBankDisabled&&(isOwner.current||data.questions.some(isCrimed));
  const savedProfile=privateProfile(data.settings.privateProfile);
  const localProfile={...savedProfile,rewards:eligibleRewards(savedProfile.rewards,profileAchievements.filter(a=>a.unlocked).map(a=>a.id))};
  const profile=socialAudience?{...localProfile,showProfile:socialAudience.showProfile,showProgress:socialAudience.showProgress,showAchievements:socialAudience.showAchievements}:localProfile;
@@ -542,6 +625,10 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const enamCategories=categoriesIn(data),crimedCategories=crimedSpecialties(data);
  const availableNew=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?unansweredQuestions(data,config.chapter).length:0;
  const availableRepeat=config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion?answeredQuestions(data,config.chapter).length:0;
+ const pausedChapterTitle=session&&config&&!config.special&&!config.retry&&!config.errorReview&&!config.confusion&&!config.garden&&!config.markedReview&&config.chapter&&config.chapter!=='all'
+  ?crimedScopeLabel(data,config.chapter)||categoriesIn(data).find(g=>g.key===config.chapter)?.title||groups(data).find(g=>g.key===config.chapter)?.title||'Selección de preguntas'
+  :null;
+ const pausedChapterCount=pausedChapterTitle?Math.min(config.limit||data.settings.sessionSize,config.repeatAnswered?availableRepeat:availableNew):0;
  const specialTotal=config?.special==='simulation'?enamSimulationCount(data):config?.special==='mini-simulation'?enamSimulationCount(singleEnamChapter(data,config.chapter)):0;
  const revengeCount=config?.special==='revenge'?clinicalRevenge(data,{limit:config.limit,bank:config.bank}).length:0;
  const focusIdSet=new Set(config?.special==='weak-review'?config.focus?.missedIds||[]:[]);
@@ -550,13 +637,22 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const errorCount=errorBank.due.length+errorBank.todayErrors.length;
  const fromCrimed=session?.scopeBank==='crimed'||isCrimed(data.questions.find(q=>q.id===session?.queue?.[session.index]));
  const leaveStudyRoute=()=>{
+  if(session?.returnToMyLibrary)return {page:'my-library'};
+  if(session?.markedReview)return {page:'marked'};
   if(session?.gardenStudy)return {page:'stats'};
   if(session?.confusionDrill)return {page:fromCrimed?'crimed-errors':'errors',tab:'confusions'};
   if(session?.backToResult)return {page:'rapid-results',id:session.backToResult};
   return {page:session?.clinicalRevenge?'home':session?.errorReview?(fromCrimed?'crimed-errors':'errors'):(fromCrimed?'crimed':'home')};
  };
  const finishStudy=attemptIds=>{
-  setStudyCompletion({report:sessionGardenRewards(data,{attemptIds}),target:leaveStudyRoute(),mode:session.mode,bank:session.scopeBank});
+  const ids=[...new Set(attemptIds||[])],starId=studyStarSessionId(ids),target=leaveStudyRoute(),mode=session.mode,bank=session.scopeBank;
+  const latest=starId?addStudyStars(data,{id:starId,at:Date.now(),ids}):data;
+  if(latest!==data)commit(latest).catch(e=>notify('No se pudieron guardar las recompensas: '+e.message));
+  const report=sessionGardenRewards(latest,{attemptIds});
+  const star=starId?gardenStarRewardEntries(latest.settings?.garden?.studyStars,latest.attempts).find(e=>e.id===starId):null;
+  const idSet=new Set(ids),scene=(session.fromLibrary||session.gardenStudy)&&session.mode!=='rapid'&&!session.duel?gardenWallet(latest).scene:null;
+  const growth=scene?(latest.attempts||[]).filter(a=>a.correct&&idSet.has(a.id)).length:0;
+  setStudyCompletion({report:report&&{...report,...(star?{stars:star.stars,starCoins:star.coins,starTotal:star.total}:{})},target,mode,bank,...(scene?{scene,growth}:{})});
   setSession(null);go('study-complete','',true);
  };
  const acceptStudyCompletion=()=>{
@@ -571,6 +667,8 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  };
  const openRewardGarden=()=>go('stats');
  const exitStudy=()=>{
+  if(session?.returnToMyLibrary){go('my-library');return;}
+  if(session?.markedReview){go('marked');return;}
   if(session?.gardenStudy){go('stats');return;}
   if(session?.confusionDrill){setErrorTab('confusions');go(fromCrimed?'crimed-errors':'errors');return;}
   return session?.backToResult?showRapidResult(session.backToResult):session?.clinicalRevenge?go('home'):go(session?.errorReview?(fromCrimed?'crimed-errors':'errors'):(fromCrimed?'crimed':'home'));
@@ -579,28 +677,30 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  const profileName=profile.name?.trim()||accountAlias.trim()||'Mi perfil';
  const navigationProfile={...profile,name:profile.name?.trim()||accountAlias.trim()};
  const activeNav=key=>page===key||(key==='friends'&&page==='duels')||(key==='library'&&['crimed','crimed-errors','import'].includes(page))||(key==='stats'&&['rapid-results','rapid-complete'].includes(page));
- const navButton=([key,label,Icon])=><button type="button" key={key} title={label} aria-label={label} aria-current={activeNav(key)?'page':undefined} className={activeNav(key)?'active':''} onClick={()=>go(key)}><Icon size={19} aria-hidden="true"/><span>{label}</span>{key==='library'&&<small aria-hidden="true">{legacyData.questions.length}</small>}{key==='errors'&&errorCount>0&&<small aria-hidden="true">{errorCount}</small>}{key==='friends'&&duelInvites.length>0&&<small aria-hidden="true">{duelInvites.length}</small>}</button>;
- return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={sidebarHidden||undefined} data-pm-drawer={mobile||undefined}>
+ const navButton=([key,label,Icon])=><button type="button" key={key} title={label} aria-label={label} aria-current={activeNav(key)?'page':undefined} className={activeNav(key)?'active':''} onClick={()=>go(key)}><Icon size={19} aria-hidden="true"/><span>{label}</span>{key==='library'&&<small aria-hidden="true">{legacyData.questions.length}</small>}{key==='errors'&&errorCount>0&&<small aria-hidden="true">{errorCount}</small>}{key==='marked'&&marked.length>0&&<small aria-hidden="true">{marked.length}</small>}{key==='friends'&&duelInvites.length>0&&<small aria-hidden="true">{duelInvites.length}</small>}</button>;
+ return <div className="app pm-redesign" data-pm-page={page} data-pm-nav-hidden={page==='hemostasis-game'||sidebarHidden||undefined} data-pm-drawer={mobile||undefined}>
  <a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current?.focus();}}>Saltar al contenido</a>
  <aside id="pm-navigation" className={`sidebar ${mobile?'open':''}`}>
  <a className="brand" href="#" aria-label="PathoMaster, inicio" onClick={e=>{e.preventDefault();go('home');}}><img src="/icon.svg" alt=""/><span>PathoMaster<small>COMPRENDE Y RECUERDA</small></span></a>
  {!sidebarHidden&&<button ref={sidebarClose} type="button" className="plain pm-sidebar-toggle" aria-label="Ocultar menú lateral" title="Ocultar menú lateral" aria-expanded="true" aria-controls="pm-navigation" onClick={()=>toggleSidebar(true)}><PanelLeftClose size={15} aria-hidden="true"/></button>}
- <nav id="pm-primary-nav" aria-label="Navegación principal">{navGroups.map(([title,keys])=><div className="pm-nav-group" key={keys[0]}>{title&&<span className="sidebar-label">{title}</span>}{keys.map(key=>nav.find(n=>n[0]===key)).map(navButton)}</div>)}</nav>
+ <nav id="pm-primary-nav" aria-label="Navegación principal">{navGroups.map(([title,keys])=><div className="pm-nav-group" key={keys[0]}>{title&&<span className="sidebar-label">{title}</span>}{keys.filter(key=>key!=='crimed'||canCrimed).map(key=>nav.find(n=>n[0]===key)).map(navButton)}</div>)}</nav>
  <div className="sidebar-bottom">
  <nav className="pm-sidebar-settings" aria-label="Ajustes">{nav.filter(n=>n[0]==='settings').map(navButton)}</nav>
  <div className="pm-sidebar-identity"><button type="button" className="profile pm-profile-entry" title={profileName} aria-label={'Mi perfil'+(navigationProfile.name?': '+profileName:'')} aria-current={Object.hasOwn(profileViews,page)?'page':undefined} onClick={()=>go('profile')}><ProfileBadge value={navigationProfile}/><span><strong>{profileName}</strong></span></button></div>
  </div></aside>
  {mobile&&<button className="scrim" aria-label="Cerrar menú" onClick={()=>setMobile(false)}/>}
- <div className="main-shell"><header className="topbar"><button className="mobile-toggle plain" aria-label={mobile?'Cerrar menú':'Abrir menú'} aria-expanded={mobile} aria-controls="pm-navigation" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="pm-top-location">{sidebarHidden&&<button ref={sidebarOpen} type="button" className="plain pm-sidebar-toggle" aria-label="Mostrar menú lateral" title="Mostrar menú lateral" aria-expanded="false" aria-controls="pm-navigation" onClick={()=>toggleSidebar(false)}><PanelLeftOpen size={15} aria-hidden="true"/></button>}{(page!=='home'||route.depth>0)&&<button type="button" className="plain pm-history-back" onClick={back} aria-label="Atrás en PathoMaster" title="Atrás en PathoMaster"><ArrowLeft size={17} aria-hidden="true"/><span>Atrás</span></button>}<span className="breadcrumb"><b>{(page==='sharing'?'Compartir biblioteca':page==='profile'?'Mi perfil':page==='duels'?'Duelos':extraPageTitles[page]||nav.find(n=>n[0]===page)?.[1])||(page==='crimed-errors'?'Errores de CRIMED':'Sesión de estudio')}</b></span></div><div className="pm-account-tools"><button type="button" className="pm-theme-toggle" aria-label="Modo nocturno" aria-pressed={darkMode} title={darkMode?'Cambiar a modo claro':'Cambiar a modo nocturno'} onClick={()=>changeAppearance(darkMode?'light':'dark')}>{darkMode?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button><div className="connection" title={online?syncStatus:'Sin conexión · guardado local'} aria-label={online?syncStatus:'Sin conexión · guardado local'}>{online?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{online?syncStatus:'Sin conexión · guardado local'}</span></div><button type="button" className="pm-profile-mobile" aria-label="Mi perfil" onClick={()=>go('profile')}><ProfileBadge value={profile}/></button></div></header><main id="main" ref={main} tabIndex={-1}>
- {page==='home'&&<StudyHome data={legacyData} crimedVisible={canCrimed} due={due} errorCount={errorCount} session={session} resume={resume} go={go} configure={configure} recommendation={recommendation} onRecommend={openRecommendation} onRevenge={openRevenge} onSimulation={openSimulation}/>}{page==='ward-round'&&<WardRound data={data} onCare={startGarden} onGarden={openRewardGarden} onExit={()=>go('home')}/>}{page==='library'&&<Library crimedCount={canCrimed?data.questions.filter(isCrimed).length:null} theme={profile.rewards?.library} commitAppearance={saveLibraryAppearance} commit={next=>commit({...data,questions:[...next.questions,...data.questions.filter(isCrimed)]})} notify={notify} data={legacyData} configure={(c,mode,repeatAnswered)=>configure(mode||'written',c,repeatAnswered)} go={go} share={isOwner.current?()=>go('sharing'):null}/>}{page==='crimed'&&canCrimed&&<Crimed data={data} configure={configure} go={go} errorCount={crimedErrors.due.length+crimedErrors.todayErrors.length} failed={crimedFailed} retry={syncNow}/>}
+ <div className={shellScene?'main-shell has-study-scene':'main-shell'} data-study-scene={shellScene||undefined}>{shellScene&&<Suspense fallback={null}><StudyScene scene={shellScene} growth={studyScene?sceneGrowth:studyCompletion?.growth||0}/></Suspense>}<header className="topbar"><button className="mobile-toggle plain" aria-label={mobile?'Cerrar menú':'Abrir menú'} aria-expanded={mobile} aria-controls="pm-navigation" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="pm-top-location">{sidebarHidden&&<button ref={sidebarOpen} type="button" className="plain pm-sidebar-toggle" aria-label="Mostrar menú lateral" title="Mostrar menú lateral" aria-expanded="false" aria-controls="pm-navigation" onClick={()=>toggleSidebar(false)}><PanelLeftOpen size={15} aria-hidden="true"/></button>}{(page!=='home'||route.depth>0)&&<button type="button" className="plain pm-history-back" onClick={back} aria-label="Atrás en PathoMaster" title="Atrás en PathoMaster"><ArrowLeft size={17} aria-hidden="true"/><span>Atrás</span></button>}<span className="breadcrumb"><b>{(page==='sharing'?'Compartir biblioteca':page==='profile'?'Mi perfil':page==='duels'?'Duelos':extraPageTitles[page]||nav.find(n=>n[0]===page)?.[1])||(page==='crimed-errors'?'Errores de CRIMED':'Sesión de estudio')}</b></span></div><div className="pm-account-tools"><button type="button" className="pm-theme-toggle" aria-label="Modo nocturno" aria-pressed={darkMode} title={darkMode?'Cambiar a modo claro':'Cambiar a modo nocturno'} onClick={()=>changeAppearance(darkMode?'light':'dark')}>{darkMode?<Sun size={18} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button><div className="connection" title={online?syncStatus:'Sin conexión · guardado local'} aria-label={online?syncStatus:'Sin conexión · guardado local'}>{online?<Wifi size={15}/>:<WifiOff size={15}/>}<span>{online?syncStatus:'Sin conexión · guardado local'}</span></div><button type="button" className="pm-profile-mobile" aria-label="Mi perfil" onClick={()=>go('profile')}><ProfileBadge value={profile}/></button></div></header><main id="main" ref={main} tabIndex={-1}>
+ {page==='home'&&<StudyHome data={legacyData} crimedVisible={canCrimed} due={due} errorCount={errorCount} session={session} resume={resume} go={go} configure={configure} recommendation={recommendation} onRecommend={openRecommendation} onRevenge={openRevenge} onSimulation={openSimulation}/>}{page==='games'&&<Suspense fallback={<p className="qt-loading" role="status">Cargando videojuegos…</p>}><VideoGames onPlay={()=>go('hemostasis-game')}/></Suspense>}{page==='hemostasis-game'&&<Suspense fallback={<p className="qt-loading" role="status">Abriendo Hemostasia…</p>}><HemostasisFrame onBack={()=>go('games')} notify={notify}/></Suspense>}{page==='ward-round'&&<WardRound data={data} onCare={startGarden} onGarden={openRewardGarden} onExit={()=>go('home')}/>}{page==='library'&&<Library enamDownload={enamDownload} retryEnam={refreshEnam} crimedCount={canCrimed?data.questions.filter(isCrimed).length:null} fullData={data} theme={profile.rewards?.library} commitAppearance={saveLibraryAppearance} commit={next=>commit({...next,questions:next.settings.crimedBankDisabled?next.questions:[...next.questions,...data.questions.filter(q=>isCrimed(q)&&!next.questions.some(item=>item.id===q.id))]})} notify={notify} data={legacyData} configure={(c,mode,repeatAnswered)=>configure(mode||'written',c,repeatAnswered,'library')} go={go} share={isOwner.current?()=>go('sharing'):null}/>}{page==='crimed'&&canCrimed&&<Crimed data={data} configure={configure} go={go} errorCount={crimedErrors.due.length+crimedErrors.todayErrors.length} failed={crimedFailed} retry={syncNow}/>}
  {page==='crimed-errors'&&canCrimed&&<><button type="button" className="plain" onClick={()=>go('crimed')}>Volver a CRIMED</button><ErrorBank bank={crimedErrors} tab={errorTab} onTab={setErrorTab} confusions={confusions} onConfusion={startConfusion} resumeConfusion={session?.confusionDrill&&session.scopeBank==='crimed'?resume:null} title="Errores de CRIMED" limit={data.settings.sessionSize} start={plan=>startErrorReview({...plan,bank:'crimed'})} resume={session?.errorReview&&session.scopeBank==='crimed'?resume:null}/></>}
- {page==='import'&&<Importer data={data} commit={commit} notify={notify}/>}{page==='stats'&&<ProgressGarden rows={gardenRows} selected={gardenSelection} onSelect={setGardenSelection} onStudy={startGarden} wallet={nurseryWallet} onGardenAction={updateGarden} onLibrary={()=>go('library')} onRapidHistory={()=>showRapidResult(null)}><Insights compact data={legacyData}/></ProgressGarden>}{page==='rapid-results'&&<RapidResults onCare={startGarden} onGarden={openRewardGarden} data={data} resultId={rapidResultId} openResult={showRapidResult} start={configureAnotherRapid} retry={startRetry} reviewWeakest={reviewWeakest} onSaveExit={leaveRapid} onErrorReason={saveErrorReason}/>}{page==='rapid-complete'&&<RapidCompletion onCare={startGarden} onGarden={openRewardGarden} key={routeId} data={data} run={data.rapidRuns?.find(r=>r.id===routeId)} onAccept={finishRapidExit} onContinue={continueRapid}/>}{page==='errors'&&<ErrorBank bank={errorBank} tab={errorTab} onTab={setErrorTab} confusions={confusions} onConfusion={startConfusion} resumeConfusion={session?.confusionDrill&&session.scopeBank!=='crimed'?resume:null} limit={data.settings.sessionSize} start={startErrorReview} resume={session?.errorReview&&session.scopeBank!=='crimed'?resume:null}/>}{page==='evidence'&&<Evidence/>}{page==='duels'&&session&&studyPausedForDuel&&<div className="duel-study-return"><button type="button" className="text-button" onClick={resume}><ArrowLeft size={17} aria-hidden="true"/>Retomar estudio</button></div>}{['friends','duels'].includes(page)&&<FriendsHub onAlias={setAccountAlias} groupRooms={groupRooms} accountId={profileId.current} ownProfile={profile} ownAchievements={profileAchievements} data={legacyData} showDuels={page==='duels'} go={go} invites={duelInvites} requestedDuel={requestedDuel} openInvite={openInvite} onDuelRoom={changeDuelRoom}/>}{page==='sharing'&&(isOwner.current?<ShareLibrary data={data}/>:<section className="panel"><h1>Compartir biblioteca</h1><p>Solo el propietario puede crear invitaciones.</p></section>)}
+ {page==='my-library'&&<Suspense fallback={<p className="qt-loading" role="status">Cargando…</p>}><MyLibrary key={profileId.current} data={data} notify={notify} onStudyFlag={saveStudyFlag} onPractice={qid=>{if(session&&!window.confirm('¿Reemplazar la sesión pausada? Tus respuestas guardadas se conservan.'))return;setSession(examSession([qid],{returnToMyLibrary:true}));go('study');}}/></Suspense>}
+ {page==='marked'&&<MarkedQuestions questions={marked} attempts={data.attempts} flags={data.settings.studyFlags} onChange={saveStudyFlag} onStart={startMarked} limit={data.settings.sessionSize} resume={session?.markedReview?resume:null} onReturn={()=>go('home')}/>}
+ {page==='import'&&<Importer data={data} commit={commit} notify={notify}/>}{page==='stats'&&<ProgressGarden rows={gardenRows} selected={gardenSelection} onSelect={setGardenSelection} onStudy={startGarden} wallet={nurseryWallet} onGardenAction={updateGarden} onLibrary={()=>go('library')} onRapidHistory={()=>showRapidResult(null)}><Insights compact data={legacyData}/></ProgressGarden>}{page==='rapid-results'&&<RapidResults onCare={startGarden} onGarden={openRewardGarden} data={data} resultId={rapidResultId} openResult={showRapidResult} start={configureAnotherRapid} retry={startRetry} reviewWeakest={reviewWeakest} onSaveExit={leaveRapid} onErrorReason={saveErrorReason} onStudyFlag={saveStudyFlag}/>}{page==='rapid-complete'&&<RapidCompletion onCare={startGarden} onGarden={openRewardGarden} key={routeId} data={data} run={data.rapidRuns?.find(r=>r.id===routeId)} onAccept={finishRapidExit} onContinue={continueRapid}/>}{page==='errors'&&<ErrorBank bank={errorBank} duelMistakes={data.settings.duelMistakes||{}} onDuelReview={(id,row)=>saveDuelMistakes({[id]:{...row,reviewed:true}})} tab={errorTab} onTab={setErrorTab} confusions={confusions} onConfusion={startConfusion} resumeConfusion={session?.confusionDrill&&session.scopeBank!=='crimed'?resume:null} limit={data.settings.sessionSize} start={startErrorReview} resume={session?.errorReview&&session.scopeBank!=='crimed'?resume:null}/>}{page==='evidence'&&<Evidence/>}{page==='duels'&&session&&studyPausedForDuel&&<div className="duel-study-return"><button type="button" className="text-button" onClick={resume}><ArrowLeft size={17} aria-hidden="true"/>Retomar estudio</button></div>}{['friends','duels'].includes(page)&&<FriendsHub onDuelMistakes={collectDuelMistakes} onAlias={setAccountAlias} groupRooms={groupRooms} accountId={profileId.current} ownProfile={profile} ownAchievements={profileAchievements} data={legacyData} studyFlags={data.settings.studyFlags} onStudyFlag={saveStudyFlag} showDuels={page==='duels'} go={go} invites={duelInvites} requestedDuel={requestedDuel} openInvite={openInvite} onDuelRoom={changeDuelRoom}/>}{page==='sharing'&&(isOwner.current?<ShareLibrary data={data}/>:<section className="panel"><h1>Compartir biblioteca</h1><p>Solo el propietario puede crear invitaciones.</p></section>)}
  {['crimed','crimed-errors'].includes(page)&&!canCrimed&&<section className="panel"><h1>CRIMED</h1><p>Abre una invitación de biblioteca para añadir este banco a tu cuenta.</p></section>}
- {Object.hasOwn(profileViews,page)&&<><MyProfile screen={profileViews[page]} navigate={go} value={profile} achievements={profileAchievements} metrics={profileMetrics} rewardDates={rewardDates} sharingStatus={profileSharing} onSave={savePrivateProfile} onPrepareSignout={prepareSignout} signoutHref={signoutHref} onSignout={()=>setLeavingSession(true)}/>{page==='profile-privacy'&&socialAudience?.legacy&&<section className="panel"><h2>Resumen compartido anterior</h2><p>Puedes retirarlo sin borrar tu progreso ni tus amistades.</p><button type="button" onClick={revokeLegacySummary}>Retirar resumen anterior</button></section>}</>}
- {page==='settings'&&<Preferences appearance={appearance} onAppearance={changeAppearance} data={data} commit={commit} notify={notify} syncStatus={syncStatus} onSync={()=>syncNow(true)} clearSession={()=>setSession(null)}/>}{page==='study-complete'&&<StudyCompletion report={studyCompletion?.report} onAccept={acceptStudyCompletion} onContinue={continueStudyCompletion} onCare={startGarden} onGarden={openRewardGarden}/>}{page==='study'&&session?.repeatAnswered&&<p className="small muted" role="status">Repetición de preguntas respondidas</p>}{page==='study'&&session&&(session.mode==='rapid'?<RapidStudy data={data} session={session} setSession={setSession} commit={commit} onFinish={saveRapidResult} exit={exitStudy} notify={notify}/>:<Study data={data} session={session} setSession={setSession} commit={commit} exit={exitStudy} onFinish={finishStudy} notify={notify} errorRecord={errorRecord} errorToday={errorBank.today} onErrorReason={saveErrorReason}/>)}{page==='study'&&!session&&<section className="panel"><h1>No hay una sesión para retomar</h1><button type="button" className="primary" onClick={()=>go('home')}>Ir a mi espacio</button></section>}</main><footer>PathoMaster <span>v0.1 · Un paso a la vez, con fundamento.</span></footer></div>
+ {Object.hasOwn(profileViews,page)&&<><MyProfile screen={profileViews[page]} navigate={go} value={profile} achievements={profileAchievements} metrics={profileMetrics} rewardDates={rewardDates} sharingStatus={profileSharing} onSave={savePrivateProfile} onPrepareSignout={prepareSignout} signoutHref={signoutHref} onSignout={()=>{setCollabOwner('');setLeavingSession(true);}}/>{page==='profile-privacy'&&socialAudience?.legacy&&<section className="panel"><h2>Resumen compartido anterior</h2><p>Puedes retirarlo sin borrar tu progreso ni tus amistades.</p><button type="button" onClick={revokeLegacySummary}>Retirar resumen anterior</button></section>}</>}
+ {page==='settings'&&<Preferences appearance={appearance} onAppearance={changeAppearance} data={data} commit={commit} notify={notify} syncStatus={syncStatus} onSync={()=>syncNow(true)} clearSession={()=>setSession(null)}/>}{page==='study-complete'&&<StudyCompletion report={studyCompletion?.report} scene={studyCompletion?.scene} onAccept={acceptStudyCompletion} onContinue={continueStudyCompletion} onCare={startGarden} onGarden={openRewardGarden}/>}{page==='study'&&session?.repeatAnswered&&<p className="small muted" role="status">Repetición de preguntas respondidas</p>}{page==='study'&&session&&(session.mode==='rapid'?<RapidStudy data={data} session={session} setSession={setSession} commit={commit} onFinish={saveRapidResult} exit={exitStudy} notify={notify} onStudyFlag={saveStudyFlag}/>:<Study data={data} session={session} setSession={setSession} commit={commit} exit={exitStudy} onFinish={finishStudy} notify={notify} errorRecord={errorRecord} errorToday={errorBank.today} onErrorReason={saveErrorReason} onStudyFlag={saveStudyFlag} topAction={libraryStudy&&studyScene?<Suspense fallback={null}><SessionMusic scene={studyScene}/></Suspense>:null}/>)}{page==='study'&&!session&&<section className="panel"><h1>No hay una sesión para retomar</h1><button type="button" className="primary" onClick={()=>go('home')}>Ir a mi espacio</button></section>}</main><footer>PathoMaster <span>v0.1 · Un paso a la vez, con fundamento.</span></footer></div>
  {!['study','rapid-complete','study-complete'].includes(page)&&!config&&<nav className="pm-mobile-tabs" aria-label="Accesos rápidos">{mobileTabs.map(([key,label,Icon])=><button type="button" key={key} aria-current={page===key?'page':undefined} onClick={()=>go(key)}><span className="pm-tab-icon"><Icon size={20} aria-hidden="true"/>{key==='duels'&&duelInvites.length>0&&<small aria-label={duelInvites.length+' retos'}>{duelInvites.length}</small>}</span>{label}</button>)}<button type="button" aria-controls="pm-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}><span className="pm-tab-icon"><Ellipsis size={21} aria-hidden="true"/></span>Más</button></nav>}
  {!config&&<DuelInvitePopup invite={nextInvite} studying={page==='study'&&!!session} onOpen={openInvite} onDismiss={dismissInvite}/>}
- {toast&&<div role="status" className="toast"><span>{toast}</span><button aria-label="Cerrar aviso" onClick={()=>setToast('')}><X size={17}/></button></div>}{config&&<div className="modal-backdrop" onClick={()=>setConfig(null)}><section className="modal pm-session-setup" ref={sessionDialog} role="dialog" aria-modal="true" aria-labelledby="session-title" onClick={e=>e.stopPropagation()}><div className="row"><span className="eyebrow">TU PRÓXIMA SESIÓN</span><button className="plain" aria-label="Cerrar" onClick={()=>setConfig(null)}><X/></button></div><h2 id="session-title" tabIndex={-1}>{config.special==='simulation'?'Simulacro ENAM':config.special==='mini-simulation'?'Miniensayo ENAM':config.special==='revenge'?'Revancha clínica':config.special==='weak-review'?'Refuerza '+config.focus.title:config.garden?config.garden.title:config.confusion?config.confusion.label:config.retry?'¿Empezar la repetición?':config.errorReview?'¿Empezar el repaso de errores?':config.repeatAnswered?'Repetir preguntas respondidas':'Elige cómo estudiar'}</h2>{config.special?<>{config.special==='revenge'?<>
+ {toast&&<div role="status" className="toast"><span>{toast}</span><button aria-label="Cerrar aviso" onClick={()=>setToast('')}><X size={17}/></button></div>}{config&&<div className="modal-backdrop" onClick={()=>setConfig(null)}><section className="modal pm-session-setup" ref={sessionDialog} role="dialog" aria-modal="true" aria-labelledby="session-title" onClick={e=>e.stopPropagation()}><div className="row pm-session-close-row"><button className="plain" aria-label="Cerrar" onClick={()=>setConfig(null)}><X/></button></div><h2 id="session-title" tabIndex={-1}>{pausedChapterTitle|| (config.special==='simulation'?'Simulacro ENAM':config.special==='mini-simulation'?'Miniensayo ENAM':config.special==='revenge'?'Revancha clínica':config.special==='weak-review'?'Refuerza '+config.focus.title:config.garden?config.garden.title:config.confusion?config.confusion.label:config.retry?'¿Empezar la repetición?':config.markedReview?'Repasar preguntas marcadas':config.errorReview?'¿Empezar el repaso de errores?':config.repeatAnswered?'Repetir preguntas respondidas':'Elige cómo estudiar')}</h2>{pausedChapterTitle?<><p>Este repaso reemplazará la sesión pausada. Las respuestas guardadas se conservan.</p><div className="pm-paused-actions"><button type="button" className="primary" disabled={!pausedChapterCount} onClick={start}>Repasar {pausedChapterCount} {pausedChapterCount===1?'pregunta':'preguntas'}</button><button type="button" onClick={resume}>Regresar a la sesión pausada</button></div></>:config.special?<>{config.special==='revenge'?<>
   <p>Resuelve un caso nuevo sobre el mismo concepto que fallaste. No repetiremos el enunciado anterior.</p>
   {canCrimed&&<label>Banco<select value={config.bank} onChange={e=>setConfig({...config,bank:e.target.value})}><option value="enam">ENAM</option><option value="crimed">CRIMED</option></select></label>}
   <p role="status">{revengeCount===0?'Por ahora no hay casos nuevos vinculados a tus desaciertos en este banco.':revengeCount===1?'Hay 1 caso nuevo para practicar.':`Hay ${revengeCount} casos nuevos para practicar.`}</p>
@@ -614,5 +714,5 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
   {config.special==='simulation'&&<label>Tamaño del simulacro<select value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}>{[10,20,50].map(n=><option value={n} key={n}>{n} preguntas</option>)}</select></label>}
   <p role="status">{specialTotal?`Esta sesión tendrá ${Math.min(config.limit,specialTotal)} de ${specialTotal} preguntas nuevas disponibles.`:'No quedan preguntas nuevas del ENAM en esta selección.'}</p>
   <button type="button" className="primary full" disabled={!specialTotal} onClick={start}>Comenzar {config.special==='simulation'?'simulacro':'miniensayo'}</button>
- </>}{session&&<p className="small muted">Al comenzar reemplazarás la sesión pausada. Las respuestas guardadas se conservan.</p>}</>:config.garden?<><p>Este repaso reemplazará la sesión pausada. Las respuestas guardadas se conservan.</p><button type="button" className="primary full" onClick={start}>Repasar {config.garden.count} {config.garden.count===1?'pregunta':'preguntas'}</button></>:config.confusion?<><p className="small muted">Este reto reemplazará la sesión pausada, sin borrar tus respuestas guardadas.</p><button type="button" className="primary full" onClick={start}>Iniciar reto ({config.confusion.count})</button></>:config.retry?<><p>La ronda solo incluye los desaciertos disponibles de este resultado. Reemplazará tu sesión pausada, pero no modificará tus resultados guardados.</p><button className="primary full" onClick={start}>Repetir solo desaciertos ({config.count})</button></>:config.errorReview?<><p>Esta ronda reemplazará tu sesión pausada. Tus respuestas ya guardadas no se perderán.</p><button className="primary full" onClick={start}>Repasar {config.count} {config.count===1?'pregunta':'preguntas'}</button></>:<><label>Modo<select value={config.mode} onChange={e=>setConfig({...config,mode:e.target.value})}><option value="written">Práctica mixta</option><option value="exam">Solo marcar claves</option><option value="rapid">Repaso rápido</option></select></label><label>Banco o especialidad<select value={config.chapter} onChange={e=>setConfig({...config,chapter:e.target.value,limit:e.target.value===CRIMED_CASES?6:config.chapter===CRIMED_CASES?data.settings.sessionSize:config.limit})}>{!config.lockedCrimed&&<option value="all">ENAM y otros libros · práctica intercalada</option>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por categoría"><option value="enam:all">ENAM · todas las categorías</option>{enamCategories.map(c=><option value={c.key} key={c.key}>{c.title} ({c.count})</option>)}</optgroup>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por especialidad">{groups(data).filter(g=>isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.title}</option>)}</optgroup>}{!config.lockedCrimed&&<optgroup label="Otros libros y capítulos">{groups(legacyData).filter(g=>!isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.chapter}. {g.title} · {g.book.split('·')[0]}</option>)}</optgroup>}{crimedCategories.length>0&&<optgroup label="CRIMED · banco independiente"><option value={CRIMED_ALL}>CRIMED · preguntas individuales</option><option value={CRIMED_PRIORITY}>CRIMED · ruta prioritaria</option><option value={CRIMED_CASES}>CRIMED · casos encadenados</option><option value={CRIMED_VISUAL}>CRIMED · casos con imágenes</option>{crimedCategories.map(c=><option value={c.key} key={c.key}>CRIMED · {c.title} ({c.count})</option>)}</optgroup>}</select></label><label>Tamaño de sesión<select value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}>{(config.chapter===CRIMED_CASES?[6]:[5,10,20,50]).map(n=><option key={n} value={n}>{n} preguntas</option>)}</select></label><p className="small muted">{config.repeatAnswered?'Esta ronda incluye solo preguntas ya respondidas. El historial y los resultados anteriores se conservan.':'Solo se incluyen preguntas sin responder. Los desaciertos se repasan aparte en Mi banco de errores.'}{config.mode==='rapid'?' El cronómetro no tiene límite y las claves se muestran al terminar.':''}</p>{config.repeatAnswered?<><p role="status">{availableRepeat>0?`La ronda tendrá ${Math.min(config.limit,availableRepeat)} de ${availableRepeat} preguntas respondidas.`:'Todavía no hay preguntas respondidas en esta selección.'}</p>{session&&availableRepeat>0&&<p className="notice">La repetición reemplaza la sesión pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableRepeat===0} onClick={start}>Comenzar repetición</button><button type="button" className="text-button" onClick={()=>setConfig({...config,repeatAnswered:false})}>Volver a preguntas nuevas</button></>:<>{availableNew===0?<p className="notice" role="status">No quedan preguntas nuevas en esta selección. Elige otra especialidad o abre tu banco de errores.</p>:availableNew<config.limit?<p className="notice" role="status">{availableNew===1?'Queda 1 pregunta nueva. La sesión tendrá solo esa pregunta.':`Quedan ${availableNew} preguntas nuevas. La sesión tendrá solo esas preguntas.`}</p>:<p className="small muted" role="status">{availableNew} preguntas nuevas disponibles.</p>}{session&&availableNew>0&&<p className="notice">Una nueva sesión reemplaza la pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableNew===0} onClick={start}>Comenzar sesión</button>{availableNew===0&&availableRepeat>0&&<button type="button" onClick={()=>setConfig({...config,repeatAnswered:true})}>Repetir preguntas respondidas ({availableRepeat})</button>}{availableNew===0&&<button type="button" className="text-button" onClick={()=>{setConfig(null);go(isCrimedScope(config.chapter)?'crimed-errors':'errors');}}>Abrir mi banco de errores</button>}</>}</>}</section></div>}</div>;
+ </>}{session&&<p className="small muted">Al comenzar reemplazarás la sesión pausada. Las respuestas guardadas se conservan.</p>}</>:config.garden?<><p>Este repaso reemplazará la sesión pausada. Las respuestas guardadas se conservan.</p><button type="button" className="primary full" onClick={start}>Repasar {config.garden.count} {config.garden.count===1?'pregunta':'preguntas'}</button></>:config.confusion?<><p className="small muted">Este reto reemplazará la sesión pausada, sin borrar tus respuestas guardadas.</p><button type="button" className="primary full" onClick={start}>Iniciar reto ({config.confusion.count})</button></>:config.retry?<><p>La ronda solo incluye los desaciertos disponibles de este resultado. Reemplazará tu sesión pausada, pero no modificará tus resultados guardados.</p><button className="primary full" onClick={start}>Repetir solo desaciertos ({config.count})</button></>:config.markedReview?<><p>Esta ronda reemplazará la sesión pausada. Tus respuestas guardadas se conservan.</p><button type="button" className="primary full" onClick={start}>Repasar {config.markedReview.count} {config.markedReview.count===1?'pregunta':'preguntas'}</button></>:config.errorReview?<><p>Esta ronda reemplazará tu sesión pausada. Tus respuestas ya guardadas no se perderán.</p><button className="primary full" onClick={start}>Repasar {config.count} {config.count===1?'pregunta':'preguntas'}</button></>:<><label>Modo<select value={config.mode} onChange={e=>setConfig({...config,mode:e.target.value})}><option value="written">Práctica mixta</option><option value="exam">Solo marcar claves</option><option value="rapid">Repaso rápido</option></select></label><label>Banco o especialidad<select value={config.chapter} onChange={e=>setConfig({...config,chapter:e.target.value,limit:e.target.value===CRIMED_CASES?6:config.chapter===CRIMED_CASES?data.settings.sessionSize:config.limit})}>{!config.lockedCrimed&&<option value="all">ENAM y otros libros · práctica intercalada</option>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por categoría"><option value="enam:all">ENAM · todas las categorías</option>{enamCategories.map(c=><option value={c.key} key={c.key}>{c.title} ({c.count})</option>)}</optgroup>}{!config.lockedCrimed&&enamCategories.length>0&&<optgroup label="ENAM · por especialidad">{groups(data).filter(g=>isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.title}</option>)}</optgroup>}{!config.lockedCrimed&&<optgroup label="Otros libros y capítulos">{groups(legacyData).filter(g=>!isEnam(g.questions[0])).map(g=><option value={g.key} key={g.key}>{g.chapter}. {g.title} · {g.book.split('·')[0]}</option>)}</optgroup>}{crimedCategories.length>0&&<optgroup label="CRIMED · banco independiente"><option value={CRIMED_ALL}>CRIMED · preguntas individuales</option><option value={CRIMED_PRIORITY}>CRIMED · ruta prioritaria</option><option value={CRIMED_CASES}>CRIMED · casos encadenados</option><option value={CRIMED_VISUAL}>CRIMED · casos con imágenes</option>{crimedCategories.map(c=><option value={c.key} key={c.key}>CRIMED · {c.title} ({c.count})</option>)}</optgroup>}</select></label><label>Tamaño de sesión<select value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}>{(config.chapter===CRIMED_CASES?[6]:[5,10,20,50]).map(n=><option key={n} value={n}>{n} preguntas</option>)}</select></label><p className="small muted">{config.repeatAnswered?'Esta ronda incluye solo preguntas ya respondidas. El historial y los resultados anteriores se conservan.':'Solo se incluyen preguntas sin responder. Los desaciertos se repasan aparte en Mi banco de errores.'}{config.mode==='rapid'?' El cronómetro no tiene límite y las claves se muestran al terminar.':''}</p>{config.repeatAnswered?<><p role="status">{availableRepeat>0?`La ronda tendrá ${Math.min(config.limit,availableRepeat)} de ${availableRepeat} preguntas respondidas.`:'Todavía no hay preguntas respondidas en esta selección.'}</p>{session&&availableRepeat>0&&<p className="notice">La repetición reemplaza la sesión pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableRepeat===0} onClick={start}>Comenzar repetición</button><button type="button" className="text-button" onClick={()=>setConfig({...config,repeatAnswered:false})}>Volver a preguntas nuevas</button></>:<>{availableNew===0?<p className="notice" role="status">No quedan preguntas nuevas en esta selección. Elige otra especialidad o abre tu banco de errores.</p>:availableNew<config.limit?<p className="notice" role="status">{availableNew===1?'Queda 1 pregunta nueva. La sesión tendrá solo esa pregunta.':`Quedan ${availableNew} preguntas nuevas. La sesión tendrá solo esas preguntas.`}</p>:<p className="small muted" role="status">{availableNew} preguntas nuevas disponibles.</p>}{session&&availableNew>0&&<p className="notice">Una nueva sesión reemplaza la pausada. Las respuestas guardadas se conservan.</p>}<button className="primary full" disabled={availableNew===0} onClick={start}>Comenzar sesión</button>{availableNew===0&&availableRepeat>0&&<button type="button" onClick={()=>setConfig({...config,repeatAnswered:true})}>Repetir preguntas respondidas ({availableRepeat})</button>}{availableNew===0&&<button type="button" className="text-button" onClick={()=>{setConfig(null);go(isCrimedScope(config.chapter)?'crimed-errors':'errors');}}>Abrir mi banco de errores</button>}</>}</>}</section></div>}</div>;
 }

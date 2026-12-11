@@ -22,9 +22,11 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
  globalThis.fetch=async(path,init)=>{
   if(path==='/api/duels?catalog=1')return Response.json({topics:[{id:'mixto',label:'Mixto',count:100},{id:'pediatria',label:'Pediatría',count:14}],bossTopics:[{id:'mixto',label:'Caso sorpresa',count:2}]});
   if(path==='/api/friends')return Response.json({me:{alias:'Cris'},friends:[{uid:'a',alias:'Alex',social:rivalShared?fischer:null},{uid:'other',alias:'Alex',social:other}]});
-  if(path==='/api/duels'&&init?.method!=='POST')return Response.json({duels:[state,...['victory','defeat','tie','none',undefined].map((result,i)=>({
+  if(path==='/api/duels?scope=active')return Response.json({duels:[state]});
+  if(path==='/api/duels?scope=history')return Response.json({nextCursor:'test-cursor',duels:['victory','defeat','tie','none',undefined].map((result,i)=>({
    ...base,id:'history-'+i,opponent:'Historial '+i,state:'finished',result,
-  }))]});
+  }))});
+  if(path==='/api/duels?scope=history&cursor=test-cursor')return Response.json({nextCursor:null,duels:[{...base,id:'history-6',opponent:'Partida anterior',state:'finished'}]});
   if(init?.method==='POST'){
    const b=JSON.parse(init.body);
    if(b.action==='recover'){
@@ -50,9 +52,10 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
  const click=async(str)=>act(async()=>{const b=button(str);assert.ok(b,str);b.click();});
  const refresh=async()=>act(async()=>window.dispatchEvent(new window.Event('focus')));
  try{
+  const captured=[];
   function Screen(){
    const [page,go]=React.useState('friends');
-   return React.createElement(FriendsHub,{data:{attempts:[]},showDuels:page==='duels',go,ownProfile:other,accountId:'cris-test'});
+   return React.createElement(FriendsHub,{data:{attempts:[]},showDuels:page==='duels',go,ownProfile:other,accountId:'cris-test',onDuelMistakes:(result,uid)=>captured.push([result,uid])});
   }
   await act(async()=>root.render(React.createElement(Screen)));
   assert.equal(el.querySelector('h1').textContent,'Amigos');
@@ -63,6 +66,7 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(button('Duelos').getAttribute('aria-pressed'),'true');
   assert.equal(el.querySelector('h1').textContent,'Amigos');
   assert.equal(el.querySelector('#duel-lobby-title').textContent,'Arena clínica.');
+  assert.ok([...el.querySelectorAll('h3')].some(heading=>heading.textContent==='Últimos duelos'));
   assert.equal(el.querySelector('.duel-lobby-art').getAttribute('aria-hidden'),'true');
   assert.equal(el.querySelector('select').value,'a');
   assert.equal(button('Enviar reto').disabled,false);
@@ -82,6 +86,10 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
    [...el.querySelectorAll('.duel-list .duel-status-pill')].map(badge=>badge.textContent),
    ['Reto recibido','Victoria','Derrota','Empate','Sin ganador','Terminada']
   );
+  assert.doesNotMatch(el.textContent,/Partida anterior/);
+  await click('Cargar duelos anteriores');
+  assert.match(el.textContent,/Partida anterior/);
+  assert.equal(button('Cargar duelos anteriores'),undefined);
   assert.ok(el.querySelector('.duel-list .duel-status-defeat'));
   assert.ok(el.querySelector('.duel-list .duel-status-victory'));
   assert.equal(el.querySelectorAll('select option').length,15);
@@ -146,10 +154,12 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   const tactic=name=>el.querySelector(`.duel-tactics button[aria-label="${name}"]`);
   assert.equal(el.querySelector('.duel-tactics-stock').getAttribute('aria-label'),'3 de 3 comodines disponibles');
   assert.ok(tactic('Descarte doble').querySelector('svg'));
-  assert.ok(tactic('Pista clínica').querySelector('svg'));
+  assert.equal(tactic('Pista clínica'),null);
+  assert.equal(el.querySelectorAll('.duel-tactics button').length,2);
+  assert.equal(tactic('Rescate'),null);
   await act(async()=>tactic('Salto táctico').click());
   assert.match(el.querySelector('.duel-tactics-note').textContent,/Vuelve en 3/);
-  assert.ok(el.querySelectorAll('.duel-tactics button:disabled').length===3);
+  assert.ok(el.querySelectorAll('.duel-tactics button:disabled').length===2);
   state={...state,version:4,wildcards:{stock:2,choices:[],active:{kind:'skip',remaining:0},returned:true},question:{...state.question,token:0}};
   await refresh();
   assert.match(el.querySelector('.duel-tactics-note').textContent,/Volvió la pregunta/);
@@ -161,16 +171,18 @@ test('Duelos renders friend selection, countdown, a locked out player, and the f
   assert.equal(el.querySelector('.duel-feedback-chip').textContent,'Perdiste una vida');
   assert.match(el.textContent,/0\/3 vidas/);
   assert.equal(el.querySelectorAll('.duel-answer').length,0);
-  state={...base,state:'finished',serverNow:190000,version:7,gardenCoins:12,gardenCoinBonus:2,gardenCoinScoreBonus:3,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
+  state={...base,state:'finished',serverNow:190000,version:7,gardenCoins:12,gardenCoinBonus:2,gardenCoinScoreBonus:3,wildcardHistory:[{index:0,side:'guest',kind:'skip'},{index:0,side:'host',kind:'clinical'},{index:0,side:'guest',kind:'rescue'}],players:{host:{alias:'Alex',correct:2,errors:1},guest:{alias:'Cris',correct:1,errors:3,eliminated:true}},winner:'host',comparison:true,recovery:[{...recover,canRetry:true}],practice:[{index:4,prompt:'Pregunta pendiente de prueba',options:['Alternativa de práctica A','Alternativa de práctica B'],answer:1,explanation:'Explicación de práctica'}],timeline:[{index:0,side:'guest',kind:'last-life',host:2,guest:1}],highlight:{index:0,side:'guest',kind:'last-life',prompt:'Caso de prueba'},review:[{prompt:'Caso de prueba',options:['Opción uno','Opción dos'],selected:1,opponentSelected:0,answer:0,explanation:'Motivo breve',source:'https://www.cdc.gov/'}]};
   await refresh();
   assert.match(el.querySelector('.duel-result-mast').textContent,/Alex ganó/);
+  assert.equal(captured.length,1);assert.equal(captured[0][0].state,'finished');assert.equal(captured[0][1],'cris-test');
   assert.doesNotMatch(el.textContent,/Continuar la prueba/);
   const finalArena=el.querySelector('[aria-label="Marcador final"]');
   assert.match(finalArena.querySelector('[data-side=rival]').textContent,/Ganador/);
   assert.match(el.textContent,/Comparar respuestas/);
   const log=el.querySelector('.duel-tactics-log');
-  assert.equal(log.querySelectorAll('button svg').length,2);
+  assert.equal(log.querySelectorAll('button svg').length,3);
   assert.ok(log.querySelector('button[aria-label="Tú · Salto táctico · Pregunta 1"]'));
+  assert.ok(log.querySelector('button[aria-label="Tú · Rescate · Pregunta 1"]'));
   assert.ok(log.querySelector('button[aria-label="Alex · Pista clínica · Pregunta 1"]'));
   assert.match(el.querySelector('.duel-replay').textContent,/Tú perdiste tu última vida aquí.*Jugada clave/);
   const recovery=el.querySelector('.duel-recovery');

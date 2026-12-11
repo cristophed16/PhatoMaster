@@ -133,3 +133,42 @@ test('legacy cloud activity is copied into the separate progress channel before 
  assert.equal(rejected.status,400);
  assert.deepEqual((await requestSync(null,send,'/api/sync-progress')).data.questions,[]);
 });
+
+test('a 503 saving the library keeps the remote questions locally and pauses repeat uploads while progress still syncs',async()=>{
+ let now=0,privateWrites=0;
+ const base={schemaVersion:1,revision:1,questions:[{id:'q'}],attempts:[],cards:{},settings:{retention:.9}};
+ let local=base, progress=null;
+ const cloud={...base,questions:[{id:'remote'}]};
+ const sync=createSyncCoordinator({now:()=>now,load:async()=>local,save:async data=>(local={...data,revision:local.revision+1}),readWrite:async(body,_unused,route)=>{
+  if(route==='/api/sync-progress'){if(body)progress=body.data;return {version:'progress',data:progress};}
+  if(!body)return {version:'library',data:cloud};
+  privateWrites++;throw Object.assign(Error('No se pudo guardar'),{status:503});
+ }});
+ const received=await sync();
+ assert.equal(received.libraryError.status,503);
+ assert.deepEqual(received.data.questions.map(q=>q.id).sort(),['q','remote']);
+ local={...local,revision:local.revision+1,attempts:[{id:'a',questionId:'q',rating:3,at:'2026-12-01T12:00:00Z'}]};
+ assert.equal((await sync()).progressError,undefined);
+ assert.equal(progress.attempts.length,1);
+ assert.equal(privateWrites,1);
+ now=120_001;await sync();
+ assert.equal(privateWrites,2);
+});
+
+test('study progress alone never rewrites an existing library backup',async()=>{
+ let local={schemaVersion:1,revision:1,questions:[{id:'q'}],attempts:[],cards:{},settings:{retention:.9}};
+ let progress=null, library=structuredClone(local),writes=0;
+ const sync=createSyncCoordinator({load:async()=>local,save:async data=>(local={...data,revision:local.revision+1}),readWrite:async(body,_unused,route)=>{
+  if(route==='/api/sync-progress'){if(body)progress=body.data;return {version:'progress',data:progress};}
+  if(body){library=body.data;writes++;}
+  return {version:'library',data:library};
+ }});
+ local={...local,revision:2,attempts:[{id:'a',questionId:'q',rating:3,at:'2026-12-01T12:00:00Z'}]};
+ assert.equal((await sync()).libraryError,undefined);
+ assert.equal(writes,0);
+ assert.equal(progress.attempts.length,1);
+ local={...local,revision:local.revision+1,questions:[...local.questions,{id:'new-q'}]};
+ assert.equal((await sync()).libraryError,undefined);
+ assert.equal(writes,1);
+ assert.deepEqual(library.questions.map(q=>q.id),['q','new-q']);
+});

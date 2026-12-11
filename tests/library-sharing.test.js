@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {librarySharing} from '../server/library-sharing.js';
 import {sharedQuestion,tokenFromHash} from '../server/share-question.js';
 import {installSharedLibrary,readSharedLibrary} from '../src/core/library-share-client.js';
-const OWNER_EMAIL='owner@example.org';
+import {OWNER_EMAIL} from '../server/enam.js';
 
 const sample={
  id:'private-id',book:'Apuntes',chapter:'C1',chapterTitle:'Capítulo',number:1,topic:'Repaso',concept:'Concepto',
@@ -20,7 +20,7 @@ test('only selected content can be claimed by signed-in invitees; revocation and
  const owner={uid:'owner',email:OWNER_EMAIL},guest={uid:'guest',email:'guest@example.org'};
  const req=(body=null,origin='https://app.test')=>new Request('https://app.test/api/library-sharing',body?{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
  const fake=(kind)=>async()=>Response.json({format:'pathomaster-'+kind,questions:[]});
- const call=(person,body,now=1000,origin)=>librarySharing(req(body,origin),{DB,PATHOMASTER_OWNER_EMAIL:OWNER_EMAIL},person,{now,loadEnam:fake('enam'),loadCrimed:fake('crimed')});
+ const call=(person,body,now=1000,origin)=>librarySharing(req(body,origin),{DB},person,{now,loadEnam:fake('enam'),loadCrimed:fake('crimed')});
  assert.equal((await call({}, {action:'claim',token:'f'.repeat(64)})).status,401);
  assert.equal((await call(guest,{action:'create',confirm:true,questions:[sample]})).status,403);
  assert.equal((await call(owner,{action:'create',questions:[sample]})).status,400);
