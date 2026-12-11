@@ -188,3 +188,13 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Las pruebas que usaban El pensador como obra «sin recursos» pasan a usar El pensador (Zikaras), que sigue sin escaneo y oculto en la tienda.
 - Comprobado: 263 pruebas, build, 33 imágenes sin fallos ni errores de consola, contraste en los cuatro estilos de sala, tienda en móvil y escritorio.
 - Sin verificar: licencias de los dos escaneos y la app publicada con una cuenta real.
+
+## Apariencia de vidrio en toda la app
+
+- `src/glass.css`, importado al final de `src/main.jsx`. Añade un fondo de luz ambiental fijo (azul, menta, lavanda y un toque cálido) y convierte en vidrio translúcido la barra lateral, la barra superior (ahora fija al desplazarse), las tarjetas, los paneles, los botones de práctica, las opciones de estudio, los campos y los diálogos.
+- Claro y oscuro con valores propios en `light-dark()`, que el plugin de paleta oscura respeta.
+- Los diálogos usan un vidrio casi opaco: su fondo ya está desenfocado y actúa como raíz del desenfoque, así que un cuadro más transparente dejaba ver el contenido de detrás.
+- El Atelier conserva su sala; el jardín, los duelos y el héroe de «Tu próxima sesión» conservan su arte interior.
+- Respaldo opaco sin `backdrop-filter`, con transparencia reducida y con colores forzados.
+- Comprobado: 263 pruebas, build, inicio, biblioteca, banco de errores, ajustes, duelos, progreso, Atelier, diálogo de sesión y una pregunta, en móvil y escritorio, claro y oscuro.
+- Sin verificar: rendimiento del desenfoque en un teléfono real y lectores de pantalla.

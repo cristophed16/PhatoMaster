@@ -1,0 +1,106 @@
+/* PathoMaster · apariencia de vidrio.
+   Un fondo ambiental fijo, con luz difusa en azul, menta y lavanda, y superficies translúcidas
+   que lo dejan ver a través de un desenfoque. Los colores se declaran ya en light-dark(),
+   así que el plugin de paleta oscura no los reinterpreta.
+   El Atelier conserva su propia sala; el jardín y los duelos, su arte interior. */
+
+.pm-redesign{
+ --glass-fill:light-dark(rgb(255 255 255 / .5),rgb(22 34 52 / .5));
+ --glass-fill-strong:light-dark(rgb(255 255 255 / .74),rgb(20 31 48 / .78));
+ --glass-fill-soft:light-dark(rgb(255 255 255 / .38),rgb(255 255 255 / .045));
+ --glass-hover:light-dark(rgb(255 255 255 / .78),rgb(255 255 255 / .09));
+ --glass-edge:light-dark(rgb(255 255 255 / .82),rgb(255 255 255 / .1));
+ --glass-rule:light-dark(rgb(31 58 96 / .12),rgb(190 214 245 / .13));
+ --glass-hi:inset 0 1px 0 light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .07));
+ --glass-shadow:0 10px 30px -14px light-dark(rgb(24 48 86 / .26),rgb(0 0 0 / .6)),0 1px 2px light-dark(rgb(24 48 86 / .07),rgb(0 0 0 / .32));
+ --glass-blur:blur(22px) saturate(1.7);
+ --glass-blur-chrome:blur(30px) saturate(1.8);
+ --desk-paper:var(--glass-fill);--pm-paper:var(--glass-fill);
+ --desk-wash:light-dark(rgb(232 241 253 / .55),rgb(52 78 116 / .28));
+ --desk-rule:var(--glass-rule);--pm-border:var(--glass-rule);--line:var(--glass-rule);
+ isolation:isolate;
+ background:light-dark(#edf2f8,#0b131e);
+}
+/* Luz ambiental: capa fija detrás de toda la app, sin animación ni coste al desplazarse. */
+.pm-redesign::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(42rem 34rem at 6% 2%,light-dark(rgb(140 186 246 / .7),rgb(44 94 170 / .42)),transparent 70%),
+  radial-gradient(38rem 30rem at 96% 18%,light-dark(rgb(150 230 202 / .62),rgb(22 104 92 / .34)),transparent 70%),
+  radial-gradient(46rem 36rem at 70% 104%,light-dark(rgb(198 184 252 / .62),rgb(84 62 150 / .3)),transparent 70%),
+  radial-gradient(30rem 26rem at 18% 92%,light-dark(rgb(255 208 176 / .4),rgb(120 70 50 / .16)),transparent 70%);
+}
+
+/* Cromo: barra lateral y barra superior. */
+.pm-redesign .sidebar,
+.pm-redesign:not([data-pm-page=atelier]) .topbar{
+ background:var(--glass-fill-soft);border-color:var(--glass-rule);
+ -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
+}
+.pm-redesign:not([data-pm-page=atelier]) .main-shell{background:transparent}
+.pm-redesign:not([data-pm-page=atelier]) .topbar{position:sticky;top:0;z-index:15}
+.pm-redesign .sidebar nav button:hover{background:var(--glass-fill)}
+.pm-redesign .sidebar nav button.active{background:var(--glass-fill-strong);box-shadow:var(--glass-hi),0 4px 14px -8px light-dark(rgb(24 48 86 / .3),rgb(0 0 0 / .6));color:light-dark(#163f6e,#dce9fb)}
+.pm-redesign .sidebar nav button.active::before{display:none}
+.pm-redesign .rest-note{background:var(--glass-fill);border-color:var(--glass-edge)}
+.pm-redesign footer{border-color:var(--glass-rule)}
+
+/* Superficies de contenido. */
+.pm-redesign :is(.panel,.metric,.pm-desk-metric,.pm-study-paths,.fc-panel,.fc-friend-card,.pm-profile-card,.shelf-index,.shelf-preview-panel,.pm-ward .pm-ward-card,.pm-ward .pm-ward-secondary,.evidence-intro,.notice),
+.pm-redesign .pm-desk-paths>button,
+.pm-redesign .mode-grid>button,
+.pm-redesign .pm-home .chapter-card{
+ background:var(--glass-fill);border:1px solid var(--glass-edge);
+ box-shadow:var(--glass-hi),var(--glass-shadow);
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+.pm-redesign :is(.pm-desk-paths>button,.mode-grid>button,.pm-home .chapter-card):hover:not(:disabled){background:var(--glass-hover)}
+.pm-redesign .pm-study-paths button:hover{background:var(--glass-fill-soft)}
+
+/* Ventanas y avisos: vidrio más denso para que el texto se lea sin esfuerzo. */
+/* El fondo del diálogo ya está desenfocado y actúa como raíz del desenfoque: el cuadro necesita casi opacidad propia. */
+.pm-redesign :is(.modal,.fc-dialog-sheet){
+ --glass-fill:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .06));
+ background:light-dark(rgb(250 252 255 / .9),rgb(18 28 44 / .9));border:1px solid var(--glass-edge);
+ box-shadow:var(--glass-hi),0 30px 80px -20px light-dark(rgb(16 36 66 / .4),rgb(0 0 0 / .7));
+ -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
+}
+.pm-redesign .modal-backdrop{background:light-dark(rgb(16 36 66 / .22),rgb(2 6 12 / .55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pm-redesign .toast{background:light-dark(rgb(22 44 74 / .82),rgb(226 236 250 / .86));color:light-dark(#fff,#0d1a2b);
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-shadow)}
+.pm-redesign .toast button{color:inherit}
+
+/* Estudio: opciones, confianza y valoraciones como piezas de vidrio. */
+.pm-redesign :is(.option,.confidence button,.ratings button,.segmented button,.pm-recall-rating){
+ background:var(--glass-fill);border-color:var(--glass-edge);box-shadow:var(--glass-hi);
+}
+.pm-redesign :is(.option,.confidence button,.ratings button,.segmented button):hover:not(:disabled){background:var(--glass-hover)}
+.pm-redesign :is(.recall,.decision,.baseline,.image-upload,.backup-upload,.upload-zone){background:var(--glass-fill-soft)}
+
+/* Campos. */
+.pm-redesign :is(input:not([type=file]):not([type=range]):not([type=radio]):not([type=checkbox]),textarea,select,.search){
+ background-color:var(--glass-fill);border-color:var(--glass-rule);
+}
+.pm-redesign :is(input,textarea,select):focus{background-color:var(--glass-fill-strong)}
+.pm-redesign th{background:var(--glass-fill-soft)}
+
+/* Superficies del navegador. */
+.pm-redesign ::selection{background:light-dark(rgb(36 88 149 / .22),rgb(140 186 245 / .32))}
+
+/* Sin desenfoque disponible, o si la persona pide menos transparencia: superficies opacas legibles. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .pm-redesign{--glass-fill:light-dark(#f8fbff,#16212f);--glass-fill-soft:light-dark(#f3f7fc,#131d2a);--glass-fill-strong:light-dark(#fff,#18243a)}
+}
+@media (prefers-reduced-transparency:reduce){
+ .pm-redesign{--glass-fill:light-dark(#f8fbff,#16212f);--glass-fill-soft:light-dark(#f3f7fc,#131d2a);--glass-fill-strong:light-dark(#fff,#18243a);--glass-hover:light-dark(#fff,#1d2b40)}
+ .pm-redesign::before{display:none}
+ .pm-redesign *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media (forced-colors:active){
+ .pm-redesign::before{display:none}
+ .pm-redesign *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* Detalles: contadores y pestañas también en vidrio. */
+.pm-redesign .sidebar nav small{background:var(--glass-fill-strong);box-shadow:var(--glass-hi)}
+.pm-redesign .eb-tabs button:not([aria-selected=true]):not([aria-pressed=true]){background:var(--glass-fill);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}

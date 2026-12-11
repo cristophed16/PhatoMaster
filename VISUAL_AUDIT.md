@@ -145,3 +145,8 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Corregido: el relleno degradado alrededor de la escultura reducida (se veía como un parche gris); la lámina de opciones salía de la pantalla en móvil; la ampliación quedaba dentro de la ficha y sus botones asomaban encima; Escape cerraba la ficha y la ampliación a la vez; los botones heredaban el fondo verde de los botones generales al pasar el cursor.
 - Medido: ningún píxel de escultura queda fuera del arco en las 65 imágenes de fase.
 - No verificado: la app publicada con una cuenta real; lectores de pantalla reales.
+
+## Vidrio global
+
+- Diálogos: el desenfoque del fondo hace de raíz y el cuadro no desenfoca la página; se resolvió con un relleno casi opaco (0,9).
+- Los estilos de componentes cargados de forma diferida (amigos, perfil) pueden superponerse a la capa de vidrio en piezas concretas; se revisó Amigos/Duelos y se mantiene legible.
