@@ -1,8 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Maximize2,X} from 'lucide-react';
+import {ArrowDown,ArrowDownWideNarrow,ArrowUp,Check,Eye,Lamp,ListFilter,Maximize2,Replace,X} from 'lucide-react';
 import {atelierProgress} from '../core/atelier.js';
 import {editAtelier,recordAtelierCompletions} from '../core/atelierLedger.js';
-import {ATELIER_COLLECTIONS,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,sculptureById} from '../core/atelierCatalog.js';
+import {ATELIER_COLLECTIONS,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,atelierZoomImage,sculptureById} from '../core/atelierCatalog.js';
 import {GoldCoin} from './GoldCoin.jsx';
 import './atelier.css';
 
@@ -22,6 +22,67 @@ function stateLine(s){
 }
 const imagePhase=s=>s.phase||1;
 
+/** Cincel y maza cruzados: acciones que abren una sesión con los errores pendientes. */
+function ChiselIcon({size=24}){
+ return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <path d="M11.9 12.6 4.6 19.9l-1.4.3.3-1.4 7.3-7.3"/>
+  <rect x="14.2" y="2.6" width="3.4" height="9" rx="1.2" transform="rotate(45 15.9 7.1)"/>
+  <path d="M20.5 20.5 10.2 10.2"/>
+  <rect x="2.6" y="5.2" width="10.4" height="4.6" rx="1.6" transform="rotate(-45 7.8 7.5)"/>
+ </svg>;
+}
+
+/** Selector emergente: un botón con icono abre una lámina con las opciones (radio), sin menú nativo. */
+function Picker({icon:Icon,label,summary,groups,align='start',bare}){
+ const [open,setOpen]=useState(false);
+ const wrap=useRef(null),btn=useRef(null),pop=useRef(null);
+ useEffect(()=>{
+  if(!open)return;
+  const el=pop.current;
+  if(el){const r=el.getBoundingClientRect(),pad=12,w=window.innerWidth;
+   const dx=r.left<pad?pad-r.left:r.right>w-pad?w-pad-r.right:0;
+   if(dx)el.style.translate=Math.round(dx)+'px 0';}
+  (el?.querySelector('[aria-checked=true]')||el?.querySelector('[role=radio]'))?.focus({preventScroll:true});
+  const down=e=>{if(!wrap.current?.contains(e.target))setOpen(false);};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen(false);btn.current?.focus();}};
+  document.addEventListener('pointerdown',down);document.addEventListener('keydown',key,true);
+  return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('keydown',key,true);};
+ },[open]);
+ function move(e){
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const items=[...pop.current.querySelectorAll('[role=radio]')],i=items.indexOf(document.activeElement);
+  const n=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+  items[n].focus();
+ }
+ function choose(g,v){g.onChange(v);if(groups.length===1){setOpen(false);btn.current?.focus();}}
+ return <div className={'at-picker'+(bare?'':' at-tool')} ref={wrap}>
+  <button type="button" ref={btn} className="at-tool-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={label+': '+summary} onClick={()=>setOpen(o=>!o)}>
+   <Icon size={18} aria-hidden="true"/><span>{summary}</span>
+  </button>
+  {open&&<div ref={pop} className={'at-pop at-pop-'+align} role="dialog" aria-label={label} onKeyDown={move}>
+   {groups.map(g=><div key={g.id} className="at-pop-group" role="radiogroup" aria-label={g.label||label}>
+    {g.label&&<p className="at-pop-label" aria-hidden="true">{g.label}</p>}
+    {g.options.map(([v,l])=><button key={v} type="button" role="radio" aria-checked={g.value===v} onClick={()=>choose(g,v)}>
+     <span>{l}</span>{g.value===v&&<Check size={16} aria-hidden="true"/>}
+    </button>)}
+   </div>)}
+  </div>}
+ </div>;
+}
+
+/** Orden: selector emergente y flecha adyacente que invierte el sentido. */
+function Sorter({options,value,onChange,dir,onDir,align}){
+ const current=options.find(([v])=>v===value)?.[1]||'';
+ return <div className="at-tool">
+  <Picker bare icon={ArrowDownWideNarrow} label="Ordenar" summary={current} align={align} groups={[{id:'orden',value,onChange,options}]}/>
+  <span className="at-tool-sep" aria-hidden="true"/>
+  <button type="button" className="at-tool-dir" onClick={()=>onDir(dir==='asc'?'desc':'asc')} aria-label={dir==='asc'?'Orden ascendente; invertir':'Orden descendente; invertir'}>
+   {dir==='asc'?<ArrowUp size={18} aria-hidden="true"/>:<ArrowDown size={18} aria-hidden="true"/>}
+  </button>
+ </div>;
+}
+
 /** Imagen de una obra en su fase, con la capa de conservación reutilizable (CSS, sin otra imagen). */
 function Work({id,phase,conservation,alt,reveal,eager}){
  return <div className={'at-work'+(conservation&&conservation!=='impecable'?' at-dust at-dust-'+conservation:'')+(reveal?' at-reveal':'')}>
@@ -34,7 +95,7 @@ function Dialog({label,onClose,children,className=''}){
  const box=useRef(null),back=useRef(null);
  useEffect(()=>{
   back.current=document.activeElement;box.current?.focus();
-  const key=e=>{if(e.key==='Escape'){e.preventDefault();onClose();}};
+  const key=e=>{if(e.key!=='Escape')return;const all=document.querySelectorAll('.at-dialog');if(all[all.length-1]!==box.current)return;e.preventDefault();onClose();};
   document.addEventListener('keydown',key);
   return()=>{document.removeEventListener('keydown',key);back.current?.focus?.();};
  },[]);
@@ -46,16 +107,28 @@ function Dialog({label,onClose,children,className=''}){
  </div>;
 }
 
-function Zoom({id,onClose}){
- const s=sculptureById.get(id);
- const [frame,setFrame]=useState(s.retrato?'retrato':'detalle');
+function Zoom({id,phase=5,conservation,onClose}){
+ const s=sculptureById.get(id),final=phase>=5,leg=s.legend;
+ const [frame,setFrame]=useState(final&&s.retrato?'retrato':'detalle');
+ const src=final?atelierImage(id,frame):atelierZoomImage(id,phase);
+ const dust=conservation&&conservation!=='impecable'?' at-dust at-dust-'+conservation:'';
  return <Dialog label={'Ampliar '+s.name} onClose={onClose} className="at-zoom">
-  <div className="at-zoom-head"><h2>{s.name}</h2><p>{s.author}{s.period&&' · '+s.period}</p></div>
-  <div className="at-zoom-stage"><img src={atelierImage(id,frame)} alt={s.name+(frame==='retrato'?', retrato':', obra completa')} decoding="async"/></div>
-  {s.retrato&&<div className="at-seg" role="group" aria-label="Encuadre">
-   <button type="button" aria-pressed={frame==='retrato'} onClick={()=>setFrame('retrato')}>Retrato</button>
-   <button type="button" aria-pressed={frame==='detalle'} onClick={()=>setFrame('detalle')}>Obra completa</button>
-  </div>}
+  <div className="at-zoom-body">
+   <div className="at-zoom-art">
+    <div className={'at-zoom-stage'+dust}><img src={src} alt={s.name+', '+(PHASES[phase]||'')} decoding="async"/></div>
+    {final&&s.retrato&&<div className="at-seg" role="group" aria-label="Encuadre">
+     <button type="button" aria-pressed={frame==='retrato'} onClick={()=>setFrame('retrato')}>Retrato</button>
+     <button type="button" aria-pressed={frame==='detalle'} onClick={()=>setFrame('detalle')}>Obra completa</button>
+    </div>}
+   </div>
+   <aside className="at-label">
+    <h2>{s.name}</h2>
+    <p className="at-label-meta">{[s.author,s.period].filter(Boolean).join(', ')}</p>
+    {leg?.material&&<p className="at-label-meta">{leg.material}</p>}
+    {leg?.place&&<p className="at-label-meta">{leg.place}</p>}
+    {leg?.text&&<p className="at-label-text">{leg.text}</p>}
+   </aside>
+  </div>
  </Dialog>;
 }
 
@@ -71,14 +144,15 @@ function Chart({history}){
  </figure>;
 }
 
-function Ficha({spec,owned,onClose,onStudy,onEdit,busy}){
+function Ficha({spec,owned,onClose,onStudy,onEdit,onZoom,busy}){
  const s=sculptureById.get(spec.sculpture);
- const [zoom,setZoom]=useState(false);
+ const setZoom=()=>onZoom({id:s.id,phase:spec.phase||1,conservation:spec.conservation});
  const options=ATELIER_SCULPTURES.filter(x=>x.ready&&owned.has('sculpture:'+x.id));
- const act=spec.action==='Contemplar'||!spec.P?()=>setZoom(true):()=>onStudy(spec.id);
+ const contemplate=spec.action==='Contemplar'||!spec.P;
+ const act=contemplate?setZoom:()=>onStudy(spec.id);
  return <Dialog label={'Ficha de '+s.name+' en '+spec.name} onClose={onClose} className="at-ficha">
   <div className="at-ficha-art">
-   <button type="button" className="at-ficha-image" onClick={()=>setZoom(true)} aria-label={'Ampliar '+s.name}>
+   <button type="button" className="at-ficha-image" onClick={setZoom} aria-label={'Ampliar '+s.name}>
     <Work id={s.id} phase={imagePhase(spec)} conservation={spec.conservation} alt={s.name+', '+(PHASES[spec.phase]||'sin evaluar')} eager/>
     <span className="at-chip"><Maximize2 size={14} aria-hidden="true"/>Ampliar</span>
    </button>
@@ -107,36 +181,34 @@ function Ficha({spec,owned,onClose,onStudy,onEdit,busy}){
    {spec.finalUnlocked&&<p className="at-disclaimer">Superaste todos tus errores registrados; no certifica el dominio de toda la disciplina.</p>}
    {spec.conservation&&spec.conservation!=='impecable'&&<p className="at-quiet">Tu obra necesita algunos cuidados.</p>}
    <div className="at-actions">
-    {spec.action&&<button type="button" className="at-primary" disabled={busy} onClick={act}>{spec.action}</button>}
-    <label className="at-select">Escultura<select value={spec.sculpture} disabled={busy} onChange={e=>onEdit({kind:'equip',specialty:spec.id,id:e.target.value})}>
-     {options.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}
-    </select></label>
+    {spec.action&&<button type="button" className="at-act" disabled={busy} onClick={act} aria-label={spec.action} title={spec.action}>{contemplate?<Eye size={24} aria-hidden="true"/>:<ChiselIcon/>}</button>}
+    {options.length>1&&<Picker icon={Replace} label="Escultura" summary={s.name} groups={[{id:'obra',value:spec.sculpture,onChange:v=>{if(!busy&&v!==spec.sculpture)onEdit({kind:'equip',specialty:spec.id,id:v});},options:options.map(o=>[o.id,o.name])}]}/>}
    </div>
    
   </div>
-  {zoom&&<Zoom id={s.id} onClose={()=>setZoom(false)}/>}
  </Dialog>;
 }
 
-const SORTS=[
- ['pendientes','Más errores pendientes',(a,b)=>b.P-a.P],
- ['primeros','Mayor tasa de error inicial',(a,b)=>(b.firstAttemptErrorRate??-1)-(a.firstAttemptErrorRate??-1)],
- ['cuidados','Mayor necesidad de cuidados',(a,b)=>care(b)-care(a)],
- ['alfabetico','Orden alfabético',(a,b)=>a.name.localeCompare(b.name,'es')],
- ['terminadas','Obras terminadas primero',(a,b)=>Number(b.finalUnlocked)-Number(a.finalUnlocked)],
+const SORTS=[ // [id, etiqueta, clave, sentido por defecto]
+ ['pendientes','Errores pendientes',s=>s.P,'desc'],
+ ['primeros','Error en primeros intentos',s=>s.firstAttemptErrorRate??-1,'desc'],
+ ['cuidados','Cuidados',s=>care(s),'desc'],
+ ['nombre','Nombre',s=>s.name,'asc'],
+ ['terminadas','Terminadas',s=>Number(s.finalUnlocked),'desc'],
 ];
+const cmp=(a,b)=>typeof a==='string'?a.localeCompare(b,'es'):a-b;
 function care(s){return s.conservation==='restauracion'?3:s.conservation==='limpieza'?2:s.P?1:0;}
 
 function Taller({progress,reveal,onOpen}){
- const [sort,setSort]=useState('pendientes');
- const by=SORTS.find(([id])=>id===sort)[2];
- const active=progress.specialties.filter(s=>s.status!=='sin-evaluar'||s.finalUnlocked).sort((a,b)=>by(a,b)||a.name.localeCompare(b.name,'es'));
+ const [sort,setSort]=useState('pendientes'),[dir,setDir]=useState('desc');
+ const key=SORTS.find(([id])=>id===sort)[2],sign=dir==='asc'?1:-1;
+ const active=progress.specialties.filter(s=>s.status!=='sin-evaluar'||s.finalUnlocked).sort((a,b)=>sign*cmp(key(a),key(b))||a.name.localeCompare(b.name,'es'));
  const idle=progress.specialties.filter(s=>s.status==='sin-evaluar'&&!s.finalUnlocked);
  const pending=active.reduce((n,s)=>n+s.P,0);
  return <section>
   <div className="at-bar-row">
    <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'Responde preguntas para que tus especialidades lleguen al taller.'}</p>
-   {active.length>1&&<select className="at-control" aria-label="Ordenar" value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>}
+   {active.length>1&&<Sorter align="end" options={SORTS.map(([id,l])=>[id,l])} value={sort} dir={dir} onDir={setDir} onChange={v=>{setSort(v);setDir(SORTS.find(([id])=>id===v)[3]);}}/>}
   </div>
   <ul className="at-grid">{active.map(s=>{
    const art=sculptureById.get(s.sculpture);
@@ -151,18 +223,22 @@ function Taller({progress,reveal,onOpen}){
 }
 
 function Museo({progress,owned,scene,onScene,onZoom,busy}){
- const [filter,setFilter]=useState('todas');
+ const [filter,setFilter]=useState('todas'),[order,setOrder]=useState('coleccion'),[dir,setDir]=useState('asc');
  const finishedBy=new Map();
  for(const s of progress.specialties)if(s.finalUnlocked)finishedBy.set(s.sculpture,[...(finishedBy.get(s.sculpture)||[]),s]);
  const works=ATELIER_SCULPTURES.filter(s=>s.ready&&owned.has('sculpture:'+s.id))
   .filter(s=>filter==='todas'||(filter==='terminadas'?finishedBy.has(s.id):!finishedBy.has(s.id)));
+ if(order==='nombre')works.sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ if(dir==='desc')works.reverse();
+ const FILTERS=[['todas','Toda la colección'],['terminadas','Terminadas'],['coleccion','Sin terminar']];
  const scenes=ATELIER_SCENES.filter(x=>owned.has('scene:'+x.id));
  return <section>
   <div className="at-bar-row">
-   <div className="at-chips" role="group" aria-label="Filtrar obras">
-   {[['todas','Toda la colección'],['terminadas','Terminadas'],['coleccion','Sin terminar']].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
+   <div className="at-filters">
+    <Picker icon={ListFilter} label="Filtrar obras" summary={FILTERS.find(([v])=>v===filter)[1]} groups={[{id:'filtro',value:filter,onChange:setFilter,options:FILTERS}]}/>
+    <Sorter options={[['coleccion','Colección'],['nombre','Nombre']]} value={order} onChange={setOrder} dir={dir} onDir={setDir}/>
    </div>
-   {scenes.length>1&&<select className="at-control" aria-label="Escenario" value={scene} disabled={busy} onChange={e=>onScene(e.target.value)}>{scenes.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+   {scenes.length>1&&<Picker icon={Lamp} label="Escenario" align="end" summary={scenes.find(x=>x.id===scene)?.name||''} groups={[{id:'escenario',value:scene,onChange:v=>{if(!busy)onScene(v);},options:scenes.map(x=>[x.id,x.name])}]}/>}
   </div>
   {works.length?<ul className="at-grid at-grid-museo">{works.map(s=>{
    const done=finishedBy.get(s.id);
@@ -177,19 +253,23 @@ function Museo({progress,owned,scene,onScene,onZoom,busy}){
 }
 
 function Tienda({owned,balance,onBuy,busy}){
- const [collection,setCollection]=useState('todas'),[state,setState]=useState('todas'),[order,setOrder]=useState('coleccion');
+ const [collection,setCollection]=useState('todas'),[state,setState]=useState('todas'),[order,setOrder]=useState('coleccion'),[dir,setDir]=useState('asc');
  const status=s=>s.free||owned.has('sculpture:'+s.id)?'adquirida':s.ready?'disponible':'proximamente';
  // Solo se muestran obras con sus cinco fases y recursos definitivos (sin huecos ni «próximamente»).
  let list=ATELIER_SCULPTURES.filter(s=>s.ready&&(collection==='todas'||s.collection===collection)&&(state==='todas'||status(s)===state));
  if(order==='precio')list=[...list].sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name,'es'));
+ if(order==='nombre')list=[...list].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ if(dir==='desc')list=[...list].reverse();
+ const COLS=[['todas','Todas'],...ATELIER_COLLECTIONS.filter(([id])=>ATELIER_SCULPTURES.some(x=>x.ready&&x.collection===id))];
+ const STATES=[['todas','Todas'],['disponible','Disponibles'],['adquirida','Adquiridas']];
+ const summary=[collection!=='todas'&&COLS.find(([v])=>v===collection)?.[1],state!=='todas'&&STATES.find(([v])=>v===state)[1]].filter(Boolean).join(' · ')||'Todas';
  const scenes=ATELIER_SCENES.filter(x=>!x.free);
  return <section>
   <div className="at-bar-row">
    <p className="at-balance" aria-label={balance+' monedas de oro'}><GoldCoin size={20}/>{balance}</p>
    <div className="at-filters">
-   <select className="at-control" aria-label="Colección" value={collection} onChange={e=>setCollection(e.target.value)}><option value="todas">Todas las colecciones</option>{ATELIER_COLLECTIONS.filter(([id])=>ATELIER_SCULPTURES.some(x=>x.ready&&x.collection===id)).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select>
-   <select className="at-control" aria-label="Estado" value={state} onChange={e=>setState(e.target.value)}><option value="todas">Todas</option><option value="disponible">Disponibles</option><option value="adquirida">Adquiridas</option></select>
-   <select className="at-control" aria-label="Orden" value={order} onChange={e=>setOrder(e.target.value)}><option value="coleccion">Por colección</option><option value="precio">Por precio</option></select>
+    <Picker icon={ListFilter} label="Filtrar" summary={summary} align="end" groups={[{id:'coleccion',label:'Colección',value:collection,onChange:setCollection,options:COLS},{id:'estado',label:'Estado',value:state,onChange:setState,options:STATES}]}/>
+    <Sorter align="end" options={[['coleccion','Colección'],['precio','Precio'],['nombre','Nombre']]} value={order} onChange={v=>{setOrder(v);setDir('asc');}} dir={dir} onDir={setDir}/>
    </div>
   </div>
   <ul className="at-catalog">{list.map(s=>{
@@ -247,11 +327,11 @@ export default function Atelier({data,wallet,commit,onStudy,notify}){
   </header>
   <div id="at-panel" role="tabpanel" aria-labelledby={'at-tab-'+view}>
    {view==='taller'&&<Taller progress={progress} reveal={reveal} onOpen={setOpen}/>}
-   {view==='museo'&&<Museo progress={progress} owned={owned} scene={progress.scene} onScene={id=>edit({kind:'scene',id})} onZoom={setZoom} busy={busy}/>}
+   {view==='museo'&&<Museo progress={progress} owned={owned} scene={progress.scene} onScene={id=>edit({kind:'scene',id})} onZoom={id=>setZoom({id})} busy={busy}/>}
    {view==='tienda'&&<Tienda owned={owned} balance={wallet.balance} onBuy={(item,id)=>edit({kind:'buy',item,id})} busy={busy}/>}
   </div>
-  {spec&&<Ficha spec={spec} owned={owned} busy={busy} onClose={()=>setOpen(null)} onStudy={onStudy} onEdit={edit}/>}
-  {zoom&&<Zoom id={zoom} onClose={()=>setZoom(null)}/>}
+  {spec&&<Ficha spec={spec} owned={owned} busy={busy} onClose={()=>setOpen(null)} onStudy={onStudy} onEdit={edit} onZoom={setZoom}/>}
+  {zoom&&<Zoom {...zoom} onClose={()=>setZoom(null)}/>}
  </div>;
 }
 

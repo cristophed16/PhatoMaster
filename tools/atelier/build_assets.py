@@ -54,6 +54,8 @@ def main(src, out='public/atelier'):
         for n, f in enumerate(files, 1):
             im = Image.open(f).convert('RGB')
             fit(im, 480, 600).save(os.path.join(d, f'fase{n}.webp'), quality=80, method=6)
+            if n < 5:  # ampliación de la fase actual desde Mi taller
+                fit(im, 640, 800).save(os.path.join(d, f'fase{n}-grande.webp'), quality=80, method=6)
             if n == 5:
                 det = os.path.join(src, DETAIL.get(sid, ''))
                 big = Image.open(det).convert('RGB') if DETAIL.get(sid) and os.path.exists(det) else im

@@ -45,9 +45,27 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   await act(async()=>button('Cardiología').click());
   assert.match(body(),/Errores únicos históricos/);
   assert.match(body(),/Error en primeros intentos/);
+  const action=document.querySelector('.at-act');
+  assert.equal(action.getAttribute('aria-label'),'Desbastar');assert.equal(action.textContent.trim(),'','la acción es un icono, sin texto');
+  // Ampliar desde el taller muestra la fase actual (no la obra final) y su cartela histórica.
+  await act(async()=>document.querySelector('.at-ficha-image').click());
+  assert.match(document.querySelector('.at-zoom-stage img').getAttribute('src'),/\/fase[1-4]-grande\.webp$/);
+  assert.ok(document.querySelector('.at-label-text').textContent.length>80,'cartela con leyenda histórica');
+  await act(async()=>[...document.querySelectorAll('.at-close')].at(-1).click());
+  assert.equal(document.querySelectorAll('.at-dialog').length,1,'cerrar la ampliación deja la ficha abierta');
   await act(async()=>button('Desbastar').click());
   assert.deepEqual(studied,['cardiologia']);
   await act(async()=>button('Cerrar').click());
+  // Orden del taller: selector emergente (sin menú nativo) y flecha que invierte el sentido.
+  assert.equal(document.querySelectorAll('.at select').length,0,'sin menús desplegables nativos');
+  const names=()=>[...document.querySelectorAll('.at-grid .at-plaque strong')].map(x=>x.textContent);
+  await act(async()=>button('Ordenar').click());
+  assert.ok(document.querySelector('.at-pop[role=dialog]'),'se abre la lámina de opciones');
+  await act(async()=>[...document.querySelectorAll('.at-pop [role=radio]')].find(b=>b.textContent==='Nombre').click());
+  assert.equal(document.querySelector('.at-pop'),null,'elegir una opción cierra la lámina');
+  const asc=names();assert.deepEqual(asc,[...asc].sort((a,b)=>a.localeCompare(b,'es')));
+  await act(async()=>document.querySelector('.at-tool-dir').click());
+  assert.deepEqual(names(),[...asc].reverse());
   // Museo: distingue colección y obras terminadas.
   await act(async()=>button('Mi museo').click());
   assert.equal(document.querySelectorAll('.at-grid-museo .at-niche').length,3);assert.match(body(),/Terminada en Dermatología/);

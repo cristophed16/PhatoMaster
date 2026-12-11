@@ -326,7 +326,9 @@ test('ninguna obra adquirible sin sus cinco fases y su ficha',async()=>{
  const {existsSync}=await import('node:fs');
  for(const s of all.filter(x=>x.ready)){
   for(const n of [1,2,3,4,5])assert.ok(existsSync('public/atelier/'+s.id+'/fase'+n+'.webp'),s.id+' fase '+n);
+  for(const n of [1,2,3,4])assert.ok(existsSync('public/atelier/'+s.id+'/fase'+n+'-grande.webp'),s.id+' fase '+n+' ampliada');
   assert.ok(existsSync('public/atelier/'+s.id+'/detalle.webp'),s.id+' detalle');
+  assert.ok(s.legend&&s.legend.text.length>80,s.id+' cartela');
   if(s.retrato)assert.ok(existsSync('public/atelier/'+s.id+'/retrato.webp'),s.id+' retrato');
   assert.ok(s.note&&s.allegory&&s.author,s.id+' ficha');
  }

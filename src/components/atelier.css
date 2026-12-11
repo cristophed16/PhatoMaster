@@ -82,7 +82,8 @@
 @media (min-width:720px){.at-dialog{border-radius:1rem;max-height:calc(100dvh - 4rem)}}
 .at-dialog:focus{outline:none}
 @keyframes at-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.at-close{position:absolute;top:.75rem;right:.75rem;z-index:3;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:22px;background:var(--at-soft);cursor:pointer}
+.at-close{position:absolute;top:.6rem;right:.6rem;z-index:3;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:22px;background:none;color:inherit;cursor:pointer;opacity:.78;transition:opacity .15s}
+.at-close:hover{opacity:1}
 .at-ficha{display:grid;gap:1.5rem}
 @media (min-width:860px){.at-ficha{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3rem;align-items:start}.at-ficha-art{position:sticky;top:0}}
 .at-ficha-image{position:relative;display:block;width:100%;max-width:30rem;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in}
@@ -115,12 +116,18 @@
 .at-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem;margin:1.4rem 0 .6rem}
 .at-primary{min-height:52px;padding:0 2rem;border:0;border-radius:999px;background:var(--at-ink);color:var(--at-bg)!important;font-weight:600;cursor:pointer}
 .at-primary:disabled,.at-buy:disabled{opacity:.5;cursor:not-allowed}
-.at-zoom{display:grid;gap:1rem;background:radial-gradient(120% 70% at 50% 30%,#3a3632 0%,#1a1816 70%);color:#f2eee7;max-width:46rem}
-.at-zoom-head h2{font-size:1.8rem}
-.at-zoom-head p{color:#bdb4a6;font-size:.85rem;margin-top:.2rem}
-.at-zoom-stage{display:grid;place-items:center;overflow:auto;max-height:72dvh;touch-action:pinch-zoom}
-.at-zoom-stage img{max-width:100%;height:auto;display:block;border-radius:6px}
-.at-seg{display:grid;grid-template-columns:1fr 1fr;background:#f2eee71a;border-radius:999px;padding:4px}
+.at-zoom{background:radial-gradient(120% 70% at 35% 30%,#3a3632 0%,#1a1816 70%);color:#f2eee7;max-width:64rem}
+.at-zoom-body{display:grid;gap:1.5rem;padding-top:2.5rem}
+@media (min-width:860px){.at-zoom-body{grid-template-columns:minmax(0,3fr) minmax(16rem,2fr);gap:2.5rem;align-items:center;padding-top:0}}
+.at-zoom-art{display:grid;gap:1rem;justify-items:center}
+.at-zoom-stage{position:relative;display:grid;place-items:center;border-radius:6px;overflow:hidden;touch-action:pinch-zoom}
+.at-zoom-stage img{max-width:100%;max-height:74dvh;width:auto;height:auto;display:block}
+/* Cartela de museo: placa clara junto a la obra. */
+.at-label{background:#f2eee7;color:#1e1c19;border-radius:4px;padding:1.4rem 1.5rem 1.5rem;display:grid;gap:.35rem;box-shadow:0 18px 40px #0000004d;max-width:34rem;justify-self:center}
+.at-label h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.05;margin:0 0 .35rem}
+.at-label-meta{font-size:.84rem;color:#5e574d;line-height:1.4}
+.at-label-text{font-family:var(--at-serif);font-size:1.08rem;line-height:1.5;margin-top:.8rem!important;padding-top:.9rem;border-top:1px solid #cfc6b7;color:#2b2824}
+.at-seg{width:min(100%,20rem);display:grid;grid-template-columns:1fr 1fr;background:#f2eee71a;border-radius:999px;padding:4px}
 .at-seg button{min-height:42px;border:0;border-radius:999px;background:transparent;color:#e3dcd0;cursor:pointer}
 .at-seg button[aria-pressed=true]{background:#f2eee7;color:#1e1c19;font-weight:600}
 
@@ -149,7 +156,41 @@
 .at-swatch-renacentista{background:radial-gradient(circle at 50% 70%,#8c6a3f 0 28%,#d8c7a8 30%)}
 
 @media (prefers-reduced-motion:reduce){
- .at *,.at-dialog{animation:none!important;transition:none!important}
+ .at *,.at-dialog,.at-pop{animation:none!important;transition:none!important}
  .at-work-before{display:none}
 }
 @media (forced-colors:active){.at-work,.at-dialog{border:1px solid CanvasText}.at-state::before{background:CanvasText}}
+
+/* Selectores emergentes: icono + valor, flecha para invertir el orden, lámina con opciones. */
+.at-tool{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--at-line);border-radius:999px;background:var(--at-raise);color:var(--at-ink)}
+.at-picker{position:relative}
+.at-tool-btn,.at-tool-dir{display:inline-flex;align-items:center;gap:.55rem;min-height:42px;border:0;background:none;cursor:pointer;color:inherit;font-size:.9rem;border-radius:999px}
+.at-tool-btn{padding:0 1rem 0 .9rem;max-width:16rem}
+.at-tool-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-tool-btn svg,.at-tool-dir svg{flex:none;color:var(--at-muted)}
+.at-tool-dir{width:44px;justify-content:center}
+.at-tool-sep{width:1px;align-self:stretch;margin:.6rem 0;background:var(--at-line)}
+.at-tool-btn:hover svg,.at-tool-dir:hover svg,.at-tool-btn[aria-expanded=true] svg{color:var(--at-bronze)}
+.at-pop{position:absolute;z-index:30;top:calc(100% + .6rem);min-width:15.5rem;max-width:min(20rem,calc(100vw - 2rem));padding:.5rem;border-radius:14px;
+ background:var(--at-raise);color:var(--at-ink);border:1px solid var(--at-line);
+ box-shadow:0 1px 0 #ffffff80 inset,0 22px 48px -12px #1e1c1947,0 4px 12px -4px #1e1c1926;
+ transform-origin:var(--at-pop-origin,top left);animation:at-pop .18s cubic-bezier(.2,.7,.2,1)}
+.at-pop::before{content:"";position:absolute;top:0;left:1.25rem;right:1.25rem;height:2px;border-radius:0 0 2px 2px;background:var(--at-bronze);opacity:.7}
+.at-pop-start{left:0}
+.at-pop-end{right:0;--at-pop-origin:top right}
+.at-pop-group+.at-pop-group{margin-top:.35rem;padding-top:.35rem;border-top:1px solid var(--at-line)}
+.at-pop-label{font-size:.72rem;color:var(--at-muted);padding:.55rem .75rem .25rem}
+.at-pop button{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:0 .75rem;border:0;border-radius:9px;background:none;cursor:pointer;
+ text-align:left;font-family:var(--at-serif);font-size:1.12rem;font-weight:500;color:var(--at-ink)}
+.at-pop button:hover,.at-pop button:focus-visible{background:var(--at-soft);outline:none}
+.at-pop button[aria-checked=true]{font-weight:600}
+.at-pop button[aria-checked=true] svg{color:var(--at-bronze);flex:none}
+@keyframes at-pop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+/* Acción académica: un solo botón con icono (cincel y maza, o contemplar). */
+.at-act{width:60px;height:60px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--at-ink);color:var(--at-bg)!important;cursor:pointer;box-shadow:0 8px 20px -8px #1e1c1980;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.at-act:hover{transform:translateY(-1px)}
+.at-act:active{transform:scale(.96)}
+.at-act:disabled{opacity:.5;cursor:not-allowed}
+/* Los botones del Atelier no heredan el fondo de los botones generales de la app. */
+.at :is(.at-tool-btn,.at-tool-dir,.at-ficha-image,.at-niche,.at-close,.at-pop button){background:none!important}
+.at .at-pop button:is(:hover,:focus-visible){background:var(--at-soft)!important}
