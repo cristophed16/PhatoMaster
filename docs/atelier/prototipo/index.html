@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier del conocimiento · prototipo</title>
+<link rel="stylesheet" href="f.css">
+<style>
+@font-face{font-family:"Open Sans";src:url(fonts/open-sans-regular.woff) format("woff");font-weight:400}
+@font-face{font-family:"Open Sans";src:url(fonts/open-sans-semibold.woff) format("woff");font-weight:600}
+:root{
+ color-scheme:light;
+ --ground:#ebe5da;--wall:#e1d9cb;--niche:#d6ccbb;--ink:#201c18;--muted:#5c5348;--hair:#c4b8a4;
+ --bronze:#7d5530;--bronze-soft:#e3d3bd;--light:rgba(255,246,228,.75);--shadow:rgba(52,38,22,.18);
+ --display:"Cormorant",Georgia,serif;--plaque:"Marcellus SC",Georgia,serif;--ui:"Open Sans",system-ui,sans-serif;
+}
+[data-theme=dark]{
+ color-scheme:dark;
+ --ground:#11100f;--wall:#191715;--niche:#211e1b;--ink:#ece4d6;--muted:#a69b8b;--hair:#3a342d;
+ --bronze:#c99a66;--bronze-soft:#2d241b;--light:rgba(255,226,180,.16);--shadow:rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0}
+::selection{background:var(--bronze);color:var(--ground)}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;border-radius:2px}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.5 var(--ui);font-variant-numeric:tabular-nums lining-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.view{display:none}.view.on{display:block}
+.proto-note{font:600 11px/1.3 var(--ui);letter-spacing:.02em;color:var(--muted);text-align:center;padding:6px 12px;border-bottom:1px solid var(--hair)}
+
+/* Cabecera del Atelier */
+.at-head{max-width:1180px;margin:0 auto;padding:26px 22px 4px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:760px){.at-head{flex-direction:row;align-items:flex-end;justify-content:space-between}}
+.at-title{font:500 clamp(2.1rem,6vw,3.4rem)/.95 var(--display);letter-spacing:-.01em}
+.at-title em{display:block;font-style:italic;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:.45em}
+.at-tabs{display:flex;gap:6px;margin-left:-10px;font:400 13px/1 var(--plaque);letter-spacing:.06em}
+.at-tabs button{padding:8px 10px;color:var(--muted);border-bottom:1px solid transparent}
+.at-tabs button[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.at-tools{max-width:1180px;margin:0 auto;padding:10px 22px 0;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.at-tools .ico{display:inline-flex;align-items:center;gap:6px;padding:6px 4px;color:var(--muted)}
+
+/* Mi taller: hilera de nichos */
+.atelier-floor{max-width:1180px;margin:0 auto;padding:18px 22px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 16px}
+@media(min-width:760px){.atelier-floor{grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 28px}}
+.work{display:flex;flex-direction:column;text-align:left}
+.niche{position:relative;aspect-ratio:4/5;border-radius:999px 999px 2px 2px;background:radial-gradient(70% 55% at 50% 18%,var(--light),transparent 70%),linear-gradient(var(--wall),var(--niche));overflow:hidden;box-shadow:inset 0 -18px 30px -18px var(--shadow)}
+.niche img{position:absolute;inset:6% 4% 0;width:92%;height:94%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px var(--shadow))}
+.work.dim .niche img{opacity:.38;filter:grayscale(1)}
+.plaque{margin-top:12px;border-top:1px solid var(--hair);padding-top:9px}
+.plaque h3{font:400 15px/1.15 var(--plaque);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}
+.plaque h3 b{font:600 12.5px/1.3 var(--ui);letter-spacing:0;color:var(--muted)}
+.plaque p{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between;gap:8px}
+.plaque .care{color:var(--bronze)}
+.chisel{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--ui);color:var(--bronze);padding:6px 0}
+
+/* Ficha */
+.sheet{max-width:1180px;margin:0 auto;padding:10px 22px 56px;display:grid;gap:28px}
+@media(min-width:900px){.sheet{grid-template-columns:1.05fr 1fr;align-items:start;gap:56px}}
+.stage{position:relative;aspect-ratio:4/5;background:radial-gradient(60% 45% at 50% 10%,var(--light),transparent 72%),linear-gradient(var(--wall),var(--niche) 85%);border-radius:2px;overflow:hidden}
+.stage img{position:absolute;inset:4% 6% 0;width:88%;height:96%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 22px var(--shadow))}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;padding:6px 0}
+.work-name{font:500 clamp(2.6rem,8vw,4.2rem)/.9 var(--display)}
+.allegory{font:italic 500 1.35rem/1.2 var(--display);color:var(--muted);margin-top:6px}
+.meta{font:400 12.5px/1.6 var(--plaque);letter-spacing:.06em;color:var(--muted);margin-top:14px}
+.lede{font:500 1.15rem/1.45 var(--display);max-width:38ch;margin-top:14px}
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:22px}
+.phases figure{text-align:center}
+.phases img{width:100%;aspect-ratio:4/5;object-fit:contain;object-position:50% 100%;background:var(--wall);border-radius:2px;opacity:.55}
+.phases figure[aria-current] img{opacity:1;outline:1px solid var(--ink);outline-offset:2px}
+.phases figcaption{font:400 10.5px/1.3 var(--plaque);letter-spacing:.05em;color:var(--muted);margin-top:6px}
+.ledger{margin-top:26px;border-top:1px solid var(--ink)}
+.ledger div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.ledger dt{color:var(--muted)}.ledger dd{font-weight:600;text-align:right}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px;max-width:52ch}
+.act{margin-top:22px;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--ground);padding:11px 18px;border-radius:2px;font:600 14px/1 var(--ui)}
+
+/* Mi museo */
+.gallery{position:relative;padding:12px 0 56px;overflow:hidden}
+.gallery::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(120% 60% at 50% 0,transparent 55%,var(--ground) 56%) 0 0/220px 100% repeat-x;opacity:.0}
+.hall{max-width:1180px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px}
+@media(min-width:760px){.hall{grid-template-columns:repeat(3,1fr);gap:40px}}
+.bay{position:relative;padding-top:12px}
+.arch{position:relative;aspect-ratio:3/4.6;border-radius:999px 999px 0 0;background:linear-gradient(var(--wall),var(--niche));overflow:hidden;border:1px solid var(--hair);border-bottom:0}
+.arch::after{content:"";position:absolute;inset:0;background:radial-gradient(42% 70% at 50% -8%,var(--light),transparent 70%);mix-blend-mode:screen}
+.arch img{position:absolute;inset:auto 8% 0;width:84%;height:82%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 18px var(--shadow))}
+.bay .plaque h3{font-size:14px}
+.status{font:400 11px/1 var(--plaque);letter-spacing:.08em;color:var(--bronze)}
+.section-h{max-width:1180px;margin:34px auto 14px;padding:0 22px;font:500 1.6rem/1.1 var(--display);display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.section-h small{font:400 12.5px/1 var(--ui);color:var(--muted)}
+
+/* Tienda */
+.filters{max-width:1180px;margin:0 auto;padding:6px 22px 0;display:flex;gap:16px;overflow-x:auto;font:400 13px/1 var(--plaque);letter-spacing:.05em;color:var(--muted);scrollbar-width:none}
+.filters button{padding:9px 0;white-space:nowrap;border-bottom:1px solid transparent;color:var(--muted)}
+.filters button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.catalog{max-width:1180px;margin:0 auto;padding:0 22px 56px}
+.lot{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--hair)}
+@media(min-width:760px){.lot{grid-template-columns:150px 1fr auto;align-items:center;gap:28px}}
+.lot .thumb{aspect-ratio:4/5;background:linear-gradient(var(--wall),var(--niche));border-radius:999px 999px 2px 2px;position:relative;overflow:hidden}
+.lot .thumb img{position:absolute;inset:6% 5% 0;width:90%;height:94%;object-fit:contain;object-position:50% 100%}
+.lot h3{font:500 1.6rem/1 var(--display)}
+.lot .al{font:italic 500 1.05rem/1.2 var(--display);color:var(--muted);margin-top:4px}
+.lot .mini{display:flex;gap:4px;margin-top:10px}
+.lot .mini img{width:30px;height:38px;object-fit:contain;object-position:50% 100%;background:var(--wall);border-radius:2px}
+.lot .buy{grid-column:2;display:flex;align-items:center;gap:14px;margin-top:4px}
+@media(min-width:760px){.lot .buy{grid-column:auto;flex-direction:column;align-items:flex-end;margin:0}}
+.price{display:inline-flex;align-items:center;gap:5px;font:600 14px/1 var(--ui)}
+.price svg{color:#b8892f}
+.own{font:400 11.5px/1 var(--plaque);letter-spacing:.07em;color:var(--muted)}
+.pill{font:600 12.5px/1 var(--ui);padding:8px 13px;border:1px solid var(--ink);border-radius:2px}
+.pill[disabled]{border-color:var(--hair);color:var(--muted);cursor:default}
+.niche img,.stage img,.arch img,.lot .thumb img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="chisel" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-9.5 9.5-6-6z"/><path d="M5 13l-2 6 6-2"/><path d="M12 6l6 6"/></symbol>
+ <symbol id="sort" viewBox="0 0 24 24"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 010 3h-3"/></symbol>
+ <symbol id="brush" viewBox="0 0 24 24"><path d="M14 4l6 6-7 7-6-6z"/><path d="M7 11l-3 9 9-3"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+</svg>
+<p class="proto-note">Prototipo · datos ficticios · la figura es una maqueta técnica, no el arte final</p>
+
+<header class="at-head">
+ <h1 class="at-title">Atelier<em>Esculpir el conocimiento</em></h1>
+ <nav class="at-tabs" aria-label="Atelier">
+  <button data-go="taller">Mi taller</button><button data-go="museo">Mi museo</button><button data-go="tienda">Adquisiciones</button>
+ </nav>
+</header>
+
+<!-- MI TALLER -->
+<section class="view" id="taller">
+ <div class="at-tools"><span>4 obras en proceso · 2 terminadas</span><button class="ico" aria-label="Ordenar"><svg class="i"><use href="#sort"/></svg>Más pendientes</button></div>
+ <div class="atelier-floor">
+  <a class="work" href="?v=ficha"><div class="niche"><img src="img/atlas-fase3.webp" alt="Atlas en fase de tallado"></div>
+   <div class="plaque"><h3>Medicina interna<b>62 %</b></h3><p><span>Tallado · 14 pendientes</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#chisel"/></svg>Esculpir</span></a>
+  <a class="work"><div class="niche"><img src="img/atlas-fase2.webp" alt="David en fase de silueta"></div>
+   <div class="plaque"><h3>Ginecología<b>31 %</b></h3><p><span>Silueta · 22 pendientes</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#chisel"/></svg>Dar forma</span></a>
+  <a class="work"><div class="niche"><img src="img/atlas-fase1.webp" alt="Sísifo en fase de bloque"></div>
+   <div class="plaque"><h3>Pediatría<b>8 %</b></h3><p><span>Bloque · 11 pendientes</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#chisel"/></svg>Desbastar</span></a>
+  <a class="work"><div class="niche"><img src="img/atlas-fase4.webp" alt="Atenea en fase de refinado"></div>
+   <div class="plaque"><h3>Neurología<b>94 %</b></h3><p><span>Refinado · 2 pendientes</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#chisel"/></svg>Pulir</span></a>
+  <a class="work"><div class="niche"><img src="img/atlas-limpieza.webp" alt="Temis terminada, necesita limpieza"></div>
+   <div class="plaque"><h3>Endocrinología<b>88 %</b></h3><p><span class="care">Necesita limpieza · 9</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#brush"/></svg>Limpiar</span></a>
+  <a class="work"><div class="niche"><img src="img/atlas-fase5.webp" alt="El pensador terminado"></div>
+   <div class="plaque"><h3>Psiquiatría<b>100 %</b></h3><p><span>Obra terminada</span></p></div>
+   <span class="chisel"><svg class="i"><use href="#eye"/></svg>Contemplar</span></a>
+  <a class="work dim"><div class="niche"><img src="img/atlas-fase1.webp" alt=""></div>
+   <div class="plaque"><h3>Cardiología<b></b></h3><p><span>Sin errores registrados</span></p></div></a>
+  <a class="work dim"><div class="niche"><img src="img/atlas-fase1.webp" alt=""></div>
+   <div class="plaque"><h3>Dermatología<b></b></h3><p><span>Aún sin evaluar</span></p></div></a>
+ </div>
+</section>
+
+<!-- FICHA -->
+<section class="view" id="ficha">
+ <div class="sheet">
+  <div><a class="back" href="?v=taller"><svg class="i"><use href="#arrow"/></svg>Mi taller</a>
+   <div class="stage"><img src="img/atlas-fase3.webp" alt="Atlas, fase de tallado"></div></div>
+  <div>
+   <h2 class="work-name">Atlas</h2>
+   <p class="allegory">La fortaleza</p>
+   <p class="meta">Obras esenciales · Mármol de Carrara · Mito griego</p>
+   <p class="lede">El titán sostiene la esfera celeste sin soltarla. En el taller representa la capacidad de cargar con un campo amplio y exigente.</p>
+   <div class="phases">
+    <figure><img src="img/atlas-fase1.webp" alt=""><figcaption>Bloque</figcaption></figure>
+    <figure><img src="img/atlas-fase2.webp" alt=""><figcaption>Silueta</figcaption></figure>
+    <figure aria-current="step"><img src="img/atlas-fase3.webp" alt=""><figcaption>Tallado</figcaption></figure>
+    <figure><img src="img/atlas-fase4.webp" alt=""><figcaption>Refinado</figcaption></figure>
+    <figure><img src="img/atlas-fase5.webp" alt=""><figcaption>Obra</figcaption></figure>
+   </div>
+   <dl class="ledger">
+    <div><dt>Especialidad</dt><dd>Medicina interna</dd></div>
+    <div><dt>Errores superados</dt><dd>23 de 37 · 62 %</dd></div>
+    <div><dt>Pendientes</dt><dd>14</dd></div>
+    <div><dt>Error en primer intento</dt><dd>28 % de 132 preguntas</dd></div>
+    <div><dt>Temas más difíciles</dt><dd>Hipertensión · Sepsis</dd></div>
+    <div><dt>Siguiente fase</dt><dd>Refinado al 90 %</dd></div>
+   </dl>
+   <p class="note">«Superados» cuenta los errores corregidos en una sesión posterior. No es tu tasa de aciertos, y terminar la obra no certifica toda la especialidad.</p>
+   <button class="act"><svg class="i"><use href="#chisel"/></svg>Esculpir · 14 preguntas</button>
+  </div>
+ </div>
+</section>
+
+<!-- MI MUSEO -->
+<section class="view" id="museo">
+ <h2 class="section-h">Obras terminadas <small>2 de 8 especialidades</small></h2>
+ <div class="hall">
+  <div class="bay"><div class="arch"><img src="img/atlas-fase5.webp" alt="El pensador"></div>
+   <div class="plaque"><h3>El pensador</h3><p><span>Psiquiatría · terminada el 2 nov</span></p></div></div>
+  <div class="bay"><div class="arch"><img src="img/atlas-limpieza.webp" alt="Temis"></div>
+   <div class="plaque"><h3>Temis</h3><p><span class="care">Endocrinología · necesita limpieza</span></p></div></div>
+ </div>
+ <h2 class="section-h">Colección <small>Adquirida no significa terminada</small></h2>
+ <div class="hall">
+  <div class="bay"><div class="arch"><img src="img/atlas-fase5.webp" alt="Atlas"></div><div class="plaque"><h3>Atlas</h3><p><span>En Medicina interna · tallado</span></p></div></div>
+  <div class="bay"><div class="arch"><img src="img/atlas-fase5.webp" alt="David"></div><div class="plaque"><h3>David</h3><p><span>En Ginecología · silueta</span></p></div></div>
+  <div class="bay"><div class="arch"><img src="img/atlas-fase5.webp" alt="Sísifo"></div><div class="plaque"><h3>Sísifo</h3><p><span>Sin equipar</span></p></div></div>
+ </div>
+</section>
+
+<!-- TIENDA -->
+<section class="view" id="tienda">
+ <div class="at-tools"><span>Saldo</span><span class="price"><svg class="i"><use href="#coin"/></svg>640</span></div>
+ <nav class="filters" aria-label="Colecciones">
+  <button aria-pressed="true">Esenciales</button><button aria-pressed="false">Mitología griega</button><button aria-pressed="false">Filosofía</button><button aria-pressed="false">Grandes obras</button><button aria-pressed="false">Naturaleza</button><button aria-pressed="false">Seres legendarios</button>
+ </nav>
+ <div class="catalog">
+  <article class="lot"><div class="thumb"><img src="img/atlas-fase5.webp" alt="Atlas"></div>
+   <div><h3>Atlas</h3><p class="al">La fortaleza</p><div class="mini"><img src="img/atlas-fase1.webp" alt=""><img src="img/atlas-fase2.webp" alt=""><img src="img/atlas-fase3.webp" alt=""><img src="img/atlas-fase4.webp" alt=""><img src="img/atlas-fase5.webp" alt=""></div></div>
+   <div class="buy"><span class="own">Gratuita · en tu colección</span></div></article>
+  <article class="lot"><div class="thumb"><img src="img/atlas-fase5.webp" alt="Prometeo"></div>
+   <div><h3>Prometeo</h3><p class="al">La búsqueda del conocimiento</p><div class="mini"><img src="img/atlas-fase1.webp" alt=""><img src="img/atlas-fase2.webp" alt=""><img src="img/atlas-fase3.webp" alt=""><img src="img/atlas-fase4.webp" alt=""><img src="img/atlas-fase5.webp" alt=""></div></div>
+   <div class="buy"><span class="price"><svg class="i"><use href="#coin"/></svg>—</span><button class="pill" disabled>En validación</button></div></article>
+  <article class="lot"><div class="thumb"><img src="img/atlas-fase5.webp" alt="Temis"></div>
+   <div><h3>Temis</h3><p class="al">El equilibrio</p><div class="mini"><img src="img/atlas-fase1.webp" alt=""><img src="img/atlas-fase2.webp" alt=""><img src="img/atlas-fase3.webp" alt=""><img src="img/atlas-fase4.webp" alt=""><img src="img/atlas-fase5.webp" alt=""></div></div>
+   <div class="buy"><span class="price"><svg class="i"><use href="#coin"/></svg>—</span><button class="pill" disabled>En validación</button></div></article>
+ </div>
+</section>
+
+<script>
+const q=new URLSearchParams(location.search),v=q.get('v')||'taller';
+document.documentElement.dataset.theme=q.get('theme')==='dark'?'dark':'light';
+document.getElementById(v).classList.add('on');
+document.querySelectorAll('[data-go]').forEach(b=>{if(b.dataset.go===v||(v==='ficha'&&b.dataset.go==='taller'))b.setAttribute('aria-current','page');b.onclick=()=>{q.set('v',b.dataset.go);location.search=q}});
+</script>
+</body>
+</html>
