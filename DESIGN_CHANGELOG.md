@@ -326,3 +326,12 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Las fases acumulativas quedan en 5 % (brote), 25 % (crecimiento), 50 % (capullos) y 80 % (adulta). Aun marchita, la planta conserva su fase adulta, cobertura, monedas y compras. La señal desaparece cuando se vuelve a repasar ese tema; un banco ya completo no muestra la alerta.
 - Las alertas no crean sesiones de riego ni recompensas; usan la fecha de los intentos existentes, no requieren migración ni generan actividad fuera de la app. No se restaura el ciclo diario anterior.
 - Pruebas específicas del jardín: 18/18; suite completa: 229/244, con 15 fallos en imports/fixtures de ENAM y pruebas de navegador de otras áreas; compilación de producción correcta (con el aviso existente por el paquete principal grande). No fusionado ni publicado.
+
+## Jardín guiado por necesidades de aprendizaje · 11 de diciembre de 2026
+
+- La gota deja de depender de cinco o siete días: refleja repasos FSRS vencidos, retención estimada bajo el objetivo, errores sin resolver o recurrentes, aciertos con duda y errores incorrectos con alta confianza.
+- La única fase visual marchita se activa por acumulación de errores prioritarios o por deterioro marcado de retención. El umbral se puede ajustar en Preferencias; es una heurística de interfaz, no un corte validado científicamente. No depende de la inactividad y no revierte fases ni progreso.
+- Pulsar la gota o estudiar desde la ficha abre las preguntas prioritarias de esa parcela con el método adaptativo de Biblioteca. Sus respuestas actualizan las mismas tarjetas FSRS y los mismos registros compartidos; el Jardín no crea una cola ni un historial de mantenimiento propios.
+- Se conserva el arte, la gota y el filtro de marchitez existentes. Los registros antiguos de riego se leen únicamente para mantener hitos y monedas históricas. No se requiere migración.
+- No hay un Museo de Esculturas en esta rama. El cálculo de prioridades queda como módulo común (`learningPriorities.js`) para que el Museo pueda reutilizarlo cuando se implemente.
+- `npm run build` correcto; conserva el aviso existente del paquete principal de más de 500 kB. No se ejecutó la suite de pruebas en esta intervención. No fusionado ni publicado.

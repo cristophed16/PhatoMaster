@@ -26,7 +26,7 @@ test('legacy successful watering records retain already earned coins without act
  assert.equal(gardenWaterRounds(legacy.attempts).length,1);
  assert.equal(gardenWallet(legacy).balance,9);
  const grown=row(legacy,dueAt+200);
- assert.equal(grown.stage,4);assert.equal(grown.needsWater,false);assert.equal(grown.wilted,false);
+ assert.equal(grown.stage,4);assert.equal(grown.needsReinforcement,false);assert.equal(grown.wilted,false);
  for(const field of ['overdue','waterDueAt','priority'])assert.equal(field in grown,false);
 });
 test('old fruit milestones remain visible without any new maintenance requirement',()=>{

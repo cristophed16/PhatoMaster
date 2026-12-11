@@ -191,7 +191,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  </>;
 }
 
-export default function ProgressGarden({rows,onLibrary,onRapidHistory,children,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
+export default function ProgressGarden({rows,onLibrary,onRapidHistory,onStudyNeeds=()=>{},children,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
  const [audio,setAudio]=useState(gardenAudioPrefs);
  useEffect(()=>onGardenAudioChange(setAudio),[]);
  useEffect(()=>{startGardenSound(wallet.scene);return stopGardenSound;},[]);
@@ -245,10 +245,11 @@ export default function ProgressGarden({rows,onLibrary,onRapidHistory,children,s
   {rows.length?<>{current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
    <div className="pg-stage"><GardenBackdrop scene={wallet.scene}/><GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage+(current.wilted?'w':'')} stage={current.stage} id={equippedGardenPlant(current,wallet)} ambient wilted={current.wilted}/></div>
    <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} preguntas respondidas</p>
-    {current.needsWater&&<p className={current.wilted?'pg-water pg-water-wilted':'pg-water'}><Droplet size={16} aria-hidden="true"/>{current.wilted?'Marchita · 7 días sin repasar':'Necesita riego · 5 días sin repasar'}</p>}
-    <p>La etapa y las respuestas acumuladas se conservan durante los descansos.</p>
+    {current.needsReinforcement&&<><p className={current.wilted?'pg-water pg-water-wilted':'pg-water'}><Droplet size={16} aria-hidden="true"/>{current.wilted?'Retención en riesgo':'Refuerzo recomendado'} · {current.priorityCount} conocimientos</p><p className="pg-need-reasons">{current.highConfidenceErrors>0&&`${current.highConfidenceErrors} error${current.highConfidenceErrors===1?'':'es'} con alta confianza · `}{current.recurrentErrors>0&&`${current.recurrentErrors} error${current.recurrentErrors===1?' recurrente':'es recurrentes'} · `}{current.lowRetentionCount>0&&`${current.lowRetentionCount} con retención bajo el objetivo · `}{current.fsrsDueCount>0&&`${current.fsrsDueCount} repaso${current.fsrsDueCount===1?'':'s'} FSRS pendiente${current.fsrsDueCount===1?'':'s'} · `}{current.lowConfidenceCorrect>0&&`${current.lowConfidenceCorrect} acierto${current.lowConfidenceCorrect===1?'':'s'} con duda`}</p></>}
+    <p>La alerta se actualiza al reforzar estos conocimientos. El crecimiento acumulado se conserva.</p>
    </div>
    <div className="pg-detail-actions">
+    {current.needsReinforcement&&<button type="button" className="pg-review-needs" onClick={()=>onStudyNeeds(current)}><BookOpen size={16} aria-hidden="true"/> Estudiar refuerzo</button>}
     <label>Planta<select value={wallet.owned.has(wallet.ledger.potted[current.key]?.id)?wallet.ledger.potted[current.key].id:''} onChange={e=>onGardenAction({kind:'plant',key:current.key,id:e.target.value||null})}>
      <option value="">Automática</option>{GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
     </select></label>
@@ -266,13 +267,13 @@ export default function ProgressGarden({rows,onLibrary,onRapidHistory,children,s
     return <section className="pg-bed" key={key} aria-label={label}>
      <h3>{label} <span>{plants.length}</span></h3>
      <ul>{plants.map((row,i)=><li key={row.key}><button type="button" className="pg-plot" aria-pressed={current?.key===row.key} onClick={()=>open(row)} style={{'--garden-delay':Math.min(i,8)*39+'ms'}}>
-     <span className="pg-vignette">{row.needsWater&&<Droplet className={row.wilted?'pg-thirst pg-thirst-wilted':'pg-thirst'} size={16} aria-hidden="true"/>}<GardenPlant key={equippedGardenPlant(row,wallet)+row.stage+(row.wilted?'w':'')} stage={row.stage} id={equippedGardenPlant(row,wallet)} wilted={row.wilted}/></span>
-      <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}{row.needsWater&&<span className="pg-sr"> · {row.wilted?'Marchita tras siete días sin repasar':'Necesita riego tras cinco días sin repasar'}</span>}</span>
-     </button></li>)}</ul>
+     <span className="pg-vignette"><GardenPlant key={equippedGardenPlant(row,wallet)+row.stage+(row.wilted?'w':'')} stage={row.stage} id={equippedGardenPlant(row,wallet)} wilted={row.wilted}/></span>
+      <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}{row.needsReinforcement&&<span className="pg-sr"> · {row.wilted?'Retención en riesgo':'Refuerzo recomendado'} · {row.priorityCount} conocimientos</span>}</span>
+     </button>{row.needsReinforcement&&<button type="button" className={row.wilted?'pg-thirst-button pg-thirst-wilted':'pg-thirst-button'} aria-label={'Estudiar los '+row.priorityCount+' conocimientos que requieren refuerzo en '+row.title} title="Estudiar refuerzo" onClick={()=>onStudyNeeds(row)}><Droplet size={16} aria-hidden="true"/></button>}</li>)}</ul>
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Adulta: al responder el 80 % del banco. Esta etapa se conserva durante los descansos.</li></ol><p>La gota aparece tras cinco días sin repasar un tema incompleto; al séptimo día, la planta muestra marchitez. Un nuevo repaso quita la alerta. El crecimiento acumulado y las compras se conservan.</p>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Adulta: al responder el 80 % del banco. Esta etapa se conserva durante los descansos.</li></ol><p>La gota señala conocimientos que requieren refuerzo según FSRS, los errores y la confianza registrada. La planta muestra su única fase marchita cuando la retención cae claramente bajo el objetivo o se acumulan errores prioritarios sin resolver. La revisión de esos conocimientos actualiza la alerta; las etapas y compras se conservan.</p>
    <h3 className="pg-coins-title"><GoldCoin size={20}/> Cómo ganar monedas</h3>
    <ul className="pg-coins">
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>

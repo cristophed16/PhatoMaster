@@ -3,9 +3,6 @@ import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
 
 export const WATER_INTERVAL=86_400_000;
-export const WATER_URGENT=3*WATER_INTERVAL;
-export const WATER_REMINDER=5*WATER_INTERVAL;
-export const WATER_WILT=7*WATER_INTERVAL;
 export const WATER_SIZE=5;
 export const WATER_PASS=3;
 export const CARE_REVISION_AT=Date.parse('2026-12-08T23:20:00Z');

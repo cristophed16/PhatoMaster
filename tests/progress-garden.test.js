@@ -37,15 +37,10 @@ test('accumulated growth milestones are 5%, 25%, 50%, and 80%',()=>{
  assert.equal(atCoverage(300,150).stage,3);assert.equal(atCoverage(300,239).stage,3);const large=atCoverage(300,240);assert.equal(large.stage,4);
  assert.equal(atCoverage(40,1).stage,0);assert.equal(atCoverage(40,2).stage,1);assert.equal(atCoverage(40,10).stage,2);assert.equal(atCoverage(40,20).stage,3);assert.equal(atCoverage(40,31).stage,3);assert.equal(atCoverage(40,32).stage,4);
 });
-test('an incomplete adult plot gets a five-day drop and wilts on day seven without losing growth',()=>{
- const covered=[0,1,2,3,4].map(i=>ans(i,stamp('01'))),five=pedi(report(covered,'06')),seven=pedi(report(covered,'08'));
- assert.equal(five.stage,4);assert.equal(five.needsWater,true);assert.equal(five.wilted,false);assert.equal(five.daysSinceReview,5);
- assert.equal(seven.stage,4);assert.equal(seven.needsWater,true);assert.equal(seven.wilted,true);assert.equal(seven.covered,5);assert.equal(seven.daysSinceReview,7);
- const resumed=pedi(report([...covered,ans(0,stamp('07','23'),false)],'08'));
- assert.equal(resumed.stage,4);assert.equal(resumed.needsWater,false);assert.equal(resumed.wilted,false);
- const complete=pedi(report([...covered,ans(5,stamp('01'))],'28'));
- assert.equal(complete.stage,4);assert.equal(complete.needsWater,false);assert.equal(complete.wilted,false);
- for(const field of ['overdue','priority','reassess','waterDueAt','suggestions'])assert.equal(field in seven,false,field);
+test('elapsed inactivity alone does not create a care alert or wilt',()=>{
+ const covered=[0,1,2,3,4].map(i=>ans(i,stamp('01'))),rested=pedi(report(covered,'28'));
+ assert.equal(rested.stage,4);assert.equal(rested.needsReinforcement,false);assert.equal(rested.wilted,false);assert.equal(rested.covered,5);
+ for(const field of ['daysSinceReview','overdue','priority','reassess','waterDueAt','suggestions'])assert.equal(field in rested,false,field);
 });
 test('rapid-run attempts are not weighted twice and legacy runs still count distinct questions',()=>{
  const a=ans(0,stamp('01'));a.rapidRunId='run';

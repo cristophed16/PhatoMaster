@@ -56,6 +56,12 @@
 .pg-vignette:after{content:"";position:absolute;z-index:0;bottom:9%;inset-inline:2%;height:4px;border-block:1px solid var(--pg-timber);opacity:.61}
 .pg-thirst{position:absolute;z-index:2;top:.3rem;right:.3rem;color:var(--pg-drop,#087489)}
 .pg-thirst-wilted{color:var(--pg-urgent,#a04b18)}
+.pg-bed li{position:relative}
+.pg-thirst-button{position:absolute;z-index:3;top:.35rem;right:.35rem;display:grid;place-items:center;width:2rem;height:2rem;min-height:2rem;padding:0;border:1px solid color-mix(in srgb,var(--pg-drop,#087489) 38%,transparent);border-radius:50%;background:var(--pg-paper);color:var(--pg-drop,#087489);box-shadow:0 1px 4px #0002}
+.pg-thirst-button:hover{background:var(--pg-card);border-color:var(--pg-drop,#087489)}
+.pg-thirst-button.pg-thirst-wilted{color:var(--pg-urgent,#a04b18);border-color:color-mix(in srgb,var(--pg-urgent,#a04b18) 42%,transparent)}
+.pg-review-needs{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.pg-need-reasons{font-size:.84rem;line-height:1.45;color:var(--pg-muted)}
 .pg-detail .pg-water{display:inline-flex;align-items:center;gap:.35rem;color:var(--pg-drop,#087489);font-weight:650}
 .pg-detail .pg-water-wilted{color:var(--pg-urgent,#a04b18)}
 .pg-plant{display:block;width:min(100%,8rem);height:auto;position:relative;z-index:1}

@@ -2,7 +2,8 @@ import {reviewDay} from './errorBank.js';
 import {isMissedAttempt} from './errorReasons.js';
 import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
-import {CARE_REVISION_AT,WATER_REMINDER,WATER_WILT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {CARE_REVISION_AT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {buildLearningPriorities,gardenWilted,sortLearningPriorities} from './learningPriorities.js';
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
@@ -36,8 +37,9 @@ const progressTarget=(total,fraction)=>Math.min(total,Math.max(1,Math.ceil(total
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
 
-export function buildProgressGarden(data,{now=new Date(),timeZone}={}){
+export function buildProgressGarden(data,{now=new Date(),timeZone,retentionEstimates={},errorBanks=[],targetRetention=data?.settings?.retention??.9,wiltConfig=data?.settings?.gardenSignals}={}){
  const timestamp=+new Date(now),patches=new Map(),questions=new Map();
+ const learningNeeds=buildLearningPriorities(data,{now,retentionEstimates,errorBanks,targetRetention});
  for(const q of data.questions||[]){
   if(questions.has(q.id)||!gardenQuestion(q))continue;
   const crimed=isCrimed(q);
@@ -88,10 +90,13 @@ export function buildProgressGarden(data,{now=new Date(),timeZone}={}){
   const fruit=legacyFruit||maturityAt!==null&&legacyBlooms.some(round=>round.key===patch.key&&round.firstAt>=maturityAt);
   const covered=latest.size;
   const stage=covered===0?0:fruit||covered>=adultTarget?4:covered>=flowerTarget?3:covered>=growingTarget?2:covered>=sproutTarget?1:0;
-  const lastReviewedAt=patch.attempts.at(-1)?.ts??null,daysSinceReview=lastReviewedAt===null?null:Math.floor(Math.max(0,timestamp-lastReviewedAt)/86_400_000);
-  const needsWater=covered>0&&covered<total&&lastReviewedAt!==null&&timestamp-lastReviewedAt>=WATER_REMINDER;
-  const wilted=needsWater&&timestamp-lastReviewedAt>=WATER_WILT;
-  rows.push({key:patch.key,bank:patch.bank,title:patch.title,book:patch.book,total,covered,stage,fruit,lastReviewedAt,daysSinceReview,needsWater,wilted});
+  const plotNeeds=sortLearningPriorities(patch.questions.map(q=>learningNeeds.get(q.id)).filter(Boolean));
+  const needsReinforcement=plotNeeds.length>0,wilted=needsReinforcement&&gardenWilted(plotNeeds,{targetRetention,wiltConfig});
+  rows.push({key:patch.key,bank:patch.bank,title:patch.title,book:patch.book,total,covered,stage,fruit,needsReinforcement,wilted,
+   priorityCount:plotNeeds.length,priorityQuestionIds:plotNeeds.map(item=>item.id),priorityReasons:[...new Set(plotNeeds.flatMap(item=>item.reasons))],
+   highConfidenceErrors:plotNeeds.filter(item=>item.highConfidenceError).length,recurrentErrors:plotNeeds.filter(item=>item.recurrentError).length,
+   lowRetentionCount:plotNeeds.filter(item=>item.lowRetention).length,fsrsDueCount:plotNeeds.filter(item=>item.due).length,
+   lowConfidenceCorrect:plotNeeds.filter(item=>item.fragileCorrect).length});
  }
  return rows.sort(compare);
 }
