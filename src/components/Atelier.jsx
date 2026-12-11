@@ -186,15 +186,16 @@ function Museo({progress,owned,scene,onScene,onZoom,busy}){
 function Tienda({owned,balance,onBuy,busy}){
  const [collection,setCollection]=useState('todas'),[state,setState]=useState('todas'),[order,setOrder]=useState('coleccion'),[open,setOpen]=useState(null);
  const status=s=>s.free||owned.has('sculpture:'+s.id)?'adquirida':s.ready?'disponible':'proximamente';
- let list=ATELIER_SCULPTURES.filter(s=>(collection==='todas'||s.collection===collection)&&(state==='todas'||status(s)===state));
+ // Solo se muestran obras con sus cinco fases y recursos definitivos (sin huecos ni «próximamente»).
+ let list=ATELIER_SCULPTURES.filter(s=>s.ready&&(collection==='todas'||s.collection===collection)&&(state==='todas'||status(s)===state));
  if(order==='precio')list=[...list].sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name,'es'));
  const scenes=ATELIER_SCENES.filter(x=>!x.free);
  return <section aria-labelledby="at-tienda-title">
   <div className="at-head"><div><p className="at-eyebrow">Catálogo de adquisiciones</p><h2 id="at-tienda-title">Tienda de esculturas</h2>
    <p className="at-sub at-balance"><GoldCoin size={18}/> {balance} monedas de oro · las compras no adelantan fases ni resuelven errores</p></div></div>
   <div className="at-filters">
-   <label className="at-select">Colección<select value={collection} onChange={e=>setCollection(e.target.value)}><option value="todas">Todas</option>{ATELIER_COLLECTIONS.map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>
-   <label className="at-select">Estado<select value={state} onChange={e=>setState(e.target.value)}><option value="todas">Todos</option><option value="disponible">Disponibles</option><option value="adquirida">Adquiridas</option><option value="proximamente">Próximamente</option></select></label>
+   <label className="at-select">Colección<select value={collection} onChange={e=>setCollection(e.target.value)}><option value="todas">Todas</option>{ATELIER_COLLECTIONS.filter(([id])=>ATELIER_SCULPTURES.some(x=>x.ready&&x.collection===id)).map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>
+   <label className="at-select">Estado<select value={state} onChange={e=>setState(e.target.value)}><option value="todas">Todos</option><option value="disponible">Disponibles</option><option value="adquirida">Adquiridas</option></select></label>
    <label className="at-select">Orden<select value={order} onChange={e=>setOrder(e.target.value)}><option value="coleccion">Por colección</option><option value="precio">Por precio</option></select></label>
   </div>
   <ul className="at-catalog">{list.map(s=>{
