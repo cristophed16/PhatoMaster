@@ -7,6 +7,7 @@ import {isEnam} from './enam.js';
 import {isCrimed} from './crimed.js';
 import {applyCrimedText} from './installCrimed.js';
 import {applyEnamText} from './installEnam.js';
+import {mergeLibrarySessionSnapshots} from './libraryLearning.js';
 import {loadState,saveState} from './storage.js';
 import {schedule} from './scheduler.js';
 export async function mergeStates(local,remote){
@@ -43,16 +44,26 @@ export async function mergeStates(local,remote){
 }
 async function mergeProgress(local,remote){
  if(!remote)return local;
- const attempts=new Map(remote.attempts.map(a=>[a.id,a]));for(const a of local.attempts){const existing=attempts.get(a.id);attempts.set(a.id,existing?mergeErrorReason(existing,a):a);}
+ const mergeAttempt=(base,other)=>{
+  const merged=mergeErrorReason(base,other),result={...merged};
+  for(const [valueKey,timeKey] of [['retrospectiveConfidence','retrospectiveConfidenceAt']]){
+   const source=(other[timeKey]||'')>(base[timeKey]||'')?other:base;
+   if(source[valueKey]!=null){result[valueKey]=source[valueKey];if(source[timeKey])result[timeKey]=source[timeKey];}
+  }
+  if((other.reevaluatedAt||'')>(base.reevaluatedAt||''))for(const key of ['reevaluationResult','reevaluationConfidence','reevaluatedAt'])if(other[key]!==undefined)result[key]=other[key];
+  return result;
+ };
+ const attempts=new Map(remote.attempts.map(a=>[a.id,a]));for(const a of local.attempts){const existing=attempts.get(a.id);attempts.set(a.id,existing?mergeAttempt(existing,a):a);}
  const history=[...attempts.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||a.id.localeCompare(b.id));
  const cards={...remote.cards,...local.cards};
  const replayed=new Set();
  for(const a of history){const result=await schedule(replayed.has(a.questionId)?cards[a.questionId]:null,a.questionId,a.rating,a.retention||.9,new Date(a.at));cards[a.questionId]=result.card;replayed.add(a.questionId);}
  const baseSettings=(local.settingsUpdatedAt||'')>(remote.settingsUpdatedAt||'')?local.settings:remote.settings;
+ const libraryStudySession=mergeLibrarySessionSnapshots(local.settings.libraryStudySession,remote.settings.libraryStudySession);
  const garden=mergeGardenNursery(local.settings.garden,remote.settings.garden);
  const studyFlags=mergeStudyFlags(local.settings.studyFlags,remote.settings.studyFlags);
  const studyFlagSnapshots=Object.fromEntries(Object.entries(mergeStudyFlagSnapshots(local.settings.studyFlagSnapshots,remote.settings.studyFlagSnapshots)).filter(([id,entry])=>studyFlags[id]?.active&&studyFlags[id].at===entry.at));
- const settings={...baseSettings,...(garden&&{garden}),...(local.settings.crimedBankDisabled||remote.settings.crimedBankDisabled?{crimedBankDisabled:true}:{}),...(Object.keys(studyFlagSnapshots).length?{studyFlagSnapshots}:{})};
+ const settings={...baseSettings,...(libraryStudySession?{libraryStudySession}:{}),...(garden&&{garden}),...(local.settings.crimedBankDisabled||remote.settings.crimedBankDisabled?{crimedBankDisabled:true}:{}),...(Object.keys(studyFlagSnapshots).length?{studyFlagSnapshots}:{})};
  if(Object.keys(studyFlags).length)settings.studyFlags=studyFlags;
  else delete settings.studyFlags;
  const duelMistakes=mergeDuelMistakes(local.settings.duelMistakes,remote.settings.duelMistakes);

@@ -190,3 +190,10 @@ Revisión en galería a 3× por especie y fase, y en la app con un perfil sinté
 - El HTML adjunto se copió preservando sus bytes y se insertó únicamente el bloque `postMessage` después del cálculo del puntaje; al quitar ese bloque, el archivo coincide byte por byte con el adjunto. El JavaScript del juego pasa `node --check`.
 - Las pruebas verifican validación de origen y ventana emisora, llamada al endpoint autenticado, almacenamiento por cuenta y deduplicación del id de partida. La tabla queda en `0012_hemostasis_matches.sql`; el módulo del Worker se incluye en su paquete. El archivo del juego queda fuera de la precarga del service worker.
 - `npm test` y `npm run build` pasan. Sigue pendiente comprobar el resultado tras terminar una partida en una cuenta autenticada contra D1 real. No hay publicación ni cambios de producción.
+
+## Método de aprendizaje en sesiones de Biblioteca · 11 de diciembre de 2026
+
+- Capturas con Chromium local: escritorio 1440 × 1000 px y móvil emulado 390 × 844 px. Se revisaron la corrección inicial y la capa de recuperación; el enunciado permanece visible y la capa ocupa la zona de opciones sin cambiar su tamaño. Se probó un caso con imagen en la prueba automatizada de render.
+- Los tres botones de confianza conservan igual ancho en móvil. El contraste de los estados utiliza los colores existentes de PathoMaster y pares claros/oscuros. La hoja de estilos respeta `prefers-reduced-motion` y la capa mantiene las opciones fuera del árbol accesible mientras están ocultas.
+- Las capturas son prototipos locales con contenido sintético, no una cuenta autenticada ni un teléfono físico. Se inspeccionaron la corrección inicial en modo claro y la recuperación en modo oscuro con Chromium, incluyendo la hoja de apariencia de la aplicación.
+- `npm test`: 309/309. `npm run build`: correcto; se conserva el aviso previo del paquete JavaScript principal superior a 500 kB. No se observó desbordamiento en el viewport móvil. No fusionado ni publicado.
