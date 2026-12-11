@@ -13,7 +13,13 @@ Rama `claude/inspiring-thompson-jriqxo`. Sin pull request, sin fusionar con main
 Ninguna. Campos opcionales nuevos en `settings`: `atelier.{bought,equipped,material,completed,scene}` y `reviewZone`. Fusión: compras y finalizaciones conservan la más antigua; equipamiento, material y escenario, la más reciente.
 
 ## Pruebas
-`npm test`: 251/251. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
+`npm test`: 256/256. Incluye 29 pruebas de lógica y economía del Atelier y una de renderizado (`tests/atelier-render.test.js`). `npm run build`: correcto.
+
+## Correcciones tras RESPUESTA_EDITH_3.md
+- **Permanencia de la fase V (D5):** `sealAtelierCompletions` (src/core/atelier.js) se ejecuta dentro de `saveState` (src/core/storage.js). Sella la primera finalización en cuanto se guarda el acierto que la produce, y, si se eliminan preguntas, la sella antes con la evidencia previa al borrado. Solo recalcula cuando llega un acierto de una pregunta con un fallo previo o se borran preguntas.
+- **Recibos ante cambios de catálogo:** un recibo es válido con el precio actual o con uno anterior (`prior` en el catálogo), aunque la obra deje de estar a la venta. Nunca se pierde una obra comprada ni se devuelve el oro. Al cambiar un precio, se añade el anterior a `prior`.
+- **Pruebas nuevas:** fase V antes de visitar el Atelier y tras borrar material; fallos que no sellan; cambio de zona con aciertos a ambos lados de medianoche, FSRS intacto y convergencia de dos dispositivos; completación rápida con acierto adelantado (FSRS califica, S no avanza, sin duplicados al sincronizar); recibos tras cambios de catálogo.
+- **Riesgos documentados, sin cambiar:** la zona inferida y el orden del monedero dependen de relojes de cliente. Corregirlo exige una marca de orden del servidor, que afectaría también al vivero; queda para una decisión aparte.
 
 ## Pendiente / no verificado
 - Precios propuestos (80–180 de oro; escenarios 60–80): requieren aprobación.

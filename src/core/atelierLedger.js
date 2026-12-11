@@ -2,17 +2,16 @@
 // recibos de compra, obra equipada, material y escenario, y el recibo de primera finalización.
 // Módulo ligero: lo importan la sincronización y el monedero sin cargar el resto del Atelier.
 import {SPECIALTY_TRACKS} from '../../server/social-profile-shape.js';
-import {FREE_SCULPTURES,atelierItem,materialById,sceneById,sculptureById} from './atelierCatalog.js';
+import {FREE_SCULPTURES,atelierItem,atelierReceiptPrices,materialById,sceneById,sculptureById} from './atelierCatalog.js';
 
 const specialtyIds=new Set(SPECIALTY_TRACKS.map(t=>t.id));
 const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 const stamp=(x,ok)=>x&&ok(x.id)&&validTime(x.at)?{id:x.id,at:x.at}:null;
-const itemOfKey=key=>{const [kind,id]=String(key).split(':');return id?atelierItem(kind,id):null;};
 
-/** Recibo válido: artículo a la venta y precio igual al del catálogo. */
+/** Recibo válido: artículo del catálogo y precio igual al actual o a uno anterior (`prior`). */
 export function atelierPurchase(key,record){
- const item=itemOfKey(key);
- return item&&validTime(record?.at)&&record.price===item.price?{at:record.at,price:record.price}:null;
+ const [kind,id]=String(key).split(':'),prices=id?atelierReceiptPrices(kind,id):null;
+ return prices&&validTime(record?.at)&&prices.has(record.price)?{at:record.at,price:record.price}:null;
 }
 
 export function normalizeAtelier(x){

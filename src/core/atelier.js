@@ -8,7 +8,7 @@ import {isMissedAttempt} from './errorReasons.js';
 import {SPECIALTY_TRACKS,specialtyOfQuestion} from './specialtyMastery.js';
 import {accountTimeZone} from './accountTime.js';
 import {DEFAULT_MATERIAL} from './atelierCatalog.js';
-import {activeScene,atelierOwned,equippedSculpture,normalizeAtelier} from './atelierLedger.js';
+import {activeScene,atelierOwned,equippedSculpture,normalizeAtelier,recordAtelierCompletions} from './atelierLedger.js';
 
 // Umbrales en porcentaje entero. Cada versión rige desde `from` (ms); un ajuste futuro se añade
 // como versión nueva para no reinterpretar el pasado.
@@ -120,3 +120,27 @@ export function atelierProgress(data,{now=new Date(),timeZone,wallet}={}){
 
 export {atelierQueue} from './atelierQueue.js';
 export {normalizeAtelier,mergeAtelier,editAtelier,recordAtelierCompletions,equippedSculpture,atelierOwned} from './atelierLedger.js';
+
+/**
+ * Permanencia de la fase V en el momento de guardar (D5), sin esperar a que se visite el Atelier.
+ * Se ejecuta solo cuando puede aparecer una finalización: llega un acierto de una pregunta con un
+ * fallo previo, o se eliminan preguntas (en ese caso se sella con la evidencia anterior al borrado).
+ * Idempotente: los recibos existentes no cambian.
+ */
+export function sealAtelierCompletions(previous,next){
+ if(!next?.attempts)return next;
+ const prevIds=new Set((previous?.attempts||[]).map(a=>a.id));
+ const missed=new Set();
+ for(const a of next.attempts)if(isMissedAttempt(a))missed.add(a.questionId);
+ const gained=next.attempts.some(a=>!prevIds.has(a.id)&&!isMissedAttempt(a)&&missed.has(a.questionId));
+ const keep=new Set((next.questions||[]).map(q=>q.id));
+ const removed=(previous?.questions||[]).some(q=>!keep.has(q.id));
+ if(!gained&&!removed)return next;
+ let out=next;
+ if(removed&&previous?.attempts){
+  const before=recordAtelierCompletions({...previous,settings:next.settings},atelierProgress({...previous,settings:next.settings}));
+  if(before.settings!==next.settings)out={...out,settings:before.settings};
+ }
+ if(gained)out=recordAtelierCompletions(out,atelierProgress(out));
+ return out;
+}

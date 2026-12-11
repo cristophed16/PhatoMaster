@@ -77,4 +77,13 @@ export function atelierItem(kind,id){
  const item=kind==='sculpture'?sculptureById.get(id):kind==='scene'?sceneById.get(id):null;
  return item&&item.ready&&!item.free&&item.price>0?item:null;
 }
+/**
+ * Precios válidos de un recibo ya emitido: el actual y los anteriores (`prior`), aunque la obra
+ * deje de estar a la venta. Así un cambio de catálogo nunca retira una obra comprada ni devuelve oro.
+ * Al cambiar un precio, añade el anterior a `prior` en lugar de borrarlo.
+ */
+export function atelierReceiptPrices(kind,id){
+ const item=kind==='sculpture'?sculptureById.get(id):kind==='scene'?sceneById.get(id):null;
+ return item&&!item.free?new Set([item.price,...(item.prior||[])].filter(p=>Number.isSafeInteger(p)&&p>0)):null;
+}
 export const atelierImage=(id,phase)=>'/atelier/'+id+'/'+(phase==='detalle'||phase==='retrato'?phase:'fase'+phase)+'.webp';

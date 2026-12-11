@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ATELIER_RULESETS,atelierPhase,atelierProgress,atelierQueue,editAtelier,mergeAtelier,recordAtelierCompletions} from '../src/core/atelier.js';
+import {ATELIER_RULESETS,atelierPhase,atelierProgress,atelierQueue,editAtelier,mergeAtelier,recordAtelierCompletions,sealAtelierCompletions,normalizeAtelier} from '../src/core/atelier.js';
+import {readFileSync} from 'node:fs';
+import {finishRapid,newRapidSession,pickRapid} from '../src/core/rapid.js';
 import {ATELIER_SCULPTURES,FREE_SCULPTURES} from '../src/core/atelierCatalog.js';
 import {accountTimeZone,mergeReviewZone,setAccountTimeZone,withInferredZone} from '../src/core/accountTime.js';
 import {getErrorBank} from '../src/core/errorBank.js';
@@ -327,4 +329,83 @@ test('ninguna obra adquirible sin sus cinco fases y su ficha',async()=>{
   if(s.retrato)assert.ok(existsSync('public/atelier/'+s.id+'/retrato.webp'),s.id+' retrato');
   assert.ok(s.note&&s.allegory&&s.author,s.id+' ficha');
  }
+});
+
+// —— Pruebas añadidas tras la revisión de EDITH (RESPUESTA_EDITH_3.md) ——
+
+test('fase V sellada al guardar, antes de visitar el Atelier; sobrevive a borrar el material',()=>{
+ const qs=[q('s1'),q('s2')];
+ const full=[...cycle('s1',0),...cycle('s2',0)];
+ const before=state(qs,full.slice(0,-1)),after=state(qs,full);
+ assert.equal(sealAtelierCompletions(before,before),before,'sin cambios no recalcula');
+ const sealed=sealAtelierCompletions(before,after);
+ assert.equal(sealed.settings.atelier.completed.dermatologia.at,Date.parse(at(25)));
+ assert.equal(sealAtelierCompletions(sealed,sealed),sealed);
+ const s=derm({...sealed,questions:[]});
+ assert.equal(s.phase,5);assert.equal(s.finalUnlocked,true);
+ // Finalización llegada por sincronización (sin recibo) y borrado local: se sella con la evidencia previa.
+ const deleted=sealAtelierCompletions(after,{...after,questions:[]});
+ assert.equal(deleted.settings.atelier.completed.dermatologia.at,Date.parse(at(25)));
+ assert.equal(derm(deleted).phase,5);
+});
+
+test('un fallo nuevo no sella nada; repetir el mismo error no crea recibos',()=>{
+ const qs=[q('n1')];
+ const a=state(qs,[miss('n1',0)]),b=state(qs,[...a.attempts,miss('n1',1)]);
+ const out=sealAtelierCompletions(a,b);
+ assert.equal(out,b);assert.equal(out.settings.atelier,undefined);
+});
+
+test('cambio de zona de cuenta: recalcula el banco y el Atelier sin tocar FSRS, y dos dispositivos convergen',async()=>{
+ // Fallo a las 23:30 de Lima (04:30 UTC del día siguiente) y aciertos repartidos a ambos lados de medianoche.
+ const base=Date.parse('2026-02-01T04:30:00Z'),t=h=>new Date(base+h*3600000).toISOString();
+ const id='atelier-test-zona';
+ const attempts=[{id:'z-0',questionId:id,at:t(0),correct:false,rating:1},{id:'z-1',questionId:id,at:t(1),correct:true,rating:3}];
+ const cards={[id]:{dueAt:t(48),lastReviewAt:t(1),stability:2}};
+ const lima={questions:[{id,chapterTitle:'Dermatología',prompt:'z'}],attempts,cards,settings:settings()};
+ const tokyo=setAccountTimeZone(lima,'Asia/Tokyo',10);
+ const now='2026-02-03T12:00:00Z';
+ const bl=getErrorBank(lima,{now}).records[0],bt=getErrorBank(tokyo,{now}).records[0];
+ // En Lima el acierto cae al día siguiente del fallo (avanza el ciclo); en Tokio, el mismo día (no avanza).
+ assert.notEqual(bl.lastMissDay,bt.lastMissDay);
+ assert.equal(bl.streak,1);assert.equal(bt.streak,0);
+ assert.deepEqual(tokyo.cards,lima.cards,'las tarjetas FSRS no cambian con la zona');
+ const ab=await mergeStates({...tokyo,settingsUpdatedAt:'2'},{...lima,settingsUpdatedAt:'1'});
+ const ba=await mergeStates({...lima,settingsUpdatedAt:'1'},{...tokyo,settingsUpdatedAt:'2'});
+ assert.equal(accountTimeZone(ab),'Asia/Tokyo');assert.equal(accountTimeZone(ba),'Asia/Tokyo');
+ assert.deepEqual(getErrorBank(ab,{now}).records[0],getErrorBank(ba,{now}).records[0]);
+});
+
+const pilot=JSON.parse(readFileSync('public/pilot.json','utf8')).slice(0,2).map(x=>({...x,chapterTitle:'Dermatología'}));
+const rapidAnswer=async(data,qid,dayIso,runId)=>{
+ const t0=Date.parse(dayIso);let s=newRapidSession([qid],'atelier-test','Atelier',t0,runId);
+ s=pickRapid(s,pilot.find(x=>x.id===qid).answer,t0+3000);
+ return (await finishRapid(data,s)).data;
+};
+
+test('completación rápida y D8: el acierto adelantado actualiza FSRS pero no avanza S; sin duplicados al sincronizar',async()=>{
+ const qid=pilot[0].id;
+ const base={schemaVersion:1,revision:0,questions:pilot,cards:{},rapidRuns:[],settings:settings(),
+  attempts:[{id:'p-miss',questionId:qid,at:'2026-02-01T15:00:00Z',correct:false,rating:1}]};
+ const same=await rapidAnswer(base,qid,'2026-02-01T18:00:00Z','atelier-test-r1');
+ assert.ok(same.cards[qid],'FSRS califica la respuesta como siempre');
+ let d=atelierProgress(same,{now:'2026-02-02T00:00:00Z'}).specialties.find(s=>s.id==='dermatologia');
+ assert.equal(d.E,1);assert.equal(d.S,0);
+ const next=await rapidAnswer(same,qid,'2026-02-02T18:00:00Z','atelier-test-r2');
+ const bank=getErrorBank(next,{now:'2026-02-03T00:00:00Z'}).records.find(r=>r.id===qid);
+ assert.equal(bank.streak,1,'el acierto del día siguiente sí avanza el ciclo');
+ const merged=await mergeStates(next,next);
+ assert.equal(merged.attempts.length,next.attempts.length);
+ d=atelierProgress(merged,{now:'2026-02-03T00:00:00Z'}).specialties.find(s=>s.id==='dermatologia');
+ assert.equal(d.E,1);assert.equal(d.P,1);
+});
+
+test('un cambio de catálogo no retira una obra comprada ni devuelve el oro',()=>{
+ const kept=normalizeAtelier({bought:{'sculpture:pensador-rodin':{at:5,price:160},'sculpture:david':{at:6,price:999}}});
+ assert.deepEqual(Object.keys(kept.bought),['sculpture:pensador-rodin'],'precio de catálogo válido aunque la obra no esté a la venta; precio inventado rechazado');
+ const qs=Array.from({length:200},(_,i)=>q('cat'+i));
+ const data=state(qs,qs.map((x,i)=>hit('cat'+i,0)),{atelier:{bought:{'sculpture:pensador-rodin':{at:Date.parse(at(1)),price:160}}}});
+ const w=gardenWallet(data);
+ assert.ok(w.atelierOwned.has('sculpture:pensador-rodin'));
+ assert.equal(w.balance,200-160);
 });
