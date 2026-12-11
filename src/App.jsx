@@ -37,6 +37,7 @@ import {DuelInvitePopup,useDuelInvites,groupDuelInvites} from './components/Duel
 import React,{useState,useEffect,useRef,useMemo,lazy,Suspense} from 'react';
 const Atelier=lazy(()=>import('./components/Atelier.jsx'));
 import './components/atelier-shell.css';
+import './mobile-glass.css';
 import {atelierQueue} from './core/atelierQueue.js';
 import ErrorBank from './components/ErrorBank.jsx';
 import {errorBankQueue,getErrorBank} from './core/errorBank.js';

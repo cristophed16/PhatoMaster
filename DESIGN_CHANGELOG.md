@@ -174,3 +174,8 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Ampliar desde la ficha muestra la fase actual (imágenes `faseN-grande.webp`) y una cartela de museo con autor, época, material, ubicación del original y una breve historia.
 - La X de cerrar no tiene fondo; toma el color de la superficie.
 - Comprobado en 390, 820 y 1440 px, claro, oscuro, nocturno y renacentista: 263 pruebas, build, 0 imágenes fallidas, 0 errores de consola, contraste correcto.
+
+## Barra inferior móvil de vidrio (11 de diciembre de 2026)
+- La barra de accesos rápidos del móvil flota sobre el contenido como un panel de vidrio: translúcida, con desenfoque del fondo, borde luminoso y sombra suave. Igual en todas las pestañas, en claro y oscuro (`src/mobile-glass.css`).
+- Respaldo opaco si el navegador no admite desenfoque o si el usuario pide menos transparencia; sin animación con movimiento reducido; contorno de sistema en colores forzados.
+- Comprobado a 390 px en Inicio, Atelier y modo oscuro; el desenfoque se verificó sobre un fondo de alto contraste.
