@@ -1,6 +1,8 @@
 import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {cleanGardenHit,gardenWaterRounds} from './gardenCare.js';
 import {SPECIALTY_TRACKS,earnedSpecialtyPlants,specialtyCounts,specialtyOfTitle} from './specialtyMastery.js';
+import {normalizeAtelier} from './atelierLedger.js';
+import {FREE_SCULPTURES} from './atelierCatalog.js';
 
 export const GARDEN_SPECIES=Object.freeze([
  {id:'tomato',name:'Tomatera',price:0,palette:['#147444','#70b541','#ed553a']},
@@ -132,14 +134,18 @@ export function gardenWallet(data){
  const counts=specialtyCounts(data);
  const earnedAt=[...fromStudy,...fromDuels].sort((a,b)=>a.at-b.at),owned=new Set([...free.map(x=>x.id),...earnedSpecialtyPlants(counts)]);
  let cursor=0,unlockedBalance=0,spent=0;
- const receipts=Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)}));
- for(const {id,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
+ // El Atelier comparte el mismo saldo (decisión D7): sus recibos entran en el mismo recorrido cronológico.
+ const atelierOwned=new Set([...FREE_SCULPTURES.map(id=>'sculpture:'+id),'scene:marmol']);
+ const receipts=[...Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)})),
+  ...Object.entries(normalizeAtelier(data?.settings?.atelier).bought).map(([key,r])=>({id:'atelier:'+key,key,...r}))];
+ for(const {id,key,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
   while(cursor<earnedAt.length&&earnedAt[cursor].at<=at)unlockedBalance+=earnedAt[cursor++].coins;
   if(unlockedBalance-spent<price)continue; // Deterministic after concurrent purchases; never an overdraft.
-  spent+=price;owned.add(id);
+  spent+=price;
+  if(key)atelierOwned.add(key);else owned.add(id);
  }
  const duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0);
- return {owned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts};
+ return {owned,atelierOwned,balance:fromStudy.length+duelTotal-spent,ledger,specialties:counts};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;

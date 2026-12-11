@@ -1,4 +1,6 @@
 import {mergeGardenNursery} from './gardenNursery.js';
+import {mergeAtelier} from './atelierLedger.js';
+import {mergeReviewZone} from './accountTime.js';
 import {mergeErrorReason} from './errorReasons.js';
 import {mergeRapidRuns} from './rapid.js';
 import {isEnam} from './enam.js';
@@ -36,7 +38,9 @@ async function mergeProgress(local,remote){
  for(const a of history){const result=await schedule(replayed.has(a.questionId)?cards[a.questionId]:null,a.questionId,a.rating,a.retention||.9,new Date(a.at));cards[a.questionId]=result.card;replayed.add(a.questionId);}
  const baseSettings=(local.settingsUpdatedAt||'')>(remote.settingsUpdatedAt||'')?local.settings:remote.settings;
  const garden=mergeGardenNursery(local.settings.garden,remote.settings.garden);
- const settings=garden?{...baseSettings,garden}:baseSettings;
+ const atelier=mergeAtelier(local.settings.atelier,remote.settings.atelier);
+ const reviewZone=mergeReviewZone(local.settings.reviewZone,remote.settings.reviewZone);
+ const settings={...baseSettings,...(garden&&{garden}),...(atelier&&{atelier}),...(reviewZone&&{reviewZone})};
  const rapidRuns=mergeRapidRuns(local.rapidRuns,remote.rapidRuns);
  return {...local,...(rapidRuns.length&&{rapidRuns}),attempts:history,cards,settings,settingsUpdatedAt:[local.settingsUpdatedAt||'',remote.settingsUpdatedAt||''].sort().at(-1)};
 }

@@ -148,3 +148,12 @@ Vivero ampliado a 20 variedades canjeables (50–350 fichas), más tres iniciale
 
 ## Ocultar el menú lateral en un paso
 El icono de la esquina de la barra ahora la oculta por completo, sin un estado intermedio de solo iconos. Un icono discreto en la cabecera la restaura. Se conservan el menú móvil y la partida en curso.
+
+## Atelier del conocimiento (11 de diciembre de 2026, rama claude/inspiring-thompson-jriqxo, sin publicar)
+- Nueva entrada «Atelier del conocimiento» en Mi progreso, junto al jardín. Se carga bajo demanda (chunk propio: JS 22 KB, CSS 14 KB); no modifica el jardín, Biblioteca ni Duelos.
+- Identidad propia y aislada en `.at` (paleta Mármol de día #F2EEE7/#D9D2C5/#1E1C19/#8C6A3F, Cormorant Garamond OFL autoalojada, modo oscuro, escenarios Nocturno y Renacentista).
+- Vistas: Mi taller (nichos por especialidad, placa con fase, pendientes, % superado y conservación; cinco órdenes), ficha museística (arte + datos académicos, gráfico con ≥ 3 puntos, aviso de que la obra no certifica dominio), ampliación retrato/obra completa, Mi museo (colección adquirida frente a obras terminadas) y Tienda (filtros, cinco fases bajo demanda, compra con oro compartido).
+- Movimiento: revelado de 520 ms con opacidad y transformación; polvo como capa reutilizable. Con movimiento reducido se muestra el estado final.
+- Ajustes: «Zona horaria de la cuenta».
+- Comprobado con datos sintéticos `atelier-demo-*` en móvil 390 px, tableta 768 px y escritorio 1280 px, claro, oscuro y nocturno.
+- Atelier, preparación para publicar: renders corregidos (Laocoonte de frente, Sócrates recto, sin puntas en las fases II–III), Sejmet disponible, tienda sin obras incompletas y precio visible en el botón de compra. Comprobado en 390, 820 y 1440 px, oscuro y nocturno.

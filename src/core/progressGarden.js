@@ -1,3 +1,4 @@
+import {accountTimeZone} from './accountTime.js';
 import {getErrorBank,reviewDay} from './errorBank.js';
 import {isMissedAttempt,reasonFor} from './errorReasons.js';
 import {isEnam} from './enam.js';
@@ -31,6 +32,7 @@ function topicOf(q,title){
 }
 
 export function buildProgressGarden(data,{now=new Date(),timeZone,reviewBanks}={}){
+ timeZone??=accountTimeZone(data);
  const timestamp=+new Date(now), patches=new Map(), questions=new Map();
  for(const q of data.questions||[]){
   if(questions.has(q.id)||!gardenQuestion(q))continue;
