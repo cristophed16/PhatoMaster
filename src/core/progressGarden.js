@@ -2,7 +2,7 @@ import {reviewDay} from './errorBank.js';
 import {isMissedAttempt} from './errorReasons.js';
 import {isEnam} from './enam.js';
 import {isCrimed,CRIMED_SPECIALTIES} from './crimed.js';
-import {CARE_REVISION_AT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
+import {CARE_REVISION_AT,WATER_REMINDER,WATER_WILT,cleanGardenHit,gardenPlotKey,gardenQuestion,gardenWaterRounds} from './gardenCare.js';
 export {gardenPlotKey} from './gardenCare.js';
 
 export const GARDEN_STAGES=['Sin sembrar','Brote','En crecimiento','En flor','Con fruto'];
@@ -17,6 +17,7 @@ export function sortGardenMaturity(rows,direction='desc'){
 }
 // Nombres de las fases 3 y 4 cuando la anatomía de la especie no es «flor y fruto».
 const SPECIES_STAGES={
+ lavender:['En flor','Lavanda adulta'],
  sunflower:['Con capullos','Girasol adulto'],
  'fleming-mushroom':['Sombreros abriéndose','Colonia madura'],
  'dragon-tree':['Ramificado','Drago adulto'],
@@ -27,11 +28,10 @@ const SPECIES_STAGES={
 };
 export const gardenStageLabel=(stage,species)=>stage>=3&&SPECIES_STAGES[species]?.[stage-3]||GARDEN_STAGES[stage];
 
-// Las etapas acumulativas ya acordadas: brote al 5%, crecimiento al 25% y flor al 50%.
-// No fija un nuevo umbral para la adultez. El fruto histórico se lee para conservar
-// plantas maduras de versiones anteriores; el jardín ya no inicia riegos ni repasos.
+// Etapas acumulativas: brote al 5%, crecimiento al 25%, capullos al 50% y adultez al 80%.
+// El fruto histórico se lee para conservar plantas maduras de versiones anteriores.
 const LEGACY_DAY=86_400_000;
-const SPROUT_PROGRESS=.05,GROWING_PROGRESS=.25,FLOWER_PROGRESS=.5;
+const SPROUT_PROGRESS=.05,GROWING_PROGRESS=.25,FLOWER_PROGRESS=.5,ADULT_PROGRESS=.8;
 const progressTarget=(total,fraction)=>Math.min(total,Math.max(1,Math.ceil(total*fraction)));
 const crimedTitles=new Map(CRIMED_SPECIALTIES);
 const compare=(a,b)=>a.title.localeCompare(b.title,'es');
@@ -72,7 +72,7 @@ export function buildProgressGarden(data,{now=new Date(),timeZone}={}){
  const rows=[];
  for(const patch of patches.values()){
   const latest=new Map(),days=new Map(),total=patch.questions.length,needed=Math.min(3,total);
-  const sproutTarget=progressTarget(total,SPROUT_PROGRESS),growingTarget=progressTarget(total,GROWING_PROGRESS),flowerTarget=progressTarget(total,FLOWER_PROGRESS);
+  const sproutTarget=progressTarget(total,SPROUT_PROGRESS),growingTarget=progressTarget(total,GROWING_PROGRESS),flowerTarget=progressTarget(total,FLOWER_PROGRESS),adultTarget=progressTarget(total,ADULT_PROGRESS);
   let coveredAt=null,flowerAt=null,legacyFruit=false;
   for(const a of patch.attempts){
    latest.set(a.questionId,a);
@@ -87,8 +87,11 @@ export function buildProgressGarden(data,{now=new Date(),timeZone}={}){
   const maturityAt=flowerAt===null?null:flowerAt+LEGACY_DAY;
   const fruit=legacyFruit||maturityAt!==null&&legacyBlooms.some(round=>round.key===patch.key&&round.firstAt>=maturityAt);
   const covered=latest.size;
-  const stage=covered===0?0:fruit?4:covered>=flowerTarget?3:covered>=growingTarget?2:covered>=sproutTarget?1:0;
-  rows.push({key:patch.key,bank:patch.bank,title:patch.title,book:patch.book,total,covered,stage,fruit});
+  const stage=covered===0?0:fruit||covered>=adultTarget?4:covered>=flowerTarget?3:covered>=growingTarget?2:covered>=sproutTarget?1:0;
+  const lastReviewedAt=patch.attempts.at(-1)?.ts??null,daysSinceReview=lastReviewedAt===null?null:Math.floor(Math.max(0,timestamp-lastReviewedAt)/86_400_000);
+  const needsWater=covered>0&&covered<total&&lastReviewedAt!==null&&timestamp-lastReviewedAt>=WATER_REMINDER;
+  const wilted=needsWater&&timestamp-lastReviewedAt>=WATER_WILT;
+  rows.push({key:patch.key,bank:patch.bank,title:patch.title,book:patch.book,total,covered,stage,fruit,lastReviewedAt,daysSinceReview,needsWater,wilted});
  }
  return rows.sort(compare);
 }

@@ -200,7 +200,7 @@ Revisión en galería a 3× por especie y fase, y en la app con un perfil sinté
 
 ## Jardín sin mantenimiento · 11 de diciembre de 2026
 
-- Comparé capturas antes/después con datos sintéticos en Chromium, tema oscuro, móvil de 390 × 844 y escritorio de 1440 × 1000. La cabecera botánica, la planta de la parcela, el selector de planta, el orden de maduración y las secciones de colección e historial siguen visibles.
-- No hay desbordamiento horizontal en ninguno de los tamaños. En la interfaz desaparecieron «Qué estudiar hoy», la gota, los estados de riego/marchitamiento y el botón de regar; la ficha indica que el progreso se conserva durante los descansos.
-- Capturas: `garden-phase2-before-mobile.png`, `garden-phase2-after-mobile.png`, `garden-phase2-before-desktop.png`, `garden-phase2-after-desktop.png` (datos sintéticos, no una cuenta real). La prueba móvil física queda pendiente.
-- El bloque de crecimiento documenta 5 %, 25 % y 50 % y explica que la adultez ya obtenida se conserva. No se cambió aún el umbral de la fase adulta; queda pendiente revisar y acordar ese hito antes de continuar.
+- Revisé capturas con datos sintéticos en Chromium, tema claro y oscuro, móvil de 390 × 844 y escritorio de 1440 × 1000. La muestra muestra una parcela adulta con 17/20 respuestas y ocho días de inactividad para comprobar marchitez reversible.
+- No hay desbordamiento horizontal en ninguno de los tamaños. Desaparecieron las recomendaciones «Qué estudiar hoy» y el botón de riego. La gota y el matiz de marchitez aparecen solo cuando un tema incompleto lleva 5 o 7 días sin repaso; la fase adulta y el contador permanecen iguales.
+- La cabecera botánica, la planta de la parcela, el selector de planta, el orden de maduración, la alerta de gota y la señal de marchitez se leen sin desbordamiento. Capturas sintéticas revisadas durante la sesión; prueba móvil física pendiente.
+- El bloque de crecimiento documenta 5 %, 25 %, 50 % y 80 %. El umbral adulto corresponde a 240/300 o 32/40 preguntas distintas; tras diez días conserva la etapa adulta y presenta la marca de marchitez reversible. Un repaso del tema la retira. Revisión móvil física pendiente.

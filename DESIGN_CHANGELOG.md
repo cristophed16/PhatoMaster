@@ -321,7 +321,8 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 
 ## Jardín sin mantenimiento · 11 de diciembre de 2026
 
-- Se retiraron del jardín activo el riego, el marchitamiento, las alertas de agua, las recomendaciones de estudio basadas en parcelas y el inicio de sesiones para cuidarlas. El jardín vuelve a representar crecimiento acumulado, colección y personalización; la inactividad no cambia las etapas.
+- Se retiraron las sesiones de preguntas para regar, las recompensas de cuidado, las recomendaciones de estudio basadas en parcelas y el marchitamiento que altera el crecimiento. Se conservan alertas visuales leves para temas incompletos: gota tras 5 días sin repaso y marchitez visual tras 7.
 - Se conservan plantas, especies, ilustraciones, cinco fases, compras, fondos, elecciones de maceta, animaciones, sonidos y monedas ya obtenidas. Los antiguos registros de riego se consultan solo para reconstruir hitos adultos y conservar pagos históricos; ya no crean tareas nuevas. No se requiere migración.
-- Las etapas acumulativas existentes siguen en 5 %, 25 % y 50 %. No fijé un nuevo umbral para la adultez: queda pendiente de revisión antes de cambiar cómo se obtiene la fase adulta.
-- Pruebas específicas del jardín: 16/16; compilación de producción correcta. La suite completa ejecuta 243 pruebas, con 16 fallos ajenos a esta fase, incluidos imports y fixtures de ENAM existentes. No fusionado ni publicado.
+- Las fases acumulativas quedan en 5 % (brote), 25 % (crecimiento), 50 % (capullos) y 80 % (adulta). Aun marchita, la planta conserva su fase adulta, cobertura, monedas y compras. La señal desaparece cuando se vuelve a repasar ese tema; un banco ya completo no muestra la alerta.
+- Las alertas no crean sesiones de riego ni recompensas; usan la fecha de los intentos existentes, no requieren migración ni generan actividad fuera de la app. No se restaura el ciclo diario anterior.
+- Pruebas específicas del jardín: 18/18; suite completa: 229/244, con 15 fallos en imports/fixtures de ENAM y pruebas de navegador de otras áreas; compilación de producción correcta (con el aviso existente por el paquete principal grande). No fusionado ni publicado.

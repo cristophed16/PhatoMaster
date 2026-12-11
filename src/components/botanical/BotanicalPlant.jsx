@@ -122,7 +122,7 @@ function plantClip(pot){
 }
 export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
 
-export default function BotanicalPlant({id,stage=4,animate=true,ambient=false}){
+export default function BotanicalPlant({id,stage=4,animate=true,ambient=false,wilted=false}){
  const spec=SPECIES[id]||SPECIES.tomato;
  if(!SPECIES[id])id='tomato';
  const raw=useId().replace(/[^a-z0-9_-]/gi,'');
@@ -133,7 +133,7 @@ export default function BotanicalPlant({id,stage=4,animate=true,ambient=false}){
  const pot=spec.pot;
  // Los brotes son diminutos; se muestran algo más grandes para que se lean en tarjetas pequeñas.
  const lift=stage===1?'matrix(1.45 0 0 1.45 -29.7 -37.8)':undefined;
- return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} data-wind={stage>=2?ids.u('wind'):undefined} viewBox="12 0 108 116" aria-hidden="true" focusable="false">
+ return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} data-wilted={wilted||undefined} data-wind={stage>=2?ids.u('wind'):undefined} viewBox="12 0 108 116" aria-hidden="true" focusable="false">
   <defs>
    {potDefs(pot,ids)}
    <linearGradient id={ids.sheen} x1="0" x2="1" y1="0" y2="1">

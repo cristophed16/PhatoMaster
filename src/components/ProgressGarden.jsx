@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowDown,ArrowUp,BarChart3,BookOpen,Check,Cherry,ChevronDown,Filter,Flower2,Leaf,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {ArrowDown,ArrowUp,BarChart3,BookOpen,Check,ChevronDown,Droplet,Filter,Flower2,Leaf,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,sortGardenMaturity} from '../core/progressGarden.js';
 import './progress-garden.css';
 import './garden-scenes.css';
@@ -240,12 +240,13 @@ export default function ProgressGarden({rows,onLibrary,onRapidHistory,children,s
     <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
    </div>
    <div className="pg-heading"><h1>Jardín del progreso</h1>
-   {rows.length?<p className="pg-stats"><span data-tone="plots"><Sprout size={15} aria-hidden="true"/><b>{rows.length}</b><small> {rows.length===1?'parcela':'parcelas'}</small></span><span data-tone="fruit"><Cherry size={15} aria-hidden="true"/><b>{rows.filter(r=>r.stage===4).length}</b><small> con fruto</small></span></p>:<p>Aquí crecerán tus especialidades.</p>}</div>
+   {rows.length?<p className="pg-stats"><span data-tone="plots"><Sprout size={15} aria-hidden="true"/><b>{rows.length}</b><small> {rows.length===1?'parcela':'parcelas'}</small></span><span data-tone="adult"><Flower2 size={15} aria-hidden="true"/><b>{rows.filter(r=>r.stage===4).length}</b><small> adultas</small></span></p>:<p>Aquí crecerán tus especialidades.</p>}</div>
   </header>
   {rows.length?<>{current&&<section className="pg-detail" tabIndex={-1} ref={detail} aria-label={'Progreso en '+current.title}>
-   <div className="pg-stage"><GardenBackdrop scene={wallet.scene}/><GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage} stage={current.stage} id={equippedGardenPlant(current,wallet)} ambient/></div>
+   <div className="pg-stage"><GardenBackdrop scene={wallet.scene}/><GardenPlant key={current.key+equippedGardenPlant(current,wallet)+current.stage+(current.wilted?'w':'')} stage={current.stage} id={equippedGardenPlant(current,wallet)} ambient wilted={current.wilted}/></div>
    <div className="pg-detail-copy"><h2>{current.title}</h2><p><strong>{gardenStageLabel(current.stage,equippedGardenPlant(current,wallet))}</strong> · {current.covered}/{current.total} preguntas respondidas</p>
-    <p>Tu jardín conserva cada etapa alcanzada, también durante los descansos.</p>
+    {current.needsWater&&<p className={current.wilted?'pg-water pg-water-wilted':'pg-water'}><Droplet size={16} aria-hidden="true"/>{current.wilted?'Marchita · 7 días sin repasar':'Necesita riego · 5 días sin repasar'}</p>}
+    <p>La etapa y las respuestas acumuladas se conservan durante los descansos.</p>
    </div>
    <div className="pg-detail-actions">
     <label>Planta<select value={wallet.owned.has(wallet.ledger.potted[current.key]?.id)?wallet.ledger.potted[current.key].id:''} onChange={e=>onGardenAction({kind:'plant',key:current.key,id:e.target.value||null})}>
@@ -265,13 +266,13 @@ export default function ProgressGarden({rows,onLibrary,onRapidHistory,children,s
     return <section className="pg-bed" key={key} aria-label={label}>
      <h3>{label} <span>{plants.length}</span></h3>
      <ul>{plants.map((row,i)=><li key={row.key}><button type="button" className="pg-plot" aria-pressed={current?.key===row.key} onClick={()=>open(row)} style={{'--garden-delay':Math.min(i,8)*39+'ms'}}>
-      <span className="pg-vignette"><GardenPlant key={equippedGardenPlant(row,wallet)+row.stage} stage={row.stage} id={equippedGardenPlant(row,wallet)}/></span>
-      <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}</span>
+     <span className="pg-vignette">{row.needsWater&&<Droplet className={row.wilted?'pg-thirst pg-thirst-wilted':'pg-thirst'} size={16} aria-hidden="true"/>}<GardenPlant key={equippedGardenPlant(row,wallet)+row.stage+(row.wilted?'w':'')} stage={row.stage} id={equippedGardenPlant(row,wallet)} wilted={row.wilted}/></span>
+      <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}{row.needsWater&&<span className="pg-sr"> · {row.wilted?'Marchita tras siete días sin repasar':'Necesita riego tras cinco días sin repasar'}</span>}</span>
      </button></li>)}</ul>
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Las plantas que ya llegaron a la etapa adulta la conservan. El nuevo hito acumulativo de adultez se definirá tras revisar los umbrales existentes.</li></ol><p>El jardín no requiere agua, mantenimiento ni actividad diaria. Tu progreso nunca retrocede.</p>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Adulta: al responder el 80 % del banco. Esta etapa se conserva durante los descansos.</li></ol><p>La gota aparece tras cinco días sin repasar un tema incompleto; al séptimo día, la planta muestra marchitez. Un nuevo repaso quita la alerta. El crecimiento acumulado y las compras se conservan.</p>
    <h3 className="pg-coins-title"><GoldCoin size={20}/> Cómo ganar monedas</h3>
    <ul className="pg-coins">
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>
