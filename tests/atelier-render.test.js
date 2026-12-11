@@ -76,10 +76,10 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   await act(async()=>button('Adquirir David').click());
   assert.equal(gardenWallet(data).balance,before-110);
   assert.ok(gardenWallet(data).atelierOwned.has('sculpture:david'));
-  assert.doesNotMatch(body(),/Próximamente|El pensador/,'las obras sin recursos no aparecen');
+  assert.doesNotMatch(body(),/Próximamente|Zikaras/,'las obras sin recursos no aparecen');
  assert.equal(document.querySelectorAll('.at-soon').length,0);
  assert.doesNotMatch(body(),/cinco fases|no adelantan fases/,'la tienda no revela las fases ni explica de más');
-  assert.equal(document.querySelectorAll('button[aria-label^="Adquirir El pensador"]').length,0);
+  assert.equal(document.querySelectorAll('button[aria-label^="Adquirir El pensador (Zikaras)"]').length,0);
  }finally{
   if(root)await act(async()=>root.unmount());
   dom?.window.close();

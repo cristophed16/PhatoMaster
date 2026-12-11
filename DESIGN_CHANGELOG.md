@@ -180,3 +180,11 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Respaldo opaco si el navegador no admite desenfoque o si el usuario pide menos transparencia; sin animación con movimiento reducido; contorno de sistema en colores forzados.
 - Comprobado a 390 px en Inicio, Atelier y modo oscuro; el desenfoque se verificó sobre un fondo de alto contraste.
 - Ajuste: barra más transparente (fondo al 36 % en claro y 40 % en oscuro) y cinco accesos: Inicio, Progreso, Duelos (al centro), Atelier y Más. La Biblioteca sigue disponible en «Más».
+
+## Atelier: El pensador (Rodin) y Medusa (Bernini)
+
+- Dos obras nuevas a partir de escaneos de Scan the World: El pensador del Museo Rodin (Grandes obras, 160 de oro, con retrato) y el busto de Medusa de Bernini de los Museos Capitolinos (Mitología griega, 150 de oro).
+- Cinco fases con el encuadre de arco (ninguna toca el borde), vista ampliada y cartela histórica.
+- Las pruebas que usaban El pensador como obra «sin recursos» pasan a usar El pensador (Zikaras), que sigue sin escaneo y oculto en la tienda.
+- Comprobado: 263 pruebas, build, 33 imágenes sin fallos ni errores de consola, contraste en los cuatro estilos de sala, tienda en móvil y escritorio.
+- Sin verificar: licencias de los dos escaneos y la app publicada con una cuenta real.

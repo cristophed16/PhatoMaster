@@ -22,6 +22,8 @@ SOURCES = {  # id del catálogo -> (plantilla de fase, plantilla de retrato o No
  'socrates': ('arch/socrates_fase{n}.png', None),
  'epicuro': ('arch/epicuro_fase{n}.png', None),
  'sejmet': ('arch/diosa_leona_fase{n}.png', 'set5/diosa_leona_fase5_retrato.png'),
+ 'pensador-rodin': ('arch/pensador_rodin_fase{n}.png', 'set5/pensador_rodin_fase5_retrato.png'),
+ 'medusa': ('arch/medusa_fase{n}.png', None),
 }
 
 # Vista ampliada (rectangular, sin arco): se conserva el encuadre cercano original de la obra final.
@@ -33,6 +35,7 @@ DETAIL = {
  'laocoonte': 'set5/laocoonte_fase5_retrato.png', 'marco-aurelio': 'set3/marco_aurelio_fase5.png',
  'socrates': 'set5/socrates_fase5.png', 'epicuro': 'set3/epicuro_fase5.png',
  'sejmet': 'set5/diosa_leona_fase5_completa.png',
+ 'pensador-rodin': 'set5/pensador_rodin_fase5_completa.png', 'medusa': 'set5/medusa_fase5.png',
 }
 
 def fit(im, w, h):
