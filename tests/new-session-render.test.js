@@ -105,6 +105,23 @@ test('The study launcher shows only new questions, offers a shorter session, and
   assert.equal(document.querySelectorAll('.pm-about-version').length,1);
   assert.match(document.querySelector('.pm-about-version').textContent,/^v0.1 · Un paso a la vez, con fundamento\.$/);
   assert.doesNotMatch(document.querySelector('.main-shell>footer').textContent,/v0.1/);
+  const app=document.querySelector('.pm-redesign');
+  const hide=sidebar.querySelector('[aria-label="Ocultar menú lateral"]');
+  assert.ok(hide.querySelector('svg'));
+  await click(hide);
+  assert.equal(app.dataset.pmNavHidden,'true');
+  const show=app.querySelector('.topbar [aria-label="Mostrar menú lateral"]');
+  assert.equal(document.activeElement,show);
+  await click(show);
+  assert.equal(app.hasAttribute('data-pm-nav-hidden'),false);
+  assert.equal(document.activeElement,sidebar.querySelector('[aria-label="Ocultar menú lateral"]'));
+  const more=button(app.querySelector('.pm-mobile-tabs'),'Más');
+  await click(more);
+  assert.equal(app.dataset.pmDrawer,'true');
+  await click(sidebar.querySelector('[aria-label="Cerrar barra lateral"]'));
+  assert.equal(app.hasAttribute('data-pm-drawer'),false);
+  assert.equal(document.activeElement,more);
+
 
  }finally{
   if(root)await act(async()=>root.unmount());
