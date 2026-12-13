@@ -472,3 +472,12 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 ## Simulacro ENAM centrado en pantalla (13 de diciembre de 2026)
 - Durante el simulacro, la pregunta ocupa un carril centrado respecto al viewport completo y puede usar el ancho disponible sin quedar desplazada por el espacio reservado al menú. El encabezado flotante y la navegación general no cambian.
 - El estilo se activa únicamente para sesiones ENAM en modo simulacro; el repaso rápido y las demás sesiones conservan su composición.
+
+## Interfaz de vidrio sobre v299 · 13 de diciembre de 2026
+
+- Inicio agrupa el resumen y su acción, muestra la planta equipada y acorta los accesos. Se usan las familias variables que ya incluye la aplicación.
+- Biblioteca separa la portada y la acción. El selector nativo conserva la etiqueta completa incluso a 320 px. La descripción clínica, las opciones y las explicaciones tienen un fondo de lectura propio.
+- La barra de sesión se desplaza con la pregunta. La flecha de pausa y el lápiz de edición conservan su nombre accesible. El diálogo y los casos aparecen por opacidad y respetan el movimiento reducido.
+- El Jardín reserva una zona para las plantas. Los contadores se distinguen en escenas claras. Se conserva el arte del Taller.
+- Amigos y Duelos agrupan sus pestañas. Durante la partida y al terminar, el marcador y la pregunta disponen de más espacio. El resultado conserva texto y marcador. Las acciones de revisión del simulacro se agrupan junto al motivo del error.
+- Perfil, Tienda y Ajustes ajustan controles y etiquetas al espacio disponible. Las instrucciones de instalación se despliegan a petición.
