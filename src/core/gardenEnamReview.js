@@ -18,22 +18,30 @@ const add=(map,key,items)=>{
  map.get(key).push(items);
 };
 
-function missCounts(data){
- const counts=new Map(),attemptIds=new Set(),rapidAnswers=new Set();
- const addMiss=id=>counts.set(id,(counts.get(id)||0)+1);
- for(const a of data.attempts||[]){
-  if(a.rapidRunId)rapidAnswers.add(JSON.stringify([a.rapidRunId,a.questionId]));
-  if(!a.questionId||!isMissedAttempt(a)||(a.id&&attemptIds.has(a.id)))continue;
-  if(a.id)attemptIds.add(a.id);
-  addMiss(a.questionId);
+function gardenHistory(data){
+ const counts=new Map(),last=new Map(),attemptIds=new Set(),rapidAnswers=new Set();
+ let order=0;
+ function read(a,at){
+  if(!a.questionId||!(isMissedAttempt(a)||typeof a.correct==='boolean'))return;
+  const id=a.questionId,ms=Date.parse(at),key=Number.isFinite(ms)?ms:0;
+  if(isMissedAttempt(a))counts.set(id,(counts.get(id)||0)+1);
+  const prior=last.get(id);
+  if(!prior||key>=prior.at)last.set(id,{at:key,order:++order,missed:isMissedAttempt(a),correct:a.correct===true&&!isMissedAttempt(a)&&a.written!=='partial'});
+  const recoveredAt=Date.parse(a.reevaluatedAt);
+  if(a.reevaluationResult==='recovered'&&(!last.has(id)||(Number.isFinite(recoveredAt)?recoveredAt:key)>=last.get(id).at))
+   last.set(id,{at:Number.isFinite(recoveredAt)?recoveredAt:key,order:++order,missed:false,correct:true});
  }
- // Older runs can lack mirrored study attempts. Count the answer only once.
  for(const run of data.rapidRuns||[])for(const a of run.answers||[]){
-  const key=JSON.stringify([run.id,a.questionId]);
-  if(!a.questionId||!isMissedAttempt(a)||rapidAnswers.has(key))continue;
-  rapidAnswers.add(key);addMiss(a.questionId);
+  const key=JSON.stringify([run.id,a.questionId]);if(rapidAnswers.has(key))continue;
+  rapidAnswers.add(key);read(a,run.at);
  }
- return counts;
+ for(const a of data.attempts||[]){
+  if(a.id&&attemptIds.has(a.id))continue;
+  if(a.id)attemptIds.add(a.id);
+  if(a.rapidRunId&&rapidAnswers.has(JSON.stringify([a.rapidRunId,a.questionId])))continue;
+  read(a,a.at);
+ }
+ return {counts,last};
 }
 
 export function gardenEnamRoundInfo(review,limit){
@@ -43,7 +51,7 @@ export function gardenEnamRoundInfo(review,limit){
 
 export function gardenEnamReviews(data,rows,{now=Date.now()}={}){
  const plots=new Map(),titles=new Map(),categories=new Map(),seen=answeredQuestionIds(data);
- const misses=missCounts(data),protectedUntil=gardenProtectedQuestions(data,now);
+ const {counts:misses,last}=gardenHistory(data),protectedUntil=gardenProtectedQuestions(data,now);
  for(const q of studyableQuestions(data.questions)){
   if(!isEnam(q)||!gardenQuestion(q))continue;
   add(plots,gardenPlotKey(q),q);
@@ -60,7 +68,7 @@ export function gardenEnamReviews(data,rows,{now=Date.now()}={}){
   const fresh=[],errors=[];
   for(const q of pool){
    if(!seen.has(q.id))fresh.push(q);
-   else if(!protectedUntil.has(q.id)&&misses.has(q.id))errors.push({q,misses:misses.get(q.id)});
+   else if(!protectedUntil.has(q.id)&&misses.has(q.id)&&!last.get(q.id)?.correct)errors.push({q,misses:misses.get(q.id)});
   }
   out.set(row.key,{fresh,errors});
  }
@@ -95,10 +103,14 @@ export function gardenEnamQueue(review,{previous=[],random=Math.random,limit}={}
  // Never let a repeated answer displace an unanswered question.
  pickVaried(fresh);
  if(queue.length<count){
-  const tiers=new Map();
-  for(const {q,misses} of review?.errors||[])add(tiers,misses,q);
-  for(const misses of [...tiers.keys()].sort((a,b)=>b-a)){
-   pickVaried(shuffled(tiers.get(misses),random));
+  // A different pending error is preferable to cycling the same short round.
+  for(const repeated of [false,true]){
+   const tiers=new Map();
+   for(const {q,misses} of review?.errors||[])if(recent.has(q.id)===repeated)add(tiers,misses,q);
+   for(const misses of [...tiers.keys()].sort((a,b)=>b-a)){
+    pickVaried(shuffled(tiers.get(misses),random));
+    if(queue.length>=count)break;
+   }
    if(queue.length>=count)break;
   }
  }

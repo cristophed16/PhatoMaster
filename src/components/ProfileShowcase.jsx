@@ -28,13 +28,13 @@ export function showcaseMedals(achievements=[],featured=[],limit=3){
  return selection.slice(0,limit);
 }
 
-export default function ProfileShowcase({achievements=[],featured=[],onShowAll,action,onPreview,limit=3,title="Vitrina de logros",collectionLabel="Ver todo"}){
+export default function ProfileShowcase({achievements=[],featured=[],onShowAll,action,onPreview,limit=3,title="Vitrina de logros",collectionLabel="Ver todo",collectionNotice=null,collectionAria}){
  const labelId=useId();
  const shown=showcaseMedals(achievements,featured,limit);
  return <section className="pm-showcase" aria-labelledby={labelId}>
   <div className="pm-showcase-head">
    <h2 id={labelId}>{title}</h2>
-   <div className="pm-showcase-actions">{action}{onShowAll&&<button type="button" className="pm-showcase-all" onClick={onShowAll}>{collectionLabel}</button>}</div>
+   <div className="pm-showcase-actions">{action}{onShowAll&&<button type="button" className="pm-showcase-all" onClick={onShowAll} aria-label={collectionAria}>{collectionLabel}{collectionNotice}</button>}</div>
   </div>
   {shown.length?<ul className="pm-showcase-list">
    {shown.map(a=>{

@@ -1,3 +1,5 @@
+import {ProfileName} from './Nameplate.jsx';
+import DuelAlternativeAnalysis from './DuelAlternativeAnalysis.jsx';
 import {useDuelHistory} from './useDuelHistory.js';
 import {DuelCoinReward} from './GoldCoin.jsx';
 import DuelRewardDialog from './DuelRewardDialog.jsx';
@@ -8,11 +10,12 @@ import PrivateDuelPractice from './PrivateDuelPractice.jsx';
 import DuelCopyQuestion from './DuelCopyQuestion.jsx';
 import StudyFlag from './StudyFlag.jsx';
 import {duelStudyQuestion} from '../core/duelStudyQuestion.js';
+import {gardenSfx,prepareGardenSfx} from './garden-audio.js';
 
 const endpoint='/api/group-duels';
 export const groupRoute=id=>id?'grupo-'+id:'grupo';
 const phases={lobby:'Sala de espera',countdown:'Por comenzar',playing:'En juego',finished:'Terminó',cancelled:'Cancelada',expired:'Vencida'};
-const letters='ABCD';
+const letters='ABCDE';
 const statusText={ready:'Listo',invited:'Pendiente',declined:'No participa'};
 const clockText=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 async function request(path='',body,signal){
@@ -91,7 +94,7 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
    <h2 id="pg-create"><Swords size={21} aria-hidden="true"/> Crear duelo grupal</h2>
    <form onSubmit={submit} className="pg-form">
     <fieldset><legend>Invita amigos <small>{chosen.length} seleccionados · máx. 7</small></legend>
-    {!!friends.length&&<div className="pg-friend-list">{friends.map(f=><label key={f.uid} data-selected={chosen.includes(f.uid)||undefined}><input type="checkbox" checked={chosen.includes(f.uid)} disabled={busy||chosen.length===7&&!chosen.includes(f.uid)} onChange={()=>changeFriend(f.uid)}/><span>{f.alias}</span>{chosen.includes(f.uid)&&<Check size={15} aria-hidden="true"/>}</label>)}</div>}
+    {!!friends.length&&<div className="pg-friend-list">{friends.map(f=><label key={f.uid} data-selected={chosen.includes(f.uid)||undefined}><input type="checkbox" checked={chosen.includes(f.uid)} disabled={busy||chosen.length===7&&!chosen.includes(f.uid)} onChange={()=>changeFriend(f.uid)}/><span><ProfileName name={f.alias} badge={f.nameplateBadge}/></span>{chosen.includes(f.uid)&&<Check size={15} aria-hidden="true"/>}</label>)}</div>}
     </fieldset>
     <div className="pg-settings">
      {settings?.banks?.length>1&&<label>Banco<select value={bank} onChange={e=>{setBank(e.target.value);setTopic('mixto');}}>{settings.banks.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select></label>}
@@ -133,7 +136,21 @@ function Lobby({accountId,rooms,issue,refresh,open,openFriends}){
   </section>
  </div>;
 }
-function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,refresh}){
+function GroupRoom({id,accountId,ownProfile,studyFlags={},onStudyFlag,onDuelMistakes,close,refresh}){
+ const [friendBadges,setFriendBadges]=useState({});
+ useEffect(()=>{
+  const controller=new AbortController();
+  async function readBadges(){
+   try{
+    const r=await fetch('/api/friends',{cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('Amigos no disponibles');
+    const data=await r.json();if(!controller.signal.aborted)setFriendBadges(Object.fromEntries((data.friends||[]).map(f=>[f.uid,f.nameplateBadge])));
+   }catch{if(!controller.signal.aborted)setFriendBadges({});}
+  }
+  void readBadges();window.addEventListener('focus',readBadges);
+  return()=>{controller.abort();window.removeEventListener('focus',readBadges);};
+ },[id,accountId]);
+ const badgeFor=uid=>uid===accountId?ownProfile?.nameplateBadge:friendBadges[uid];
  const [room,setRoom]=useState(null),[loadError,setLoadError]=useState(''),[actionError,setActionError]=useState(''),[busy,setBusy]=useState(false);
  const [now,setNow]=useState(Date.now),[showReward,setShowReward]=useState(false);
  const [picked,setPicked]=useState(null),[feedback,setFeedback]=useState(null),feedbackTimer=useRef(null);
@@ -186,7 +203,7 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,
   if(busyRef.current||answering&&before?.question?.token!==extra.token)return;
   busyRef.current=true;setBusy(true);setActionError('');
   const display=pollRef.current;
-  if(answering){setPicked(extra.choice);setFeedback(null);clearTimeout(feedbackTimer.current);}
+  if(answering){prepareGardenSfx();setPicked(extra.choice);setFeedback(null);clearTimeout(feedbackTimer.current);}
   let recheck=false;
   try{
    const next=await request('',{action:name,id,...extra},answering?undefined:display);
@@ -194,6 +211,7 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,
    update(next);
    if(answering&&next.self){
     const correct=next.self.correct>before.self.correct;
+    gardenSfx(correct?'duel-correct':'duel-incorrect');
     setFeedback({version:next.version,correct});
     feedbackTimer.current=setTimeout(()=>setFeedback(null),1550);
    }else if(!answering)void refresh();
@@ -220,7 +238,7 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,
    {loadError&&<p className="notice" role="status">{loadError}</p>}
    {room.state==='lobby'&&<>
     <h3>Participantes <span>{ready}/{room.players.length} listos</span></h3>
-    <ul className="pg-players">{room.players.map(p=><li key={p.uid}><strong>{p.alias}{p.uid===accountId?' (tú)':''}</strong><small>{statusText[p.status]}</small></li>)}</ul>
+    <ul className="pg-players">{room.players.map(p=><li key={p.uid}><strong><ProfileName name={p.alias} badge={badgeFor(p.uid)}/>{p.uid===accountId?' (tú)':''}</strong><small>{statusText[p.status]}</small></li>)}</ul>
     <div className="pg-actions">{room.role==='host'?<>
      <button type="button" className="primary" disabled={busy||ready<3} onClick={()=>action('start')}>Empezar con {ready}</button>
      <button type="button" disabled={busy} onClick={()=>action('cancel')}>Cancelar sala</button>
@@ -245,8 +263,9 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,
    {room.state==='finished'&&room.ranking&&<>
     <h3 className="pg-result"><Trophy size={21} aria-hidden="true"/>{!room.review.length||!winners.length?'Sin ganador':winners.length===1?winners[0].alias+' ganó':'Empate en primer lugar'}</h3>
     <DuelCoinReward coins={room.gardenCoins} bonus={room.gardenCoinBonus} scoreBonus={room.gardenCoinScoreBonus}/>
-    <ol className="pg-ranking">{room.ranking.map(p=><li key={p.uid}><strong>{p.rank}. {p.alias}{p.uid===accountId?' (tú)':''}</strong><span>{p.points} pts · {p.correct} aciertos{p.eliminated?' · Sin vidas':''}</span></li>)}</ol>
-    {Array.isArray(room.practice)&&<PrivateDuelPractice remaining={room.practice} missed={room.review.flatMap(q=>{const selected=q.picks[room.players.findIndex(p=>p.uid===accountId)];return Number.isInteger(selected)&&selected!==q.answer?[{...q,selected}]:[];})}/>}
+    <ol className="pg-ranking">{room.ranking.map(p=><li key={p.uid}><strong>{p.rank}. <ProfileName name={p.alias} badge={badgeFor(p.uid)}/>{p.uid===accountId?' (tú)':''}</strong><span>{p.points} pts · {p.correct} aciertos{p.eliminated?' · Sin vidas':''}</span></li>)}</ol>
+    <PrivateDuelPractice key={room.id+'-recovery'} recovery missed={room.review.flatMap(q=>{const selected=q.picks[room.players.findIndex(p=>p.uid===accountId)];return Number.isInteger(selected)&&selected!==q.answer?[{...q,selected}]:[];})}/>
+    {room.practice?.length>0&&<PrivateDuelPractice key={room.id+'-practice'} remaining={room.practice}/>}
     <div className="pg-actions"><button type="button" onClick={()=>setShowReward(true)}>Terminar duelo</button></div>
     {showReward&&<DuelRewardDialog intent="exit" won={winners.length===1&&winners[0].uid===accountId} coins={room.gardenCoins} bonus={room.gardenCoinBonus} scoreBonus={room.gardenCoinScoreBonus}
      onBack={()=>setShowReward(false)} onContinue={close}/>}
@@ -256,12 +275,13 @@ function GroupRoom({id,accountId,studyFlags={},onStudyFlag,onDuelMistakes,close,
      <ol type="A">{q.options.map((option,j)=><li key={j} className={q.answer===j?'correct':undefined}>{option}</li>)}</ol>
      <ul className="pg-picks">{room.players.map((p,j)=><li key={p.uid} data-result={q.picks[j]===null?'skip':q.picks[j]===q.answer?'correct':'incorrect'}>{p.alias}: {q.picks[j]===null?'Sin respuesta':<>{letters[q.picks[j]]}<span className="pg-sr-only">{q.picks[j]===q.answer?' (acierto)':' (error)'}</span></>}</li>)}</ul>
      <p>{q.explanation}</p>{q.examReference&&<small>{q.examUrl?<a href={q.examUrl} target="_blank" rel="noreferrer">{q.examReference}</a>:q.examReference} </small>}{q.source&&<a href={q.source} target="_blank" rel="noreferrer">Fuente</a>}
+     <DuelAlternativeAnalysis options={q.options} notes={q.optionNotes} answer={q.answer}/>
     </details>)}</section>}
    </>}
    {roomEnded&&room.state!=='finished'&&<p role="status">{phases[room.state]}.</p>}
   </>}
  </section>;
 }
-export default function GroupDuels({roomId,accountId,rooms,issue,refresh,open,openFriends,studyFlags={},onStudyFlag,onDuelMistakes}){
- return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} studyFlags={studyFlags} onStudyFlag={onStudyFlag} onDuelMistakes={onDuelMistakes} close={()=>{void refresh();open('');}} refresh={refresh}/>:<Lobby key={accountId} accountId={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
+export default function GroupDuels({roomId,accountId,ownProfile,rooms,issue,refresh,open,openFriends,studyFlags={},onStudyFlag,onDuelMistakes}){
+ return roomId?<GroupRoom key={roomId+':'+accountId} id={roomId} accountId={accountId} ownProfile={ownProfile} studyFlags={studyFlags} onStudyFlag={onStudyFlag} onDuelMistakes={onDuelMistakes} close={()=>{void refresh();open('');}} refresh={refresh}/>:<Lobby key={accountId} accountId={accountId} rooms={rooms} issue={issue} refresh={refresh} open={open} openFriends={openFriends}/>;
 }

@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 
 // Kept separate from the live poll: a slow history or a second page cannot hold back current games.
-export function useDuelHistory(endpoint,field,enabled,accountId){
+export function useDuelHistory(endpoint,field,enabled,accountId,badges=false){
  const current=useRef(null);
  const [state,update]=useState(null);
  const refresh=useCallback(async (cursor=null)=>{
@@ -11,6 +11,7 @@ export function useDuelHistory(endpoint,field,enabled,accountId){
   update(prev=>({accountId,items:cursor&&prev?.accountId===accountId?prev.items:[],next:cursor,loading:true,error:''}));
   try{
    const params=new URLSearchParams({scope:'history'});
+   if(badges)params.set('badges','1');
    if(cursor)params.set('cursor',cursor);
    const response=await fetch(endpoint+'?'+params,{cache:'no-store',signal:context.signal});
    const body=await response.json().catch(()=>null);
@@ -22,7 +23,7 @@ export function useDuelHistory(endpoint,field,enabled,accountId){
   }catch(e){
    if(!context.signal.aborted)update(prev=>({...prev,loading:false,error:e.message}));
   }finally{context.busy=false;}
- },[endpoint,field,accountId]);
+ },[endpoint,field,accountId,badges]);
  useEffect(()=>{
   if(!enabled){update(null);return;}
   const controller=new AbortController();

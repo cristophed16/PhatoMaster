@@ -1,0 +1,6 @@
+.pm-study-signal-actions{display:inline-flex;align-items:center;gap:.1rem;flex:none}
+.pm-study-copy{position:relative;flex:none;display:inline-grid;place-items:center;inline-size:2.75rem;min-inline-size:2.75rem;min-block-size:2.75rem;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:light-dark(#3d6e5c,#b6d8c6);box-shadow:none;cursor:pointer}
+.pm-study-copy:hover{background:transparent;border-color:transparent;color:light-dark(#174f3b,#d0eadb);box-shadow:none}
+.pm-study-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.pm-study-copy-status{position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(forced-colors:active){.pm-study-copy{forced-color-adjust:auto;color:ButtonText}.pm-study-copy:focus-visible{outline-color:Highlight}}

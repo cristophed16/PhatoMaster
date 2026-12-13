@@ -97,8 +97,6 @@
 .at-pill-dark{background:var(--at-ink);color:var(--at-bg);border-color:var(--at-ink);font-weight:600}
 .at-meter{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;color:var(--at-muted)}
 .at-meter strong{color:var(--at-ink)}
-.at-bar{height:6px;border-radius:3px;background:var(--at-soft);overflow:hidden;margin:.5rem 0 1.2rem}
-.at-bar i{display:block;height:100%;background:var(--at-bronze)}
 .at-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));border:1px solid var(--at-line);border-radius:10px;overflow:hidden}
 .at-stats div{padding:.75rem .9rem;border-right:1px solid var(--at-line);border-bottom:1px solid var(--at-line);margin:0 -1px -1px 0}
 .at-stats dt{font-size:.74rem;color:var(--at-muted);line-height:1.3}
@@ -114,6 +112,11 @@
 .at-chart-base{stroke:var(--at-line)}
 .at-disclaimer{margin-top:1.4rem;padding:.9rem 1rem;border-radius:10px;background:var(--at-soft);font-size:.86rem;line-height:1.5}
 .at-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem;margin:1.4rem 0 .6rem}
+.at-actions>.at-act,.at-actions>.at-picker .at-tool-btn{width:60px;height:60px;min-height:60px;box-sizing:border-box;flex:none;display:grid;place-items:center;padding:0;border-radius:50%}
+.at-actions>.at-picker .at-tool-btn span{display:none}
+.at-picker-thumb{width:3.5rem;height:4rem;object-fit:contain;flex:none;border-radius:.35rem;background:#eee9df}
+.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem 1fr auto;align-items:center;gap:.65rem}
+.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal}
 .at-primary{min-height:52px;padding:0 2rem;border:0;border-radius:999px;background:var(--at-ink);color:var(--at-bg)!important;font-weight:600;cursor:pointer}
 .at-primary:disabled,.at-buy:disabled{opacity:.5;cursor:not-allowed}
 .at-zoom{background:radial-gradient(120% 70% at 35% 30%,#3a3632 0%,#1a1816 70%);color:#f2eee7;max-width:64rem}
@@ -167,17 +170,17 @@
 .at-tool-btn,.at-tool-dir{display:inline-flex;align-items:center;gap:.55rem;min-height:42px;border:0;background:none;cursor:pointer;color:inherit;font-size:.9rem;border-radius:999px}
 .at-tool-btn{padding:0 1rem 0 .9rem;max-width:16rem}
 .at-tool-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.at-tool-btn svg,.at-tool-dir svg{flex:none;color:var(--at-muted)}
+.at-tool-btn svg,.at-tool-dir svg{flex:none;width:18px;height:18px;color:var(--at-muted)}
 .at-tool-dir{width:44px;justify-content:center}
 .at-tool-sep{width:1px;align-self:stretch;margin:.6rem 0;background:var(--at-line)}
 .at-tool-btn:hover svg,.at-tool-dir:hover svg,.at-tool-btn[aria-expanded=true] svg{color:var(--at-bronze)}
-.at-pop{position:absolute;z-index:30;top:calc(100% + .6rem);min-width:15.5rem;max-width:min(20rem,calc(100vw - 2rem));padding:.5rem;border-radius:14px;
+.at-pop{position:fixed;z-index:90;left:12px;top:12px;box-sizing:border-box;width:min(20rem,calc(100vw - 24px));min-width:min(15.5rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:.5rem;border-radius:14px;
  background:var(--at-raise);color:var(--at-ink);border:1px solid var(--at-line);
  box-shadow:0 1px 0 #ffffff80 inset,0 22px 48px -12px #1e1c1947,0 4px 12px -4px #1e1c1926;
  transform-origin:var(--at-pop-origin,top left);animation:at-pop .18s cubic-bezier(.2,.7,.2,1)}
 .at-pop::before{content:"";position:absolute;top:0;left:1.25rem;right:1.25rem;height:2px;border-radius:0 0 2px 2px;background:var(--at-bronze);opacity:.7}
-.at-pop-start{left:0}
-.at-pop-end{right:0;--at-pop-origin:top right}
+.at-pop-start{--at-pop-origin:top left}
+.at-pop-end{--at-pop-origin:top right}
 .at-pop-group+.at-pop-group{margin-top:.35rem;padding-top:.35rem;border-top:1px solid var(--at-line)}
 .at-pop-label{font-size:.72rem;color:var(--at-muted);padding:.55rem .75rem .25rem}
 .at-pop button{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:0 .75rem;border:0;border-radius:9px;background:none;cursor:pointer;
@@ -191,6 +194,11 @@
 .at-act:hover{transform:translateY(-1px)}
 .at-act:active{transform:scale(.96)}
 .at-act:disabled{opacity:.5;cursor:not-allowed}
+.at-actions>.at-act,.at-actions>.at-picker .at-tool-btn{width:60px;height:60px;min-height:60px;box-sizing:border-box;flex:none;display:grid;place-items:center;padding:0;border-radius:50%}
+.at-actions>.at-picker .at-tool-btn span{display:none}
+.at-picker-thumb{width:3.5rem;height:4rem;object-fit:contain;flex:none;border-radius:.35rem;background:#eee9df}
+.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem 1fr auto;align-items:center;gap:.65rem}
+.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal}
 /* Los botones del Atelier no heredan el fondo de los botones generales de la app. */
 .at :is(.at-tool-btn,.at-tool-dir,.at-ficha-image,.at-niche,.at-close,.at-pop button){background:none!important}
 .at .at-pop button:is(:hover,:focus-visible){background:var(--at-soft)!important}

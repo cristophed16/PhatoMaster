@@ -1,26 +1,47 @@
-.duel-reward-dialog {
- width:min(25rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);
- padding:0;border:1px solid #897449;border-radius:1rem;overflow:auto;
- background:#182723;color:#fff0d0;box-shadow:0 1.3rem 4rem #08140fb3;
+.duel-reward-dialog{
+ width:min(24rem,calc(100% - 2rem));max-width:none;max-height:calc(100% - 2rem);
+ padding:0;border:1px solid var(--pm-edge,#dfe9e5);border-radius:1.35rem;overflow:auto;
+ color:var(--pm-ink,#14211f);background:var(--pm-glass-dense,#f6faf8);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 16px 48px -14px var(--pm-shadow,#163c5347);
 }
-.duel-reward-dialog::backdrop {background:#08140f9c}
-.duel-reward-sheet {
- text-align:center;padding:clamp(1rem,5vw,1.65rem);
- background:radial-gradient(ellipse at 50% 8%,#41412b 0%,transparent 68%);
- animation:duel-reward-enter 200ms cubic-bezier(.2,.7,.3,1) both;
+.duel-reward-dialog::backdrop{background:#102b283d}
+.duel-reward-dialog .duel-reward-sheet{padding:clamp(1.15rem,5vw,1.65rem);text-align:start;background:none}
+.duel-reward-dialog .duel-reward-sheet h2{
+ color:inherit;font:650 clamp(1.65rem,5vw,2rem)/1.12 var(--pm-glass-serif,Georgia,serif);
+ letter-spacing:-.025em;margin:0 0 .8rem;outline:none;text-wrap:balance;
 }
-.duel-reward-kicker {font-size:.68rem;font-weight:750;letter-spacing:.15em;color:#dfc48c}
-.duel-reward-dialog h2 {font-family:Georgia,serif;color:inherit;font-size:clamp(1.45rem,6vw,1.95rem);line-height:1.14;margin:.55rem 0 .85rem;outline:none}
-.duel-reward-dialog .pm-coin-reward {font-size:1.38rem;padding:.3rem .85rem}
-.duel-reward-zero {color:#cbd6cb;margin:.7rem 0}
-.duel-reward-actions {display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem}
-.duel-reward-dialog .duel-reward-actions button {display:inline-flex;flex:1 1 8rem;min-width:0;min-height:44px;align-items:center;justify-content:center;gap:.36rem;white-space:normal;font-size:.9rem;padding:.55rem .7rem}
-.duel-reward-dialog .duel-reward-actions .plain {color:#edf2e6;border:1px solid #84968a;border-radius:.6rem;background:transparent}
-.duel-reward-dialog .duel-reward-actions .primary {color:#102b25;background:#b4e1c9;border:1px solid #b4e1c9;border-radius:.6rem}
-.duel-reward-dialog button:focus-visible {outline:2px solid #ffde84;outline-offset:2px}
-@keyframes duel-reward-enter {from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce) {.duel-reward-sheet {animation:none}}
-@media (forced-colors:active) {
- .duel-reward-dialog,.duel-reward-dialog .duel-reward-actions button {color:CanvasText;background:Canvas;border-color:CanvasText}
- .duel-reward-kicker,.duel-reward-zero {color:CanvasText}
+.pm-b-glass .duel-reward-dialog .duel-reward-sheet h2:focus{outline:none}
+.duel-reward-dialog .pm-coin-reward{
+ display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-start;
+ gap:.35rem .8rem;margin:0;padding:0;max-width:100%;width:auto;
+ border:0;border-radius:0;background:none;color:inherit;box-shadow:none;text-align:start;
+}
+.duel-reward-dialog .pm-coin-total{gap:.25rem;font-size:1.5rem;font-weight:720}
+.duel-reward-dialog .pm-coin-reward .pm-coin-bonuses{
+ border:0;padding:0;margin:0;justify-content:flex-start;color:var(--pm-secondary,#465651);
+}
+.duel-reward-dialog .pm-coin-bonuses small{font-size:.85rem;font-weight:500}
+.duel-reward-dialog .duel-reward-zero{font-size:.95rem;color:var(--pm-secondary,#465651);margin:0}
+.duel-reward-dialog .duel-reward-actions{
+ display:flex;gap:.35rem .85rem;flex-wrap:wrap;justify-content:flex-end;align-items:center;
+ margin-top:1.1rem;padding-top:.65rem;border-top:1px solid var(--pm-rule,#dae5e1);
+}
+.duel-reward-dialog .duel-reward-actions button{
+ display:inline-flex;min-width:0;min-height:44px;align-items:center;justify-content:center;
+ white-space:normal;font-size:.96rem;font-weight:650;line-height:1.2;padding:.5rem .9rem;
+ border-radius:999px;border:1px solid transparent;box-shadow:none;text-align:center;
+}
+.duel-reward-dialog .duel-reward-actions .duel-reward-back{color:var(--pm-teal,#0f5a55);background:none;padding-inline:.4rem}
+.duel-reward-dialog .duel-reward-actions .duel-reward-back:hover{text-decoration:underline;text-underline-offset:.18em}
+.duel-reward-dialog .duel-reward-actions .duel-reward-confirm{color:var(--pm-bg,#f6f7f4);background:var(--pm-teal,#0f5a55)}
+.duel-reward-dialog .duel-reward-actions .duel-reward-confirm:hover{background:color-mix(in srgb,var(--pm-teal,#0f5a55) 92%,var(--pm-ink,#14211f))}
+.duel-reward-dialog button:focus-visible{outline:2px solid var(--pm-teal,#0f5a55);outline-offset:2px}
+@media(prefers-reduced-transparency:reduce){
+ .duel-reward-dialog{background:var(--pm-bg,#f6f7f4);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(forced-colors:active){
+ .duel-reward-dialog,.duel-reward-dialog .duel-reward-actions button{color:CanvasText;background:Canvas;border-color:CanvasText}
+ .duel-reward-dialog .duel-reward-zero,.duel-reward-dialog .pm-coin-reward .pm-coin-bonuses{color:CanvasText}
+ .duel-reward-dialog button:focus-visible{outline-color:Highlight}
 }

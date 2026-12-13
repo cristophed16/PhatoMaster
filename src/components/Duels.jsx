@@ -1,4 +1,6 @@
+import {ProfileName} from './Nameplate.jsx';
 import QuestionTabs from './QuestionTabs.jsx';
+import DuelAlternativeAnalysis from './DuelAlternativeAnalysis.jsx';
 import {useDuelHistory} from './useDuelHistory.js';
 import {DuelCoinReward} from './GoldCoin.jsx';
 import DuelRewardDialog from './DuelRewardDialog.jsx';
@@ -7,7 +9,7 @@ import {ProfileBadge} from './MyProfile.jsx';
 import DuelStreakFlame from './DuelStreakFlame.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
 import React,{useDeferredValue,useEffect,useRef,useState} from 'react';
-import {Activity,ArrowLeft,BookOpen,ChevronRight,Clock3,Heart,ListX,History,ShieldPlus,RotateCcw,Trophy,Users,Zap} from 'lucide-react';
+import {Activity,ArrowLeft,BookOpen,ChevronRight,Clock3,Heart,ListX,History,ShieldPlus,RotateCcw,Swords,Trophy,Users,Zap} from 'lucide-react';
 import './duels.css';
 import './duel-arena-design.css';
 import './duel-arena-motion-v2.css';
@@ -17,6 +19,7 @@ import PrivateDuelPractice from './PrivateDuelPractice.jsx';
 import DuelCopyQuestion from './DuelCopyQuestion.jsx';
 import StudyFlag from './StudyFlag.jsx';
 import {duelStudyQuestion} from '../core/duelStudyQuestion.js';
+import {gardenSfx,prepareGardenSfx} from './garden-audio.js';
 import './duel-faceoff.css';
 import './duel-wildcards.css';
 import './duel-correspondence.css';
@@ -47,7 +50,7 @@ function CorrespondenceCard({round,busy,start,clock}){
   <Clock3 size={22} aria-hidden="true"/><div>
    <h3>{round.state==='waiting'?round.self.eliminated?'Agotaste tus vidas':'Tu turno terminó':'Tú eliges cuándo jugar'}</h3>
    <p>{round.state==='waiting'?'El marcador y la comparación se abren cuando ambos terminen. Puedes salir y volver más tarde.':'Tendrás 10 minutos desde que pulses «Empezar mi turno». El reloj no se pausa si sales. Tu rival tiene su propio reloj.'}</p>
-   <p className="small"><strong>Cierre del reto:</strong> <time dateTime={new Date(round.deadline).toISOString()}>{deadlineText(round.deadline)}</time></p>
+   <p className="small"><strong>{round.startOnAccept!==undefined?'Plazo del invitado para empezar:':'Cierre del reto:'}</strong> <time dateTime={new Date(round.deadline).toISOString()}>{deadlineText(round.deadline)}</time></p>
    {round.state==='ready'&&(canStart?<button type="button" className="primary" disabled={busy} onClick={start}>Empezar mi turno</button>:<p className="notice" role="status">Ya no quedan 10 minutos completos para empezar.</p>)}
   </div>
  </section>;
@@ -61,6 +64,10 @@ function savedDuelText(uid){
 }
 const availableAgainst=(source,friend)=>Boolean(source)&&(!source.opponents||source.opponents.includes(friend));
 const format=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+function duelFriendLook(state,uid){
+ const f=state?.friends?.find(entry=>entry.uid===uid);
+ return f?.social?{...f.social,nameplateBadge:f.nameplateBadge}:f?.nameplateBadge?{nameplateBadge:f.nameplateBadge,badgeOnly:true}:null;
+}
 export default function Duels({openFriends,initialFriend='',initialRoom='',onOpenRoom,ownProfile,accountId,studyFlags={},onStudyFlag,onDuelMistakes}){
  const [board,setBoard]=useState(null),[activeTried,setActiveTried]=useState(false),[activeIssue,setActiveIssue]=useState(''),[friends,setFriends]=useState(null),[friend,choose]=useState(initialFriend),[duration,setDuration]=useState(180),[lives,setLives]=useState(3);
  const [banks,setBanks]=useState(null),[bank,setBank]=useState('original'),[topic,setTopic]=useState('mixto'),[shareBank,setShareBank]=useState(false);
@@ -79,7 +86,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
  const permitted=mode==='boss'||availableAgainst(source,friend);
  const chapterTopics=topics.filter(t=>t.group==='chapter'), chapterLabels=new Set(chapterTopics.map(t=>t.label));
  const [id,open]=useState(initialRoom),[round,setRound]=useState(null),[clock,tick]=useState(0),[busy,lock]=useState(false),[error,say]=useState('');
- const history=useDuelHistory('/api/duels','duels',!id&&activeTried,accountId);
+ const history=useDuelHistory('/api/duels','duels',!id&&activeTried,accountId,true);
  const [feedback,setFeedback]=useState(null),[picked,setPicked]=useState(null);
  const [rewardIntent,setRewardIntent]=useState(null);
  const reviewList=useRef(null),feedbackTimeout=useRef(null),mounted=useRef(false);
@@ -126,12 +133,17 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
  },[id]);
  useEffect(()=>{
   let stopped=false,pending=false;const ctl=new AbortController();
-  async function refresh(){
-   if(stopped||pending||mutation.current||document.visibilityState==='hidden'||id&&['finished','expired','cancelled'].includes(latest.current?.state))return;
+  async function refresh(event){
+   const current=latest.current;
+   if(stopped||pending||mutation.current||document.visibilityState==='hidden'||id&&['expired','cancelled'].includes(current?.state))return;
+   if(id&&current?.state==='finished'){
+    const isReturn=event===true||event?.type==='focus'||event?.type==='visibilitychange';
+    if(!isReturn)return;
+   }
    pending=true;
    try{
     if(id){const d=await request('/api/duels?id='+encodeURIComponent(id),null,ctl.signal);if(!stopped&&!mutation.current)update(d);}
-    else{const d=await request('/api/duels?scope=active',null,ctl.signal);if(!stopped&&!mutation.current){setBoard(d.duels);setActiveIssue('');}}
+    else{const d=await request('/api/duels?scope=active&badges=1',null,ctl.signal);if(!stopped&&!mutation.current){setBoard(d.duels);setActiveIssue('');}}
    }catch(e){if(!stopped&&!mutation.current)(id?say:setActiveIssue)(e.message);}
    finally{pending=false;if(!stopped&&!id)setActiveTried(true);}
   }
@@ -171,13 +183,14 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
   if(mutation.current||(body.action==='answer'&&(before?.question?.token!==body.token||scratch.isCrossed(body.choice))))return;
   mutation.current=true;lock(true);say('');
   let recheck=false;
-  if(body.action==='answer'){setPicked(body.choice);setFeedback(null);clearTimeout(feedbackTimeout.current);}
+  if(body.action==='answer'){prepareGardenSfx();setPicked(body.choice);setFeedback(null);clearTimeout(feedbackTimeout.current);}
   try{
    const next=await request('/api/duels',body);
    if(!mounted.current||selection.current!==startId)return;
    if(body.action==='create'||body.action==='rematch')show(next.id);
    if(body.action==='answer'&&before?.self&&next.self){
     const hit=next.self.correct>before.self.correct;
+    gardenSfx(hit?'duel-correct':'duel-incorrect');
     const levelUp=Boolean(next.question?.level>before.question?.level);
     setFeedback({type:hit?'correct':'incorrect',version:next.version,levelUp,
       text:hit?(((next.wildcards?.stock??0)>(before.wildcards?.stock??0)||(next.self.streak===3&&next.hint?.unlocked&&!next.hint.used))?'Comodín ganado':'Acierto')+(Number.isFinite(next.self.points)&&Number.isFinite(before.self.points)?' · +'+(next.self.points-before.self.points)+' pts':''):'Perdiste una vida'});
@@ -186,14 +199,14 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
    }
    update(next);
   }
-  catch(e){if(mounted.current){say(e.message);recheck=body.action==='answer';}}
-  finally{mutation.current=false;if(mounted.current){lock(false);setPicked(null);if(recheck)void refreshRef.current?.();}}
+  catch(e){if(mounted.current){say(e.message);recheck=['answer','practiceAnswer','drillAnswer'].includes(body.action);}}
+  finally{mutation.current=false;if(mounted.current){lock(false);setPicked(null);if(recheck)void refreshRef.current?.(true);}}
  }
  return <div className="duel-experience" style={{'--duel-reading-scale':textSize/100}}>
   {error&&<p className="notice" role="alert">{error}</p>}
-  {!id?<><ArenaLobbyHeader/><div className="duels-grid">
+  {!id?<><ArenaLobbyHeader ownProfile={ownProfile} friends={friends} onStart={()=>{const form=document.querySelector('.duel-form');if(form){form.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});form.querySelector('select')?.focus({preventScroll:true});}else openFriends();}}/>{history.items.length>0&&<div className="pm-duel-recent-record" aria-label="Resultados de los últimos duelos cargados"><span>Últimos duelos cargados</span><b>{history.items.filter(match=>match.result==='victory').length} victorias</b><b>{history.items.filter(match=>match.result==='defeat').length} derrotas</b></div>}<div className="duels-grid">
    <section className="panel duel-panel duel-lobby-card"><h2><span className="duel-card-icon"><Users size={18} aria-hidden="true"/></span> Nuevo duelo</h2>
-    <p>{postal?'Cada jugador tiene 10 minutos y puede jugar en un momento distinto. El reto vence a las 48 horas.':'El reloj empieza cinco segundos después de que tu amigo acepte.'}</p>
+    <p>{postal?'Tu turno empieza al enviar el reto. Tu amigo tiene 48 horas para empezar el suyo.':'El reloj empieza cinco segundos después de que tu amigo acepte.'}</p>
     {friends?.friends?.length>0?<form className="duel-form" onSubmit={e=>{e.preventDefault();void run({action:'create',friend,duration:postal?600:duration,lives:mode==='boss'?3:lives,topic,mode,bank:mode==='boss'?'original':bank,shareBank,shareComparison:true,wildcards:true,...(postal?{timing:'correspondence'}:{})});}}>
       <label>Amigo<select required value={friend} onChange={e=>choose(e.target.value)}><option value="">Elige un amigo</option>{friends.friends.map(f=><option key={f.uid} value={f.uid}>{f.alias}</option>)}</select></label>
       {bossTopics.length>0&&<fieldset className="duel-mode-picker"><legend>Modo de juego</legend><div className="duel-mode-options">{[['classic','Duelo clásico','Preguntas del banco'],['boss','Caso jefe','Una historia · 3 decisiones']].map(([value,title,subtitle])=><label key={value}><input type="radio" name="duel-mode" value={value} checked={mode===value} onChange={()=>{setMode(value);setTopic('mixto');setShareBank(false);}}/><span><strong>{title}</strong><small>{subtitle}</small></span></label>)}</div></fieldset>}
@@ -203,19 +216,19 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
        {!topics?.length?<option value="mixto">Cargando temas…</option>:<>{topics.filter(t=>t.group!=='chapter'&&!chapterLabels.has(t.label)).map(t=><option key={t.id} value={t.id}>{t.label}{mode==='classic'?' ('+t.count+')':''}</option>)}{chapterTopics.length>0&&<optgroup label="Capítulos del ENAM">{chapterTopics.map(t=><option key={t.id} value={t.id}>{t.label} ({t.count})</option>)}</optgroup>}</>}
       </select></label>
       {mode==='classic'&&<fieldset className="duel-mode-picker duel-lives-picker"><legend>Vidas por jugador</legend><div className="duel-mode-options">{[3,5].map(n=><label key={n}><input type="radio" name="duel-lives" value={n} checked={lives===n} onChange={()=>setLives(n)}/><span><strong>{n} vidas</strong></span></label>)}</div></fieldset>}
-      {postal?<p className="duel-postal-rules"><Clock3 size={16} aria-hidden="true"/><span>10 minutos por jugador · 48 horas para terminar</span></p>:<label>Tiempo por duelo<select value={duration} onChange={e=>setDuration(Number(e.target.value))}>{Array.from({length:10},(_,i)=>i+1).map(n=><option key={n} value={n*60}>{n} {n===1?'minuto':'minutos'}</option>)}</select></label>}
+      {postal?<p className="duel-postal-rules"><Clock3 size={16} aria-hidden="true"/><span>10 minutos por turno · 48 horas para iniciar el turno invitado</span></p>:<label>Tiempo por duelo<select value={duration} onChange={e=>setDuration(Number(e.target.value))}>{Array.from({length:10},(_,i)=>i+1).map(n=><option key={n} value={n*60}>{n} {n===1?'minuto':'minutos'}</option>)}</select></label>}
 
       {mode==='classic'&&source?.opponents&&friend&&!permitted&&<p className="small">Elige al amigo que comparte este banco.</p>}
       {mode==='classic'&&bank==='crimed'&&<label className="duel-share-confirm"><input type="checkbox" checked={shareBank} onChange={e=>setShareBank(e.target.checked)}/><span>Compartir solo las preguntas de este duelo (máximo 40).</span></label>}
-      <button className="primary" disabled={!friends.friends.some(f=>f.uid===friend)||!permitted||!topics.some(t=>t.id===topic)||(mode==='classic'&&bank==='crimed'&&!shareBank)||busy}>Enviar reto</button>
+      <button className="primary" disabled={!friends.friends.some(f=>f.uid===friend)||!permitted||!topics.some(t=>t.id===topic)||(mode==='classic'&&bank==='crimed'&&!shareBank)||busy}>{postal?'Enviar y empezar':'Enviar reto'}</button>
     </form>:friends?<><p>Conecta con alguien en Amigos para empezar. Solo ustedes dos verán el resultado.</p><button onClick={openFriends}>Ir a Amigos</button></>:<p>Cargando amigos…</p>}
 
    </section>
    <section className="panel duel-panel duel-lobby-card"><h2><span className="duel-card-icon"><Trophy size={18} aria-hidden="true"/></span> Retos y partidas</h2>
     {activeIssue&&<p role="status">{activeIssue} <button type="button" className="plain" onClick={()=>refreshRef.current?.()}>Actualizar duelos</button></p>}
-    {board===null?(!activeIssue&&<p role="status">Cargando duelos activos…</p>):board.length?<ul className="duel-list">{board.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b>{d.opponent||'Partida'}</b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>:<p>No tienes duelos activos.</p>}
+    {board===null?(!activeIssue&&<p role="status">Cargando duelos activos…</p>):board.length?<ul className="duel-list">{board.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b><ProfileName name={d.opponent||'Partida'} badge={d.opponentBadge}/></b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>:<p>No tienes duelos activos.</p>}
     <h3>Últimos duelos</h3>
-    {history.items.length>0&&<ul className="duel-list">{history.items.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b>{d.opponent||'Partida'}</b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>}
+    {history.items.length>0&&<ul className="duel-list">{history.items.map(d=><li key={d.id}><button type="button" onClick={()=>show(d.id)}><span className="duel-match-item"><b><ProfileName name={d.opponent||'Partida'} badge={d.opponentBadge}/></b><small>{[matchType(d),d.topicLabel,d.duration?d.duration/60+' min':'',d.duration?duelLives(d)+' vidas':''].filter(Boolean).join(' · ')}</small></span><MatchStatus match={d}/><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>}
     {history.loading&&<p role="status">Cargando historial…</p>}
     {history.error&&<p role="status">{history.error}</p>}
     {!history.loading&&!history.error&&!history.items.length&&!history.next&&<p>Todavía no tienes partidas finalizadas.</p>}
@@ -225,7 +238,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
   </div></>:<>
    <button type="button" className="text-button duel-return" disabled={busy} onClick={()=>round?.state==='finished'?setRewardIntent('exit'):show('')}><ArrowLeft size={17} aria-hidden="true"/> Volver a Duelos</button>
    {!round?<p className="panel">Cargando partida…</p>:<section className={'panel duel-panel duel-game duel-phase-'+round.state} data-feedback={feedback?.type} aria-label="Partida">
-    <header className="duel-match-head"><div><span className={'duel-match-status duel-status-'+round.state}>{stateText[round.state]}</span><h2>{(timedByCorrespondence(round)?'Duelo por correspondencia':round.mode==='boss'?'Caso jefe':'Duelo')+(round.opponent?' con '+round.opponent:'')}</h2>{round.topicLabel&&<p className="duel-topic-label">{round.bank&&round.bank!=='original'?round.bankLabel+' · ':''}{round.topicLabel} · {round.totalQuestions} {round.mode==='boss'?'etapas':'preguntas'}</p>}</div>
+    <header className="duel-match-head"><div><span className={'duel-match-status duel-status-'+round.state}>{stateText[round.state]}</span><h2>{(timedByCorrespondence(round)?'Duelo por correspondencia':round.mode==='boss'?'Caso jefe':'Duelo')}{round.opponent&&<> con <ProfileName name={round.opponent} badge={duelFriendLook(friends,round.opponentUid)?.nameplateBadge}/></>}</h2>{round.topicLabel&&<p className="duel-topic-label">{round.bank&&round.bank!=='original'?round.bankLabel+' · ':''}{round.topicLabel} · {round.totalQuestions} {round.mode==='boss'?'etapas':'preguntas'}</p>}</div>
 
      <div className="duel-text-control" role="group" aria-label="Tamaño del texto">
       <button type="button" aria-label="Reducir texto" title="Reducir texto" disabled={sizeIndex===0} onClick={()=>changeText(sizeIndex-1)}>A−</button>
@@ -233,10 +246,10 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
       <button type="button" aria-label="Agrandar texto" title="Agrandar texto" disabled={sizeIndex===duelTextSizes.length-1} onClick={()=>changeText(sizeIndex+1)}>A+</button>
      </div>
     </header>
-    {['pending','countdown','playing','ready','waiting'].includes(round.state)&&<Arena round={round} clock={clock} ownLook={ownProfile} rivalLook={friends?.friends?.find(entry=>entry.uid===round.opponentUid)?.social}/>}
-    {round.state==='pending'&&timedByCorrespondence(round)&&<p className="small">Cierre del reto: <time dateTime={new Date(round.deadline).toISOString()}>{deadlineText(round.deadline)}</time>.</p>}
+    {['pending','countdown','playing','ready','waiting'].includes(round.state)&&<Arena round={round} clock={clock} ownLook={ownProfile} rivalLook={duelFriendLook(friends,round.opponentUid)}/>}
+    {round.state==='pending'&&timedByCorrespondence(round)&&<p className="small">{round.startOnAccept?'Plazo para empezar:':'Cierre del reto:'} <time dateTime={new Date(round.deadline).toISOString()}>{deadlineText(round.deadline)}</time>.</p>}
     {round.state==='pending'&&round.wildcardRules&&<p className="small muted">Un comodín cada tres aciertos seguidos. Puedes guardar hasta tres y activar uno a la vez.</p>}
-    {round.state==='pending'&&(round.role==='guest'?<><p>{round.opponent} te retó a {round.duration/60} min. {timedByCorrespondence(round)?'Al aceptar podrás elegir cuándo empezar tu turno.':'Confirma que ambos están listos antes de empezar.'}</p>{round.wildcardRules&&<p className="small">Acierto: 100 pts · Con comodín: 50 pts · Error: 0 pts.</p>}{round.comparison&&<p>Si aceptas, solo ustedes dos podrán comparar las respuestas de esta partida al finalizar.</p>}<div className="duel-actions"><button className="primary" disabled={busy||(timedByCorrespondence(round)&&clock+round.duration*1000>round.deadline)} onClick={()=>run({action:'accept',id,shareComparison:true,wildcards:true})}>{timedByCorrespondence(round)?'Aceptar reto':'Aceptar y empezar'}</button><button disabled={busy} onClick={()=>run({action:'cancel',id})}>Rechazar</button></div></>:<><p>Tu amigo verá el reto en Amigos. {timedByCorrespondence(round)?'No necesitas quedarte en esta pantalla.':'Mantén esta pantalla abierta.'}</p><button disabled={busy} onClick={()=>run({action:'cancel',id})}>Cancelar reto</button></>)}
+    {round.state==='pending'&&(round.role==='guest'?<><p>{round.opponent} te retó a {round.duration/60} min. {timedByCorrespondence(round)?(round.startOnAccept?'Tu cronómetro empieza al aceptar.':'Al aceptar podrás elegir cuándo empezar tu turno.'):'Confirma que ambos están listos antes de empezar.'}</p>{round.wildcardRules&&<p className="small">Acierto: 100 pts · Con comodín: 50 pts · Error: 0 pts.</p>}{round.comparison&&<p>Si aceptas, solo ustedes dos podrán comparar las respuestas de esta partida al finalizar.</p>}<div className="duel-actions"><button className="primary" disabled={busy||(timedByCorrespondence(round)&&(round.startOnAccept?clock>=round.deadline:clock+round.duration*1000>round.deadline))} onClick={()=>run({action:'accept',id,shareComparison:true,wildcards:true})}>{timedByCorrespondence(round)&&!round.startOnAccept?'Aceptar reto':'Aceptar y empezar'}</button><button disabled={busy} onClick={()=>run({action:'cancel',id})}>Rechazar</button></div></>:<><p>Tu amigo verá el reto en Amigos. {timedByCorrespondence(round)?'No necesitas quedarte en esta pantalla.':'Mantén esta pantalla abierta.'}</p><button disabled={busy} onClick={()=>run({action:'cancel',id})}>Cancelar reto</button></>)}
     {timedByCorrespondence(round)&&['ready','waiting'].includes(round.state)&&<CorrespondenceCard round={round} clock={clock} busy={busy} start={()=>run({action:'start',id})}/>}
     {round.state==='expired'&&<p>{timedByCorrespondence(round)?'El reto cerró sin ganador porque ambos turnos no se completaron con respuestas. Puedes crear otro desde Duelos.':'El reto venció. Puedes crear otro desde Duelos.'}</p>}
     {round.state==='cancelled'&&<p>La partida se canceló antes de empezar.</p>}
@@ -259,10 +272,15 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
     </>}
     {round.state==='finished'&&<>
      {round.winner===round.role&&<div className="duel-sparks" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{'--angle':i*45+'deg','--delay':i*21+'ms'}}/>)}</div>}
-     <Arena round={round} clock={clock} ownLook={ownProfile} rivalLook={friends?.friends?.find(entry=>entry.uid===round.opponentUid)?.social}/>
+     <Arena round={round} clock={clock} ownLook={ownProfile} rivalLook={duelFriendLook(friends,round.opponentUid)}/>
     </>}
-    {round.recovery?.length>0&&<Recovery key={round.id} round={round} clock={clock} showQuestion={showQuestion}/>}
-    {round.state==='finished'&&!round.recovery?.length&&round.practice?.length>0&&<PrivateDuelPractice key={'practice-'+round.id} remaining={round.practice}/>}
+    {round.recovery?.length>0&&<Recovery key={round.id} round={round} clock={clock} showQuestion={showQuestion} onSolved={(index,right,solution)=>{
+     const current=latest.current;
+     if(!mounted.current||current?.id!==round.id||current.state!=='finished')return;
+     update({...current,review:current.review.map((q,i)=>i===index?{...q,recoverySolved:true,recoverySelected:right,optionNotes:solution?.notes}:q)});
+    }}/>}
+    {round.studyPractice&&<DuelPractice key={'studying-'+round.id} practice={round.studyPractice} finished={round.state==='finished'} busy={busy} submit={(token,choice)=>run({action:round.studyPractice.phase==='recovery'?'drillAnswer':'practiceAnswer',id,token,choice})}/>}
+    {round.state==='finished'&&!round.studyPractice&&round.practice?.length>0&&<PrivateDuelPractice key={'practice-'+round.id} remaining={round.practice}/>}
     {round.state==='finished'&&<>
      {round.highlight&&!round.timeline?.length&&<section className="duel-decisive" aria-labelledby="duel-decisive-title">
       <div className="duel-decisive-head"><Zap size={21} aria-hidden="true"/><h3 id="duel-decisive-title">La jugada decisiva</h3></div>
@@ -283,15 +301,18 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
        else show('');
       }}/>}
      {round.review.length>0&&<section ref={reviewList}><h3>{round.comparison?'Comparar respuestas':'Revisa tus respuestas'}</h3>
-      {round.comparison&&<div className="duel-compare-key"><span>Tú</span><span>{round.opponent}</span></div>}
+      {round.comparison&&<div className="duel-compare-key"><span>Tú</span><span><ProfileName name={round.opponent} badge={duelFriendLook(friends,round.opponentUid)?.nameplateBadge}/></span></div>}
       {round.review.map((q,i)=><details className="duel-review" key={i} data-review-index={i} data-decisive={round.highlight?.index===i?'true':undefined}>
        <summary><span className="duel-review-prompt">{i+1}. {q.prompt}</span>
-        {round.comparison?<span className="duel-compare-line"><PickStatus label="Tú" pick={q.selected} answer={q.answer} points={q.points}/><PickStatus label={round.opponent} pick={q.opponentSelected} answer={q.answer} points={q.opponentPoints}/></span>:<span className="small muted"> · {q.selected===q.answer?'Acierto':'Desacierto'}</span>}
+        {round.comparison?<span className="duel-compare-line"><PickStatus label="Tú" pick={q.selected??q.practiceSelected} answer={q.answer} points={q.points} practice={q.practiceSelected!=null}/><PickStatus label={round.opponent} pick={q.opponentSelected??q.opponentPracticeSelected} answer={q.answer} points={q.opponentPoints} practice={q.opponentPracticeSelected!=null}/></span>:<PickStatus label="Tú" pick={q.selected??q.practiceSelected} answer={q.answer} points={q.points} practice={q.practiceSelected!=null}/>}
        </summary>
+       {q.recoverySelected!=null&&<p className="small">Tu recuperación: {letter(q.recoverySelected)} · {q.recoverySelected===q.answer?'Acierto':'Desacierto'}</p>}
+       {q.selected!=null&&q.selected!==q.answer&&!q.recoverySolved?<p className="small muted">Resuelve esta pregunta en Tiempo de recuperación para consultar la clave y la explicación.</p>:<>
        <div className="duel-review-actions">{q.questionId&&<StudyFlag question={duelStudyQuestion(q,round.bank)} flags={studyFlags} onChange={onStudyFlag}/>}<DuelCopyQuestion prompt={q.prompt} options={q.options}/></div>
        <ul>{q.options.map((o,j)=><li key={j} className={j===q.answer?'correct':j===q.selected?'incorrect':''}>{letter(j)}. {o}
         {j===q.answer?' (correcta)':''}{j===q.selected?(round.comparison?' (tú)':j===q.answer?'':' (marcaste)'):''}{round.comparison&&j===q.opponentSelected?' ('+round.opponent+')':''}
-       </li>)}</ul>{q.examReference&&<p className="small">{q.examUrl?<a href={q.examUrl} target="_blank" rel="noreferrer">{q.examReference}</a>:q.examReference}</p>}<QuestionTabs question={duelStudyQuestion(q,round.bank)} context="duel-review" surface={false} flags={studyFlags} onStudyFlag={onStudyFlag}><p>{q.explanation} <a href={q.source} target="_blank" rel="noreferrer">Ver fuente</a></p></QuestionTabs>
+       </li>)}</ul>{q.examReference&&<p className="small">{q.examUrl?<a href={q.examUrl} target="_blank" rel="noreferrer">{q.examReference}</a>:q.examReference}</p>}<QuestionTabs question={duelStudyQuestion(q,round.bank)} context="duel-review" surface={false} flags={studyFlags} onStudyFlag={onStudyFlag}><p>{q.explanation} {q.source&&<a href={q.source} target="_blank" rel="noreferrer">Ver fuente</a>}</p><DuelAlternativeAnalysis options={q.options} notes={q.optionNotes} answer={q.answer}/></QuestionTabs>
+       </>}
       </details>)}
      </section>}
     </>}
@@ -350,10 +371,27 @@ function Replay({round,showQuestion}){
  </section>;
 }
 
-function Recovery({round,clock,showQuestion}){
+function DuelPractice({practice,finished,busy,submit}){
+ const [started,setStarted]=useState(practice.completed>0);
+ const q=practice.question,recovering=practice.phase==='recovery';
+ const title=useRef(null);
+ useEffect(()=>{if(started&&q)title.current?.focus();},[started,q?.index]);
+ return <section className="duel-recovery duel-private-practice" aria-label={recovering?"Tiempo de recuperación":"Práctica sin puntos"}>
+  <div className="duel-recovery-head"><div><span className="duel-recovery-kicker"><BookOpen size={16} aria-hidden="true"/> SIN PUNTOS</span><h3>{recovering?"Tiempo de recuperación":"Práctica del duelo"}</h3></div><span className="duel-recovery-time">{practice.completed}/{practice.total}</span></div>
+  <div className="duel-recovery-inner">
+   {!q?<p role="status">{finished?'Práctica completada. El marcador no cambió.':'Práctica completada. La comparación se abre al finalizar la partida.'}</p>:!started?
+    <button type="button" className="primary" onClick={()=>setStarted(true)}>{recovering?'Empezar recuperación':'Continuar la prueba'}</button>:
+    <fieldset className="duel-retry"><legend className="duel-recovery-prompt"><span ref={title} tabIndex={-1}>{q.index+1}. {q.prompt}</span></legend>
+     {q.options.map((o,k)=><button key={k} type="button" className="duel-retry-option" disabled={busy} onClick={()=>submit(q.index,k)}><span aria-hidden="true">{letter(k)}</span><strong>{o}</strong></button>)}
+    </fieldset>}
+  </div>
+ </section>;
+}
+function Recovery({round,clock,showQuestion,onSolved}){
  const items=round.recovery||[],finished=round.state==='finished';
- const [selected,setSelected]=useState(null),[results,setResults]=useState({}),[pending,setPending]=useState(null),[error,setError]=useState('');
+ const [selected,setSelected]=useState(null),[retries,setResults]=useState({}),[pending,setPending]=useState(null),[error,setError]=useState('');
  const busy=useRef(false);
+ const results={...Object.fromEntries(items.map(q=>[q.index,{...(q.savedWrong?.length?{wrong:q.savedWrong}:{}),...(q.savedRetry||{})}])),...retries};
  const item=items.find(x=>x.index===selected)||items.find(x=>x.canRetry)||items[0];
  if(!item)return null;
  const i=item.index,current=results[i]||{},solution=current.solution;
@@ -364,6 +402,7 @@ function Recovery({round,clock,showQuestion}){
   busy.current=true;setPending(i);setError('');setSelected(i);
   try{
    const check=await request('/api/duels',{action:'recover',id:round.id,token:i,choice});
+   if(check.correct)onSolved?.(i,choice,check.solution);
    setResults(old=>({...old,[i]:check.correct?{...old[i],right:choice,solution:check.solution}:{...old[i],wrong:[...(old[i]?.wrong||[]),choice]}}));
   }catch(e){setError(e.message);}
   finally{busy.current=false;setPending(null);}
@@ -384,16 +423,14 @@ function Recovery({round,clock,showQuestion}){
       </button>;
      })}
     </fieldset>
-    {!item.canRetry&&<p className="small" role="status">{timedByCorrespondence(round)?'El reintento se abre al cerrar la partida.':'Podrás reintentar cuando tu rival responda esta pregunta o termine.'}</p>}
+    {!item.canRetry&&!solution&&<p className="small" role="status">{timedByCorrespondence(round)?'El reintento se abre al cerrar la partida.':'Podrás corregir al finalizar. Mientras tanto, continúa sin puntos.'}</p>}
     {error&&<p className="small" role="alert">{error}</p>}
     {item.canRetry&&!solution&&current.wrong?.length>0&&<p className="small" role="status">Esa no es. Prueba otra alternativa.</p>}
     {solution&&<div className="duel-recovery-answer">
      <p className="duel-recovery-success" role="status">Recuperada · {solved}/{items.length}</p>
      {solution.book&&<section><h4>Comentario del libro</h4>{solution.examReference&&<p className="small muted">{solution.examReference}</p>}<p className="duel-book-comment">{solution.book}</p></section>}
      <section><h4>Análisis ampliado</h4><p>{solution.summary} <a href={solution.source} target="_blank" rel="noreferrer">Fuente</a></p>
-      {solution.notes?.some((note,k)=>note&&k!==current.right)&&<ol className="duel-recovery-notes">
-       {solution.notes.map((note,k)=>k===current.right||!note?null:<li key={k}><strong>{letter(k)}. {item.options[k]}</strong><p>{note.text} {note.source&&<a href={note.source} target="_blank" rel="noreferrer">Fuente</a>}</p></li>)}
-      </ol>}
+      <DuelAlternativeAnalysis options={item.options} notes={solution.notes} answer={current.right}/>
      </section>
      {solution.pearl&&<aside className="duel-recovery-mini"><h4>Perla clínica</h4><p>{solution.pearl.text} <a href={solution.pearl.source} target="_blank" rel="noreferrer">Fuente</a></p></aside>}
      {solution.mini&&<details className="duel-recovery-mini"><summary>Probar con otro caso</summary><p>{solution.mini}</p><details><summary>Ver respuesta de la minipregunta</summary><p>{solution.miniAnswer} <a href={solution.miniSource} target="_blank" rel="noreferrer">Fuente</a></p></details></details>}
@@ -402,27 +439,21 @@ function Recovery({round,clock,showQuestion}){
     </div>}
    </div>
   </div>
-  {finished&&items.every(x=>results[x.index]?.solution)&&round.practice?.length>0&&<PrivateDuelPractice remaining={round.practice}/>}
  </section>;
 }
 
-function ArenaLobbyHeader(){
- return <section className="duel-lobby-hero duel-entrance" aria-labelledby="duel-lobby-title">
-  <div className="duel-lobby-copy">
-   <span className="duel-entrance-kicker"><i/> DESAFÍO 1 CONTRA 1</span>
-   <h2 id="duel-lobby-title">Arena clínica<span aria-hidden="true">.</span></h2>
-   <p>Las mismas preguntas y el mismo tiempo. Jueguen en vivo o por turnos.</p>
-  </div>
-  <div className="duel-entrance-crest" aria-hidden="true"><span>VS</span></div>
-  <svg className="duel-lobby-art" width="520" height="270" viewBox="0 0 520 270" fill="none" aria-hidden="true">
-   <g stroke="#71dcff"><path d="M0 90h160l20 20h46M0 115h145l60 60h47M35 240h85l30-30h85M160 0l43 43v57"/><circle cx="226" cy="110" r="3" fill="#71dcff"/><circle cx="252" cy="175" r="3" fill="#71dcff"/></g>
-   <g stroke="#ffc181"><path d="M520 63H375l-41 41h-41M520 155H394l-32-32h-54M520 201H376l-45-45h-32M385 270l-53-53v-34"/><circle cx="293" cy="104" r="3" fill="#ffc181"/><circle cx="308" cy="123" r="3" fill="#ffc181"/></g>
-  </svg>
+function ArenaLobbyHeader({ownProfile,friends,onStart}){
+ const first=friends?.friends?.[0],second=friends?.friends?.[1];
+ const initials=alias=>String(alias||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase()||'·';
+ return <section className="duel-lobby-hero duel-entrance pm-duel-glass-hero" aria-labelledby="duel-lobby-title"><div className="duel-lobby-art" aria-hidden="true" hidden/>
+  <div className="pm-duel-glass-avatars" aria-hidden="true"><ProfileBadge value={ownProfile}/>{first?<span className="pm-duel-friend-avatar">{initials(first.alias)}</span>:<span className="pm-duel-friend-avatar pm-duel-open-avatar"><Users size={20}/></span>}{second&&<span className="pm-duel-friend-avatar pm-duel-third-avatar">{initials(second.alias)}</span>}</div>
+  <div className="duel-lobby-copy"><span className="duel-entrance-kicker"><i/> DESAFÍO 1 CONTRA 1</span><h2 id="duel-lobby-title" aria-label="Reta a un amigo">Arena clínica.</h2><p>Las mismas preguntas y el mismo tiempo para los dos.</p></div>
+  <button type="button" className="pm-duel-hero-action" onClick={onStart}><Swords size={17} aria-hidden="true"/>Nuevo duelo</button>
  </section>;
 }
 
-function PickStatus({label,pick,answer,points}){
- return <span className={pick==null?'duel-pick none':pick===answer?'duel-pick hit':'duel-pick miss'}><span className="duel-visually-hidden">{label}: </span>{pick==null?'Sin responder':letter(pick)+(pick===answer?' · Acierto':' · Error')+(Number.isFinite(points)?' · '+points+' pts':'')}</span>;
+function PickStatus({label,pick,answer,points,practice=false}){
+ return <span className={pick==null?'duel-pick none':pick===answer?'duel-pick hit':'duel-pick miss'}><span className="duel-visually-hidden">{label}: </span>{pick==null?'Sin responder':(practice?'Práctica · ':'')+letter(pick)+(pick===answer?' · Acierto':' · Error')+(Number.isFinite(points)?' · '+points+' pts':'')}</span>;
 }
 
 function momentLabel(move,round){
@@ -465,14 +496,14 @@ function Arena({round,clock,ownLook,rivalLook}){
 }
 const ArenaPlayer=React.memo(function ArenaPlayer({player,maxLives,look,self=false,waiting=false,compact=false,winner=false,masked=false}){
  const name=player.alias||(self?'Tú':'Rival'),errors=Math.max(0,Math.min(maxLives,player.livesLost??player.errors??0)),lives=maxLives-errors;
- const appearance=look?privateProfile(look):null;
+ const appearance=look&&!look.badgeOnly?privateProfile(look):null;
  const initials=Array.from(name.trim())[0]?.toLocaleUpperCase('es')||'?';
  const usePoints=Number.isFinite(player.points),score=usePoints?player.points:player.correct??0;
  return <div className="duel-station" data-side={self?'self':'rival'} data-compact={compact} data-pressure={lives===1?'last':lives===0?'out':undefined}>
   {appearance&&<span className="duel-station-cover" data-profile-banner={appearance.banner} data-reward-cover={appearance.rewards?.cover} aria-hidden="true"/>}
   <div className="duel-station-id">
    {appearance?<ProfileBadge animateAvatar className="duel-station-avatar" value={{...appearance,name:appearance.name||name}}/>:<span className="duel-station-avatar" aria-hidden="true">{initials}</span>}
-   <div className="duel-station-name"><small>{self?'TÚ':'RIVAL'}</small><strong title={name}>{name}</strong></div>
+   <div className="duel-station-name"><small>{self?'TÚ':'RIVAL'}</small><strong title={name}><ProfileName name={name} badge={look?.nameplateBadge}/></strong></div>
   </div>
   {masked&&<small className="duel-postal-masked">Marcador oculto</small>}
   {!waiting&&<><div className="duel-station-score" data-points={usePoints}><b key={score} data-zero={!score}>{score.toLocaleString('es-PE')}</b><span>{usePoints?'pts':player.correct===1?'acierto':'aciertos'}{usePoints&&<small>{player.correct??0} {player.correct===1?'acierto':'aciertos'}</small>}</span></div>

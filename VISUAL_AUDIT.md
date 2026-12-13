@@ -246,3 +246,70 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Corregido: el relleno degradado alrededor de la escultura reducida (se veía como un parche gris); la lámina de opciones salía de la pantalla en móvil; la ampliación quedaba dentro de la ficha y sus botones asomaban encima; Escape cerraba la ficha y la ampliación a la vez; los botones heredaban el fondo verde de los botones generales al pasar el cursor.
 - Medido: ningún píxel de escultura queda fuera del arco en las 65 imágenes de fase.
 - No verificado: la app publicada con una cuenta real; lectores de pantalla reales.
+
+## Rediseño visual B · Vidrio · 12 de diciembre de 2026
+
+- Rama de revisión `rediseno-b-vidrio-v253`, basada en la referencia `claude/rediseno-vidrio` (v253). Las pantallas Inicio, Biblioteca, Jardín, Estudio, Revisión, Duelos, Perfil, menú y diálogo de sesión adoptan una identidad de vidrio propia; Atelier y Hemostasia quedan fuera del alcance de los estilos globales.
+- Capturé 54 vistas en Chromium: 9 pantallas × 390, 768 y 1440 px × claro y nocturno. Los archivos WebP están en `docs/rediseno-b-vidrio/verificacion/`; su README enlaza ejemplos. La automatización comprobó ancho de documento y cuerpo en cada vista: no encontró desbordamiento horizontal.
+- En sesión desde Biblioteca, el fondo equipado se vio detrás de la pregunta con Patio zen en claro y Claustro en nocturno. El selector de escenas de la sesión usa `usesStudyScene`, que también reconoce `gardenStudy` y excluye duelo y repaso rápido. La reanudación interactiva de un borrador de Jardín no se pudo reproducir en la base aislada de previsualización; queda por validar con una sesión real de Jardín.
+- La paleta principal cumple AA con margen: tinta `#14211F` sobre hueso `#F6F7F4` = 15.41:1; verde azulado `#0F5A55` sobre hueso = 7.47:1; tinta sobre coral `#E0684B` = 4.93:1. En nocturno, texto `#EDF4F1` sobre `#08110F` = 17.14:1 y texto oscuro sobre acento menta `#72D2C6` = 10.71:1. El CTA coral usa tinta oscura, no texto blanco.
+- Perfil conserva portada y logros existentes; incorporé la racha actual como pastilla. No existe un nivel de usuario en los datos de perfil actuales, así que no añadí una cifra de nivel. Tampoco existe un selector `Incluir mis errores` en el estado de sesiones; no añadí lógica de estudio nueva para simularlo.
+- Fuentes Source Sans 3 y Source Serif 4 se empaquetan localmente. Se respetan movimiento reducido, superficies opacas para reducción de transparencia y respaldo sin `backdrop-filter`.
+- Previo a los cambios: `npm test` 292/308, con 16 fallos preexistentes; `npm run build` pasaba con el aviso preexistente de bundle JavaScript principal >500 kB. Tras los cambios: 292/308 y los mismos 16 fallos; build correcto con el mismo aviso. No se tocaron FSRS, progreso, guardado, sincronización, economía ni reglas del Jardín o los Duelos.
+- Las capturas usan una cuenta sintética de previsualización, no una cuenta real. No se usó un teléfono físico; los anchos móviles y de tableta son emulación de navegador.
+
+### Aviso de sincronización al salir
+- Vista aislada de v259: confirmación de cierre en Chromium a 390, 768 y 1260 px nominales, con servidor rechazando temporalmente las escrituras. Controles visibles, sin desbordar y foco inicial en «Esperar».
+- Verificación automatizada de confirmación independiente de la biblioteca y preservación de escrituras más nuevas. No se usaron cuentas reales ni se probó el cierre forzado del sistema móvil.
+
+## Revisión de defectos visuales · Biblioteca, Jardín y Atelier (12 de diciembre de 2026)
+- Las cubiertas se veían planas porque el tema global imponía un fondo denso y anulaba los colores de cada diseño. Se restauraron sus tonos y motivos originales con texto legible y límites de ancho para nombres largos.
+- El dock conserva cinco espacios iguales, con Duelos al centro; la pestaña Biblioteca apila icono y rótulo en móvil para evitar que el texto salga de la pastilla.
+- La portada del Jardín elimina el rótulo repetido del fondo y usa hasta tres plantas reales, ordenadas por etapa. Inicio amplía la planta equipada del usuario; la ficha de parcela centra la ilustración para incluir la maceta.
+- Los iconos de vivero, música y sonido quedan sin burbujas, con tonos diferenciados. Los selectores del Atelier se ubican respecto al botón y al `visualViewport`, se desplazan si son altos y no salen de la pantalla; los iconos de selector y dirección comparten cuadro de 18 px.
+- Validación automatizada: `npm test` 380/380; `npm run build` correcto. No se generaron capturas nuevas ni se hizo prueba en una cuenta del usuario o un teléfono físico; esa inspección final queda pendiente.
+
+## Retroalimentación de error y motivos (12 de diciembre de 2026)
+- El aviso visible «Respuesta incorrecta» fue retirado para reducir el espacio tras la respuesta; queda un anuncio solo para lectores de pantalla. Los datos adicionales de discrepancias se mantienen cuando aplica.
+- Los controles de motivo ahora tienen superficie Glass, estado seleccionado, foco visible y alternativas para transparencia/movimiento reducidos.
+- `npm run build` correcto. No se pudo realizar captura ni inspección interactiva en móvil, tableta o escritorio; la revisión visual queda pendiente.
+
+## Duelos · recuperación individual de errores (12 de diciembre de 2026)
+- Se retiró «Revisión entre ambos», que obligaba a coincidir en una alternativa. Al terminar, cada jugador solo repasa sus propios errores.
+- La clave y el comentario quedan ocultos en la comparación hasta que esa persona acierta en «Tiempo de recuperación». Los reintentos no cambian el marcador.
+- No se capturaron pantallas para este cambio; revisión visual y pruebas automatizadas pendientes.
+
+## Copiar pregunta desde estudio (12 de diciembre de 2026)
+- El botón de copiar se ubica junto a la bandera, con área táctil de 44 px y sin superficie de fondo. El rótulo accesible confirma la copia sin añadir texto visible permanente.
+- No se comprobó visualmente en móvil, tableta ni escritorio; la revisión visual queda pendiente. `npm run build` pasó.
+
+## Limpieza de etiquetas y barra de estudio centrada (13 de diciembre de 2026)
+- En la explicación se retiraron las etiquetas visuales redundantes «Alternativa por alternativa» y «Tu elección»; se conservaron nombres accesibles para tecnologías de asistencia.
+- La barra flotante de sesión usa columnas equilibradas para centrar el rótulo, incluso cuando aparece el control de música, y mantiene una anchura adaptable en móvil.
+- No se comprobó visualmente en móvil, tableta ni escritorio; la compilación se verificará antes de publicar.
+
+
+## Vidrio reforzado en la calibración de confianza (13 de diciembre de 2026)
+- Se aumentó la separación visual entre el panel y los tres controles mediante un borde especular, brillo superior, sombras interiores y tinte cromático discreto por nivel. En oscuro se usan brillos más contenidos para mantener legibilidad.
+- La respuesta de hover es breve y de 1 px; el estado pulsado vuelve a su posición. Los fondos sólidos de transparencia reducida siguen disponibles.
+- Revisión visual en distintos tamaños pendiente; se conserva el orden y el tamaño de controles existente. `npm run build` pasó con el aviso existente del chunk principal de JavaScript (>500 kB). La compilación de producción pasó; Vite mantiene su aviso de chunk JavaScript principal mayor de 500 kB.
+
+## Barra lateral más limpia (13 de diciembre de 2026)
+- «Mi espacio» queda como primer acceso sin un rótulo redundante encima; «Estudiar» permanece accesible para lectores de pantalla. La barra de desplazamiento ya no compite visualmente con el panel; el contenido sigue desplazándose.
+- El resumen del simulacro vuelve a renderizar cuando incluye el acceso a más parcelas; se importó el icono de navegación que faltaba.
+- La revisión visual en móvil, tableta y escritorio queda pendiente; las pruebas enfocadas del lanzamiento y resultados del simulacro pasaron (2/2). `npm run build` pasó tras integrar el `main` actual.
+
+## Simulacros ENAM · acceso e historial (13 de diciembre de 2026)
+- El acceso desde Mi espacio lleva a un módulo dedicado: acción principal para iniciar un simulacro y, debajo, archivo separado de resultados ENAM con porcentaje, aciertos, fecha y duración. Los repasos rápidos no aparecen en esta lista.
+- El detalle guardado se abre desde cada fila y su control de retorno conduce al mismo módulo de simulacros.
+- La nueva pantalla usa las variables de Glass de la app, tarjetas densas con jerarquía clara y disposición de una columna que se adapta a móvil. La verificación actual fue por pruebas DOM e integración, no por captura visual; escritorio, tableta y dispositivo físico quedan por revisar.
+- En el diagnóstico de memoria, la prueba previa no evidenciaba una fuga en producción: al fallar una aserción de igualdad de nodos DOM, el formateador de `assert` expandía el subárbol con una imagen clínica base64 grande hasta agotar la memoria. Se reemplazó por aserciones de estructura y el test aislado pasó.
+
+## Simulacro ENAM · centrado de pregunta (13 de diciembre de 2026)
+- El carril de la pregunta se centra respecto al viewport completo aunque la barra lateral esté abierta; en pantallas estrechas mantiene márgenes y el contenido largo se desplaza verticalmente.
+- La regla se activa solo en Simulacro ENAM. La barra superior y las demás sesiones no cambian.
+- `npm test`: 407/407; `npm run build`: correcto. No se pudo generar captura con `sites-preview`: el proyecto es Worker y el manifiesto no declara `dev` ni `static.directory`.
+
+## Simulacro ENAM · centrado de pregunta (13 de diciembre de 2026)
+- El contenedor de sesión se centra respecto al ancho de la ventana, también cuando el panel lateral está abierto. En móvil mantiene márgenes laterales y puede desplazarse verticalmente cuando el caso o las alternativas exceden el alto disponible.
+- El selector visual solo se activa para el modo Simulacro ENAM. El encabezado flotante permanece sin cambios. La verificación automática comprueba que la ruta de simulacro activa el estilo; se completará inspección visual al publicar.

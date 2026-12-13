@@ -54,7 +54,7 @@
 .pm-profile-options{display:flex;flex-wrap:wrap;gap:.34rem;margin:.35rem 0 0}
 .pm-profile-option{display:inline-flex;align-items:stretch;position:relative;min-width:0;margin:0;cursor:pointer}
 .pm-profile-option input,.pm-profile-privacy-choice input{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);opacity:0;margin:0}
-.pm-profile-option-tile,.pm-profile :is(button,.pm-profile-danger){display:inline-flex;align-items:center;justify-content:center;gap:.38rem;min-height:2.65rem;padding:.39rem .61rem;border:1px solid #b9cadd;border-radius:.55rem;background:white;color:var(--profile-ink);font:inherit;font-size:.83rem;line-height:1.22;font-weight:680}
+.pm-profile-option-tile,.pm-profile :is(button,.pm-profile-danger):not(:where(.pm-vitrine-specimen,.pm-vitrine-pages > button)){display:inline-flex;align-items:center;justify-content:center;gap:.38rem;min-height:2.65rem;padding:.39rem .61rem;border:1px solid #b9cadd;border-radius:.55rem;background:white;color:var(--profile-ink);font:inherit;font-size:.83rem;line-height:1.22;font-weight:680}
 .pm-profile-option-tile svg{flex:none}
 .pm-profile-option:hover .pm-profile-option-tile{background:#f1f6fc}
 .pm-profile-option input:checked+.pm-profile-option-tile{background:#245895;border-color:#245895;color:white}
@@ -185,3 +185,11 @@
  .pm-profile .pm-profile-save .pm-profile-actions button{min-block-size:2.75rem;padding-inline:.45rem}
  .pm-profile .pm-profile-award-tabs button{padding-inline:.3rem;row-gap:.18rem}
 }
+
+.pm-award-notices{display:grid;gap:.42rem;margin-block:.35rem .88rem}
+.pm-award-notices-heading{display:flex;align-items:center;gap:.5rem}
+.pm-award-notices h3,.pm-award-notice-detail h4,.pm-award-notice-detail p{margin:0}
+.pm-award-notices ul{display:grid;gap:.28rem;list-style:none;padding:0;margin:0}
+.pm-award-notices li>button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;min-height:2.75rem;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.pm-award-notice-detail{display:grid;gap:.48rem;border-inline-start:2px solid currentColor;padding:.55rem .72rem}
+.pm-award-notice-detail button{justify-self:start}

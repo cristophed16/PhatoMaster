@@ -1,5 +1,5 @@
 import React,{useId} from 'react';
-import {Sprout,Trophy} from 'lucide-react';
+import {ArrowUpRight,Sprout,Trophy} from 'lucide-react';
 import GardenPlant from './GardenPlant.jsx';
 import {GoldCoin} from './GoldCoin.jsx';
 import {gardenStageLabel} from '../core/progressGarden.js';

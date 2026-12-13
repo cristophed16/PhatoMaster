@@ -40,9 +40,15 @@
 .duel-feedback-chip[data-feedback=correct]{background:#d9f2e2;color:#1a4f3a}
 .duel-feedback-chip[data-feedback=incorrect]{background:#fce5e7;color:#7e2637}
 .duel-level-up{background:#eee2f6;color:#59396c}
-.duel-experience .duel-question{box-shadow:0 .2rem .78rem #12343812;border-color:#c3dad7}
-.duel-experience .duel-question legend{border-bottom:1px solid #d7e7e3;padding-bottom:.76rem}
-.duel-experience .duel-answer{background:#f7fbfa}
+.duel-experience .duel-question{
+ background:linear-gradient(145deg,light-dark(rgba(255,255,255,.78),rgba(31,48,49,.86)),light-dark(rgba(245,251,248,.68),rgba(18,34,37,.84)));
+ border:1px solid light-dark(rgba(255,255,255,.92),rgba(224,244,239,.2));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 18px 42px -28px rgba(19,61,57,.42),0 3px 12px rgba(20,49,48,.08);
+ backdrop-filter:blur(18px) saturate(1.16);-webkit-backdrop-filter:blur(18px) saturate(1.16)
+}
+.duel-experience .duel-question legend{border-bottom:1px solid light-dark(rgba(57,112,101,.2),rgba(190,225,218,.16));padding-bottom:.76rem}
+.duel-experience .duel-answer{background:light-dark(rgba(255,255,255,.72),rgba(237,248,246,.075));border-color:light-dark(rgba(66,120,112,.25),rgba(202,231,223,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.64)}
+.duel-experience .duel-answer:not(:disabled):hover{background:light-dark(rgba(232,247,238,.9),rgba(95,155,137,.2))}
 .duel-experience .duel-answer-picked,.duel-experience .duel-answer-picked:disabled,.pg-room .duel-answer-picked,.pg-room .duel-answer-picked:disabled{background:#d9f1e3;border-color:#438570;color:#164132;opacity:1}
 .duel-experience .duel-result-mast{
  border:1px solid #527b7b;background:radial-gradient(ellipse at right top,#285a5c,transparent 70%),#14333b;
@@ -60,6 +66,7 @@
  .duel-experience .duel-feedback-lane{min-height:1.95rem}
 }
 @media(prefers-reduced-motion:reduce){.duel-time-track span{transition:none}}
+@media(prefers-reduced-transparency:reduce){.duel-experience .duel-question{backdrop-filter:none;-webkit-backdrop-filter:none;background:light-dark(#f9fcfa,#1b2d30)}}
 /* Keep the full case nearer the timer once entering a match. */
 .friends-hub:has(.duel-game)>.page-heading,.friends-hub:has(.duel-game)>.friends-views{display:none}
 .duel-experience .duel-answer{justify-content:flex-start;text-align:left}

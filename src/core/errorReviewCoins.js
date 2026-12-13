@@ -22,5 +22,13 @@ export function errorReviewRewardEntries(attempts=[],retained=[]){
   claimed.add(id);
   out.push({id,attemptId:a.id,questionId:a.questionId,round,at,coins:1+bonus,bonus});
  }
+ // Library reevaluation records the result on the original attempt, so the
+ // correction earns one practical coin once per question, never per render.
+ const recovered=[...(attempts||[])].filter(a=>a.reevaluationResult==='recovered'&&typeof a.questionId==='string'&&a.questionId&&Number.isFinite(Date.parse(a.at))).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||String(a.id).localeCompare(String(b.id)));
+ for(const a of recovered){
+  const id=rewardPrefix+a.questionId;if(claimed.has(id))continue;
+  const at=Date.parse(a.at);claimed.add(id);out.push({id,attemptId:a.id,questionId:a.questionId,round:null,at,coins:1,bonus:0});
+ }
+ out.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  return out;
 }

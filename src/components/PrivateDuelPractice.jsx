@@ -1,9 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {BookOpen,Check,ChevronRight} from 'lucide-react';
 import './duel-recovery.css';
+import DuelAlternativeAnalysis from './DuelAlternativeAnalysis.jsx';
 
 const mark=i=>String.fromCharCode(65+i);
-export default function PrivateDuelPractice({remaining=[],missed=[]}){
+export default function PrivateDuelPractice({remaining=[],missed=[],recovery=false}){
  const [step,setStep]=useState('start'),[cursor,setCursor]=useState(0),[pick,setPick]=useState(null),[wrong,setWrong]=useState([]);
  const questionTitle=useRef(null);
  const correcting=step==='errors',queue=correcting?missed:remaining,q=queue[cursor];
@@ -20,8 +21,8 @@ export default function PrivateDuelPractice({remaining=[],missed=[]}){
   if(cursor+1<queue.length){setCursor(cursor+1);setPick(null);setWrong([]);}
   else setStep(correcting&&remaining.length?'continue':'done');
  }
- return <section className="duel-recovery duel-private-practice" aria-label="Práctica sin puntos">
-  <div className="duel-recovery-head"><div><span className="duel-recovery-kicker"><BookOpen size={16} aria-hidden="true"/> SIN PUNTOS</span><h3>{correcting?'Corrige tus errores':'Práctica del duelo'}</h3></div>
+ return <section className="duel-recovery duel-private-practice" aria-label={recovery?"Tiempo de recuperación":"Práctica sin puntos"}>
+  <div className="duel-recovery-head"><div><span className="duel-recovery-kicker"><BookOpen size={16} aria-hidden="true"/> SIN PUNTOS</span><h3>{recovery?'Tiempo de recuperación':correcting?'Corrige tus errores':'Práctica del duelo'}</h3></div>
   {q&&['pending','errors'].includes(step)&&<span className="duel-recovery-time">{cursor+1}/{queue.length}</span>}</div>
   <div className="duel-recovery-inner">
    {step==='start'&&<><p>{missed.length?'Vuelve a marcar tus desaciertos antes de continuar.':'Puedes resolver las preguntas que te faltaron. El marcador no cambia.'}</p><button type="button" className="primary" onClick={()=>start(missed.length?'errors':'pending')}>{missed.length?'Corregir errores':'Continuar la prueba'}</button></>}
@@ -43,6 +44,7 @@ export default function PrivateDuelPractice({remaining=[],missed=[]}){
      {q.examReference&&<p className="small">{q.examReference}</p>}
      {q.explanation&&<p>{q.explanation}</p>}
      {q.source&&<p><a href={q.source} target="_blank" rel="noreferrer">Fuente</a></p>}
+     <DuelAlternativeAnalysis options={q.options} notes={q.optionNotes} answer={q.answer}/>
      <button type="button" className="primary" onClick={advance}>{cursor+1<queue.length?(correcting?'Siguiente desacierto':'Siguiente pregunta'):'Terminar '+(correcting?'corrección':'práctica')}<ChevronRight size={16} aria-hidden="true"/></button>
     </div>}
    </div>}

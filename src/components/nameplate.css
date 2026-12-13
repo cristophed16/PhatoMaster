@@ -1,0 +1,11 @@
+.pm-nameplate{width:.88em;height:.88em;max-width:1.1rem;max-height:1.1rem;object-fit:contain;vertical-align:-.07em;display:inline-block;flex:none;margin-inline-start:.25em;border-radius:50%;filter:drop-shadow(0 1px 1px #132c2850)}
+.pm-nameplate[data-nameplate=cayetano]{border-radius:0}
+.pm-nameplate-shop{padding:1rem}
+.pm-nameplate-shop h2{margin:0 0 .4rem}
+.pm-nameplate-shop p{font-size:.86rem;color:var(--pm-secondary,var(--profile-muted));margin:.15rem 0 .7rem}
+.pm-nameplate-shop ul{list-style:none;margin:0;padding:0}
+.pm-nameplate-shop li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem;padding:.6rem .15rem;border-top:1px solid var(--pm-rule,#ccd8d5)}
+.pm-nameplate-shop li .pm-nameplate{width:1.8rem;height:1.8rem;max-width:none;max-height:none;margin:0}
+.pm-nameplate-shop li button{min-height:2.75rem}
+.pm-nameplate-line{display:inline-flex;align-items:center;max-width:100%;min-width:0;vertical-align:bottom}
+.pm-nameplate-line>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

@@ -1,3 +1,5 @@
+import {mergeNameplates} from './nameplateLedger.js';
+import {mergeAtelierPracticeMisses} from './atelierPracticeMisses.js';
 import {mergeDuelMistakes} from './duelMistakes.js';
 import {mergeStudyFlags,mergeStudyFlagSnapshots} from './studyFlags.js';
 import {mergeGardenNursery} from './gardenNursery.js';
@@ -10,7 +12,7 @@ import {isCrimed} from './crimed.js';
 import {applyCrimedText} from './installCrimed.js';
 import {applyEnamText} from './installEnam.js';
 import {mergeLibrarySessionSnapshots} from './libraryLearning.js';
-import {loadState,saveState} from './storage.js';
+import {acknowledgeProgress,loadState,saveState} from './storage.js';
 import {schedule} from './scheduler.js';
 export async function mergeStates(local,remote){
  if(!remote)return local;
@@ -72,6 +74,11 @@ async function mergeProgress(local,remote){
  const settings={...baseSettings,...(libraryStudySession?{libraryStudySession}:{}),...(garden&&{garden}),...(atelier&&{atelier}),...(reviewZone&&{reviewZone}),...(local.settings.crimedBankDisabled||remote.settings.crimedBankDisabled?{crimedBankDisabled:true}:{}),...(Object.keys(studyFlagSnapshots).length?{studyFlagSnapshots}:{})};
  if(Object.keys(studyFlags).length)settings.studyFlags=studyFlags;
  else delete settings.studyFlags;
+ const atelierPracticeMisses=mergeAtelierPracticeMisses(local.settings.atelierPracticeMisses,remote.settings.atelierPracticeMisses);
+ if(Object.keys(atelierPracticeMisses).length)settings.atelierPracticeMisses=atelierPracticeMisses;
+ else delete settings.atelierPracticeMisses;
+ const nameplates=mergeNameplates(local.settings.nameplates,remote.settings.nameplates);
+ if(nameplates)settings.nameplates=nameplates;else delete settings.nameplates;
  const duelMistakes=mergeDuelMistakes(local.settings.duelMistakes,remote.settings.duelMistakes);
  if(settings.crimedBankDisabled)for(const [id,item] of Object.entries(duelMistakes))if(item.bank==='crimed')delete duelMistakes[id];
  if(Object.keys(duelMistakes).length)settings.duelMistakes=duelMistakes;else delete settings.duelMistakes;
@@ -119,8 +126,8 @@ const compareBooks=s=>s.questions.map(q=>[q.id,q.updatedAt,q.provenance?.textRev
 // Keep the legacy envelope readable without rewriting megabytes whenever only progress changes.
 const sameLibrary=(a,b)=>JSON.stringify(a.questions)===JSON.stringify(b.questions)&&
  ['enamBankRevision','enamPracticeRevision','crimedBankRevision','baseline'].every(key=>JSON.stringify(a[key])===JSON.stringify(b[key]));
-export function createSyncCoordinator({load=loadState,save=saveState,readWrite=requestSync,now=Date.now}={}){
- let running=null,blocked=null;
+export function createSyncCoordinator({load=loadState,save=saveState,readWrite=requestSync,now=Date.now,onProgressVerified=()=>{}}={}){
+ let running=null,blocked=null,progressRequested=false;
  const lastVerified=new Map();
  async function segment(progress,{fallbackProgress=false}={}){
   const route=progress?'/api/sync-progress':'/api/sync';
@@ -135,6 +142,7 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
      if(!known||remote.version!==known)throw Error('No se pudo comprobar la versión sincronizada.');
      const latest=await load();
      if(latest.revision!==local.revision)continue;
+     if(progress)await onProgressVerified(local.revision);
      return latest;
     }
     const merged=!remote.data||equal(local,remote.data)?local:await (progress?mergeProgress:mergeStates)(local,remote.data);
@@ -144,7 +152,7 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
      : !sameLibrary(remote.data,merged)||(fallbackProgress&&!sameProgress(remote.data,merged)));
     if(needsUpload){
      try{version=(await readWrite({version:remote.version,data:project(merged)},undefined,route))?.version;}
-     catch(e){if(progress||![413,503].includes(e.status))throw e;uploadError=e;}
+     catch(e){if(![413,503].includes(e.status))throw e;uploadError=e;}
     }
     const latest=await load();
     if(latest.revision!==local.revision)continue;
@@ -152,6 +160,7 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
     const state=equal(local,merged)?latest:await save({...merged,revision:latest.revision},{fromSync:true});
     if(uploadError)throw uploadError;
     if(version)lastVerified.set(route,{version,stamp:stamp(state)});
+    if(progress&&version)await onProgressVerified(local.revision);
     return state;
    }catch(e){if(e.status===409||e.message.includes('otra pestaña'))continue;throw e;}
   }
@@ -179,8 +188,21 @@ export function createSyncCoordinator({load=loadState,save=saveState,readWrite=r
   return {data:await load()||data,progressError,libraryError};
  }
  return options=>{
-  if(!running)running=execute(options).finally(()=>{running=null;});
+  if(running){
+   if(options?.afterGardenSave)progressRequested=true;
+   return running;
+  }
+  running=(async()=>{
+   let result=await execute(options);
+   while(progressRequested){
+    progressRequested=false;
+    let progressError;
+    try{await segment(true);}catch(e){progressError=e;}
+    result={...result,progressError,data:await load()||result.data};
+   }
+   return result;
+  })().finally(()=>{running=null;});
   return running;
  };
 }
-export const synchronize=createSyncCoordinator();
+export const synchronize=createSyncCoordinator({onProgressVerified:revision=>acknowledgeProgress(revision).catch(()=>{})});

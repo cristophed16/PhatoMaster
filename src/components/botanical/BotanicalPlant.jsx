@@ -122,36 +122,39 @@ function plantClip(pot){
 }
 export const hasBotanicalSpecies=id=>Object.hasOwn(SPECIES,id);
 
-export default function BotanicalPlant({id,stage=4,animate=true,ambient=false,wilted=false}){
+export default function BotanicalPlant({id,stage=4,animate=true,ambient=false,wilted=false,grounded=false,plotAligned=false}){
  const spec=SPECIES[id]||SPECIES.tomato;
  if(!SPECIES[id])id='tomato';
  const raw=useId().replace(/[^a-z0-9_-]/gi,'');
  const ids=useMemo(()=>({u:n=>'bp'+raw+'-'+n,url:n=>'url(#bp'+raw+'-'+n+')',sheen:'bp'+raw+'-sheen'}),[raw]);
  const items=scene(id,stage);
  const ref=useRef(null);
- useEffect(()=>observe(ref.current),[]);
+ useEffect(()=>grounded?undefined:observe(ref.current),[grounded]);
  const pot=spec.pot;
+ // En cuadrícula, todas las macetas tocan el suelo a la misma altura.
+ const {B,cb}=potGeometry(pot);
+ const plotTop=B+Math.max(cb/2,pot.feet?2.4:0)-108;
  // Los brotes son diminutos; se muestran algo más grandes para que se lean en tarjetas pequeñas.
  const lift=stage===1?'matrix(1.45 0 0 1.45 -29.7 -37.8)':undefined;
- return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} data-wilted={wilted||undefined} data-wind={stage>=2?ids.u('wind'):undefined} viewBox="12 0 108 116" aria-hidden="true" focusable="false">
+ return <svg ref={ref} className="pg-plant bp" data-species={id} data-stage={stage} data-tier={spec.tier} data-grow={animate&&stage>0||undefined} data-ambient={ambient||undefined} data-wilted={wilted||undefined} data-wind={!grounded&&stage>=2?ids.u('wind'):undefined} viewBox={grounded?'12 0 108 86':plotAligned?`12 ${plotTop} 108 116`:'12 0 108 116'} preserveAspectRatio={plotAligned?'xMidYMax meet':undefined} aria-hidden="true" focusable="false">
   <defs>
-   {potDefs(pot,ids)}
+   {!grounded&&potDefs(pot,ids)}
    <linearGradient id={ids.sheen} x1="0" x2="1" y1="0" y2="1">
     <stop stopColor="#0b2014" stopOpacity=".28"/><stop offset=".35" stopColor="#fff" stopOpacity="0"/><stop offset=".62" stopColor="#fffbe0" stopOpacity=".22"/><stop offset="1" stopColor="#fff" stopOpacity=".05"/>
    </linearGradient>
    <radialGradient id={ids.u('glow')}><stop stopColor="#fff6c8" stopOpacity=".85"/><stop offset=".45" stopColor="#ffe08a" stopOpacity=".28"/><stop offset="1" stopColor="#ffe08a" stopOpacity="0"/></radialGradient>
    {spec.defs?.(ids)}
-   <clipPath id={ids.u('plant')}><path clipRule="evenodd" d={plantClip(pot)}/></clipPath>
-   {stage>=2&&<filter id={ids.u('wind')} filterUnits="userSpaceOnUse" x="-20" y="-30" width="172" height="146" colorInterpolationFilters="sRGB">
+   {!grounded&&<clipPath id={ids.u('plant')}><path clipRule="evenodd" d={plantClip(pot)}/></clipPath>}
+   {!grounded&&stage>=2&&<filter id={ids.u('wind')} filterUnits="userSpaceOnUse" x="-20" y="-30" width="172" height="146" colorInterpolationFilters="sRGB">
     <feImage href={WIND_MAP} x="0" y="0" width="132" height="116" preserveAspectRatio="none" result="map"/>
     <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
    </filter>}
   </defs>
-  {spec.backdrop&&stage>=3?spec.backdrop(ids):null}
-  <PotBack p={pot} ids={ids} id={id}/>
-  <g className="bp-bend"><g clipPath={ids.url('plant')}><g transform={lift}>{renderItems(items.filter(i=>i.z<5),ids)}</g></g></g>
-  <PotFront p={pot}/>
+  {!grounded&&spec.backdrop&&stage>=3?spec.backdrop(ids):null}
+  {!grounded&&<PotBack p={pot} ids={ids} id={id}/> }
+  <g className="bp-bend"><g clipPath={grounded?undefined:ids.url('plant')}><g transform={lift}>{renderItems(items.filter(i=>i.z<5),ids)}</g></g></g>
+  {!grounded&&<PotFront p={pot}/> }
   <g className="bp-bend" transform={lift}>{renderItems(items.filter(i=>i.z>=5&&!i.drift),ids)}</g>
-  <g transform={lift}>{renderItems(items.filter(i=>i.drift),ids)}</g>
+  {!grounded&&<g transform={lift}>{renderItems(items.filter(i=>i.drift),ids)}</g>}
  </svg>;
 }

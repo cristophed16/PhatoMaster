@@ -42,19 +42,16 @@ export default function OptionFeedback({question,notes,selected,isEnam,gradedKey
  const crimed=isCrimed(question);
  const sources=Array.isArray(question.provenance?.optionSources)?question.provenance.optionSources.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
  return <section className="panel option-feedback" aria-labelledby={titleId}>
-  <h2 id={titleId}>Alternativa por alternativa</h2>
+  <h2 id={titleId} className="pm-sr-only">Alternativa por alternativa</h2>
   {assessment&&<KeyAssessment question={question} assessment={assessment} gradedKey={gradedKey} displayOrder={order}/>}
   <ol className="option-feedback-list">
    {order.map((i,displayIndex)=>{
-    const option=question.options[i],keyed=i===key,chosen=i===selected,reason=cleanCommentKeyNote(notes[i],question), context=!reason&&clinicalContext(option);
+    const option=question.options[i],keyed=i===key,chosen=i===selected,showKeyLabel=keyed&&(!isEnam||corrected||gradedKey!==question.answer||assessment),reason=cleanCommentKeyNote(notes[i],question), context=!reason&&clinicalContext(option);
     const optionCitations=question.provenance?.optionCitations?.[i];
     const citations=Array.isArray(optionCitations)?optionCitations.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
     return <li className={keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'} key={i}>
-     <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+displayIndex)}</span><strong>{option}</strong></div>
-     {(keyed||chosen)&&<div className="answer-note-labels">
-      {keyed&&<span className="badge green"><Check size={13} aria-hidden="true"/> {corrected?'Correcta':isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span>}
-      {chosen&&<span className={keyed?"badge":"badge red"}>Tu elección</span>}
-     </div>}
+     <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+displayIndex)}</span><strong>{option}</strong>{chosen&&<span className="pm-sr-only">Tu elección</span>}</div>
+     {showKeyLabel&&<div className="answer-note-labels"><span className="badge green"><Check size={13} aria-hidden="true"/> {corrected?'Respuesta revisada':isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span></div>}
      {reason?<><p>{reason}</p>
       {citations.length>0?<div className="answer-citations"><small>Fuente:</small>{citations.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</div>:<small>{evidence?.[i]==='book'?'Basada en el comentario del libro':evidence?.[i]==='didactic'?'Explicación didáctica':'Nota de estudio'}</small>}
      </>:context?<><p>{context.text}</p><small>Contexto clínico · <a href={context.url} target="_blank" rel="noreferrer">{context.title}</a></small></>:null}

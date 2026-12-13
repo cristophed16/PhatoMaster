@@ -1,0 +1,20 @@
+.pm-redesign dialog.pm-sync-exit{
+  width:min(27rem,calc(100% - 2rem));
+  max-width:none;
+  max-height:calc(100% - 2rem);
+  margin:auto;
+  padding:clamp(1.125rem,5vw,1.625rem);
+  background:var(--desk-paper,light-dark(#fff,#182723));
+  color:var(--pm-ink,light-dark(#182d28,#eeefe4));
+}
+dialog.pm-sync-exit::backdrop{background:rgba(8,26,23,.39);backdrop-filter:blur(4px)}
+.pm-sync-exit h2{margin:0 0 .55rem;font-size:1.22rem}
+.pm-sync-exit h2 svg{flex:none}
+.pm-sync-exit p{margin:0 0 1.125rem;font-size:1rem;line-height:1.5}
+.pm-sync-exit-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+.pm-sync-exit-actions button{min-height:44px;white-space:normal}
+.pm-sync-exit .pm-sync-leave{background:transparent;color:inherit}
+@media(max-width:420px){
+ .pm-sync-exit-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .pm-sync-exit-actions .primary{grid-row:1}
+}

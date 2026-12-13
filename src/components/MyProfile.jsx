@@ -1,6 +1,8 @@
+import {NameplateShop,ProfileName} from './Nameplate.jsx';
+import ProfileGarden from './ProfileGarden.jsx';
 import PulseCoverMotion from './PulseCoverMotion.jsx';
 import React, {useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,BookOpen,Brain,Check,ChevronLeft,ChevronRight,Eye,Flame,HeartPulse,Lock,LogOut,Search,Shield,Star,Stethoscope,Target,Trophy,X,Zap,Pencil,Store,ChartNoAxesCombined,Pause,Play} from 'lucide-react';
+import {ArrowUpRight,BookOpen,Brain,Check,ChevronLeft,ChevronRight,Eye,Flame,HeartPulse,Lock,LogOut,Search,Shield,Star,Stethoscope,Target,Trophy,X,Zap,Pencil,Store,ChartNoAxesCombined,Pause,Play,Settings,Cloud,Users,Flag} from 'lucide-react';
 import {privateProfile} from '../core/private-profile.js';
 import './my-profile.css';
 import './profile-overview.css';
@@ -21,6 +23,25 @@ const COLORS=[['blue','Azul'],['green','Verde'],['plum','Ciruela'],['amber','Ám
 const BANNERS=[['aurora','Aurora'],['atlas','Atlas'],['nocturno','Nocturno'],['clinica','Clínica']];
 const numeric=value=>Number.isFinite(value)?value:0;
 const format=new Intl.NumberFormat('es-PE');
+
+export function NoticeCount({count=0,floating=false}){
+ return count>0?<span className={'pm-achievement-notice-count'+(floating?' is-floating':'')} aria-hidden="true">{count>99?'99+':count}</span>:null;
+}
+function NewAchievementNotices({items,onRead,onPreview}){
+ const [opened,setOpened]=useState(null);
+ const heading=useRef(null);
+ useEffect(()=>{if(opened)heading.current?.focus();},[opened]);
+ if(!items.length&&!opened)return null;
+ return <section className="pm-award-notices" aria-labelledby="pm-award-notices-label">
+  <div className="pm-award-notices-heading"><h3 id="pm-award-notices-label">Logros nuevos</h3><NoticeCount count={items.length}/></div>
+  {items.length>0&&<ul>{items.map(item=><li key={item.id}><button type="button" onClick={()=>{setOpened(item);onRead(item.id);}}><span>{item.label}</span><NoticeCount count={1}/></button></li>)}</ul>}
+  {opened&&<div className="pm-award-notice-detail">
+   <h4 tabIndex={-1} ref={heading}>{opened.label}</h4><p>{opened.description}</p><RewardHint id={opened.id}/>
+   {grantsFor(opened.id).length>0&&<button type="button" className="pm-award-preview-trigger" onClick={e=>onPreview(e,opened)} aria-haspopup="dialog"><Eye size={15} aria-hidden="true"/> Ver recompensa</button>}
+   <button type="button" className="text-button" onClick={()=>setOpened(null)}>Cerrar detalle</button>
+  </div>}
+ </section>;
+}
 
 export function ProfileBadge({value,className,animateAvatar=false}){
  const {name,avatar,color,rewards}=privateProfile(value);
@@ -81,7 +102,7 @@ function AchievementCard({item,selected,onToggle,onPreview}){
   {grantsFor(item.id).length>0&&<button type="button" className="pm-award-preview-trigger" aria-haspopup="dialog" aria-label={'Previsualizar recompensa: '+item.label} onClick={e=>onPreview(e,item)}><Eye size={15} aria-hidden="true"/> <span>Previsualizar recompensa</span></button>}
  </li>;
 }
-function AchievementShelf({items,selected,onToggle,onPreview}){
+function AchievementShelf({items,selected,onToggle,onPreview,newAchievements,onReadAchievement}){
  const [series,setSeries]=useState('all');
  const [view,setView]=useState('unlocked');
  const [page,setPage]=useState(1);
@@ -129,6 +150,7 @@ function AchievementShelf({items,selected,onToggle,onPreview}){
  }
  return <section className="pm-profile-card pm-profile-achievements" aria-labelledby="pm-profile-achievements-title">
   <div className="pm-profile-section-head"><Trophy size={20} aria-hidden="true"/><h2 id="pm-profile-achievements-title">Colección de logros</h2></div>
+  <NewAchievementNotices items={newAchievements} onRead={onReadAchievement} onPreview={onPreview}/>
   {items.length===0?<p className="pm-profile-help">Aquí aparecerán tus hitos de estudio.</p>:<>
    <div className="pm-profile-achievement-summary">
     <div><strong>{counts.unlocked} de {items.length}</strong><span>logros desbloqueados</span></div>
@@ -252,7 +274,7 @@ function AchievementPreview({item,value,onClose,selection}){
  </dialog>;
 }
 
-export default function MyProfile({screen='overview',navigate=()=>{},value,onSave,onPrepareSignout,signoutHref,onSignout,achievements=[],metrics={},sharingStatus,rewardDates}){
+export default function MyProfile({screen='overview',navigate=()=>{},value,onSave,onPrepareSignout,signoutHref,onSignout,achievements=[],newAchievements=[],onReadAchievement=()=>{},metrics={},attempts:studyAttempts=[],sharingStatus,rewardDates,gardenRows,gardenWallet,gardenProfileKey,onOpenGarden,nameplateWallet,onNameplate}){
  const normalized=privateProfile(value);
  const signature=JSON.stringify(normalized);
  const [draft,setDraft]=useState(normalized);
@@ -272,6 +294,8 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
  const saved={...normalized,rewards:eligibleRewards(normalized.rewards,owned)};
  const editView=screen==='edit',privacyView=screen==='privacy',shopView=screen==='shop',awardsView=screen==='awards',overview=screen==='overview';
  const pageTitle={overview:'Mi perfil',edit:'Editar perfil',privacy:'Privacidad y sesión',shop:'Tienda',awards:'Logros'}[screen]||'Mi perfil';
+ const week=Array.from({length:7},(_,i)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-6+i);const count=studyAttempts.filter(item=>{const at=new Date(item.at);return Number.isFinite(+at)&&at.getFullYear()===date.getFullYear()&&at.getMonth()===date.getMonth()&&at.getDate()===date.getDate();}).length;return {label:new Intl.DateTimeFormat('es-PE',{weekday:'narrow'}).format(date),count,date};});
+ const weekMax=Math.max(1,...week.map(day=>day.count));
  const editableFields=editView?['name','focus','bio','avatar','color','banner']:privacyView?['showProfile','showProgress','showAchievements']:awardsView?['featured']:[];
  const previewCover=earnedRewardValue.rewards?.cover;
  const savedCover=saved.rewards?.cover;
@@ -366,7 +390,8 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      <span className="pm-profile-visibility-pill">{saved.showProfile?<Eye size={15} aria-hidden="true"/>:<Lock size={15} aria-hidden="true"/>}{saved.showProfile?'Visible para amigos':'Perfil privado'}</span>
      <div className="pm-profile-identity">
       <ProfileBadge value={saved}/>
-      <h1 id="pm-profile-title">{saved.name.trim()||'Mi perfil'}</h1>
+      <h1 id="pm-profile-title"><ProfileName name={saved.name.trim()||'Mi perfil'} badge={value?.nameplateBadge}/></h1>
+      <span className="pm-profile-streak-pill"><Flame size={14} aria-hidden="true"/>{format.format(numeric(metrics.streak))} días de racha</span>
       <RewardTitle value={saved}/>
       {saved.focus?.trim()&&<p className="pm-profile-focus">{saved.focus.trim()}</p>}
       {saved.bio?.trim()&&<p className="pm-profile-bio">{saved.bio.trim()}</p>}
@@ -389,10 +414,20 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      <div><dt>Mejor racha de aciertos</dt><dd>{format.format(numeric(metrics.answerStreak))}</dd></div>
     </dl>
    </section>
-   <ProfileShowcase achievements={achievements} featured={saved.featured||[]} onShowAll={()=>navigate('profile-awards')} collectionLabel="Elegir logros"
+   <div className="pm-profile-glass-lower">
+    <section className="pm-profile-week" aria-labelledby="pm-profile-week-title">
+     <h2 id="pm-profile-week-title">Últimos 7 días</h2>
+     <div className="pm-profile-week-bars">{week.map(day=><div key={day.date.toISOString()} aria-label={`${day.count} ${day.count===1?'respuesta':'respuestas'} el ${day.date.toLocaleDateString('es-PE')}`} title={`${day.count} ${day.count===1?'respuesta':'respuestas'}`}><span><i style={{height:`${Math.max(4,day.count/weekMax*100)}%`}}/></span><small>{day.label}</small></div>)}</div>
+    </section>
+    <nav className="pm-profile-glass-links" aria-label="Accesos de perfil">
+     {[[Settings,'Ajustes y respaldo','settings'],[Cloud,'Sincronización','settings'],[Users,'Amigos','friends'],[Flag,'Marcadas','marked']].map(([Icon,label,destination])=><button type="button" key={label} onClick={()=>navigate(destination)}><span><Icon size={18} aria-hidden="true"/>{label}</span><ChevronRight size={16} aria-hidden="true"/></button>)}
+    </nav>
+   </div>
+   <ProfileShowcase achievements={achievements} featured={saved.featured||[]} onShowAll={()=>navigate('profile-awards')} collectionLabel={newAchievements.length?"Logros":"Elegir logros"} collectionNotice={<NoticeCount count={newAchievements.length}/>} collectionAria={newAchievements.length?"Logros: "+newAchievements.length+(newAchievements.length===1?" nuevo":" nuevos"):undefined}
     onPreview={openPreview}
     action={<button type="button" className="pm-profile-inline-action" onClick={()=>navigate('profile-shop')}><Store size={17} aria-hidden="true"/> Tienda</button>}/>
    <RewardMilestone value={saved} dates={rewardDates}/>
+   {gardenWallet&&gardenRows&&onOpenGarden&&<ProfileGarden key={gardenProfileKey} profileKey={gardenProfileKey} rows={gardenRows} wallet={gardenWallet} onOpen={onOpenGarden}/>}
   </>}
   {!overview&&<form className="pm-profile-form" onSubmit={save} aria-busy={saveState==='saving'}>
    <fieldset className="pm-profile-fields" disabled={saveState==='saving'||exitState==='preparing'||rewardStatus?.pending} aria-label={pageTitle}>
@@ -424,8 +459,9 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      <PrivacyChoice label="Compartir mis logros" detail="Tu vitrina y recompensas equipadas, también en los duelos con amigos." checked={!!draft.showAchievements} disabled={!draft.showProfile} onChange={next=>change('showAchievements',next)}/>
      {sharingStatus&&<p className="pm-profile-sharing-status" role="status">{sharingStatus}</p>}
     </section>}
+    {shopView&&nameplateWallet&&<NameplateShop wallet={nameplateWallet} onChange={onNameplate}/>}
     {shopView&&<ProfileRewards achievements={achievements} draft={earnedRewardValue} dates={rewardDates} rewardStatus={rewardStatus} onPreviewFischer={openFischerPreview} onPreviewReward={(e,id,selection)=>{const item=achievements.find(a=>a.id===id)||(id===FISCHER_BADGE.id?{...FISCHER_BADGE,unlocked:false}:null);if(item)openPreview(e,item,selection);}} onChange={equipReward}/>}
-    {awardsView&&<AchievementShelf items={achievements} selected={featured} onToggle={toggleFeature} onPreview={openPreview}/>}
+    {awardsView&&<AchievementShelf items={achievements} selected={featured} onToggle={toggleFeature} onPreview={openPreview} newAchievements={newAchievements} onReadAchievement={onReadAchievement}/>}
     {(editView||privacyView||(awardsView&&(dirty||saveState)))&&<div className="pm-profile-save">
      <div className="pm-profile-status" role={saveState==='error'?'alert':'status'}>
       {saveState==='saved'?'Cambios guardados.':saveState==='error'?saveError:dirty?'Cambios sin guardar.':''}
