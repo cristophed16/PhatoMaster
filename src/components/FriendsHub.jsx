@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {ArrowUpRight,Swords,Trophy,Users} from 'lucide-react';
+import {Swords,Trophy,Users} from 'lucide-react';
 import Friends from './Friends.jsx';
 import Duels from './Duels.jsx';
 import GroupDuels,{groupRoute,useGroupRooms} from './GroupDuels.jsx';
@@ -16,7 +16,7 @@ export default function FriendsHub({data,studyFlags={},onStudyFlag,onDuelMistake
  const switchView=view=>{if(view==='friends'||!showDuels)setChallenged('');go(view);};
  const challenge=uid=>{setChallenged(uid);go('duels');};
  return <div className="friends-hub">
-  {showDuels?<div className="page-heading"><span className="eyebrow">APRENDAN JUNTOS</span><h1>Amigos</h1><p>Conecta con tus amigos de estudio o rétalos a un duelo.</p></div>:<header className="fc-hero"><div><span className="fc-kicker"><Users size={15} aria-hidden="true"/> COMUNIDAD PATHOMASTER</span><h1>Amigos</h1><p>Comparte tus avances, celebra los logros de tus amigos y rétalos a un duelo.</p></div><button type="button" onClick={()=>go('profile')}>Mi perfil <ArrowUpRight size={16} aria-hidden="true"/></button></header>}
+  {showDuels?<h1 className="pm-sr-only">Amigos</h1>:<h1 className="community-title">Amigos</h1>}
   <nav className="friends-views" aria-label="Vistas de Amigos">
    <button type="button" aria-pressed={!showDuels} onClick={()=>switchView('friends')}><Users size={18} aria-hidden="true"/> Mis amigos</button>
    <button type="button" aria-pressed={showDuels&&!grouped} onClick={()=>switchView('duels')}><Trophy size={18} aria-hidden="true"/> Duelos</button>

@@ -9,5 +9,6 @@ import './navigation.css';
 import './product-v2.css';
 import './study-navigation.css';
 import './glass-redesign.css';
+import './interface.css';
 createRoot(document.getElementById('root')).render(<App/>);
 if(import.meta.env.PROD&&'serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

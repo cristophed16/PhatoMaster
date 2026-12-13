@@ -14,3 +14,12 @@
 .enam-sim-breakdown meter{width:100%;accent-color:var(--accent,#3c69d6)}
 
 .rapid-answer-duration{display:inline-flex;align-items:center;gap:.25rem;margin-inline-end:.5rem;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;white-space:nowrap}
+
+/* Compacta el detalle expandido sin reducir el tamaño táctil de los controles. */
+.rapid-results .rapid-answer-list{gap:.45rem}
+.rapid-results .rapid-answer-list>li.panel{padding:1rem clamp(1rem,1.8vw,1.35rem);margin:0}
+.rapid-results .rapid-answer-list summary{line-height:1.4}
+.rapid-results .rapid-answer-list summary .badge{margin:.05rem .4rem .05rem 0;vertical-align:middle}
+.rapid-results .rapid-answer-detail{margin-top:.35rem}
+.rapid-results .pm-error-reason{margin:.25rem 0 .6rem}
+.rapid-results .pm-error-reason legend{margin-bottom:.25rem}
