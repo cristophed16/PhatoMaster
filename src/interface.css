@@ -169,6 +169,7 @@ html:has(.pm-b-glass){scroll-padding-block:1rem calc(6.5rem + env(safe-area-inse
 }
 .pm-b-glass .pg .pg-hero{min-height:clamp(15rem,24vw,19rem)}
 .pm-b-glass .pg .pg-heading h1,.pm-b-glass .pg .pg-heading .pg-stats{color:#fff9ed;text-shadow:0 1px 6px #132f26a8}
+.pm-b-glass .pg:not([data-scene=clasico]) .pg-heading .pg-stats>span{background:#132820ba;color:#fff9ed}
 .pm-b-glass .pg .pg-heading{max-width:45%;padding:1.65rem;z-index:2}
 .pm-b-glass .pg .pg-hero .pg-landscape{
  inset:3rem 1rem 1rem auto;width:55%;height:auto;display:flex;align-items:flex-end;justify-content:center
