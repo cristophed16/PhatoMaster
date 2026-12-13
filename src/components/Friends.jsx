@@ -101,7 +101,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
  return <div className="fc-community">
   <div className="fc-community-main">
    <section className="fc-panel" aria-labelledby="fc-members-title">
-    <div className="fc-panel-head"><div><span className="fc-kicker">TU CÍRCULO DE ESTUDIO</span><h2 id="fc-members-title">Mis amigos {connected.length>0&&<small>{connected.length}</small>}</h2><p>Mira el progreso que decidieron compartir contigo.</p></div><button className="fc-icon" type="button" title="Actualizar vista" aria-label="Actualizar vista" onClick={retry}><RefreshCw size={17}/></button></div>
+    <div className="fc-panel-head"><div><h2 id="fc-members-title">Mis amigos {connected.length>0&&<small>{connected.length}</small>}</h2></div><button className="fc-icon" type="button" title="Actualizar vista" aria-label="Actualizar vista" onClick={retry}><RefreshCw size={17}/></button></div>
     {connected.length>0&&<label className="fc-search"><Search size={17} aria-hidden="true"/><input type="search" aria-label="Buscar amigos" placeholder="Buscar por nombre" value={filter} onChange={e=>setFilter(e.target.value)}/></label>}
     {connected.length>0?<ul className="fc-friends-list">{shown.map(f=><li key={f.uid} className="fc-friend-card" data-profile-color={f.social?.color} data-has-cover={!!f.social||undefined}>
      <FriendCover profile={f.social} className="fc-card-cover"/>

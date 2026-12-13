@@ -313,3 +313,24 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 ## Simulacro ENAM · centrado de pregunta (13 de diciembre de 2026)
 - El contenedor de sesión se centra respecto al ancho de la ventana, también cuando el panel lateral está abierto. En móvil mantiene márgenes laterales y puede desplazarse verticalmente cuando el caso o las alternativas exceden el alto disponible.
 - El selector visual solo se activa para el modo Simulacro ENAM. El encabezado flotante permanece sin cambios. La verificación automática comprueba que la ruta de simulacro activa el estilo; se completará inspección visual al publicar.
+
+## Revisión sobre Sites v299 · 13 de diciembre de 2026
+
+Base del cliente `1de1f56`. La rama de comparación de GitHub reproduce el cliente de v299 sobre `sites-v253`. El servidor de esa rama corresponde a la base pública anterior. La verificación funcional usa el árbol de Sites con el cambio de interfaz.
+
+| Antes | Después | Motivo |
+| --- | --- | --- |
+| El resumen de Inicio repetía «Hoy» y ocupaba casi toda la pantalla pequeña. | Anillo y acción en la misma fila. | Acercar las siguientes acciones sin reducir el tamaño del botón. |
+| Las etiquetas largas competían con el contador o el selector. | Botón bajo la portada y etiqueta multilínea sobre el selector nativo. | Evitar recortes y conservar el teclado y el selector móvil. |
+| El diálogo dejaba ver otra acción coral y la barra flotante cruzaba el texto al leer. | Diálogo más denso y barra de sesión dentro del flujo. | Evitar interferencias con el enunciado y la explicación. |
+| Título, macetas y fondo compartían el mismo espacio. | Planos separados en móvil y contadores con respaldo oscuro en fondos equipados. | Conservar el dibujo completo y el contraste. |
+| Duelos repetía «Nuevo duelo» y mostraba navegación durante la partida. | Un formulario y una flecha de salida accesible. | Mantener el espacio para la pregunta y el marcador. |
+
+### Comprobaciones
+
+- Chromium local en 320 × 740, 390 × 844, 768 × 1024 y 1440 × 900, en claro y oscuro. Se guardaron 160 capturas iniciales y 168 finales, con una toma adicional del marcador por combinación. Se recorrieron Inicio, menú, Biblioteca, Estudio, Jardín, Taller, Amigos, Duelos, Perfil, Tienda, Ajustes, simulacros y resultados.
+- Se abrieron sesiones de Biblioteca, se respondió, se registró confianza y se avanzó. En Duelos se envió una respuesta de prueba, se comprobó el avance de la pregunta 4 a la 5 y se abrió por separado un resultado terminado. Se desplegó un desacierto desde el historial.
+- Sin exceso de ancho del documento ni desbordes de texto detectados por la comprobación de cajas visibles en esa matriz. La medición detectó un desplazamiento de entrada del diálogo. Tras pasar a opacidad, los nueve botones permanecieron en la misma posición durante 20 fotogramas en los cuatro anchos. Se comprobó el cierre completo del menú y el foco de teclado del lanzador.
+- Zoom nativo de Chromium al 200 % con 720 px de ancho útil y movimiento reducido. Se comprobaron ambos temas, incluido el paso a Estudio y a una partida. Sin desbordamiento horizontal en las vistas muestreadas.
+- Contraste medido sobre los colores calculados del texto y el fondo de la pregunta de estudio, 16,24 a 1 en claro y 13,58 a 1 en oscuro. Se revisaron Patio zen a 390 px y Crepúsculo a 1440 px en Jardín y Estudio. Se abrió Amigos sin contactos.
+- Datos ficticios, casos de demostración y servicios simulados en local. El aviso de ENAM incompleto corresponde a esta configuración. Sin prueba con cuentas reales, red multijugador, dispositivos físicos, Safari o Firefox. La medición de cajas no certifica todos los contenidos posibles, los estados de red ni el cumplimiento integral de accesibilidad.

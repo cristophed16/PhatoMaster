@@ -204,7 +204,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
  }
  return <div className="duel-experience" style={{'--duel-reading-scale':textSize/100}}>
   {error&&<p className="notice" role="alert">{error}</p>}
-  {!id?<><ArenaLobbyHeader ownProfile={ownProfile} friends={friends} onStart={()=>{const form=document.querySelector('.duel-form');if(form){form.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});form.querySelector('select')?.focus({preventScroll:true});}else openFriends();}}/>{history.items.length>0&&<div className="pm-duel-recent-record" aria-label="Resultados de los últimos duelos cargados"><span>Últimos duelos cargados</span><b>{history.items.filter(match=>match.result==='victory').length} victorias</b><b>{history.items.filter(match=>match.result==='defeat').length} derrotas</b></div>}<div className="duels-grid">
+  {!id?<><ArenaLobbyHeader ownProfile={ownProfile} friends={friends}/>{history.items.length>0&&<div className="pm-duel-recent-record" aria-label="Resultados de los últimos duelos cargados"><span>Recientes</span><b>{formatRecord(history.items,'victory','victoria')}</b><b>{formatRecord(history.items,'defeat','derrota')}</b></div>}<div className="duels-grid">
    <section className="panel duel-panel duel-lobby-card"><h2><span className="duel-card-icon"><Users size={18} aria-hidden="true"/></span> Nuevo duelo</h2>
     <p>{postal?'Tu turno empieza al enviar el reto. Tu amigo tiene 48 horas para empezar el suyo.':'El reloj empieza cinco segundos después de que tu amigo acepte.'}</p>
     {friends?.friends?.length>0?<form className="duel-form" onSubmit={e=>{e.preventDefault();void run({action:'create',friend,duration:postal?600:duration,lives:mode==='boss'?3:lives,topic,mode,bank:mode==='boss'?'original':bank,shareBank,shareComparison:true,wildcards:true,...(postal?{timing:'correspondence'}:{})});}}>
@@ -236,7 +236,7 @@ export default function Duels({openFriends,initialFriend='',initialRoom='',onOpe
 
    </section>
   </div></>:<>
-   <button type="button" className="text-button duel-return" disabled={busy} onClick={()=>round?.state==='finished'?setRewardIntent('exit'):show('')}><ArrowLeft size={17} aria-hidden="true"/> Volver a Duelos</button>
+   <button type="button" className="text-button duel-return" disabled={busy} onClick={()=>round?.state==='finished'?setRewardIntent('exit'):show('')}><ArrowLeft size={17} aria-hidden="true"/><span className="pm-sr-only">Volver a Duelos</span></button>
    {!round?<p className="panel">Cargando partida…</p>:<section className={'panel duel-panel duel-game duel-phase-'+round.state} data-feedback={feedback?.type} aria-label="Partida">
     <header className="duel-match-head"><div><span className={'duel-match-status duel-status-'+round.state}>{stateText[round.state]}</span><h2>{(timedByCorrespondence(round)?'Duelo por correspondencia':round.mode==='boss'?'Caso jefe':'Duelo')}{round.opponent&&<> con <ProfileName name={round.opponent} badge={duelFriendLook(friends,round.opponentUid)?.nameplateBadge}/></>}</h2>{round.topicLabel&&<p className="duel-topic-label">{round.bank&&round.bank!=='original'?round.bankLabel+' · ':''}{round.topicLabel} · {round.totalQuestions} {round.mode==='boss'?'etapas':'preguntas'}</p>}</div>
 
@@ -442,13 +442,17 @@ function Recovery({round,clock,showQuestion,onSolved}){
  </section>;
 }
 
-function ArenaLobbyHeader({ownProfile,friends,onStart}){
+function formatRecord(items,result,label){
+ const count=items.filter(match=>match.result===result).length;
+ return count+' '+label+(count===1?'':'s');
+}
+
+function ArenaLobbyHeader({ownProfile,friends}){
  const first=friends?.friends?.[0],second=friends?.friends?.[1];
  const initials=alias=>String(alias||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase()||'·';
  return <section className="duel-lobby-hero duel-entrance pm-duel-glass-hero" aria-labelledby="duel-lobby-title"><div className="duel-lobby-art" aria-hidden="true" hidden/>
   <div className="pm-duel-glass-avatars" aria-hidden="true"><ProfileBadge value={ownProfile}/>{first?<span className="pm-duel-friend-avatar">{initials(first.alias)}</span>:<span className="pm-duel-friend-avatar pm-duel-open-avatar"><Users size={20}/></span>}{second&&<span className="pm-duel-friend-avatar pm-duel-third-avatar">{initials(second.alias)}</span>}</div>
-  <div className="duel-lobby-copy"><span className="duel-entrance-kicker"><i/> DESAFÍO 1 CONTRA 1</span><h2 id="duel-lobby-title" aria-label="Reta a un amigo">Arena clínica.</h2><p>Las mismas preguntas y el mismo tiempo para los dos.</p></div>
-  <button type="button" className="pm-duel-hero-action" onClick={onStart}><Swords size={17} aria-hidden="true"/>Nuevo duelo</button>
+  <div className="duel-lobby-copy"><h2 id="duel-lobby-title" aria-label="Reta a un amigo" className="pm-sr-only">Arena clínica.</h2><span className="duel-lobby-invite" aria-hidden="true">Reta a un amigo</span></div>
  </section>;
 }
 
@@ -478,7 +482,7 @@ function Arena({round,clock,ownLook,rivalLook}){
  return <section className="duel-arena duel-stage" data-phase={phase} aria-label={done?'Marcador final':waiting?'Cara a cara':postal?'Marcador de tu turno':'Marcador en vivo'}>
   <div className="duel-stage-beam" aria-hidden="true"/>
   {done?<div className="duel-result-mast duel-stage-result" data-won={round.winner===role}>
-    <span>{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins} bonus={round.gardenCoinBonus} scoreBonus={round.gardenCoinScoreBonus}/>
+    <span className="pm-sr-only">{round.winner==='none'?'SIN GANADOR':'RESULTADO DEL DUELO'}</span><h3 className="duel-outcome">{outcome}</h3><DuelCoinReward coins={round.gardenCoins} bonus={round.gardenCoinBonus} scoreBonus={round.gardenCoinScoreBonus}/>
    </div>:null}
   <div className="duel-stage-grid">
    <ArenaPlayer player={a} maxLives={duelLives(round)} look={ownLook} self compact={live} waiting={waiting||intro} winner={done&&round.winner===role} />

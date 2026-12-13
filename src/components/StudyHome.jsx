@@ -13,7 +13,7 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
  const remaining=session?Math.max(0,session.queue.length-session.index):0;
  const pending=(due||0)+(errorCount||0);
  const today=dateLabel.format(new Date());
- const topic=recommendation?.kind==='weak'?recommendation.title.replace(/^Refuerza\s+/i,''):recommendation?.kind==='due'?'Repaso de hoy':recommendation?.kind==='explore'?'Pase de visita':'Preguntas nuevas';
+ const topic=recommendation?.kind==='weak'?recommendation.title.replace(/^Refuerza\s+/i,''):recommendation?.kind==='due'?'repasar':recommendation?.kind==='explore'?'pase de visita':'explorar preguntas';
  const plots=gardenRows.filter(row=>row.stage>=0);
  const showcase=[...plots].sort((a,b)=>b.stage-a.stage)[0];
  const plant=showcase&&gardenWallet?equippedGardenPlant(showcase,gardenWallet):null;
@@ -27,7 +27,7 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
  return <div className="pm-glass-home pm-home-simple pm-study-home">
   <header className="pm-glass-heading">
    <p>{today}</p>
-   <h1><span className="pm-sr-only">Tu espacio de estudio</span>Hoy toca<br/><em>{topic}</em></h1>
+   <h1><span className="pm-sr-only">Tu espacio de estudio</span>Hoy toca{' '}<em>{topic}</em></h1>
   </header>
   <div className="pm-glass-home-grid">
    <section className="pm-glass-card pm-glass-next" aria-labelledby="pm-next-title">
@@ -35,28 +35,27 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
     <div className="pm-glass-next-copy">
      <p className="pm-glass-eyebrow">{session?'SESIÓN PAUSADA':'SESIÓN DE HOY'}</p>
      <h2 id="pm-next-title">{session?'Retoma donde quedaste':recommendation?.detail||'Continúa con el tema recomendado'}</h2>
-     <p>{session?`${remaining} ${remaining===1?'pregunta pendiente':'preguntas pendientes'}`:`${due||0} repasos · ${errorCount||0} errores por revisar`}</p>
+     <p>{session?`${remaining} ${remaining===1?'pregunta pendiente':'preguntas pendientes'}`:`${due||0} repasos · ${errorCount||0} ${errorCount===1?'error':'errores'} por revisar`}</p>
      <button type="button" className="pm-glass-primary" onClick={()=>session?resume():onRecommend()}><Play size={17} aria-hidden="true"/><span className="pm-glass-action-label" data-visible={session?'Continuar':'Empezar'}>{session?'Continuar sesión':'Empezar'}</span></button>
     </div>
    </section>
    <section className="pm-glass-card pm-glass-streak" aria-label="Racha de estudio">
     <span className="pm-glass-icon pm-tone-coral"><Activity size={19} aria-hidden="true"/></span>
     <p className="pm-glass-eyebrow">RACHA</p>
-    <strong>{metrics?.streak||0}<small> días</small></strong>
+    <strong>{metrics?.streak||0}<small>{metrics?.streak===1?' día':' días'}</small></strong>
    </section>
    <section className="pm-glass-card pm-glass-errors">
     <span className="pm-glass-icon"><RotateCcw size={19} aria-hidden="true"/></span>
-    <strong>{errorCount||0}</strong><span>errores por resolver</span>
-    <button type="button" className="pm-glass-text-link" onClick={()=>go('errors')}>Abrir banco de errores<span className="pm-sr-only"> Revisar errores</span></button>
+    <strong>{errorCount||0}</strong><span>{errorCount===1?'error por resolver':'errores por resolver'}</span>
+    <button type="button" className="pm-glass-text-link" onClick={()=>go('errors')}>Revisar errores<span className="pm-sr-only"> en el banco</span></button>
    </section>
    <section className="pm-glass-card pm-glass-challenge">
     <span className="pm-glass-icon"><Swords size={19} aria-hidden="true"/></span>
     <strong>{duelInvites.length?`${duelInvites.length} ${duelInvites.length===1?'reto pendiente':'retos pendientes'}`:'Duelos con amigos'}</strong>
-    <span>{duelInvites.length?'Tienes una invitación por revisar':'Reta a un amigo o revisa tus partidas'}</span>
     <button type="button" className="pm-glass-text-link" onClick={()=>go('duels')}>Ver duelos</button>
    </section>
    <button type="button" className="pm-glass-garden" onClick={()=>go('stats')} aria-label="Abrir jardín del progreso">
-    {showcase&&gardenWallet?<><GardenBackdrop scene={gardenWallet.scene||'clasico'}/><span className="pm-glass-garden-drop" aria-hidden="true">●</span><span className="pm-glass-garden-plant"><GardenPlant id={plant} stage={showcase.stage} animate={false}/></span><span className="pm-glass-garden-title">Jardín · {plots.length} {plots.length===1?'parcela':'parcelas'}</span></>:<><span className="pm-glass-garden-title">Jardín del progreso</span><span className="pm-glass-garden-empty">Tus plantas aparecerán aquí al añadir un libro.</span></>}
+    {showcase&&gardenWallet?<><GardenBackdrop scene={gardenWallet.scene||'clasico'}/><span className="pm-glass-garden-plant"><GardenPlant id={plant} stage={showcase.stage} animate={false}/></span><span className="pm-glass-garden-title">Jardín · {plots.length} {plots.length===1?'parcela':'parcelas'}</span></>:<><span className="pm-glass-garden-title">Jardín del progreso</span><span className="pm-glass-garden-empty">Tus plantas aparecerán aquí al añadir un libro.</span></>}
    </button>
   </div>
   <section className="pm-glass-practice pm-desk-challenge-paths" aria-labelledby="pm-practice-title">

@@ -379,7 +379,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
 
  return <section className="pm-profile" data-profile-view={screen} aria-labelledby="pm-profile-title">
   {!overview&&<header className="pm-profile-head pm-profile-subhead"><h1 id="pm-profile-title">{pageTitle}</h1>
-   <button type="button" className="pm-profile-quiet" onClick={()=>navigate('profile')}><ChevronLeft size={16} aria-hidden="true"/> Mi perfil</button>
+   <button type="button" className="pm-profile-quiet" onClick={()=>navigate('profile')}><ChevronLeft size={20} aria-hidden="true"/><span className="pm-sr-only">Mi perfil</span></button>
   </header>}
   {overview&&<>
    <section className="pm-profile-card pm-profile-preview pm-profile-hero" data-profile-color={saved.color}>
@@ -398,7 +398,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      </div>
     </div>
     <div className="pm-profile-identity-actions">
-     <button type="button" className="pm-profile-edit-action" aria-label="Editar perfil" onClick={()=>navigate('profile-edit')}><Pencil size={16} aria-hidden="true"/> Editar perfil</button>
+     <button type="button" className="pm-profile-edit-action" aria-label="Editar perfil" onClick={()=>navigate('profile-edit')}><Pencil size={18} aria-hidden="true"/><span className="pm-sr-only">Editar perfil</span></button>
      <button type="button" onClick={()=>navigate('profile-privacy')} aria-label="Privacidad y sesión"><Shield size={16} aria-hidden="true"/> Privacidad</button>
      <CoverMotionControl id={saved.rewards?.cover} off={coverStill} toggle={()=>setCoverStill(v=>!v)}/>
     </div>

@@ -67,7 +67,7 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
  const shown=run.answers.map((a,i)=>({a,i})).filter(({a})=>activeFilter==='all'||(activeFilter==='right'&&a.correct)||(activeFilter==='wrong'&&!a.correct)||(activeFilter==='slow'&&slow.matches.has(a.questionId)));
  if(activeFilter==='slow')shown.sort((x,y)=>slow.matches.get(y.a.questionId)-slow.matches.get(x.a.questionId));
  return <section className="rapid-results">
-  <button type="button" className="plain" onClick={back}><ArrowLeft size={18}/>Historial de repasos</button>
+  <button type="button" className="plain" onClick={back}><ArrowLeft size={20} aria-hidden="true"/><span className="pm-sr-only">Historial de repasos</span></button>
   <div className="page-heading"><span className="eyebrow">{run.retry?`REPETICIÓN ${run.retry.round} COMPLETADA`:'SESIÓN COMPLETADA'}</span><h1>{simulation?'Resultado del simulacro ENAM':mini?'Resultado del miniensayo ENAM':'Resultado del repaso rápido'}</h1><p>{run.scopeLabel} · {dateLabel(run.at)}</p></div>
   <section className="panel rapid-summary">
    <div className="rapid-score"><Target size={23} aria-hidden="true"/><strong>{pct}%</strong><span>de aciertos</span></div>
@@ -112,8 +112,10 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
       {brief&&<span className="rapid-correct-reason">{brief}</span>}
      </summary>
      {expanded&&<div className="rapid-answer-detail">
-      {q&&<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources/>}
-      {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
+      <div className="rapid-review-tools">
+       {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
+       {q&&<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources/>}
+      </div>
       {!showsOptions&&!preview&&<><p><strong>Tu respuesta:</strong> {letter(a.selected)}. {a.selectedText}</p><p><strong>Clave del banco:</strong> {letter(a.key)}. {a.keyText}</p></>}
       {history&&<p className="small muted">{`${history[0]} de ${history[1]} ${history[1]===1?'intento previo fue correcto':'intentos previos fueron correctos'} en esta pregunta.`}</p>}
       {q&&<QuestionTabs question={q} context="rapid-review" flags={data.settings?.studyFlags} onStudyFlag={onStudyFlag} surface={false}><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={key} notes={notes} selected={a.selected}/>}<QuestionComment question={q} compact/>
