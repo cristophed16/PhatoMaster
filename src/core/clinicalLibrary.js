@@ -20,6 +20,7 @@ function parseHeadings(text){
  }
  return{sections:Object.fromEntries(Object.entries(sections).map(([k,v])=>[k,v.trim()])),review};
 }
+export function parseClinicalText(text){return parseHeadings(text);}
 
 export async function inspectClinicalFile(file,metadata={}){
  const r=await readImportFile(file);
