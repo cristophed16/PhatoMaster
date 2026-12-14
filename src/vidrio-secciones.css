@@ -178,3 +178,4 @@
 .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field{display:flex;align-items:center;gap:.4rem;border:1px solid var(--pm-rule);background:light-dark(rgba(255,255,255,.72),rgba(8,17,15,.45));padding-inline:.85rem}
 .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field input{border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0!important;flex:1}
 .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field:focus-within{outline:2px solid var(--pm-teal);outline-offset:2px}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-session button.pm-profile-danger{color:light-dark(#a03521,#ffa88f)!important}
