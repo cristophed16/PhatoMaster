@@ -2,13 +2,15 @@ import {sessionGardenRewards} from '../core/sessionGardenRewards.js';
 import SessionGardenRewards from './SessionGardenRewards.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,CheckCircle2,ClipboardList,Stethoscope} from 'lucide-react';
+import {ArrowLeft,BookOpen,CheckCircle2,ClipboardList,Stethoscope} from 'lucide-react';
 import {wardCases} from '../core/ward-cases.js';
 import './ward-round.css';
+import ClinicalLibrary from './ClinicalLibrary.jsx';
 
 const letters='ABCD';
 
 export default function WardRound({onExit,data,onCare,onGarden}){
+ const [library,setLibrary]=useState(true);
  const [caseId,setCaseId]=useState(null);
  const [answers,setAnswers]=useState([]);
  const [picked,setPicked]=useState(null);
@@ -29,10 +31,11 @@ export default function WardRound({onExit,data,onCare,onGarden}){
   setPicked(null);
  };
  const score=ward?.steps.reduce((total,s,i)=>total+Number(answers[i]===s.answer),0)??0;
- return <section className="pm-ward" aria-labelledby="ward-title">
+ return library?<ClinicalLibrary onBack={()=>setLibrary(false)}/>:<section className="pm-ward" aria-labelledby="ward-title">
   <header className="pm-ward-hero">
    <p className="pm-ward-tag"><Stethoscope size={17} aria-hidden="true"/> Simulación clínica · En solitario</p>
    <h1 id="ward-title" ref={!ward?heading:undefined} tabIndex={-1}>Pase de visita</h1>
+   <button className="pm-ward-btn pm-ward-secondary" type="button" onClick={()=>setLibrary(true)}><BookOpen aria-hidden="true" size={17}/> Biblioteca clínica</button>
    <p>Decide con la información disponible. El caso avanza después de cada respuesta y el análisis se abre al final.</p>
    {ward?<button className="pm-ward-btn pm-ward-secondary" type="button" onClick={()=>reset()}><ArrowLeft aria-hidden="true" size={17}/> Volver a los casos</button>:onExit&&<button className="pm-ward-btn pm-ward-secondary" type="button" onClick={onExit}><ArrowLeft aria-hidden="true" size={17}/> Volver al inicio</button>}
   </header>
