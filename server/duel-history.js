@@ -32,11 +32,16 @@ export const soloProjection='d.id,d.host,d.guest,d.created,d.starts,d.ends,d.dur
 const joins=' LEFT JOIN profiles p ON p.uid=d.host LEFT JOIN profiles f ON f.uid=d.guest';
 const columns=soloProjection+", fr.a IS NOT NULL AS friendship_active";
 const from=' FROM duels d'+joins+' LEFT JOIN friendships fr ON fr.a=min(d.host,d.guest) AND fr.b=max(d.host,d.guest)';
-export function soloListQuery(scope,uid,now,maxPending,cursor){
+export function soloListQuery(scope,uid,now,maxPending,cursor,withBadges=false){
+ const badge=side=>`CASE WHEN fr.a IS NOT NULL AND json_valid(${side}.presentation) THEN json_extract(${side}.presentation,'$.nameplateBadge') END`;
+ const fields=columns+(withBadges?`, ${badge('sh')} AS host_badge,${badge('sg')} AS guest_badge`:'');
+ const tables=from+(withBadges?' LEFT JOIN social_profiles sh ON sh.uid=d.host AND fr.a IS NOT NULL LEFT JOIN social_profiles sg ON sg.uid=d.guest AND fr.a IS NOT NULL':'');
+
  if(scope==='invites'){
   const statement=`SELECT d.id,d.duration,d.created,p.alias host_alias,fr.a IS NOT NULL AS friendship_active,
  json_extract(d.round,'$.v') v,json_extract(d.round,'$.bank') bank,json_extract(d.round,'$.timing') timing,
- json_extract(d.round,'$.mode') mode,json_extract(d.round,'$.lives') lives
+ json_extract(d.round,'$.mode') mode,json_extract(d.round,'$.lives') lives,
+ json_extract(d.round,'$.postalAutoStart') postal_auto_start,json_extract(d.round,'$.hostTurnStart') host_start,d.host_answers='[]' host_empty
  FROM duels d LEFT JOIN profiles p ON p.uid=d.host LEFT JOIN friendships fr ON fr.a=min(d.host,d.guest) AND fr.b=max(d.host,d.guest)
  WHERE d.guest=? AND d.cancelled=0 AND d.starts IS NULL AND d.created>? ORDER BY d.created DESC,d.id DESC`;
   return [statement,uid,now-maxPending];
@@ -48,7 +53,7 @@ export function soloListQuery(scope,uid,now,maxPending,cursor){
    `SELECT id FROM duels WHERE ${side}=? AND cancelled=0 AND starts IS NOT NULL AND ends>?`
   ]);
   return [`WITH candidates AS (${candidates.join(' UNION ALL ')})
- SELECT ${columns}${from} JOIN candidates c ON c.id=d.id ORDER BY d.created DESC,d.id DESC`,uid,now-maxPending,uid,now,uid,now-maxPending,uid,now];
+ SELECT ${fields}${tables} JOIN candidates c ON c.id=d.id ORDER BY d.created DESC,d.id DESC`,uid,now-maxPending,uid,now,uid,now-maxPending,uid,now];
  }
  // LIMIT each membership index before the union so D1 never sorts the full history.
  const seek=cursor?' AND (created,id)<(?,?)':'';
@@ -56,7 +61,7 @@ export function soloListQuery(scope,uid,now,maxPending,cursor){
  const args=side=>[side,...(cursor?[cursor.created,cursor.id]:[]),historyScanSize];
  return [`WITH h AS (${branch('host')}), g AS (${branch('guest')}), page AS (
  SELECT id,created FROM h UNION ALL SELECT id,created FROM g ORDER BY created DESC,id DESC LIMIT ?
- ) SELECT ${columns}${from} JOIN page ON page.id=d.id ORDER BY d.created DESC,d.id DESC`,...args(uid),...args(uid),historyScanSize];
+ ) SELECT ${fields}${tables} JOIN page ON page.id=d.id ORDER BY d.created DESC,d.id DESC`,...args(uid),...args(uid),historyScanSize];
 }
 // The room limit is eight. Index each position so existing rooms are queryable
 // without copying participant records or requiring a backfill before deployment.

@@ -52,6 +52,18 @@
 .pg-question legend{scroll-margin-top:5rem}
 .pg-sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* Glass reading surface for the live group match question. */
+.pm-redesign .pg-room .pg-question{
+ padding:clamp(.8rem,2.4vw,1.15rem);border-radius:1rem;
+ border:1px solid light-dark(rgba(255,255,255,.92),rgba(224,244,239,.2));
+ background:linear-gradient(145deg,light-dark(rgba(255,255,255,.8),rgba(31,48,49,.88)),light-dark(rgba(245,251,248,.72),rgba(18,34,37,.86)));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 18px 42px -28px rgba(19,61,57,.42),0 3px 12px rgba(20,49,48,.08);
+ backdrop-filter:blur(18px) saturate(1.16);-webkit-backdrop-filter:blur(18px) saturate(1.16)
+}
+.pm-redesign .pg-room .pg-question legend{padding:0 0 .78rem;border-bottom:1px solid light-dark(rgba(57,112,101,.2),rgba(190,225,218,.16))}
+.pm-redesign .pg-room .pg-question .duel-answer{background:light-dark(rgba(255,255,255,.72),rgba(237,248,246,.075));border-color:light-dark(rgba(66,120,112,.25),rgba(202,231,223,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.64)}
+@media(prefers-reduced-transparency:reduce){.pm-redesign .pg-room .pg-question{backdrop-filter:none;-webkit-backdrop-filter:none;background:light-dark(#f9fcfa,#1b2d30)}}
+
 .pg-friend-list label span{min-inline-size:0;overflow-wrap:anywhere}
 .pg-friend-list label{padding:.35rem .55rem;border:1px solid color-mix(in srgb,currentColor 23%,transparent);border-radius:.55rem;cursor:pointer}
 .pg-friend-list label[data-selected]{border-color:light-dark(#30664b,#8cca9b);background:light-dark(#deefe5,#1c392d)}

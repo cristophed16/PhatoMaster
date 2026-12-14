@@ -1,7 +1,7 @@
 // Personalización del Atelier guardada en la cuenta (settings.atelier). Sin datos académicos:
 // recibos de compra, obra equipada, material y escenario, y el recibo de primera finalización.
 // Módulo ligero: lo importan la sincronización y el monedero sin cargar el resto del Atelier.
-import {SPECIALTY_TRACKS} from '../../server/social-profile-shape.js';
+import {ATELIER_SUBJECTS as SPECIALTY_TRACKS} from './atelierSubjects.js';
 import {FREE_SCULPTURES,atelierItem,atelierReceiptPrices,materialById,sceneById,sculptureById} from './atelierCatalog.js';
 
 const specialtyIds=new Set(SPECIALTY_TRACKS.map(t=>t.id));

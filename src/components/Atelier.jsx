@@ -1,8 +1,11 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowDown,ArrowDownWideNarrow,ArrowUp,Check,Eye,Lamp,ListFilter,Maximize2,Replace,X} from 'lucide-react';
+import {ArrowDown,ArrowDownWideNarrow,ArrowUp,Check,Eye,FlaskConical,Lamp,ListFilter,Maximize2,Replace,X} from 'lucide-react';
 import {atelierProgress} from '../core/atelier.js';
+import {errorReviewDayLabel} from '../core/errorBank.js';
 import {editAtelier,recordAtelierCompletions} from '../core/atelierLedger.js';
 import {ATELIER_COLLECTIONS,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,atelierZoomImage,sculptureById} from '../core/atelierCatalog.js';
+import Study from './Study.jsx';
+import {atelierPractice,atelierSources} from '../core/atelierSources.js';
 import {GoldCoin} from './GoldCoin.jsx';
 import './atelier.css';
 
@@ -17,8 +20,11 @@ const SEEN_KEY='pm-atelier-visto';
 function stateLine(s){
  if(s.status==='sin-evaluar')return 'Sin evaluar';
  if(s.status==='sin-errores'&&!s.finalUnlocked)return 'Sin errores registrados';
- if(s.finalUnlocked)return s.conservation==='impecable'?(s.P?plural(s.P,'error nuevo','errores nuevos'):'Obra terminada'):CONSERVATION[s.conservation];
- return plural(s.P,'error pendiente','errores pendientes');
+ if(s.available)return plural(s.available,'error por repasar','errores por repasar');
+ if(s.nextReviewDay&&!s.reinforcementIds.length)return 'Próximo repaso: '+errorReviewDayLabel(s.nextReviewDay);
+ if(s.P)return plural(s.P,'refuerzo pendiente','refuerzos pendientes');
+ if(s.finalUnlocked)return 'Obra terminada';
+ return 'Al día';
 }
 const imagePhase=s=>s.phase||1;
 
@@ -39,15 +45,25 @@ function Picker({icon:Icon,label,summary,groups,align='start',bare}){
  useEffect(()=>{
   if(!open)return;
   const el=pop.current;
-  if(el){el.style.animation='none';const r=el.getBoundingClientRect(),pad=12,w=window.innerWidth;el.style.animation='';
-   const dx=r.left<pad?pad-r.left:r.right>w-pad?w-pad-r.right:0;
-   if(dx)el.style.translate=Math.round(dx)+'px 0';}
+  const place=()=>{
+   if(!el||!btn.current)return;
+   const vv=window.visualViewport,pad=12,viewportLeft=vv?.offsetLeft||0,viewportTop=vv?.offsetTop||0,viewportWidth=vv?.width||window.innerWidth,viewportHeight=vv?.height||window.innerHeight;
+   const trigger=btn.current.getBoundingClientRect();
+   el.style.left='0px';el.style.top='0px';el.style.maxHeight=Math.max(120,viewportHeight-pad*2)+'px';
+   const rect=el.getBoundingClientRect(),menu={width:el.offsetWidth||rect.width,height:el.offsetHeight||rect.height},minLeft=viewportLeft+pad,maxLeft=viewportLeft+viewportWidth-pad-menu.width;
+   const wantedLeft=align==='end'?trigger.right-menu.width:trigger.left;
+   const left=Math.max(minLeft,Math.min(wantedLeft,maxLeft));
+   const below=trigger.bottom+8,above=trigger.top-menu.height-8,minTop=viewportTop+pad,maxTop=viewportTop+viewportHeight-pad-menu.height;
+   const top=below+menu.height<=viewportTop+viewportHeight-pad?below:above>=minTop?above:Math.max(minTop,Math.min(below,maxTop));
+   el.style.left=Math.round(left)+'px';el.style.top=Math.round(top)+'px';el.style.transformOrigin=top< trigger.top?'bottom '+(align==='end'?'right':'left'):(align==='end'?'top right':'top left');
+  };
+  place();
   (el?.querySelector('[aria-checked=true]')||el?.querySelector('[role=radio]'))?.focus({preventScroll:true});
   const down=e=>{if(!wrap.current?.contains(e.target))setOpen(false);};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen(false);btn.current?.focus();}};
-  document.addEventListener('pointerdown',down);document.addEventListener('keydown',key,true);
-  return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('keydown',key,true);};
- },[open]);
+  document.addEventListener('pointerdown',down);document.addEventListener('keydown',key,true);document.addEventListener('scroll',place,true);window.addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);window.visualViewport?.addEventListener('scroll',place);
+  return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('keydown',key,true);document.removeEventListener('scroll',place,true);window.removeEventListener('resize',place);window.visualViewport?.removeEventListener('resize',place);window.visualViewport?.removeEventListener('scroll',place);};
+ },[open,align]);
  function move(e){
   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
   e.preventDefault();
@@ -63,8 +79,8 @@ function Picker({icon:Icon,label,summary,groups,align='start',bare}){
   {open&&<div ref={pop} className={'at-pop at-pop-'+align} role="dialog" aria-label={label} onKeyDown={move}>
    {groups.map(g=><div key={g.id} className="at-pop-group" role="radiogroup" aria-label={g.label||label}>
     {g.label&&<p className="at-pop-label" aria-hidden="true">{g.label}</p>}
-    {g.options.map(([v,l])=><button key={v} type="button" role="radio" aria-checked={g.value===v} onClick={()=>choose(g,v)}>
-     <span>{l}</span>{g.value===v&&<Check size={16} aria-hidden="true"/>}
+    {g.options.map(([v,l,image])=><button key={v} type="button" role="radio" aria-checked={g.value===v} onClick={()=>choose(g,v)}>
+     {image&&<img className="at-picker-thumb" src={image} alt="" loading="lazy"/>}<span>{l}</span>{g.value===v&&<Check size={16} aria-hidden="true"/>}
     </button>)}
    </div>)}
   </div>}
@@ -144,11 +160,11 @@ function Chart({history}){
  </figure>;
 }
 
-function Ficha({spec,owned,onClose,onStudy,onEdit,onZoom,busy}){
+function Ficha({spec,owned,onClose,onStudy,onEdit,onZoom,onPractice,busy}){
  const s=sculptureById.get(spec.sculpture);
  const setZoom=()=>onZoom({id:s.id,phase:spec.phase||1,conservation:spec.conservation});
  const options=ATELIER_SCULPTURES.filter(x=>x.ready&&owned.has('sculpture:'+x.id));
- const contemplate=spec.action==='Contemplar'||!spec.P;
+ const contemplate=spec.available===0&&!spec.reinforcementIds.length;
  const act=contemplate?setZoom:()=>onStudy(spec.id);
  return <Dialog label={'Ficha de '+s.name+' en '+spec.name} onClose={onClose} className="at-ficha">
   <div className="at-ficha-art">
@@ -163,26 +179,27 @@ function Ficha({spec,owned,onClose,onStudy,onEdit,onZoom,busy}){
    <div className="at-rule"/>
    <h3 className="at-spec">{spec.name}</h3>
    <p className="at-pills"><span className="at-pill at-pill-dark">{PHASES[spec.phase]||'Sin fase'}</span>{spec.conservation&&<span className="at-pill">{CONSERVATION[spec.conservation]}</span>}</p>
-   {spec.E>0?<>
-    <div className="at-meter"><span>Errores superados</span><strong>{spec.S} de {spec.E} · {pct(spec.percent)}</strong></div>
-    <div className="at-bar" role="progressbar" aria-label="Errores superados" aria-valuemin={0} aria-valuemax={spec.E} aria-valuenow={spec.S}><i style={{width:(spec.S/spec.E*100)+'%'}}/></div>
-   </>:<p className="at-quiet">{spec.status==='sin-evaluar'?'Todavía no has respondido preguntas de esta especialidad.':'Has respondido preguntas, pero no tienes errores registrados. Eso no equivale a dominar la especialidad.'}</p>}
+   {spec.phase!=null&&<div className="at-meter"><span>Etapas de repaso espaciado</span><strong>{spec.spacedPassed} de {spec.spacedTotal}</strong></div>}
+   {spec.nextReviewDay&&!spec.available&&<p className="at-quiet">Próximo repaso: {errorReviewDayLabel(spec.nextReviewDay)}</p>}
    <dl className="at-stats">
-    <div><dt>Errores únicos históricos</dt><dd>{spec.E}</dd></div>
-    <div><dt>Pendientes</dt><dd>{spec.P}</dd></div>
-    <div><dt>Superados</dt><dd>{spec.S}</dd></div>
-    <div><dt>Preguntas evaluadas</dt><dd>{spec.evaluated}</dd></div>
+    <div><dt>Errores únicos históricos</dt><dd>{spec.errorCount}</dd></div>
+    <div><dt>Por repasar ahora</dt><dd>{spec.available}</dd></div>
+    <div><dt>Refuerzos pendientes</dt><dd>{spec.P}</dd></div>
+    <div><dt>Ciclos completados</dt><dd>{spec.errorCycles}</dd></div>
+    <div><dt>Preguntas distintas</dt><dd>{spec.evaluated}</dd></div>
+    <div><dt>Respuestas registradas</dt><dd>{spec.answerCount}</dd></div>
     <div><dt>Error en primeros intentos</dt><dd>{spec.firstAttemptErrorRate==null?'—':pct(Math.round(spec.firstAttemptErrorRate*1000)/10)}</dd></div>
     <div><dt>Primera finalización</dt><dd>{dateLabel(spec.completedAt)}</dd></div>
     <div><dt>Restauraciones completas</dt><dd>{spec.restorations}</dd></div>
    </dl>
-   {spec.topics.length>0&&<><h4 className="at-mini">Temas con más errores pendientes</h4><ol className="at-topics">{spec.topics.map(t=><li key={t.title}>{t.title||'Sin capítulo'} <small>{t.pending}</small></li>)}</ol></>}
+   {spec.topics.length>0&&<><h4 className="at-mini">Temas con más refuerzos pendientes</h4><ol className="at-topics">{spec.topics.map(t=><li key={t.title}>{t.title||'Sin capítulo'} <small>{t.pending}</small></li>)}</ol></>}
    <Chart history={spec.history}/>
    {spec.finalUnlocked&&<p className="at-disclaimer">Superaste todos tus errores registrados; no certifica el dominio de toda la disciplina.</p>}
    {spec.conservation&&spec.conservation!=='impecable'&&<p className="at-quiet">Tu obra necesita algunos cuidados.</p>}
    <div className="at-actions">
-    {spec.action&&<button type="button" className="at-act" disabled={busy} onClick={act} aria-label={spec.action} title={spec.action}>{contemplate?<Eye size={24} aria-hidden="true"/>:<ChiselIcon/>}</button>}
-    {options.length>1&&<Picker icon={Replace} label="Escultura" summary={s.name} groups={[{id:'obra',value:spec.sculpture,onChange:v=>{if(!busy&&v!==spec.sculpture)onEdit({kind:'equip',specialty:spec.id,id:v});},options:options.map(o=>[o.id,o.name])}]}/>}
+    {spec.action&&<button type="button" className="at-act" disabled={busy} onClick={act} aria-label={contemplate?'Contemplar':spec.action} title={contemplate?'Contemplar':spec.action}>{contemplate?<Eye size={24} aria-hidden="true"/>:<ChiselIcon/>}</button>}
+    <button type="button" className="at-act" disabled={busy} onClick={()=>onPractice(spec.id)} aria-label="Practicar por adelantado" title="Practicar por adelantado"><FlaskConical size={24} aria-hidden="true"/></button>
+    {options.length>1&&<Picker icon={Replace} label="Escultura" summary="Cambiar escultura" groups={[{id:'obra',value:spec.sculpture,onChange:v=>{if(!busy&&v!==spec.sculpture)onEdit({kind:'equip',specialty:spec.id,id:v});},options:options.map(o=>[o.id,o.name,atelierImage(o.id,5)])}]}/>}
    </div>
    
   </div>
@@ -190,31 +207,31 @@ function Ficha({spec,owned,onClose,onStudy,onEdit,onZoom,busy}){
 }
 
 const SORTS=[ // [id, etiqueta, clave, sentido por defecto]
- ['pendientes','Errores pendientes',s=>s.P,'desc'],
+ ['pendientes','Refuerzos por repasar',s=>s.available+s.P,'desc'],
  ['primeros','Error en primeros intentos',s=>s.firstAttemptErrorRate??-1,'desc'],
  ['cuidados','Cuidados',s=>care(s),'desc'],
  ['nombre','Nombre',s=>s.name,'asc'],
  ['terminadas','Terminadas',s=>Number(s.finalUnlocked),'desc'],
 ];
 const cmp=(a,b)=>typeof a==='string'?a.localeCompare(b,'es'):a-b;
-function care(s){return s.conservation==='restauracion'?3:s.conservation==='limpieza'?2:s.P?1:0;}
+function care(s){return s.conservation==='restauracion'?3:s.conservation==='limpieza'?2:s.available?1:0;}
 
 function Taller({progress,reveal,onOpen}){
  const [sort,setSort]=useState('pendientes'),[dir,setDir]=useState('desc');
  const key=SORTS.find(([id])=>id===sort)[2],sign=dir==='asc'?1:-1;
- const active=progress.specialties.filter(s=>s.E>0||s.finalUnlocked).sort((a,b)=>sign*cmp(key(a),key(b))||a.name.localeCompare(b.name,'es'));
- const pending=active.reduce((n,s)=>n+s.P,0);
+ const active=progress.specialties.filter(s=>s.phase!=null||s.P>0).sort((a,b)=>sign*cmp(key(a),key(b))||a.name.localeCompare(b.name,'es'));
+ const pending=active.reduce((n,s)=>n+s.available,0);
  return <section>
   <div className="at-bar-row">
-   <p className="at-sub">{active.length?plural(pending,'error pendiente','errores pendientes')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'El taller mostrará las especialidades cuando haya errores registrados.'}</p>
+   <p className="at-sub">{active.length?plural(pending,'error por repasar','errores por repasar')+' · '+plural(active.filter(s=>s.finalUnlocked).length,'obra terminada','obras terminadas'):'El taller mostrará las especialidades cuando haya errores registrados.'}</p>
    {active.length>1&&<Sorter align="end" options={SORTS.map(([id,l])=>[id,l])} value={sort} dir={dir} onDir={setDir} onChange={v=>{setSort(v);setDir(SORTS.find(([id])=>id===v)[3]);}}/>}
   </div>
   <ul className="at-grid">{active.map(s=>{
    const art=sculptureById.get(s.sculpture);
    return <li key={s.id}><button type="button" className="at-niche" onClick={()=>onOpen(s.id)} aria-label={s.name+': '+art.name+', '+(PHASES[s.phase]||'sin fase')+', '+stateLine(s)}>
     <Work id={art.id} phase={imagePhase(s)} conservation={s.conservation} alt="" reveal={reveal[s.id]}/>
-    <span className="at-plaque"><strong>{s.name}</strong><small>{PHASES[s.phase]||'Sin fase'}{s.E?' · '+pct(s.percent):''}</small>
-     <em className={'at-state at-state-'+(s.conservation&&s.conservation!=='impecable'?'care':s.finalUnlocked?'done':s.P?'work':'idle')}>{stateLine(s)}</em></span>
+    <span className="at-plaque"><strong>{s.name}</strong><small>{PHASES[s.phase]||'Sin fase'}</small>
+     <em className={'at-state at-state-'+(s.conservation&&s.conservation!=='impecable'?'care':s.finalUnlocked?'done':s.available?'work':'idle')}>{stateLine(s)}</em></span>
    </button></li>;
   })}</ul>
  </section>;
@@ -293,9 +310,10 @@ function Tienda({owned,balance,onBuy,busy}){
  </section>;
 }
 
-export default function Atelier({data,wallet,commit,onStudy,notify}){
+export default function Atelier({data,wallet,commit,onStudy,onPracticeMiss,notify,reviewClock}){
  const [view,setView]=useState('taller'),[open,setOpen]=useState(null),[zoom,setZoom]=useState(null),[busy,setBusy]=useState(false);
- const progress=useMemo(()=>atelierProgress(data,{wallet}),[data,wallet]);
+ const [practice,setPractice]=useState(null);
+ const progress=useMemo(()=>atelierProgress(data,{wallet}),[data,wallet,reviewClock]);
  const owned=wallet.atelierOwned;
  // Fases o conservación nuevas desde la última visita: se revelan aquí, nunca durante una sesión.
  const [reveal]=useState(()=>{
@@ -317,6 +335,16 @@ export default function Atelier({data,wallet,commit,onStudy,notify}){
   catch(e){notify(e.message);}finally{setBusy(false);}
  }
  const spec=progress.specialties.find(s=>s.id===open);
+ function startPractice(specialty){
+  const source=atelierSources(data).data;
+  const queue=atelierPractice(data,progress.bank,specialty,data.settings.sessionSize);
+  if(!queue.length){notify('No hay preguntas nuevas ni errores previos para esta práctica.');return;}
+  setPractice({source,session:{queue,index:0,mode:'exam',stage:'options',attemptId:crypto.randomUUID(),atelierPractice:true}});
+ }
+ if(practice){
+  const end=()=>setPractice(null);
+  return <Study data={practice.source} session={practice.session} setSession={updater=>setPractice(current=>current?{...current,session:typeof updater==='function'?updater(current.session):updater}:null)} exit={end} onFinish={end} notify={notify} onPracticeMiss={onPracticeMiss}/>;
+ }
  const tabs=[['taller','Mi taller'],['museo','Mi museo'],['tienda','Tienda']];
  return <div className="at" data-scene={progress.scene}>
   <header className="at-top">
@@ -328,7 +356,7 @@ export default function Atelier({data,wallet,commit,onStudy,notify}){
    {view==='museo'&&<Museo progress={progress} owned={owned} scene={progress.scene} onScene={id=>edit({kind:'scene',id})} onZoom={id=>setZoom({id})} busy={busy}/>}
    {view==='tienda'&&<Tienda owned={owned} balance={wallet.balance} onBuy={(item,id)=>edit({kind:'buy',item,id})} busy={busy}/>}
   </div>
-  {spec&&<Ficha spec={spec} owned={owned} busy={busy} onClose={()=>setOpen(null)} onStudy={onStudy} onEdit={edit} onZoom={setZoom}/>}
+  {spec&&<Ficha spec={spec} owned={owned} busy={busy} onClose={()=>setOpen(null)} onStudy={onStudy} onEdit={edit} onPractice={startPractice} onZoom={setZoom}/>}
   {zoom&&<Zoom {...zoom} onClose={()=>setZoom(null)}/>}
  </div>;
 }

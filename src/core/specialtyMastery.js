@@ -41,7 +41,7 @@ export function specialtyCounts(data){
  for(const q of data?.questions||[]){if(q?.id&&!field.has(q.id))field.set(q.id,specialtyOfQuestion(q));}
  const solved=new Map();
  for(const a of data?.attempts||[]){
-  if(a?.correct!==true||!a.questionId)continue;
+  if(a?.correct!==true||!a.questionId||a.atelierAnticipation===true)continue;
   const id=field.get(a.questionId);
   if(!id)continue;
   if(!solved.has(id))solved.set(id,new Set());

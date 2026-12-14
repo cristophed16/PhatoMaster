@@ -205,3 +205,24 @@ export async function syncRequest(req,env,uid,{progress=false}={}){
  }
  return reply({version});
 }
+
+export async function readDuelStudyIds(env,people,available){
+ const seen=new Set(),read=new Request('https://pathomaster.internal/sync');
+ // Read only the existing private snapshot. Nothing is shared with rivals.
+ // Older accounts without a standalone progress snapshot use the legacy backup.
+ for(const uid of people){
+  let result=null;
+  for(const [table,progress] of [['sync_progress_heads',true],['sync_heads',false]]){
+   if(!available.has(table))continue;
+   const response=await syncRequest(read,env,uid,{progress});
+   if(!response.ok)throw Error('No se pudo comprobar el progreso sincronizado.');
+   const body=await response.json();
+   if(body.data){result=body.data;break;}
+  }
+  if(!result)continue;
+  for(const a of result.attempts||[])if(typeof a?.questionId==='string')seen.add(a.questionId);
+  for(const run of result.rapidRuns||[])for(const a of run.answers||[])if(typeof a?.questionId==='string')seen.add(a.questionId);
+  for(const [id,card] of Object.entries(result.cards||{}))if(card?.reps>0||card?.last_review||card?.lastReview)seen.add(id);
+ }
+ return seen;
+}

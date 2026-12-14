@@ -103,3 +103,18 @@ test('group: schema-only indexes cover existing rooms and preserve access',async
   assert.equal((await group('id='+id(0),'b')).status,404);
  }finally{db.close();}
 });
+
+test('solo shows the cosmetic badge of a current friend without sending a user id or extra reads',async()=>{
+ const {db,queries,solo,insert}=setup();
+ try{
+  db.exec(migration+readFileSync('drizzle/0007_social_profile.sql','utf8'));
+  db.prepare('INSERT INTO social_profiles VALUES(?,?,?,?,?,?,?,?)').run('b','1',0,0,0,JSON.stringify({nameplateBadge:'cayetano'}),null,'today');
+  insert.run('badge-match','a','b',old,old+100,old+60100,deck,correct);
+  const page=await body(solo,'scope=history&badges=1');
+  assert.equal(page.duels[0].opponentBadge,'cayetano');
+  assert.equal(page.duels[0].opponentUid,undefined);
+  assert.equal(queries.length,1);
+  db.exec("DELETE FROM friendships WHERE a='a' AND b='b'");
+  assert.equal((await body(solo,'scope=history&badges=1')).duels[0].opponentBadge,undefined);
+ }finally{db.close();}
+});

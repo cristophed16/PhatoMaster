@@ -1,5 +1,4 @@
 import React,{useEffect,useId,useRef} from 'react';
-import {ArrowRight,RotateCcw} from 'lucide-react';
 import {DuelCoinReward} from './GoldCoin.jsx';
 import './duel-reward-dialog.css';
 
@@ -18,12 +17,11 @@ export default function DuelRewardDialog({intent,won,coins,bonus,scoreBonus,onBa
  },[]);
  return <dialog className="duel-reward-dialog" ref={ref} aria-modal="true" aria-labelledby={title} onCancel={e=>{e.preventDefault();onBack();}}>
   <div className="duel-reward-sheet">
-   <span className="duel-reward-kicker">DUELO COMPLETADO</span>
    <h2 ref={heading} id={title} tabIndex={-1}>{won?'¡Felicidades por tu victoria!':hasReward?'¡Felicidades!':'Duelo finalizado'}</h2>
    {hasReward?<DuelCoinReward coins={coins} bonus={bonus} scoreBonus={scoreBonus}/>:<p className="duel-reward-zero">Sin monedas en este duelo.</p>}
    <div className="duel-reward-actions">
-    <button type="button" className="plain" onClick={onBack}>Ver resultado</button>
-    <button type="button" className="primary" onClick={onContinue}>{rematch?<><RotateCcw size={16} aria-hidden="true"/> Enviar revancha</>:<>Salir <ArrowRight size={16} aria-hidden="true"/></>}</button>
+    <button type="button" className="duel-reward-back" onClick={onBack}>Ver resultado</button>
+    <button type="button" className="duel-reward-confirm" onClick={onContinue}>{rematch?'Enviar revancha':'Salir'}</button>
    </div>
   </div>
  </dialog>;

@@ -111,3 +111,36 @@ test('profile shows only earned badges by default and separates locked badges in
   await unlink(file);
  }
 });
+
+test('new achievement counts guide profile to awards, and only the opened achievement clears',async()=>{
+ const file='src/components/profile.achievement-notices-render-test.mjs';
+ await build({entryPoints:['src/components/MyProfile.jsx'],outfile:file,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+ const {default:MyProfile}=await import('../'+file);
+ const dom=new JSDOM('<div id="app"></div>',{url:'https://example.org',pretendToBeVisual:true});
+ const prev={window:globalThis.window,document:globalThis.document,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+ const el=document.querySelector('#app'),root=createRoot(el),seen=[];
+ const awards=[{id:'step',label:'Paso firme',description:'Acierta diez preguntas diferentes.',unlocked:true},{id:'next',label:'Pase de sala',description:'Completa dos casos.',unlocked:true}];
+ function Fixture(){
+  const [screen,setScreen]=React.useState('overview'),[newAchievements,setNew]=React.useState(awards);
+  return React.createElement(MyProfile,{screen,value:{},achievements:awards,newAchievements,navigate:page=>setScreen(page==='profile-awards'?'awards':'overview'),onReadAchievement:id=>{seen.push(id);setNew(old=>old.filter(a=>a.id!==id));}});
+ }
+ try{
+  await act(async()=>root.render(React.createElement(Fixture)));
+  const all=el.querySelector('[aria-label="Logros: 2 nuevos"]');
+  assert.equal(all.querySelector('.pm-achievement-notice-count').textContent,'2');
+  await act(async()=>all.click());
+  assert.deepEqual(seen,[]);
+  const panel=el.querySelector('.pm-award-notices');
+  assert.equal(panel.querySelector('.pm-achievement-notice-count').textContent,'2');
+  await act(async()=>panel.querySelector('li button').click());
+  assert.deepEqual(seen,['step']);
+  assert.equal(panel.querySelector('.pm-achievement-notice-count').textContent,'1');
+  assert.match(panel.querySelector('.pm-award-notice-detail').textContent,/Acierta diez preguntas diferentes/);
+  assert.equal(document.activeElement.textContent,'Paso firme');
+  assert.match(panel.querySelector('li button').textContent,/Pase de sala/);
+  await act(async()=>panel.querySelector('li button').click());
+  assert.deepEqual(seen,['step','next']);
+  assert.equal(panel.querySelector('.pm-achievement-notice-count'),null);
+ }finally{await act(async()=>root.unmount());Object.assign(globalThis,prev);dom.window.close();await unlink(file);}
+});

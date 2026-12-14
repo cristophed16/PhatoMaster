@@ -20,15 +20,15 @@ test('elige primero las inéditas del ENAM y luego los errores más frecuentes d
  ],cards:{fsrs:{lastReviewAt:'2026-12-01'}}};
  const reviews=gardenEnamReviews(data,[cardio,other,notes]);
  const review=reviews.get(cardio.key);
- assert.deepEqual(review.errors.map(({q,misses})=>[q.id,misses]),[['err',2],['old',1],['rapid',1]]);
+ assert.deepEqual(review.errors.map(({q,misses})=>[q.id,misses]),[['err',2],['rapid',1]]);
  const queue=gardenEnamQueue(review,{previous:['err'],random:()=>.99});
  assert.deepEqual(queue.slice(0,2).toSorted(),['one','two']);
- assert.equal(queue[2],'err','un error más frecuente tiene prioridad aunque se haya visto en la tanda anterior');
- assert.deepEqual(queue.slice(3).toSorted(),['old','rapid']);
+ assert.equal(queue[2],'rapid','evita repetir la tanda si hay otro error pendiente');
+ assert.deepEqual(queue.slice(3),['err']);
  assert.deepEqual(gardenEnamQueue(reviews.get(notes.key),{previous:['err'],random:()=>.99}),queue);
- assert.deepEqual(gardenEnamQueue({...review,fresh:[]},{random:()=>.99}).toSorted(),['err','old','rapid']);
- assert.deepEqual(gardenEnamRoundInfo(review),{count:5,label:'Estudiar'});
- assert.deepEqual(gardenEnamRoundInfo({...review,fresh:[]}),{count:3,label:'Repasar errores'});
+ assert.deepEqual(gardenEnamQueue({...review,fresh:[]},{random:()=>.99}).toSorted(),['err','rapid']);
+ assert.deepEqual(gardenEnamRoundInfo(review),{count:4,label:'Estudiar'});
+ assert.deepEqual(gardenEnamRoundInfo({...review,fresh:[]}),{count:2,label:'Repasar errores'});
  assert.deepEqual(gardenEnamQueue({...review,errors:[]}).toSorted(),['one','two'],'sin errores no inventa relleno');
 });
 

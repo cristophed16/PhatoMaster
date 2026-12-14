@@ -40,6 +40,9 @@ test('study screen renders selectable buttons, open responses, and corrective fe
   }
   const correction=renderEnam('feedback',1);
   assert.match(correction,/Alternativa por alternativa/);
+  assert.doesNotMatch(correction,/No coincide con la clave ENAM|La clave ENAM es|Clave ENAM<\/span>/);
+  const duelFeedback=renderToStaticMarkup(React.createElement(Study,{data:{questions,cards:{},attempts:[],settings:{retention:.9}},session:{index:0,queue:[questions[0].id],mode:'exam',stage:'feedback',selected:questions[0].answer,attemptId:'duel-feedback',errorReview:'due',duel:true}}));
+  assert.doesNotMatch(duelFeedback,/¿Qué tan seguro estabas al responder\?|library-confidence-buttons/);
   assert.doesNotMatch(correction,/No es la clave/);
   assert.match(correction,/answer-note missed/);
   assert.match(correction,/Tu elección/);
@@ -83,9 +86,9 @@ test('study screen renders selectable buttons, open responses, and corrective fe
    assert.equal(tool().getAttribute('aria-pressed'),'false');
    assert.equal(tool().getAttribute('aria-label'),'Ver pistas del caso');
    assert.equal(tool().textContent,'');
-   assert.equal(tool().nextElementSibling,document.querySelector('.pm-question-meta .pm-study-flag'));
-   assert.equal(document.getElementById(tool().getAttribute('aria-controls')).firstElementChild,document.querySelector('.case'));
-   assert.equal(document.querySelector('.case-highlight-stem button'),null);
+   assert.equal(tool().nextElementSibling?.classList.contains('pm-study-signal-actions'),true);
+   assert.equal(document.getElementById(tool().getAttribute('aria-controls')).firstElementChild?.classList.contains('case'),true);
+   assert.equal(document.querySelector('.case-highlight-stem button')!==null,false);
    assert.ok(tool().compareDocumentPosition(document.querySelector('.case'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
    assert.ok(tool().compareDocumentPosition(document.querySelector('.option'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
    assert.deepEqual(marks(),[]);

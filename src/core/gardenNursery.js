@@ -1,3 +1,5 @@
+import {NAMEPLATE_PRICE} from '../../server/nameplate-catalog.js';
+import {mergeNameplates} from './nameplateLedger.js';
 import {errorReviewRewardEntries} from './errorReviewCoins.js';
 import {gardenDuelId,hasGardenStreakRewards,validGardenRewardAmount} from '../../server/garden-reward-rules.js';
 import {cleanGardenHit,gardenWaterRounds} from './gardenCare.js';
@@ -312,20 +314,22 @@ export function gardenWallet(data){
  let cursor=0,unlockedBalance=0,spent=0;
  const scenes=new Set(['clasico']);
  const atelierOwned=new Set([...FREE_SCULPTURES.map(id=>'sculpture:'+id),'scene:marmol']);
+ const nameplateLedger=mergeNameplates(data?.settings?.nameplates),nameplates=new Set();
  const receipts=[
+  ...Object.entries(nameplateLedger?.bought||{}).map(([nameplate,at])=>({id:'nameplate:'+nameplate,nameplate,at,price:NAMEPLATE_PRICE})),
   ...Object.entries(ledger.bought).map(([id,record])=>({id,...purchaseOf(id,record)})),
   ...Object.entries(ledger.scenes?.bought||{}).map(([id,record])=>({id:'scene:'+id,scene:id,...record})),
   ...Object.entries(normalizeAtelier(data?.settings?.atelier).bought).map(([key,record])=>({id:'atelier:'+key,key,...record})),
  ];
- for(const {id,scene,key,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
+ for(const {id,scene,key,nameplate,at,price} of receipts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
   while(cursor<earnedAt.length&&earnedAt[cursor].at<=at)unlockedBalance+=earnedAt[cursor++].coins;
   if(unlockedBalance-spent<price)continue; // Deterministic after concurrent purchases; never an overdraft.
   spent+=price;
-  if(key)atelierOwned.add(key);else if(scene)scenes.add(scene);else owned.add(id);
+  if(nameplate)nameplates.add(nameplate);else if(key)atelierOwned.add(key);else if(scene)scenes.add(scene);else owned.add(id);
  }
  const chosen=ledger.scenes?.equipped?.id;
  const studyTotal=currentStudy.reduce((n,r)=>n+r.coins,0),duelTotal=fromDuels.reduce((n,r)=>n+r.coins,0),starTotal=currentStars.reduce((n,r)=>n+r.coins,0),retainedTotal=retained.reduce((n,r)=>n+r.coins,0);
- return {owned,atelierOwned,balance:studyTotal+duelTotal+starTotal+retainedTotal+fromErrorReview.reduce((n,r)=>n+r.coins,0)-spent,ledger,specialties:counts,plantRewards,scenes,scene:scenes.has(chosen)?chosen:'clasico'};
+ return {owned,atelierOwned,nameplates,nameplateBadge:nameplates.has(nameplateLedger?.equipped?.id)?nameplateLedger.equipped.id:null,balance:studyTotal+duelTotal+starTotal+retainedTotal+fromErrorReview.reduce((n,r)=>n+r.coins,0)-spent,ledger,specialties:counts,plantRewards,scenes,scene:scenes.has(chosen)?chosen:'clasico'};
 }
 export function equippedGardenPlant(row,wallet){
  const chosen=wallet.ledger.potted[row?.key]?.id;

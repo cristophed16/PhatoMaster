@@ -25,7 +25,7 @@ export function duelMistakes(result,accountId,group=false){
   const id=validId(q.questionId)?q.questionId:fallbackId(q,bank);
   const source=typeof q.source==='string'&&q.source.length<=500&&/^https?:\/\//i.test(q.source)?q.source:'';
   rows.push([id,{duel:(group?'group:':'solo:')+result.id+':'+i,at:result.starts,bank,prompt,options:q.options,
-   answer:q.answer,selected,explanation:text(q.explanation,2500),source,reviewed:false}]);
+   answer:q.answer,selected,explanation:text(q.explanation,2500),source,reviewed:false,...(text(q.specialty||result.topicLabel||(group?result.topic:''),100)?{specialty:text(q.specialty||result.topicLabel||(group?result.topic:''),100)}:{})}]);
  }
  return Object.fromEntries(rows);
 }
@@ -42,7 +42,10 @@ export function mergeDuelMistakes(...records){
   if(!validId(key)||!valid(item))continue;
   const prev=all.get(key);
   if(!prev||item.at>prev.at||(item.at===prev.at&&item.duel>prev.duel))all.set(key,item);
-  else if(item.duel===prev.duel&&item.reviewed===true&&prev.reviewed!==true)all.set(key,{...prev,reviewed:true});
+  else if(item.duel===prev.duel){
+   const specialty=[text(item.specialty,100),text(prev.specialty,100)].sort().at(-1);
+   if(specialty||item.reviewed===true)all.set(key,{...prev,...(specialty?{specialty}:{}),reviewed:prev.reviewed===true||item.reviewed===true});
+  }
  }
  return Object.fromEntries([...all].sort(([a],[b])=>a.localeCompare(b)));
 }

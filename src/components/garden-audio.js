@@ -151,6 +151,8 @@ const FX={
  equip:(c,o,t)=>{tone(c,o,t,{f:mtof(79),dur:.7,gain:.09,type:'triangle',attack:.01});tone(c,o,t+.12,{f:mtof(84),dur:.9,gain:.09,type:'triangle',attack:.01});},
  grow:(c,o,t)=>{tone(c,o,t,{f:330,f2:660,dur:.6,gain:.08,type:'triangle',attack:.05});tone(c,o,t+.45,{f:mtof(88),dur:.8,gain:.05});},
  achievement:(c,o,t)=>{[72,76,79,84].forEach((m,i)=>tone(c,o,t+i*.1,{f:mtof(m),dur:1.4-i*.1,gain:.08,type:'triangle',attack:.01}));tone(c,o,t+.45,{f:mtof(91),dur:1.2,gain:.03});},
+ 'duel-correct':(c,o,t)=>{tone(c,o,t,{f:659.25,dur:.105,gain:.045,type:'sine'});tone(c,o,t+.075,{f:880,dur:.15,gain:.04,type:'sine'});},
+ 'duel-incorrect':(c,o,t)=>tone(c,o,t,{f:330,f2:247,dur:.19,gain:.045,type:'triangle',attack:.012}),
 };
 const ACTION_FX={buy:'coin','buy-scene':'coin','equip-scene':'equip',plant:'equip'};
 
@@ -247,6 +249,15 @@ export function gardenSfx(kind){
  if(!L)return;
  L.pending=true;
  L.ctx.resume().then(()=>play(L.ctx,L.fx,L.ctx.currentTime+.03)).catch(()=>{}).finally(()=>{L.pending=false;});
+}
+// Crea y desbloquea Web Audio durante el gesto del jugador; el resultado del servidor
+// puede llegar después, cuando el navegador ya no considera activo ese gesto.
+export function prepareGardenSfx(){
+ if(!gardenAudioPrefs().sound)return;
+ const L=ensure();
+ if(!L)return;
+ L.pending=true;
+ L.ctx.resume().catch(()=>{}).finally(()=>{L.pending=false;});
 }
 
 // Renderiza unos segundos sin altavoces para medir niveles en las pruebas del navegador.

@@ -115,7 +115,8 @@ test('eight players can start and a cancelled lobby never reveals its deck',asyn
 
 test('ENAM group rooms work for a regular account and are scoped to participants',async()=>{
  const {call}=setup();
- const byId=new Map([['q1',{...questions[0],examReference:'ENAM 2020 · Tomo 1, p. 30'}],['q2',questions[1]],['q3',questions[2]]]);
+ const noteFor=option=>({text:'Justificación: '+option,source:'https://pubmed.ncbi.nlm.nih.gov/2/'});
+ const byId=new Map(questions.slice(0,3).map((q,i)=>['q'+(i+1),{...q,examReference:'ENAM 2020 · Tomo 1, p. 30',recovery:{notes:q.options.map((option,j)=>q.answer===j?null:noteFor(option))}}]));
  const opts={owner:true,loadLibrary:async()=>({topics:[{id:'mixto',label:'Mixto',count:3}],byId,idsFor:()=>[...byId.keys()]})};
  const input={action:'create',friends:['b','c'],duration:60,lives:3,bank:'enam'};
  const reader={...opts,owner:false};
@@ -128,7 +129,13 @@ test('ENAM group rooms work for a regular account and are scoped to participants
  await call('a',1002,{action:'start',id},'',undefined,opts);
  const r=await call('b',6002,null,'?id='+id,undefined,{...opts,owner:false});
  assert.equal(r.status,200);
- assert.ok((await r.json()).question.prompt);
+ const active=await r.json();
+ assert.ok(active.question.prompt);
+ assert.doesNotMatch(JSON.stringify(active),/optionNotes|Justificación/);
+ await call('b',6003,{action:'answer',id,token:0,choice:0},'',undefined,reader);
+ const final=await call('b',66002,null,'?id='+id,undefined,reader).then(r=>r.json());
+ const q=final.review[0];
+ assert.deepEqual(q.optionNotes,q.options.map((option,j)=>j===q.answer?null:noteFor(option)));
  assert.equal((await call('d',6002,null,'?id='+id,undefined,opts)).status,404);
 });
 

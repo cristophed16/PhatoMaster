@@ -28,15 +28,14 @@ function gardenReasons(row){
  ].filter(Boolean);
 }
 
-function GardenScene(){
+function GardenScene({rows,wallet}){
+ const plants=[...rows].filter(row=>row.stage>=0).sort((a,b)=>b.stage-a.stage).slice(0,3);
  return <div className="pg-landscape" aria-hidden="true">
   <svg viewBox="0 0 530 260" focusable="false">
    <path d="M64 233h421M113 233v-78a147 103 0 0 1 294 0v78M132 233v-76a128 86 0 0 1 256 0v76M260 52v181M113 151h294M99 245h315" fill="none" stroke="currentColor" opacity=".36"/>
    <path d="M149 231 260 158l111 73M186 231l74-48 74 48" fill="none" stroke="currentColor" opacity=".24"/>
   </svg>
-  <div className="pg-header-specimen pg-header-lavender"><GardenPlant id="lavender" stage={4} animate={false}/></div>
-  <div className="pg-header-specimen pg-header-ceibo"><GardenPlant id="ceibo" stage={4} animate={false}/></div>
-  <div className="pg-header-specimen pg-header-bonsai"><GardenPlant id="moon-bonsai" stage={4} animate={false}/></div>
+  {plants.length?plants.map((row,index)=><div key={row.key} className={`pg-header-specimen pg-header-owned pg-header-owned-${plants.length} pg-header-owned-${index}`}><GardenPlant id={equippedGardenPlant(row,wallet)} stage={row.stage} animate={false}/></div>):<><div className="pg-header-specimen pg-header-lavender"><GardenPlant id="lavender" stage={4} animate={false}/></div><div className="pg-header-specimen pg-header-ceibo"><GardenPlant id="ceibo" stage={4} animate={false}/></div><div className="pg-header-specimen pg-header-bonsai"><GardenPlant id="moon-bonsai" stage={4} animate={false}/></div></>}
  </div>;
 }
 
@@ -54,6 +53,31 @@ function EarnGoal({species,wallet}){
   <span>{track?.name} · {have}/{SPECIALTY_TARGET}</span>
   <span className="pg-goal-bar" aria-hidden="true"><i style={{width:Math.round(have/SPECIALTY_TARGET*100)+'%'}}/></span>
  </small>;
+}
+function PlantPicker({row,wallet,onChange}){
+ const [open,setOpen]=useState(false),wrap=useRef(null);
+ const selected=wallet.owned.has(wallet.ledger.potted[row.key]?.id)?wallet.ledger.potted[row.key].id:null;
+ const currentId=selected||equippedGardenPlant(row,wallet),current=GARDEN_SPECIES.find(s=>s.id===currentId);
+ const plantStage=Math.max(0,row.stage);
+ useEffect(()=>{
+  if(!open)return;
+  const outside=e=>{if(!wrap.current?.contains(e.target))setOpen(false);};
+  const key=e=>{if(e.key==='Escape')setOpen(false);};
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};
+ },[open]);
+ const choose=id=>{onChange({kind:'plant',key:row.key,id});setOpen(false);};
+ return <div className="pg-plant-picker" ref={wrap}>
+  <span className="pg-sr" id="pg-plant-picker-label">Planta para {row.title}</span>
+  <button type="button" className="pg-plant-current" aria-haspopup="dialog" aria-expanded={open} aria-label={'Elegir planta para '+row.title+' · '+current?.name} onClick={()=>setOpen(v=>!v)}>
+   <GardenPlant id={currentId} stage={plantStage} animate={false}/><span>{current?.name}</span><ChevronDown size={17} aria-hidden="true"/>
+  </button>
+  {open&&<div className="pg-plant-popover" role="dialog" aria-labelledby="pg-plant-picker-label">
+   <div className="pg-plant-options" role="listbox" aria-label={'Plantas disponibles para '+row.title}>
+    {GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><button type="button" role="option" aria-selected={selected===s.id} key={s.id} onClick={()=>choose(s.id)}><span className="pg-plant-option-art"><GardenPlant id={s.id} stage={plantStage} animate={false}/></span><strong>{s.name}</strong></button>)}
+   </div>
+  </div>}
+ </div>;
 }
 const coins=n=>n.toLocaleString('es-PE');
 const sceneStatus=(s,wallet)=>s.id===wallet.scene?'eq':wallet.scenes.has(s.id)?'own':wallet.balance>=s.price?'avail':'poor';
@@ -266,11 +290,11 @@ export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,on
  },[current?.key]);
  return <div className="pg" data-scene={wallet.scene||'clasico'}>
   <header className="pg-hero">{wallet.scene&&wallet.scene!=='clasico'&&<GardenBackdrop scene={wallet.scene} className="pg-hero-scene"/>}
-   <GardenScene/>
+   <GardenScene rows={rows} wallet={wallet}/>
    <div className="pg-audio" role="group" aria-label="Vivero y sonido del jardín">
     <Nursery wallet={wallet} onGardenAction={onGardenAction} preview={showcase&&{id:equippedGardenPlant(showcase,wallet),stage:showcase.stage}}/>
-    <button type="button" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
-    <button type="button" aria-pressed={audio.sound} aria-label="Sonidos del jardín" title={audio.sound?'Apagar sonidos':'Encender sonidos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
+    <button type="button" className="pg-audio-music" aria-pressed={audio.music} aria-label="Música" title={audio.music?'Apagar música':'Encender música'} onClick={()=>setGardenAudio('music',!audio.music)}><Music size={19} aria-hidden="true"/></button>
+    <button type="button" className="pg-audio-sound" aria-pressed={audio.sound} aria-label="Ambiente y efectos de sonido" title={audio.sound?'Apagar ambiente y efectos':'Encender ambiente y efectos'} onClick={()=>setGardenAudio('sound',!audio.sound)}><Volume2 size={20} aria-hidden="true"/></button>
    </div>
    <div className="pg-heading"><h1>Jardín del progreso</h1>
    {rows.length?<p className="pg-stats"><span data-tone="plots"><Sprout size={15} aria-hidden="true"/><b>{rows.length}</b><small> {rows.length===1?'parcela':'parcelas'}</small></span><span data-tone="adult"><Flower2 size={15} aria-hidden="true"/><b>{rows.filter(r=>r.stage===4).length}</b><small> adultas</small></span></p>:<p>Aquí crecerán tus especialidades.</p>}</div>
@@ -285,11 +309,9 @@ export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,on
     </div>
     {current.wilted&&<ul className="pg-need-reasons" id={reasonsId} hidden={!reasonsOpen}>{(reasons.length?reasons:['Refuerzo recomendado']).map(reason=><li key={reason}>{reason}</li>)}</ul>}
    </div>
-   <div className="pg-detail-actions">
+    <div className="pg-detail-actions">
     {roundSizes.length>0&&<div className="pg-study-choices" role="group" aria-label="Elegir cantidad de preguntas del ENAM">{roundSizes.map(count=><button type="button" className="pg-review-needs" key={count} aria-label={`Estudiar ${count} ${count===1?'pregunta':'preguntas'} del ENAM en ${current.title}`} onClick={()=>onStudyNeeds(current,count)}><BookOpen size={17} aria-hidden="true"/><span>{count}</span></button>)}</div>}
-    <label>Planta<select value={wallet.owned.has(wallet.ledger.potted[current.key]?.id)?wallet.ledger.potted[current.key].id:''} onChange={e=>onGardenAction({kind:'plant',key:current.key,id:e.target.value||null})}>
-     <option value="">Automática</option>{GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
-    </select></label>
+    <PlantPicker row={current} wallet={wallet} onChange={onGardenAction}/>
    </div>
   </section>}
   <section className="pg-field" aria-labelledby="pg-field-title" style={tint?{'--pg-scene-tint':tint}:undefined}>
@@ -304,13 +326,13 @@ export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,on
     return <section className="pg-bed" key={key} aria-label={label}>
      <h3>{label} <span>{plants.length}</span></h3>
      <ul>{plants.map((row,i)=><li key={row.key}><button type="button" className="pg-plot" aria-pressed={current?.key===row.key} onClick={()=>open(row)} style={{'--garden-delay':Math.min(i,8)*39+'ms'}}>
-     <span className="pg-vignette"><GardenPlant key={equippedGardenPlant(row,wallet)+row.stage+(row.wilted?'w':'')} stage={row.stage} id={equippedGardenPlant(row,wallet)} wilted={row.wilted}/></span>
+     <span className="pg-vignette"><GardenPlant key={equippedGardenPlant(row,wallet)+row.stage+(row.wilted?'w':'')} stage={row.stage} id={equippedGardenPlant(row,wallet)} wilted={row.wilted} plotAligned/></span>
       <strong>{row.title}</strong><span className="pg-state">{gardenStageLabel(row.stage,equippedGardenPlant(row,wallet))}</span>
      </button>{row.wilted&&current?.key!==row.key&&<button type="button" className="pg-thirst-button" aria-label={'Ver motivos de refuerzo en '+row.title} onClick={()=>{setOpenReasons(row.key);open(row);}}><Droplet size={16} aria-hidden="true"/></button>}</li>)}</ul>
     </section>;
    })}
   </section>
-  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Adulta: al responder el 80 % del banco. Esta etapa se conserva durante los descansos.</li></ol><p>La gota azul señala las especialidades que conviene repasar primero. Tócala para ver por qué. La planta muestra su única fase marchita cuando la retención cae claramente bajo el objetivo o se acumulan errores prioritarios sin resolver. La revisión de esos conocimientos actualiza la alerta; las etapas y compras se conservan.</p>
+  <details className="pg-key"><summary><Flower2 size={18} aria-hidden="true"/> Crecimiento y colección <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary><ol><li>Sin sembrar: menos del 5 % del banco respondido.</li><li>Brote: al responder el 5 % del banco.</li><li>En crecimiento: al responder el 25 %.</li><li>En flor o con capullos, según la planta: al responder la mitad del banco.</li><li>Adulta: al responder el 80 % del banco. Esta etapa se conserva durante los descansos.</li></ol><p>La gota azul señala las especialidades que conviene repasar primero. Tócala para ver por qué. Reforzar esos conocimientos actualiza la alerta sin cambiar la etapa de crecimiento ni las compras.</p>
    <h3 className="pg-coins-title"><GoldCoin size={20}/> Cómo ganar monedas</h3>
    <ul className="pg-coins">
     <li><span className="pg-coin-gain"><GoldCoin size={18}/>+1</span><span><strong>Estudio:</strong> por tu primer acierto en cada pregunta.</span></li>

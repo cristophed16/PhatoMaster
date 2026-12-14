@@ -400,3 +400,86 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Respaldo opaco si el navegador no admite desenfoque o si el usuario pide menos transparencia; sin animación con movimiento reducido; contorno de sistema en colores forzados.
 - Comprobado a 390 px en Inicio, Atelier y modo oscuro; el desenfoque se verificó sobre un fondo de alto contraste.
 - Ajuste: barra más transparente (fondo al 36 % en claro y 40 % en oscuro) y cinco accesos: Inicio, Progreso, Duelos (al centro), Atelier y Más. La Biblioteca sigue disponible en «Más».
+
+## Rediseño visual B · Vidrio (12 de diciembre de 2026)
+
+- Nueva identidad «Clínico sereno»: hueso, verde azulado, tinta y coral; modo nocturno propio, luz ambiental y grano sutil. Source Sans 3 y Source Serif 4 se sirven desde el bundle local.
+- Navegación con controles flotantes de vidrio, panel lateral que se oculta por completo y dock inferior centrado. La entrada visual al Atelier mantiene su identidad propia.
+- Inicio, Biblioteca, Jardín, Estudio/Revisión, Duelos, Perfil y diálogos se remaquetaron según `docs/rediseno-b-vidrio/capturas`. Tarjetas de pregunta, alternativas y explicaciones usan vidrio denso. El fondo equipado del vivero permanece detrás de sesiones de estudio compatibles; comprobé Patio zen y Claustro en sesiones abiertas desde Biblioteca.
+- Se conserva la portada y los logros del perfil; la racha se muestra con su dato actual. No se inventó un nivel, pues no existe ese campo en el perfil actual. Se conservó el estado actual de los controles de sesión; no se añadió el interruptor de errores porque el modelo de sesión no tiene esa opción y este rediseño no cambia la lógica de estudio.
+- Las preferencias de movimiento reducido y transparencia reducida tienen alternativas; los estilos del rediseño no alcanzan el Atelier ni el videojuego Hemostasia.
+- Comprobado en Chromium con 54 capturas: nueve pantallas, tres tamaños (390, 768 y 1440 px) y dos temas. Resultado: sin desbordamiento horizontal. Galería: `docs/rediseno-b-vidrio/verificacion/README.md`. Pruebas: 292 aprobadas y los mismos 16 fallos preexistentes de v253; build correcto, con aviso existente de bundle principal grande.
+
+### Aviso al salir con progreso pendiente
+- Al pausar una sesión compatible o confirmar el cierre de sesión, el diálogo de vidrio permite esperar la confirmación o salir conservando el guardado local. Las secciones ordinarias y el resumen no esperan a la red.
+- El aviso se activa por cambios de progreso locales, no por la descarga de la biblioteca. Al cerrar la pestaña, el navegador controla el aviso nativo cuando lo admite.
+
+## Ajustes visuales de Biblioteca, Jardín y Atelier (12 de diciembre de 2026)
+- El dock móvil ahora ordena Inicio · Biblioteca · Duelos · Jardín · Atelier; Biblioteca apila icono y rótulo dentro de su pastilla para que quepa sin desplazar Duelos del centro.
+- Se restauran las cubiertas propias de los libros y se limita el texto de capítulos y cubiertas al ancho de las tarjetas con saltos de línea seguros.
+- La portada del Jardín deja de repetir el nombre del fondo. En la cabecera aparecen plantas reales de la colección; en Inicio, la ilustración propia ocupa más espacio sin tapar el rótulo. La ficha centra la planta completa para mostrar su maceta.
+- Tienda, música y sonido ya no usan círculos ni una cápsula común; sus iconos tienen colores propios. Los selectores del Atelier se mantienen dentro del área visible y sus iconos usan el mismo tamaño.
+- Verificación local: `npm test` 380/380; `npm run build` correcto. No se publicó ni se comprobó con una cuenta real o teléfono físico.
+
+### Taller: avance y repasos
+- Distingue errores disponibles hoy de los programados para más adelante. La primera corrección y los pasos espaciados muestran avance visual; la fase final sigue exigiendo el ciclo completo.
+- Cada escultura abre la misma cola que indica su ficha, sin retomar errores ya corregidos antes de su fecha.
+
+- Taller: una ronda solo puede avanzar una fase. Un acierto diferido no cuenta dos veces para el tallado; la fecha de repaso y el ciclo académico no cambian.
+
+- Taller: las copias del mismo intento no cuentan como otro repaso. La ficha distingue las preguntas distintas de las respuestas registradas.
+
+## Repaso individual al terminar un duelo (12 de diciembre de 2026)
+- Se quitó la revisión compartida que esperaba que ambos jugadores coincidieran en la misma alternativa. Al terminar, cada participante puede recuperar sus propios errores de forma independiente; no suma puntos ni monedas.
+- Los errores y alternativas probadas se guardan por jugador en el registro JSON del duelo. Una respuesta incorrecta queda marcada y permite probar otra; la clave y el comentario se muestran al acertar. La revisión comparativa oculta la clave de los errores propios mientras sigan pendientes.
+- Revisión visual en móvil, tableta y escritorio y pruebas automatizadas pendientes.
+
+## Retroalimentación de error y motivos (12 de diciembre de 2026)
+- Se quitó el rótulo visual «Respuesta incorrecta» tras seleccionar una alternativa. El anuncio permanece para lectores de pantalla; las discrepancias de clave y otros datos adicionales siguen visibles cuando corresponden.
+- Los botones de «Motivo del error» usan superficies Glass y estados seleccionados diferenciados, con respaldo para transparencia y movimiento reducidos.
+- La compilación pasó; revisión visual y pruebas automatizadas pendientes.
+
+## Copiar pregunta desde estudio (12 de diciembre de 2026)
+- Se añadió junto a la bandera un icono transparente para copiar el enunciado mostrado y sus alternativas, listo para pegarlo en una IA. Incluye confirmación accesible y respaldo de portapapeles.
+- Disponible en estudio, repaso rápido y revisión; no aparece en duelos.
+- `npm run build` pasó; revisión visual y pruebas automatizadas pendientes.
+
+## Limpieza de etiquetas y barra de estudio centrada (13 de diciembre de 2026)
+- En el detalle de opciones, «Alternativa por alternativa» y «Tu elección» dejan de ocupar espacio visual; el encabezado se conserva para lectores de pantalla.
+- La pastilla superior de la sesión queda centrada en la pantalla y el texto de progreso alineado al centro, con el control de música equilibrado a un lado.
+- El panel de confianza ahora combina reflejo superior, profundidad interior, desenfoque más definido y matices de cada nivel en ambos temas. La barra centrada y las etiquetas simplificadas se incluyen en el mismo cambio.
+- `npm run build` correcto; la revisión visual interactiva queda pendiente.
+
+
+## Vidrio reforzado en la calibración de confianza (13 de diciembre de 2026)
+- El panel gana un reflejo interior más claro, un borde luminoso y sombra de profundidad; los botones Dudé, Seguro y Muy seguro reciben capas de vidrio con tintes ámbar, azul y verde.
+- Los tonos se adaptan al tema oscuro; se conserva un fondo opaco cuando el dispositivo pide reducir transparencia.
+- `npm run build` pasó; la revisión visual interactiva queda pendiente.
+
+## Barra lateral más limpia (13 de diciembre de 2026)
+- «Estudiar» se conserva como rótulo accesible para lectores de pantalla, oculto visualmente; «Mi espacio» inicia sin título redundante.
+- Se ocultó el indicador visual de desplazamiento del panel lateral, conservando su desplazamiento vertical.
+- Se corrigió el icono faltante en el resumen de recompensas, que podía dejar en blanco resultados con más de tres parcelas afectadas.
+- `npm run build` pasó tras integrar el `main` actual. Las pruebas enfocadas de resultados y lanzamiento del simulacro pasaron (2/2). La suite completa registró 404 aprobadas y una prueba de archivo detenida con código 137 (`tests/study-render.test.js`, límite de memoria del proceso).
+
+## Acceso y archivo de Simulacros ENAM (13 de diciembre de 2026)
+- El botón «Simulacro ENAM» de Mi espacio abre un módulo propio con acciones para iniciar una evaluación nueva y revisar simulacros ENAM guardados. El historial excluye los repasos rápidos y permite reabrir el resultado con su detalle existente.
+- Al salir de un resultado de simulacro se regresa al módulo de simulacros. La selección de preguntas, la puntuación y el almacenamiento siguen usando el flujo actual.
+- Se corrigió un test de renderizado frágil: una comparación de nodos DOM fallaba tras cambiar los controles de la pregunta y Node intentaba volcar una rama con imágenes base64, agotando el límite de memoria. Ahora verifica estructura sin imprimir el DOM.
+- `npm test`: 407/407. `npm run build`: correcto; persiste el aviso existente del paquete principal mayor de 500 kB. Sin migraciones ni cambios de datos.
+- Pruebas de integración cubren navegación, inicio, retorno y reapertura del historial. No se hizo captura visual en dispositivo ni se publicó.
+
+## Simulacro ENAM centrado en pantalla (13 de diciembre de 2026)
+- Durante el simulacro, la pregunta ocupa un carril centrado respecto al viewport completo y puede usar el ancho disponible sin quedar desplazada por el espacio reservado al menú. El encabezado flotante y la navegación general no cambian.
+- El estilo se activa únicamente para sesiones ENAM en modo simulacro; el repaso rápido y las demás sesiones conservan su composición.
+
+## 2026-12-14 · Vidrio en Duelos, Perfil y Simulacros (rama claude/vidrio-duelos-perfil, sobre design/vidrio-v299)
+- Nueva capa `src/vidrio-secciones.css` (importada tras `interface.css`); solo presentación.
+- Global: el contenido principal ya no muestra un marco verde al recibir el foco programático al navegar; el foco por teclado de los controles se mantiene.
+- Amigos y Duelos: paneles de vidrio, iconos en mosaico, botones en pastilla, avisos de vidrio, «Últimos duelos» como sección con separador.
+- Perfil: métricas en tres mosaicos, accesos (Ajustes, Sincronización, Amigos, Marcadas) como lista de vidrio alineada, gráfico semanal sin cápsulas grises vacías y con estado «Sin respuestas esta semana.» (único cambio de JSX, en `MyProfile.jsx`).
+- Privacidad: casillas convertidas en interruptores; «Guardar cambios» en pastilla con estado desactivado legible.
+- Editar perfil, Tienda y Logros: selectores y filtros en pastillas segmentadas, tarjetas de recompensa de vidrio, precios de insignias en pastilla dorada, buscador de logros con un solo borde.
+- Simulacro ENAM: acciones como mosaicos grandes (iniciar en verde profundo, historial en vidrio con contador).
+- Sesión rápida/simulacro: la barra «Pausar y salir» y el reloj bajan bajo las herramientas flotantes (antes se superponían en móvil) y pasan a pastillas de vidrio.
+- Comprobado: 390, 768 y 1440 px; claro y oscuro; sin desbordes horizontales; `npm run build` correcto; pruebas iguales a la v299 (26 fallos previos por archivos privados de ENAM/servidor; `duel-notifications-app` es intermitente bajo presión de memoria y pasa aislada).

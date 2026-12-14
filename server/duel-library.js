@@ -68,15 +68,22 @@ const tag=(q,bank)=>{
  if(/^(?:Bioestad[ií]stica:|Caso-control|Incidencia acumulada|Muestreo:|Pruebas diagn[oó]sticas:|Tasa de ataque)/iu.test(q.topic))return 'epidemiologia';
 };
 const officialEdits=new Map([
+ ['2024-03-17',['https://www.aspefam.org.pe/enam/enam2024e/examen_enam_17.03.2024.pdf',22]],
+ ['2024-07-14',['https://www.aspefam.org.pe/enam/enam2024e2/examen_enam_14.07.2024.pdf',22]],
+ ['2025-03-30',['https://www.aspefam.org.pe/enam/enam2025e/examen_enam_30.03.2025.pdf',22]],
+ ['2024-11-17',['https://www.aspefam.org.pe/enam/enam2024ord/examen_enam_17112024.pdf',21]],
+ ['2025-12-07',['https://www.aspefam.org.pe/enam/enam2025e2/examen_enam_07.12.2025.pdf',26]],
  ['2025-10-12',['https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025.pdf',20]],
  ['2026-04-26',['https://www.aspefam.org.pe/enam/enam2026e/examen_enam_26.04.2026.pdf',23]],
  ['2026-07-05',['https://www.aspefam.org.pe/enam/enam2026e2/examen_enam_05.07.2026.pdf',23]],
 ]);
+const preinternosUrl='https://www.aspefam.org.pe/enam/enam2025ord/examen_enam_12.10.2025_preinternos.pdf';
 const officialCitation=q=>{
- const p=q.provenance,edition=officialEdits.get(p?.examDate);
+ const p=q.provenance,isPreinternos=p?.examDate==='2025-10-12'&&p?.examUrl===preinternosUrl;
+ const edition=isPreinternos?[preinternosUrl,20]:officialEdits.get(p?.examDate);
  if(!edition||p.examUrl!==edition[0]||!Number.isInteger(p.examNumber)||p.examNumber<1||p.examNumber>180||!Number.isInteger(p.page)||p.page<1||p.page>edition[1])return null;
  const date=p.examDate.split('-').reverse().join('/');
- return {examReference:'Adaptada del ENAM '+date+' · Pregunta '+p.examNumber,examUrl:edition[0]+'#page='+p.page};
+ return {examReference:'Adaptada del ENAM '+date+(isPreinternos?' · Preinternos':'')+' · Pregunta '+p.examNumber,examUrl:edition[0]+'#page='+p.page};
 };
 const chapterId=n=>'enam-cap-'+n;
 function examReference(q){
@@ -97,6 +104,12 @@ function recoveryMaterial(q,bank){
  let pearlSource=null;
  try{const u=new URL(reviewed?.source?.url);if(u.protocol==='https:'&&sources.has(u.hostname))pearlSource=u.href;}catch{}
  return {book,notes,pearl:pearl&&pearlSource?{text:pearl,source:pearlSource}:null};
+}
+export function duelReviewNotes(q,order){
+ const notes=q.recovery?.notes;
+ if(!Array.isArray(notes))return null;
+ const aligned=order.map(i=>i===q.answer?null:notes[i]??null);
+ return aligned.some(Boolean)?aligned:null;
 }
 export function projectDuelLibrary(payload,bank){
  const catalog=bank==='enam'?enamAreas:areas;
@@ -138,7 +151,7 @@ export function projectDuelLibrary(payload,bank){
  const topics=[{id:'mixto',label:'Mixto · todas las áreas',count:all.length},
   ...catalog.flatMap(([id,label])=>byTopic.get(id).length?[{id,label,count:byTopic.get(id).length}]:[]),
   ...[...chapters].sort(([a],[b])=>a-b).map(([n,label])=>({id:chapterId(n),label,count:byTopic.get(chapterId(n)).length,group:'chapter'}))];
- return {topics,byId,idsFor:topicId=>[...(topicId==='mixto'?all:byTopic.get(topicId)||[])]};
+ return {topics,byId,contextById:new Map(payload.questions.filter(q=>q?.id&&typeof q.prompt==='string').map(q=>[q.id,{id:q.id,prompt:q.prompt,options:q.options,answer:q.answer}])),idsFor:topicId=>[...(topicId==='mixto'?all:byTopic.get(topicId)||[])]};
 }
 
 const scopes=Object.freeze({enam:enamRequest,crimed:crimedRequest});

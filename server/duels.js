@@ -1,9 +1,11 @@
+import {validNameplate} from './nameplate-catalog.js';
+import {duelNovelty,noveltyFilter,noFreshDuel,noDuelHistory} from './duel-novelty.js';
 import {completedOnly,decodeHistoryCursor,projectHistory,soloListQuery,soloTerminal} from './duel-history.js';
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt} from './garden-reward-rules.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,FISCHER_POINTS_THRESHOLD} from './social-profile-shape.js';
 import {bossCases,bossTopics,caseStages,relatedRecovery} from './duel-cases.js';
-import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} from './duel-difficulty.js';
-import {loadDuelLibrary} from './duel-library.js';
+import {progressiveEntries} from './duel-difficulty.js';
+import {duelReviewNotes,loadDuelLibrary} from './duel-library.js';
 import {kinds,skipDistance,wildcardEvents,playOrder,activeWildcard,rescueSlots,wildcardStock,clinicalCue,discardedOptions} from './duel-wildcards.js';
 import {questions, deckVersion, duelCatalog, questionIndices} from './duel-bank.js';
 
@@ -20,18 +22,21 @@ const fail=(error,status=400)=>json({error},status);
 const parse=(row)=>({deck:JSON.parse(row.round),host:JSON.parse(row.host_answers),guest:JSON.parse(row.guest_answers)});
 const rand=n=>{const u=new Uint32Array(1),max=2**32-(2**32%n);do{crypto.getRandomValues(u)}while(u[0]>=max);return u[0]%n};
 function shuffled(arr){arr=[...arr];for(let i=arr.length-1;i>0;i--){const j=rand(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr;}
-function newDeck(topic,previousFirst,compare,bank,library,duration,mode,wildcards,recent){
+function newDeck(topic,previousFirst,compare,bank,library,duration,mode,wildcards,eligibility,lives){
  if(mode==='boss'){
-  const cases=bossCases.filter(c=>topic==='mixto'||c.topic===topic),fresh=cases.filter(c=>c.id!==previousFirst);
-  const c=shuffled(fresh.length?fresh:cases)[0];
-  return {v:3,mode,topic,bank:'original',topicLabel:c.label,caseId:c.id,compare,
+  const cases=bossCases.filter(c=>(topic==='mixto'||c.topic===topic)&&!eligibility.seenCases.has(c.id)&&!c.steps.some(q=>!noveltyFilter([0],()=>q,eligibility).length));
+  const c=shuffled(cases)[0];
+  if(!c)return null;
+  return {v:3,mode,topic,novelty:true,bank:'original',topicLabel:c.label,caseId:c.id,compare,
    entries:c.steps.map((q,i)=>({i,opts:shuffled(q.options.map((_,o)=>o))}))};
  }
  const ids=library?library.idsFor(topic):questionIndices(topic);
  const lookup=i=>library?library.byId.get(i):questions[i];
  const limit=Math.min(maxLibrary,Math.max(9,Math.ceil(duration/15)));
- const order=progressiveEntries(ids,lookup,{limit,previousFirst,recent,shuffle:shuffled});
- return {v:library?2:deckVersion,topic,bank,topicLabel:library?.topics.find(t=>t.id===topic)?.label,compare,progressive:true,...(wildcards?{wildcardRules:2}:{}),
+ const fresh=noveltyFilter(shuffled(ids),lookup,eligibility);
+ if(fresh.length<lives)return null;
+ const order=progressiveEntries(fresh,lookup,{limit,previousFirst,shuffle:shuffled});
+ return {v:library?2:deckVersion,topic,bank,novelty:true,topicLabel:library?.topics.find(t=>t.id===topic)?.label,compare,progressive:true,...(wildcards?{wildcardRules:2}:{}),
   entries:order.map(({i,level})=>({i,level,opts:shuffled(lookup(i).options.map((_,o)=>o))}))};
 }
 const questionFor=(entry,library)=>library?library.byId.get(entry.i):questions[entry.i];
@@ -95,7 +100,7 @@ function recoverySolution(row,library,index){
  const q=questionFor(e,library), material=q.recovery;
  const transfer=relatedRecovery(q);
  return {summary:q.explanation,source:q.source,examReference:q.examReference,book:material?.book,
-  notes:material?.notes?e.opts.map(o=>material.notes[o]):null,
+  notes:duelReviewNotes(q,e.opts),
   pearl:material?.pearl, ...transfer};
 }
 
@@ -104,12 +109,15 @@ function recoverySolution(row,library,index){
 function correspondencePhase(row,deck,now,players,role){
  if(row.cancelled)return 'cancelled';
  const deadline=row.created+turnWindow;
- if(row.starts==null)return now>=deadline?'expired':'pending';
+ if(row.starts==null&&!deck.postalAutoStart)return now>=deadline?'expired':'pending';
  const isDone=side=>turnStart(deck,side)!==null&&(now>=turnEnd(deck,side)||players[side].eliminated||players[side].exhausted);
  const sides=['host','guest'];
  if(sides.some(side=>isDone(side)&&players[side].correct+players[side].errors===0))return 'expired';
  if(sides.every(isDone))return 'finished';
- if(now>=deadline)return 'expired';
+ // New invitations give the guest 48 hours to START, not to finish.
+ if(deck.postalAutoStart){
+  if(row.starts==null)return now>=deadline?'expired':role==='guest'?'pending':isDone(role)?'waiting':'playing';
+ }else if(now>=deadline)return 'expired';
  if(turnStart(deck,role)===null)return 'ready';
  return isDone(role)?'waiting':'playing';
 }
@@ -151,7 +159,7 @@ function view(row,uid,now,detail=false,library=null){
  const state=asyncPlay?correspondencePhase(row,deck,now,players,role):phase(row,now,s1,s2);
  const deadline=asyncPlay?row.created+turnWindow:null;
  const out={id:row.id,state,role,lives,duration:row.duration,serverNow:now,starts:asyncPlay?turnStart(deck,role):row.starts,ends:asyncPlay?turnEnd(deck,role):row.ends,
- ...(asyncPlay?{timing:correspondence,deadline,canStart:state==='ready'&&now+turnSeconds*1000<=deadline}:{}),
+ ...(asyncPlay?{timing:correspondence,deadline,canStart:state==='ready'&&now+turnSeconds*1000<=deadline,...(deck.postalAutoStart?{startOnAccept:state==='pending'&&role==='guest'}:{})}:{}),
  opponent:players[other].alias,self:players[role],version:row.version,
  topic:deck.topic||'basicas',bank:deck.bank||'original',bankLabel:bankNames[deck.bank||'original'],topicLabel:deck.topicLabel||((!deck.topic||deck.topic==='basicas')?'Fisiología + Epidemiología (anterior)':duelCatalog.find(t=>t.id===deck.topic)?.label),totalQuestions:entries.length,comparison:deck.compare===true,progressive:deck.progressive===true,...(newRules?{wildcardRules:true}:{}),...(deck.mode==='boss'?{mode:'boss'}:{})};
  const winner=state==='finished'?matchWinner(players,newRules):null;
@@ -165,36 +173,60 @@ function view(row,uid,now,detail=false,library=null){
  if(!detail)return out;
  out.opponentUid=row[other];
  if(!asyncPlay&&(state==='playing'||state==='countdown'))out.rival=players[other];
+ const pendingOrderFor=side=>orders[side].slice(answers[side].length);
+ const practiceFor=side=>new Map([...((deck.studyPractice?.[side]||[]).map((pick,slot)=>[pendingOrderFor(side)[slot],pick])),
+  ...Object.entries(deck.studyPracticeByToken?.[side]||{}).map(([index,pick])=>[Number(index),pick])]);
+ const drillFor=side=>deck.studyDrill?.[side]||{};
+ const myDrill=drillFor(role),myPractice=practiceFor(role);
+ const pendingOrder=pendingOrderFor(role);
  const recovering=(state==='playing'||state==='waiting')&&players[role].eliminated;
- const postgame=state==='finished'&&(players[role].eliminated||(winner===other&&players[role].errors));
+ const postgame=state==='finished'&&players[role].errors>0;
  if(recovering||postgame){
-  // A live question only unlocks if the rival already committed an answer to that
-  // actual token (not cursor position), or is also unable to answer it anymore.
-  const otherAnswered=new Set(orders[other].slice(0,answers[other].length));
-  const canRetry=index=>state==='finished'||(!asyncPlay&&(players[other].eliminated||players[other].exhausted||otherAnswered.has(index)));
-  out.recovery=missedItems(entries,answers[role],library,orders[role],canRetry);
+  const saved=deck.studyReview?.[role]||{};
+  out.recovery=missedItems(entries,answers[role],library,orders[role],index=>state==='finished'&&!Number.isInteger(saved[index]?.right)).map(item=>{
+   const state=saved[item.index];
+   return {...item,...(state?.wrong?.length?{savedWrong:state.wrong}:{}),...(Number.isInteger(state?.right)?{savedRetry:{right:state.right,solution:recoverySolution(row,library,item.index)}}:{})};
+  });
+ }
+ if(!asyncPlay&&(recovering||state==='finished'&&(out.result==='defeat'||players[role].eliminated))){
+  const practiceOrder=pendingOrder.filter(i=>!Object.hasOwn(myDrill,i));
+  const practiceQueue=practiceOrder.filter(i=>!myPractice.has(i));
+  const index=practiceQueue[0];
+  const entry=entries[index],q=entry&&questionFor(entry,library);
+  if(q||myPractice.size)out.studyPractice={
+   phase:'practice',completed:practiceOrder.length-practiceQueue.length,total:practiceOrder.length,
+   question:q?{index,prompt:q.prompt,options:entry.opts.map(o=>q.options[o])}:null,
+  };
  }
  if(state==='finished'){
-  // A frozen, read-only projection, only of this loser's unanswered deck slots.
-  // Never include it while anyone can still compete.
-  if(out.result==='defeat'||players[role].eliminated){
-   out.practice=orders[role].slice(answers[role].length).map(index=>{
-    const e=entries[index],q=questionFor(e,library);
-    return {index,prompt:q.prompt,options:e.opts.map(o=>q.options[o]),answer:e.opts.indexOf(q.answer),
-     explanation:q.explanation,source:q.source,examReference:q.examReference};
-   });
-  }
   out.players=players;out.winner=winner;
   if(out.comparison&&!asyncPlay){const replay=matchReplay(row,entries,answers,winner,library,orders,wildcards,assists,lives,rescues);out.highlight=replay?.highlight??null;out.timeline=replay?.timeline??[];}
   const seenSides=out.comparison?sides:[role];
   const choices=Object.fromEntries(seenSides.map(side=>[side,new Map(answers[side].map((pick,slot)=>[orders[side][slot],pick]))]));
-  const length=Math.max(-1,...seenSides.flatMap(side=>[...choices[side].keys(),...wildcards[side].map(w=>w.token)]))+1;
+  const practiceChoices=Object.fromEntries(seenSides.map(side=>[side,practiceFor(side)]));
+  const length=Math.max(-1,...seenSides.flatMap(side=>[...choices[side].keys(),...practiceChoices[side].keys(),...(side===role?Object.keys(drillFor(side)).map(Number):[]),...wildcards[side].map(w=>w.token)]))+1;
+  if(asyncPlay&&(out.result==='defeat'||players[role].eliminated)){
+   out.practice=pendingOrder.map(index=>{
+    const e=entries[index],q=questionFor(e,library);
+    return {index,prompt:q.prompt,options:e.opts.map(o=>q.options[o]),answer:e.opts.indexOf(q.answer),
+     explanation:q.explanation,source:q.source,examReference:q.examReference,optionNotes:duelReviewNotes(q,e.opts)};
+   });
+  }
   out.wildcardHistory=seenSides.flatMap(side=>wildcards[side].map(({token,kind,order})=>({side,index:token,kind,order})))
    .sort((a,b)=>a.order-b.order).map(({order,...item})=>item);
   out.review=Array.from({length},(_,i)=>{
    const e=entries[i],q=questionFor(e,library);
-   const item={...(q.id?{questionId:q.id}:{}),prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
-   if(out.comparison)item.opponentSelected=choices[other].get(i)??null;
+   const item={...(q.id?{questionId:q.id}:{}),...(q.specialty?{specialty:q.specialty}:{}),prompt:q.prompt,options:e.opts.map(o=>q.options[o]),selected:choices[role].get(i)??null,answer:e.opts.indexOf(q.answer),explanation:q.explanation,source:q.source,...(q.examReference?{examReference:q.examReference}:{}),...(q.examUrl?{examUrl:q.examUrl}:{})};
+   const notes=duelReviewNotes(q,e.opts);
+   if(notes&&(item.selected===null||item.selected===item.answer||Number.isInteger(deck.studyReview?.[role]?.[i]?.right)))item.optionNotes=notes;
+   if(practiceChoices[role].has(i))item.practiceSelected=practiceChoices[role].get(i);
+   if(Object.hasOwn(myDrill,i))item.recoverySelected=myDrill[i];
+   const solved=deck.studyReview?.[role]?.[i];
+   if(Number.isInteger(solved?.right)){item.recoverySolved=true;item.recoverySelected=solved.right;}
+   if(out.comparison){
+    item.opponentSelected=choices[other].get(i)??null;
+    if(practiceChoices[other].has(i))item.opponentPracticeSelected=practiceChoices[other].get(i);
+   }
    if(newRules){
     item.points=item.selected===null?null:item.selected===item.answer?correctPoints(assists[role],i):0;
     if(out.comparison)item.opponentPoints=item.opponentSelected===null?null:item.opponentSelected===item.answer?correctPoints(assists[other],i):0;
@@ -349,11 +381,11 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
    if(!['active','invites','history'].includes(scope))return fail('Vista de partidas no disponible.');
    const cursor=decodeHistoryCursor(url.searchParams.get('cursor'));
    if(cursor===false||cursor&&scope!=='history')return fail('Página de partidas inválida.');
-   const {results}=await sql(...soloListQuery(scope,uid,now,turnWindow,cursor)).all();
+   const {results}=await sql(...soloListQuery(scope,uid,now,turnWindow,cursor,url.searchParams.get('badges')==='1')).all();
    if(scope==='invites')return json({duels:results.flatMap(r=>{
     if(r.v!==deckVersion&&r.v!==2&&r.v!==3)return [];
     const postal=r.timing===correspondence;
-    if(now>=r.created+(postal?turnWindow:wait)||libraryBanks.has(r.bank)&&!r.friendship_active)return [];
+    if(now>=r.created+(postal?turnWindow:wait)||libraryBanks.has(r.bank)&&!r.friendship_active||postal&&r.postal_auto_start&&r.host_empty&&now>=r.host_start+turnSeconds*1000)return [];
     return [{id:r.id,state:'pending',role:'guest',opponent:r.host_alias||'Jugador 1',duration:r.duration,
       lives:r.v!==3&&r.lives===5?5:defaultLives,...(postal?{timing:correspondence}:{}),...(r.mode==='boss'?{mode:'boss'}:{})}];
    })});
@@ -371,7 +403,8 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
      if(!d)return null;
      // Only fields displayed in this list; details and raw answers stay on the server.
      const {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result}=d;
-     return {id,state,role,lives,duration,opponent,topicLabel,timing,mode,result};
+     const opponentBadge=validNameplate(role==='host'?row.guest_badge:row.host_badge);
+     return {id,state,role,lives,duration,opponent,...(opponentBadge?{opponentBadge}:{}),topicLabel,timing,mode,result};
     }catch{return null;}
    }
    if(scope==='active')return json({duels:(await Promise.all(results.map(project))).filter(d=>d&&!soloTerminal.has(d.state))});
@@ -386,31 +419,6 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  let b;try{b=JSON.parse(raw)}catch{return fail('Solicitud inválida.')}
  now=clock();
  if(!b||typeof b!=='object')return fail('Solicitud inválida.');
- // Reuse existing duel records. Only the participants' answered questions
- // (or those explicitly seen via a wildcard) affect the next draw.
- async function recentClassicQuestions(people,bank){
-  const recent=new Map();
-  const {results}=await sql(`SELECT host,guest,starts,round,host_answers,guest_answers,host_hint,guest_hint FROM duels
-   WHERE created>=? AND starts<=? AND cancelled=0
-   AND COALESCE(json_extract(round,'$.bank'),'original')=?
-   AND COALESCE(json_extract(round,'$.mode'),'classic')='classic'
-   AND ((host IN (?,?) AND json_array_length(host_answers)>0) OR (guest IN (?,?) AND json_array_length(guest_answers)>0))
-   ORDER BY created DESC,id DESC LIMIT ?`,
-   now-duelHistoryDays*86400000,now,bank,...people,...people,duelHistoryLimit).all();
-  for(const prior of results)try{
-   const {deck,host,guest}=parse(prior);
-   if(deck.v!==2&&deck.v!==deckVersion)continue;
-   for(const [side,answers] of [['host',host],['guest',guest]]){
-    if(!people.includes(prior[side]))continue;
-    const events=deck.wildcardRules===2?wildcardEvents(prior[side+'_hint']):[];
-    const order=playOrder(deck.entries.length,events);
-    for(const i of [...order.slice(0,answers.length),...events.map(event=>event.token)]){
-     recordDuelExposure(recent,deck.entries[i]?.i,prior.starts);
-    }
-   }
-  }catch{/* A single unreadable historical deck does not prevent a new match. */}
-  return recent;
- }
  async function invite(friend,duration,topic,previousFirst,legacyRematch=false,bank='original',mode='classic',timing='live',lives=defaultLives){
   if(![3,5].includes(lives)||mode==='boss'&&lives!==defaultLives)return fail('Elige 3 o 5 vidas. Caso jefe tiene 3 vidas.');
   if(!['live',correspondence].includes(timing)||timing===correspondence&&(duration!==turnSeconds||mode!=='classic'))return fail('Por correspondencia se juegan preguntas del banco y cada turno dura 10 minutos.');
@@ -426,8 +434,13 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   }
   if(!(mode==='boss'?bossTopics:(library?.topics||duelCatalog)).some(t=>t.id===topic)&&!(legacyRematch&&mode==='classic'&&bank==='original'&&topic==='basicas'))return fail('Elige un tema disponible.');
   const id=crypto.randomUUID(),[a,c]=[uid,friend].sort();
-  const recent=mode==='classic'?await recentClassicQuestions([uid,friend],bank):undefined;
-  const deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true,recent);
+  if(!await sql('SELECT 1 AS active FROM friendships WHERE a=? AND b=?',a,c).first())return fail('Ese jugador no está en Amigos.',409);
+  let deck;
+  try{
+   const eligibility=await duelNovelty(env,[uid,friend],now,loadLibrary,bank,library);
+   deck=newDeck(topic,previousFirst,b.shareComparison===true,bank,library,duration,mode,b.wildcards===true,eligibility,lives);
+  }catch{return fail(noDuelHistory,503);}
+  if(!deck)return fail(noFreshDuel,409);
   deck.lives=lives;
   deck.gardenGold=gardenGoldVersion;
   const asyncPlay=timing===correspondence;
@@ -440,13 +453,17 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
     try{const result=view(prior,uid,now,false,await libraryFor(prior));if(result?.state==='finished'||result?.state==='expired')await sql('UPDATE duels SET ends=?,version=version+1 WHERE id=? AND version=?',now,prior.id,prior.version).run();}catch{/* inaccessible banks stay closed to review */}
    }
   }
+  const sentAt=clock();
+  if(asyncPlay){deck.postalAutoStart=true;deck.hostTurnStart=sentAt;}
   const insert=closed=>sql(`INSERT INTO duels(id,host,guest,created,duration,round)
    SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)
    AND NOT EXISTS(SELECT 1 FROM duels WHERE ((host=? AND guest=?) OR (host=? AND guest=?)) AND cancelled=0
-   AND COALESCE(json_extract(round,'$.timing'),'live')=? AND ((starts IS NULL AND created>?) OR ends>?)
+   AND COALESCE(json_extract(round,'$.timing'),'live')=?
+   AND ((starts IS NULL AND created>? AND NOT COALESCE(json_extract(round,'$.postalAutoStart')=1
+       AND json_extract(round,'$.hostTurnStart')+${turnSeconds*1000}<=? AND host_answers='[]',0)) OR ends>?)
    ${closed.length?'AND NOT ('+closed.map(()=>'(id=? AND version=?)').join(' OR ')+')':''})
    AND (SELECT COUNT(*) FROM duels WHERE host=? AND created>?)<10`,
-   id,uid,friend,now,duration,JSON.stringify(deck),a,c,uid,friend,friend,uid,timing,now-(asyncPlay?turnWindow:wait),now,
+   id,uid,friend,sentAt,duration,JSON.stringify(deck),a,c,uid,friend,friend,uid,timing,sentAt-(asyncPlay?turnWindow:wait),sentAt,sentAt,
    ...closed.flatMap(row=>[row.id,row.version]),uid,now-wait).run();
   let result=await insert([]);
   if(!result.meta.changes&&!asyncPlay){
@@ -466,7 +483,7 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
    if(closed.length)result=await insert(closed);
   }
   if(!result.meta.changes)return fail('Ya hay un reto abierto con esa persona, no está en Amigos o alcanzaste el límite temporal.',409);
-  return json(view(await find(id),uid,now,true,library),201);
+  return json(view(await find(id),uid,clock(),true,library),201);
  }
  if(b.action==='create')return invite(b.friend,b.duration,b.topic??'mixto',undefined,false,b.bank??'original',b.mode??'classic',b.timing??'live',b.lives===undefined?defaultLives:b.lives);
  if(typeof b.id!=='string'||b.id.length>64)return fail('Partida no disponible.',404);
@@ -478,14 +495,33 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  const before=view(row,uid,now,true,library);
  if(!before)return uid===row.guest&&!library?fail('Partida no disponible.',404):unavailable();
  const read=async()=>json(view(await find(row.id),uid,clock(),true,library));
+ if(['practiceAnswer','drillAnswer'].includes(b.action)){
+  const drill=b.action==='drillAnswer';
+  if(before.studyPractice?.phase!==(drill?'recovery':'practice'))return fail('El repaso avanzó. Continúa con la pregunta actual.',409);
+  const item=before.studyPractice?.question;
+  if(!item||item.index!==b.token)return fail('Este repaso ya avanzó o no está disponible.',409);
+  if(!Number.isInteger(b.choice)||b.choice<0||b.choice>=item.options.length)return fail('Elige una alternativa válida.');
+  const {deck}=parse(row);
+  const field=drill?'studyDrill':'studyPracticeByToken';
+  deck[field]={...deck[field],[before.role]:{...deck[field]?.[before.role],[b.token]:b.choice}};
+  const changed=await sql('UPDATE duels SET round=?,version=version+1 WHERE id=? AND version=?',JSON.stringify(deck),row.id,row.version).run();
+  if(!changed.meta.changes)return fail('El duelo se actualizó. Inténtalo de nuevo.',409);
+  return read();
+ }
  if(b.action==='recover'){
   const item=before.recovery?.find(q=>q.index===b.token);
   if(!item?.canRetry)return fail('Todavía no se puede corregir esta pregunta.',409);
   if(!Number.isInteger(b.choice)||b.choice<0||b.choice>=item.options.length)return fail('Elige una alternativa válida.');
   const {deck}=parse(row),entry=deck.entries[b.token];
+  const progressByQuestion=deck.studyReview?.[before.role]||{},progress=progressByQuestion[b.token]||{wrong:[]};
+  if(Number.isInteger(progress.right))return fail('Esta pregunta ya fue recuperada.',409);
+  if(progress.wrong?.includes(b.choice))return fail('Ya intentaste esta alternativa.',409);
   const bankQuestion=deck.v===3?bossCases.find(c=>c.id===deck.caseId).steps[entry.i]:questionFor(entry,library);
-  if(entry.opts[b.choice]!==bankQuestion.answer)return json({correct:false});
-  return json({correct:true,solution:recoverySolution(row,library,b.token)});
+  const correct=entry.opts[b.choice]===bankQuestion.answer;
+  deck.studyReview={...deck.studyReview,[before.role]:{...progressByQuestion,[b.token]:correct?{...progress,right:b.choice}:{...progress,wrong:[...(progress.wrong||[]),b.choice]}}};
+  const updated=await sql('UPDATE duels SET round=?,version=version+1 WHERE id=? AND version=?',JSON.stringify(deck),row.id,row.version).run();
+  if(!updated.meta.changes)return fail('El duelo cambió. Vuelve a intentarlo.',409);
+  return json(correct?{correct:true,solution:recoverySolution(row,library,b.token)}:{correct:false});
  }
  if(b.action==='rematch'){
   if(before.state!=='finished'&&!(before.timing===correspondence&&before.state==='expired'))return fail('La revancha está disponible al terminar la partida.',409);
@@ -496,12 +532,40 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  if(b.action==='accept'||b.action==='cancel'){
   if(before.state!=='pending')return fail('El reto ya no está pendiente.',409);
   if(b.action==='accept'&&uid!==row.guest)return fail('Solo el invitado puede aceptar.',403);
-  if(b.action==='accept'&&before.timing===correspondence&&clock()+turnSeconds*1000>before.deadline)return fail('Ya no quedan 10 minutos completos para aceptar este reto.',409);
+  if(b.action==='accept'&&before.timing===correspondence&&!before.startOnAccept&&clock()+turnSeconds*1000>before.deadline)return fail('Ya no quedan 10 minutos completos para aceptar este reto.',409);
   if(b.action==='accept'&&before.comparison&&b.shareComparison!==true)return fail('Actualiza PathoMaster para aceptar un reto con comparación de respuestas.',409);
   if(b.action==='accept'&&before.wildcardRules&&b.wildcards!==true)return fail('Actualiza PathoMaster para jugar con los comodines nuevos.',409);
   const [a,c]=[row.host,row.guest].sort();
+  if(b.action==='accept'&&before.startOnAccept){
+   const guestStart=clock();
+   // The sender may already have answered. Keep the original deck and both players' writes.
+   const r=await sql(`UPDATE duels SET starts=?,ends=?,round=json_set(round,'$.guestTurnStart',?),version=version+1
+    WHERE id=? AND starts IS NULL AND cancelled=0 AND created>?
+    AND (host_answers<>'[]' OR json_extract(round,'$.hostTurnStart')+${turnSeconds*1000}>?)
+    AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)`,
+    guestStart,before.deadline+turnSeconds*1000,guestStart,row.id,guestStart-turnWindow,guestStart,a,c).run();
+   if(!r.meta.changes)return fail('El reto ya comenzó, venció o no hay una amistad activa.',409);
+   return read();
+  }
+  let updatedRound=row.round;
+  if(b.action==='accept'){
+   const {deck}=parse(row);
+   if(deck.novelty){
+    const bank=deck.bank||'original',mode=deck.mode||'classic';
+    try{
+     const eligibility=await duelNovelty(env,[row.host,row.guest],now,loadLibrary,bank,library);
+     const known=mode==='boss'?(eligibility.seenCases.has(deck.caseId)||bossCases.find(c=>c.id===deck.caseId)?.steps.some(q=>!noveltyFilter([0],()=>q,eligibility).length)):
+      noveltyFilter(deck.entries.map(e=>e.i),i=>library?library.byId.get(i):questions[i],eligibility).length!==deck.entries.length;
+     if(known){
+      const next=newDeck(deck.topic,undefined,deck.compare,bank,library,row.duration,mode,deck.wildcardRules===2,eligibility,matchLives(deck));
+      if(!next)return fail(noFreshDuel,409);
+      updatedRound=JSON.stringify({...deck,...next});
+     }
+    }catch{return fail(noDuelHistory,503);}
+   }
+  }
   const r=b.action==='accept'
-   ?await sql('UPDATE duels SET starts=?,ends=?,version=version+1 WHERE id=? AND version=? AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)',before.timing===correspondence?now:now+countdown,before.timing===correspondence?before.deadline:now+countdown+1000*row.duration,row.id,row.version,a,c).run()
+   ?await sql('UPDATE duels SET starts=?,ends=?,round=?,version=version+1 WHERE id=? AND version=? AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)',before.timing===correspondence?now:now+countdown,before.timing===correspondence?before.deadline:now+countdown+1000*row.duration,updatedRound,row.id,row.version,a,c).run()
    :await sql('UPDATE duels SET cancelled=1,version=version+1 WHERE id=? AND version=?',row.id,row.version).run();
   if(!r.meta.changes)return fail('El reto cambió o ya no tienen una amistad activa.',409);
   return read();
@@ -527,7 +591,7 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
    event.options=shuffled(wrong).slice(0,2);
   }
   // Compute global order in the atomic write. The per-player CAS excludes double activation.
-  const r=await sql('UPDATE duels SET '+hintColumn+"=json_insert(COALESCE("+hintColumn+",'[]'), '$[#]', json_set(?, '$.order', version+1)),version=version+1 WHERE id=? AND "+hintColumn+" IS ? AND "+column+"=? AND "+endCondition,JSON.stringify(event),row.id,row[hintColumn]??null,old,clock()).run();
+  const r=await sql('UPDATE duels SET '+hintColumn+"=json_insert(COALESCE("+hintColumn+",'[]'), '$[#]', json_set(?, '$.order', version+1)),version=version+1 WHERE id=? AND "+hintColumn+" IS ? AND "+column+"=? AND cancelled=0 AND "+endCondition,JSON.stringify(event),row.id,row[hintColumn]??null,old,clock()).run();
   if(!r.meta.changes)return fail('La pregunta cambió o ya hay un comodín activo.',409);
   return read();
  }
@@ -537,7 +601,7 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
   const wrong=e.opts.map((_,i)=>i).filter(i=>i!==answer);
   if(wrong.length<2)return fail('No hay opciones suficientes para descartar dos.',409);
   const hint=JSON.stringify({token:b.token,options:shuffled(wrong).slice(0,2)});
-  const r=await sql('UPDATE duels SET '+hintColumn+"=json_set(?, '$.order', version+1),version=version+1 WHERE id=? AND "+hintColumn+' IS NULL AND '+column+'=? AND '+endCondition,hint,row.id,old,clock()).run();
+  const r=await sql('UPDATE duels SET '+hintColumn+"=json_set(?, '$.order', version+1),version=version+1 WHERE id=? AND "+hintColumn+' IS NULL AND '+column+'=? AND cancelled=0 AND '+endCondition,hint,row.id,old,clock()).run();
   if(!r.meta.changes)return fail('La pregunta cambió o el comodín ya se usó.',409);
   return read();
  }
@@ -545,7 +609,7 @@ export async function duelRequest(req,env,uid,fixedNow,{owner=false,loadLibrary=
  const moves=before.role==='host'?'host_moves':'guest_moves';
  // Return the committed row in the same D1 call. The aliases were already
  // authorized/read above; no extra profile read blocks the next question.
- const updated=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND "+endCondition+" RETURNING *",JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).first();
+ const updated=await sql("UPDATE duels SET "+column+"=?,"+moves+"=json_insert("+moves+",'$[#]',version+1),version=version+1 WHERE id=? AND "+column+"=? AND "+hintColumn+" IS ? AND cancelled=0 AND "+endCondition+" RETURNING *",JSON.stringify([...JSON.parse(old),b.choice]),row.id,old,row[hintColumn]??null,clock()).first();
  if(!updated)return fail('La pregunta ya fue respondida o la ronda terminó.',409);
  return json(view({...updated,host_alias:row.host_alias,guest_alias:row.guest_alias},uid,clock(),true,library));
 }

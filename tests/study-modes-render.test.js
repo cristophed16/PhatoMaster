@@ -99,6 +99,8 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   assert.doesNotMatch($('.session-garden').textContent,/Otras plantas por cuidar|riego urgente|regar ahora/i);
   await click(btn('.rapid-done-actions button','Aceptar'));
   await click(btn('.pm-desk-challenge-paths button','Simulacro ENAM'));
+  await until(()=>$('.pm-simulation-new'));
+  await click($('.pm-simulation-new'));
   assert.match($('[role="dialog"]').textContent,/2 de 2 preguntas nuevas/);
   await click(btn('[role="dialog"] button','Comenzar simulacro'));
   assert.ok($('.rapid-study [role="timer"]'));
@@ -113,6 +115,15 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   assert.match(body(),/Resultado del simulacro ENAM/);
   assert.match($('.enam-sim-breakdown').textContent,/Donde más puntos perdiste: Pediatría/);
   assert.match($('.enam-sim-breakdown').textContent,/Cardiología/);
+  await click(btn('.rapid-results > button','Historial de repasos'));
+  assert.equal(dom.window.location.hash,'#simulacros-enam');
+  await click($('.pm-simulation-history-toggle'));
+  await until(()=>$('.pm-simulation-history'));
+  assert.match($('.pm-simulation-history').textContent,/Historial de simulacros/);
+  assert.match($('.pm-simulation-runs').textContent,/Simulacro ENAM/);
+  await click($('.pm-simulation-runs button'));
+  assert.equal(dom.window.location.hash,'#repaso-rapido');
+  assert.match($('main h1').textContent,/Resultado del simulacro ENAM/);
   await click(btn('.enam-sim-breakdown button','Repasar errores de Pediatría'));
   await click(btn('[role="dialog"] button','Repasar 1 desacierto'));
   assert.match($('.study').textContent,/Caso nuevo pediátrico/);

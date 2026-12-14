@@ -283,3 +283,54 @@ test('when SQL writes fail, both backup channels recover via private object stor
  assert.deepEqual(sqlite.prepare('SELECT * FROM sync_progress_parts ORDER BY uid,version,part').all(),frozenProg);
  assert.equal(dbWrites,0);
 });
+
+test('a Garden save during library sync queues a new progress upload',async()=>{
+ const time='2026-12-11T21:00:00Z';
+ const questions=Array.from({length:145},(_,i)=>({id:'bas-'+i,book:'ENAM 2025',chapter:'16',chapterTitle:'Ciencias Básicas',options:['A','B'],answer:0}));
+ const attempt=i=>({id:'attempt-'+i,questionId:questions[i].id,at:time,rating:3,correct:true});
+ const base={schemaVersion:1,revision:1,questions,cards:{},attempts:questions.slice(0,55).map((_,i)=>attempt(i)),settings:{retention:.9}};
+ let state=structuredClone(base),cloud=null,uploads=[],libraryReads=0,release,started;
+ const waiting=new Promise(r=>{started=r;});
+ const latch=new Promise(r=>{release=r;});
+ const sync=createSyncCoordinator({load:async()=>state,save:async data=>state={...data,revision:state.revision+1},readWrite:async(body,_,route)=>{
+  if(route==='/api/sync'){
+   if(!body){libraryReads++;started();await latch;}
+   return {version:'lib',data:base};
+  }
+  if(body){cloud=structuredClone(body.data);uploads.push(cloud.attempts.length);return {version:'p'+uploads.length};}
+  return {version:cloud?'p'+uploads.length:null,data:cloud};
+ }});
+ const first=sync();await waiting;
+ state={...state,revision:state.revision+1,attempts:[...state.attempts,...questions.slice(55,60).map((_,i)=>attempt(i+55))]};
+ const latest=sync({afterGardenSave:true});release();
+ const result=await latest;await first;
+ assert.ok(libraryReads<=2,'only the existing revision check can resend the library request');
+ assert.equal(cloud.attempts.length,60);assert.equal(result.data.attempts.length,60);
+ assert.equal(new Set(cloud.attempts.map(a=>a.id)).size,60);
+ const {buildProgressGarden}=await import('../src/core/progressGarden.js');
+ const {gardenEnamReviews,gardenEnamQueue}=await import('../src/core/gardenEnamReview.js');
+ let reopened=structuredClone(base);
+ const otherDevice=createSyncCoordinator({load:async()=>reopened,save:async data=>reopened={...data,revision:reopened.revision+1},readWrite:async(body,_,route)=>
+  route==='/api/sync'?{version:'lib',data:base}:{version:'p'+uploads.length,data:cloud}});
+ await otherDevice();
+ const rows=buildProgressGarden(reopened,{now:new Date('2026-12-12')});
+ assert.equal(rows[0].covered,60);
+ const next=gardenEnamQueue(gardenEnamReviews(reopened,rows).get(rows[0].key));
+ assert.equal(next.length,5);
+ assert.ok(next.every(id=>!cloud.attempts.some(a=>a.questionId===id)));
+});
+
+test('a rejected progress upload still retains the union of safe local and received answers',async()=>{
+ const q={id:'q'},shared={schemaVersion:1,revision:1,questions:[q],cards:{},settings:{retention:.9}};
+ const attempt=(id,at)=>({id,questionId:q.id,at,rating:3,correct:true});
+ const first=attempt('a','2026-12-10T20:00:00Z'),second=attempt('b','2026-12-11T20:00:00Z');
+ let local={...shared,attempts:[first]};
+ const sync=createSyncCoordinator({load:async()=>local,save:async data=>local={...data,revision:local.revision+1},readWrite:async(body,_,route)=>{
+  if(route==='/api/sync')return {version:'lib',data:{...shared,attempts:[]}};
+  if(body)throw Object.assign(Error('progreso pendiente'),{status:503});
+  return {version:'p',data:{...shared,questions:[],attempts:[second]}};
+ }});
+ const result=await sync();
+ assert.equal(result.progressError.status,503);
+ assert.deepEqual(result.data.attempts.map(a=>a.id),['a','b']);
+});

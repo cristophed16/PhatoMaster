@@ -1,3 +1,4 @@
+import {ProfileName} from './Nameplate.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,ChartNoAxesCombined,Copy,Link2,LockKeyhole,RefreshCw,Search,Swords,Target,Trophy,UserPlus,Users,X} from 'lucide-react';
 import ProfileShowcase,{showcaseMedals} from './ProfileShowcase.jsx';
@@ -47,7 +48,7 @@ function FriendView({friend,close,challenge,remove,busy}){
     <button ref={closeButton} className="fc-icon fc-profile-close" type="button" aria-label="Cerrar perfil" onClick={close}><X size={20} aria-hidden="true"/></button>
     <div className="fc-profile-identity">
      <ProfileBadge value={value}/>
-     <div><h2 id="fc-friend-name">{friendName(friend)}</h2><RewardTitle value={value}/></div>
+     <div><h2 id="fc-friend-name"><ProfileName name={friendName(friend)} badge={friend.nameplateBadge}/></h2><RewardTitle value={value}/></div>
     </div>
    </header>
    <div className="fc-dialog-body">
@@ -104,7 +105,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
     {connected.length>0&&<label className="fc-search"><Search size={17} aria-hidden="true"/><input type="search" aria-label="Buscar amigos" placeholder="Buscar por nombre" value={filter} onChange={e=>setFilter(e.target.value)}/></label>}
     {connected.length>0?<ul className="fc-friends-list">{shown.map(f=><li key={f.uid} className="fc-friend-card" data-profile-color={f.social?.color} data-has-cover={!!f.social||undefined}>
      <FriendCover profile={f.social} className="fc-card-cover"/>
-     <div className="fc-card-identity"><ProfileBadge value={f.social||{name:f.alias}}/><div><h3>{friendName(f)}</h3>{f.social?.focus?<p>{f.social.focus}</p>:null}</div></div>
+     <div className="fc-card-identity"><ProfileBadge value={f.social||{name:f.alias}}/><div><h3><ProfileName name={friendName(f)} badge={f.nameplateBadge}/></h3>{f.social?.focus?<p>{f.social.focus}</p>:null}</div></div>
      <Progress value={f.progress}/>
      <div className="fc-card-actions"><button type="button" onClick={()=>viewFriend(f.uid)} disabled={opening===f.uid} aria-busy={opening===f.uid||undefined} aria-label={'Ver perfil de '+friendName(f)}><span>{opening===f.uid?'Abriendo…':'Ver perfil'}</span><ArrowUpRight size={15} aria-hidden="true"/></button><button type="button" className="fc-duel-action" aria-label={'Retar a duelo a '+friendName(f)} onClick={()=>challenge(f.uid)}><Swords size={16} aria-hidden="true"/><span>Retar a duelo</span></button></div>
     </li>)}</ul>:<div className="fc-empty"><Users size={27} strokeWidth={1.6} aria-hidden="true"/><strong>{state?'Tu círculo empieza con un amigo':'Cargando tu círculo de estudio'}</strong><p>{state?'Genera un código o pega el que recibiste.':'En cuanto se conecte la app verás tus amigos aquí.'}</p></div>}
@@ -114,7 +115,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
   <aside className="fc-community-aside" aria-label="Tu perfil y conexiones">
    <section className="fc-panel fc-own-panel" data-profile-color={ownProfile?.color}>
     <span className="fc-kicker">SOLO TÚ VES ESTE RESUMEN</span>
-    <div className="fc-card-identity"><ProfileBadge value={{...ownProfile,name:ownName}}/><h2>{ownName}</h2></div>
+    <div className="fc-card-identity"><ProfileBadge value={{...ownProfile,name:ownName}}/><h2><ProfileName name={ownName} badge={ownProfile?.nameplateBadge}/></h2></div>
     <RewardTitle value={ownProfile}/><RewardMilestone value={ownProfile}/>
     <Progress value={{attempts,correct,explored}}/>
     <div className="fc-own-footer"><span><Trophy size={16} aria-hidden="true"/> {unlocked} {unlocked===1?'logro':'logros'}</span><button type="button" onClick={openProfile}>Mi perfil <ArrowUpRight size={15} aria-hidden="true"/></button></div>

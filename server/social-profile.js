@@ -1,10 +1,12 @@
+import {validNameplate} from './nameplate-catalog.js';
 import {DUEL_WINS_BADGE,FISCHER_BADGE,achievementsFor,eligibleRewards,privateProfile,preserveSocialMilestones,rewardFor,validSocialMetrics} from './social-profile-shape.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const today=()=>Math.floor((Date.now()-5*3600000)/86400000);
 const parse=s=>{try{return JSON.parse(s);}catch{return null;}};
 export function friendView(row,{day=today()}={}){
- const base={uid:row.uid,alias:row.alias,attempts:null,correct:null,explored:null,updated:null,social:null,progress:null,achievements:null};
- if(row.visible==null){
+ const publicInfo=parse(row.presentation),nameplateBadge=validNameplate(publicInfo?.nameplateBadge);
+ const base={uid:row.uid,alias:row.alias,...(nameplateBadge?{nameplateBadge}:{}),attempts:null,correct:null,explored:null,updated:null,social:null,progress:null,achievements:null};
+ if(row.visible==null||publicInfo?.nameplateOnly===true){
   // Preserve summaries users explicitly shared before profiles were introduced.
   if(!row.legacy_updated)return base;
   return {...base,attempts:row.attempts,correct:row.correct,explored:row.explored,updated:row.legacy_updated,progress:{attempts:row.attempts,correct:row.correct,explored:row.explored,streak:null}};
@@ -22,7 +24,7 @@ export async function socialProfileAPI(req,db,uid,checkDuelAward,checkWinsAward)
  const sql=(statement,...args)=>db.prepare(statement).bind(...args);
  const find=()=>sql('SELECT version,visible,progress_visible,achievements_visible,presentation,metrics FROM social_profiles WHERE uid=?',uid).first();
  const read=async()=>{
-  const row=await find();const legacy=row?null:await sql('SELECT updated FROM profiles WHERE uid=?',uid).first();
+  const row=await find();const legacy=row&&parse(row.presentation)?.nameplateOnly!==true?null:await sql('SELECT updated FROM profiles WHERE uid=?',uid).first();
   return {version:row?.version??null,...flags(row),legacy:Boolean(legacy?.updated)};
  };
  if(req.method==='GET'){
@@ -59,6 +61,19 @@ export async function socialProfileAPI(req,db,uid,checkDuelAward,checkWinsAward)
   const result=await sql('UPDATE social_profiles SET metrics=?,updated=? WHERE uid=? AND version=? AND metrics IS ? AND visible=1 AND (progress_visible=1 OR achievements_visible=1)',next,new Date().toISOString(),uid,row.version,row.metrics).run();
   return json({ok:true,shared:!!result.meta.changes,retry:!result.meta.changes});
  }
+ if(b?.action==='nameplate'){
+  if(!(b.id===null||validNameplate(b.id))||!(b.version===null||typeof b.version==='string'))return json({error:'Insignia no válida.'},400);
+  const row=await find();
+  if((row?.version??null)!==b.version)return json({error:'El perfil cambió. Vuelve a intentarlo.'},409);
+  if(!row&&b.id===null)return json(await read());
+  const current=parse(row?.presentation)||{nameplateOnly:true};
+  if(b.id)current.nameplateBadge=b.id;else delete current.nameplateBadge;
+  const version=crypto.randomUUID(),updated=new Date().toISOString();
+  const result=await sql('INSERT INTO social_profiles(uid,version,visible,progress_visible,achievements_visible,presentation,metrics,updated) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET version=excluded.version,presentation=excluded.presentation,updated=excluded.updated WHERE social_profiles.version=?',
+   uid,version,0,0,0,JSON.stringify(current),null,updated,b.version).run();
+  if(!result.meta.changes)return json({error:'El perfil cambió. Vuelve a intentarlo.'},409);
+  return json(await read());
+ }
  if(b?.action!=='profile'||!b.profile||!(b.version===null||typeof b.version==='string'))return json({error:'Perfil no válido.'},400);
  const p=privateProfile(b.profile),row=await find();
  if((row?.version??null)!==b.version)return json({error:'El perfil cambió en otro dispositivo. Abre Mi perfil de nuevo y revisa tus cambios.'},409);
@@ -75,7 +90,9 @@ export async function socialProfileAPI(req,db,uid,checkDuelAward,checkWinsAward)
   }
  }
  const {library:unused,...rewards}=eligibleRewards(p.rewards,owned);
+ const nameplateBadge=validNameplate(parse(row?.presentation)?.nameplateBadge);
  const stored=visible?{name:p.name,avatar:p.avatar,color:p.color,banner:p.banner,bio:p.bio,focus:p.focus,featured:achievements?p.featured:[],...(Object.keys(rewards).length?{rewards}:{})}:{};
+ if(nameplateBadge)stored.nameplateBadge=nameplateBadge;
  const metrics=(progress||achievements)&&chosen?JSON.stringify(chosen):null;
  if(visible)await sql('INSERT OR IGNORE INTO profiles(uid,alias) VALUES(?,?)',uid,'Estudiante').run();
  const version=crypto.randomUUID();

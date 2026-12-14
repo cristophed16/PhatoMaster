@@ -238,7 +238,7 @@ test('three correct answers unlock one wildcard per player, hiding two wrong opt
 test('Any authenticated pair of friends can choose ENAM without exposing other banks or answers',async()=>{
  const {call,db}=setup();
  const ids=Array.from({length:42},(_,i)=>'private-id-'+i);
- const byId=new Map(ids.map((id,i)=>[id,{prompt:'Pregunta reservada '+i,options:['A','B','C','D'],answer:0,explanation:'Razón',source:'https://www.cdc.gov/x',topic:'cirugia',examReference:'ENAM 2022 · Tomo 1, p. 110'}]));
+ const byId=new Map(ids.map((id,i)=>[id,{prompt:'Pregunta reservada código'+i+' muestra'+i+' motivo'+i+' prueba'+i,options:['A'+i,'B'+i,'C'+i,'D'+i],answer:0,explanation:'Razón',source:'https://www.cdc.gov/x',topic:'cirugia',examReference:'ENAM 2022 · Tomo 1, p. 110'}]));
  let loads=0;const loadLibrary=async()=>{loads++;return {byId,topics:[{id:'mixto',label:'Mixto',count:42},{id:'enam-cap-6',label:'Traumatología',count:42,group:'chapter'}],idsFor:()=>ids}};
  const go=(u,t,b,path)=>call(u,t,b,path,undefined,{owner:u==='a',loadLibrary});
  const guestCatalog=await (await go('b',1000,null,'?catalog=1')).json();
@@ -301,7 +301,7 @@ test('a short duel samples three progressive levels shared by both players',asyn
  }
 });
 
-test('recovery grades only own misses once the rival cannot use the answer, without changing the match',async()=>{
+test('eliminated players practice unanswered items and recover only their own mistakes after the duel',async()=>{
  const {call,correct}=setup();
  const {id}=await (await call('a',1000,{action:'create',duration:600,topic:'epidemiologia',friend:'b',shareComparison:true})).json();
  await call('b',1000,{action:'accept',id,shareComparison:true});
@@ -315,26 +315,81 @@ test('recovery grades only own misses once the rival cannot use the answer, with
  assert.equal((await retry('c',306000,0,correct(id,0))).status,404);
  await call('b',306001,{action:'answer',id,token:0,choice:correct(id,0)});
  const partial=await get('a',306001);
- assert.deepEqual(partial.recovery.map(q=>q.canRetry),[true,false,false]);
+ assert.deepEqual(partial.recovery.map(q=>q.canRetry),[false,false,false]);
  assert.equal((await retry('b',306001,0,correct(id,0))).status,409);
  assert.equal((await retry('a',306001,1,correct(id,1))).status,409);
- assert.deepEqual(await (await retry('a',306001,0,(correct(id,0)+2)%4)).json(),{correct:false});
- const solved=await (await retry('a',306001,0,correct(id,0))).json();
- assert.equal(solved.correct,true);assert.match(solved.solution.source,/^https:/);
+ assert.equal((await retry('a',306001,0,correct(id,0))).status,409);
+ assert.equal(waiting.studyPractice.phase,'practice');
+ assert.equal(waiting.studyPractice.question.index,3);
+ assert.deepEqual(Object.keys(waiting.studyPractice.question),['index','prompt','options']);
+ assert.equal(other.studyPractice,undefined);
+ const study=(u,action,token,choice)=>call(u,306002,{action,id,token,choice});
+ assert.equal((await study('b','drillAnswer',0,0)).status,409);
+ assert.equal((await study('c','drillAnswer',0,0)).status,404);
+ assert.equal((await study('a','drillAnswer',4,0)).status,409);
+ for(let i=1;i<4;i++)await call('b',306002,{action:'answer',id,token:i,choice:i===3?(correct(id,i)+1)%4:correct(id,i)});
+ assert.equal((await get('a',306002)).studyPractice.total,waiting.studyPractice.total);
+ const practice=await get('a',306002);
+ assert.equal(practice.studyPractice.phase,'practice');
+ assert.equal(practice.studyPractice.question.index,3);
+ const picked=correct(id,3);
+ const answered=await study('a','practiceAnswer',3,picked);
+ assert.equal(answered.status,200);
+ assert.equal((await answered.json()).studyPractice.completed,1);
+ assert.equal((await study('a','practiceAnswer',3,picked)).status,409);
+ assert.equal((await get('a',306003)).studyPractice.completed,1);
+ assert.equal((await get('b',306003)).studyPractice,undefined);
  assert.deepEqual((await get('a',306001)).self,waiting.self);
  assert.equal(waiting.question,undefined);assert.equal(waiting.review,undefined);assert.equal(waiting.timeline,undefined);assert.equal(waiting.practice,undefined);
  assert.equal(other.recovery,undefined);assert.ok(other.question);assert.equal(other.timeline,undefined);
  const ended=await get('a',606000);
  assert.equal(ended.winner,'guest');
- assert.ok(ended.practice.length>0);
- assert.deepEqual(ended.practice.map(q=>[q.index,q.answer]),Array.from({length:ended.totalQuestions-3},(_,i)=>[i+3,correct(id,i+3)]));
- assert.equal((await call('a',606001,{action:'answer',id,token:3,choice:ended.practice[0].answer})).status,409);
+ assert.equal(ended.studyPractice.completed,1);
+ assert.equal(ended.review[3].selected,null);
+ assert.equal(ended.review[3].practiceSelected,picked);
+ assert.equal((await get('b',606000)).review[3].practiceSelected,undefined);
+ assert.equal((await call('a',606001,{action:'answer',id,token:3,choice:picked})).status,409);
+ assert.deepEqual(await (await retry('a',606001,0,(correct(id,0)+2)%4)).json(),{correct:false});
+ const solved=await (await retry('a',606001,0,correct(id,0))).json();
+ assert.equal(solved.correct,true);assert.match(solved.solution.source,/^https:/);
  assert.deepEqual((await get('a',606001)).self,ended.self);
  assert.equal((await get('b',606001)).practice,undefined);
  assert.ok(ended.recovery.every(q=>q.canRetry&&!q.summary&&!q.answer));
  assert.equal((await (await retry('a',606000,1,correct(id,1))).json()).correct,true);
+ assert.equal((await get('a',606002)).recovery.find(q=>q.index===1).savedRetry.right,correct(id,1));
  assert.ok(ended.timeline.some(m=>m.kind==='last-life'&&m.side==='host'&&m.index===2));
- assert.equal((await get('b',606000)).recovery,undefined);
+ assert.equal((await get('b',606000)).recovery.length,1,'el ganador también puede recuperar sus propios errores');
+ assert.equal(ended.review[3].recoverySelected,undefined);
+ assert.equal((await get('b',606000)).review[3].recoverySelected,undefined);
+});
+
+test('each player independently retries only their own duel mistakes until correct',async()=>{
+ const {call,correct}=setup();
+ const id=(await (await call('a',1000,{action:'create',duration:600,topic:'epidemiologia',friend:'b',shareComparison:true})).json()).id;
+ await call('b',1000,{action:'accept',id,shareComparison:true});
+ const key=correct(id,0),wrong=(key+1)%4,other=(key+2)%4;
+ await call('a',6100,{action:'answer',id,token:0,choice:wrong});
+ await call('b',6100,{action:'answer',id,token:0,choice:other});
+ const retry=(uid,time,choice,token=0)=>call(uid,time,{action:'recover',id,token,choice});
+ const get=(uid,time)=>call(uid,time,null,'?id='+id).then(r=>r.json());
+ const end=606001;
+ const a=await get('a',end),b=await get('b',end);
+ assert.equal(a.jointRecovery,undefined);assert.equal(b.jointRecovery,undefined);
+ assert.deepEqual(a.recovery.map(q=>q.index),[0]);assert.deepEqual(b.recovery.map(q=>q.index),[0]);
+ assert.equal(a.review[0].recoverySolved,undefined);assert.equal(b.review[0].recoverySolved,undefined);
+ const scoreBefore={a:a.self,b:b.self,coins:a.gardenCoins};
+ assert.deepEqual(await (await retry('a',end,other)).json(),{correct:false});
+ assert.deepEqual((await get('a',end)).recovery[0].savedWrong,[other]);
+ const solvedA=await (await retry('a',end,key)).json();
+ assert.equal(solvedA.correct,true);assert.match(solvedA.solution.source,/^https:/);
+ const afterA=await get('a',end),stillB=await get('b',end);
+ assert.equal(afterA.recovery[0].savedRetry.right,key);assert.equal(afterA.review[0].recoverySolved,true);
+ assert.equal(stillB.recovery[0].savedRetry,undefined);assert.equal(stillB.review[0].recoverySolved,undefined);
+ assert.equal((await retry('b',end,wrong)).status,200);
+ const solvedB=await (await retry('b',end,key)).json();assert.equal(solvedB.correct,true);
+ const finalA=await get('a',end),finalB=await get('b',end);
+ assert.equal(finalB.review[0].recoverySolved,true);
+ assert.deepEqual(finalA.self,scoreBefore.a);assert.deepEqual(finalB.self,scoreBefore.b);assert.equal(finalA.gardenCoins,scoreBefore.coins);
 });
 
 test('Caso jefe uses its own original three-stage deck and releases new evidence one stage at a time',async()=>{
@@ -352,6 +407,7 @@ test('Caso jefe uses its own original three-stage deck and releases new evidence
  const get=uid=>call(uid,6100,null,'?id='+id).then(r=>r.json());
  const [a,b]=await Promise.all([get('a'),get('b')]);assert.deepEqual(a.question,b.question);
  assert.equal(a.question.stage,'Diagnóstico');assert.ok(!JSON.stringify(a).includes(c.steps[1].prompt));
+ assert.ok(!JSON.stringify(a).includes(c.steps[0].recovery.notes[1].text));
  assert.equal((await call('a',6100,{action:'answer',id,token:1,choice:choose(1,true)})).status,409);
  const next=await call('a',6100,{action:'answer',id,token:0,choice:choose(0,false)}).then(r=>r.json());
  assert.equal(next.question.stage,'Siguiente paso');assert.equal((await get('b')).question.stage,'Diagnóstico');
@@ -359,8 +415,15 @@ test('Caso jefe uses its own original three-stage deck and releases new evidence
  for(let i=0;i<=2;i++)await call('b',6200,{action:'answer',id,token:i,choice:choose(i,true)});
  const done=await get('a');assert.equal(done.state,'finished');assert.equal(done.winner,'guest');
  assert.equal(done.review.length,3);assert.ok(done.recovery.every(q=>q.canRetry&&!q.miniAnswer));
- const redo=await (await call('a',6300,{action:'rematch',id,shareComparison:true})).json();
- assert.equal(redo.mode,'boss');assert.equal(redo.totalQuestions,3);
+ assert.equal(done.review[0].optionNotes,undefined);
+ const other=await get('b');
+ const ordered=deck.entries[0].opts.map(index=>c.steps[0].recovery.notes[index]);
+ assert.deepEqual(other.review[0].optionNotes,ordered);
+ const redoFirst=await call('a',6201,{action:'recover',id,token:0,choice:choose(0,true)});
+ assert.deepEqual((await redoFirst.json()).solution.notes,ordered);
+ assert.deepEqual((await get('a')).review[0].optionNotes,ordered);
+ const redo=await call('a',6300,{action:'rematch',id,shareComparison:true});
+ assert.equal(redo.status,409);assert.match((await redo.json()).error,/inéditas/);
 });
 
 test('new wildcard rules accumulate to three, spend one, and keep both clients on the same rules',async()=>{
@@ -442,6 +505,7 @@ test('retired clinical clues cannot be activated and old ones remain private wit
  const selected=deck.entries.findIndex(e=>e.i===0);
  if(selected===-1)deck.entries[3]={i:0,opts:[0,1,2,3]};
  else [deck.entries[3],deck.entries[selected]]=[deck.entries[selected],deck.entries[3]];
+ delete deck.novelty; // This fixture represents a historical deck, not a fresh draw.
  db.prepare('UPDATE duels SET round=? WHERE id=?').run(JSON.stringify(deck),id);
  await call('b',1000,{action:'accept',id,wildcards:true,shareComparison:true});
  for(let i=0;i<3;i++)await call('a',6200,{action:'answer',id,token:i,choice:correct(id,i)});
@@ -477,7 +541,7 @@ test('all new wildcard matches are ranked by 100/50/0 points with the three-erro
  await assertLobbyResult(call,id,186000,'tie','tie');
  assert.equal(tie.review[6].points,50);assert.equal(tie.review[6].opponentPoints,100);
  const at=186001;
- const {id:second}=await (await call('a',at,{action:'create',friend:'b',duration:180,topic:'epidemiologia',wildcards:true})).json();
+ const {id:second}=await (await call('a',at,{action:'create',friend:'b',duration:180,topic:'mixto',wildcards:true})).json();
  await call('b',at,{action:'accept',id:second,wildcards:true});
  for(let i=0;i<3;i++)await call('a',at+5200,{action:'answer',id:second,token:i,choice:correct(second,i)});
  const discarded=await (await call('a',at+5300,{action:'wildcard',id:second,token:3,kind:'discard'})).json();
@@ -527,15 +591,13 @@ test('five lives work in correspondence without exposing the other score',async(
  const r=await call('a',1000,{action:'create',friend:'b',duration:600,lives:5,timing:'correspondence'});
  assert.equal(r.status,201);
  const {id}=await r.json();
- assert.equal((await call('b',1100,{action:'accept',id})).status,200);
- assert.equal((await call('a',1200,{action:'start',id})).status,200);
  for(let token=0;token<5;token++){
   const detail=await (await call('a',1300,{action:'answer',id,token,choice:(correct(id,token)+1)%4})).json();
   assert.equal(detail.state,token<4?'playing':'waiting');
   assert.equal(detail.lives,5);
   assert.equal(detail.rival,undefined);
  }
- const guest=await (await call('b',1400,{action:'start',id})).json();
+ const guest=await (await call('b',1400,{action:'accept',id})).json();
  assert.equal(guest.state,'playing');
  assert.equal(guest.lives,5);
  assert.equal(guest.rival,undefined);

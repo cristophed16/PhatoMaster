@@ -75,12 +75,12 @@ test('2026 ENAM adaptations have stable unique IDs, an exact source page and fou
 test('Práctica ENAM: claves revisadas y cinco opciones compatibles',async()=>{
  const {default:questions}=await import('../server/enam-practice-catalog.js');
  const {byId,topics}=projectDuelLibrary({format:'pathomaster-enam',questions},'enam');
- assert.equal(byId.size,1578);
+ assert.equal(byId.size,1796);
  assert.equal(questions.filter(q=>q.provenance.sharedPracticeCohort==='drive'&&byId.has(q.id)).length,236);
  assert.ok(topics.length>10);
  assert.ok([...byId.values()].some(item=>item.options.length===5));
  for(const item of byId.values()){
-  assert.equal(item.examReference,'Práctica ENAM · No oficial');
+  assert.match(item.examReference,/^(?:Práctica ENAM · No oficial|Adaptada del ENAM (?:07\/12\/2025|12\/10\/2025 · Preinternos|30\/03\/2025|17\/11\/2024|14\/07\/2024|17\/03\/2024) · Pregunta \d+)$/);
   assert.equal(item.recovery.notes.length,item.options.length);
  }
 });

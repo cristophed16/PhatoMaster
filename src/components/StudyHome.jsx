@@ -1,74 +1,80 @@
 import React from 'react';
-import {Activity,BookOpen,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Swords,Timer,Stethoscope,ClipboardList,ScanSearch} from 'lucide-react';
+import {Activity,BookOpen,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Swords,Timer,Stethoscope,ScanSearch} from 'lucide-react';
 import {categoriesIn} from '../core/enam.js';
+import GardenPlant from './GardenPlant.jsx';
+import GardenBackdrop from './GardenBackdrop.jsx';
+import {equippedGardenPlant} from '../core/gardenNursery.js';
 
-export default function StudyHome({data,crimedVisible,due,errorCount,session,resume,go,configure,recommendation,onRecommend,onRevenge,onSimulation}){
+const dateLabel=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long'});
+
+export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelInvites=[],crimedVisible,due,errorCount,session,resume,go,configure,recommendation,onRecommend,onRevenge,onSimulation}){
  const total=data.questions.length;
  const explored=new Set(data.attempts.map(a=>a.questionId)).size;
  const remaining=session?Math.max(0,session.queue.length-session.index):0;
+ const pending=(due||0)+(errorCount||0);
+ const today=dateLabel.format(new Date());
+ const topic=recommendation?.kind==='weak'?recommendation.title.replace(/^Refuerza\s+/i,''):recommendation?.kind==='due'?'Repaso de hoy':recommendation?.kind==='explore'?'Pase de visita':'Preguntas nuevas';
+ const plots=gardenRows.filter(row=>row.stage>=0);
+ const showcase=[...plots].sort((a,b)=>b.stage-a.stage)[0];
+ const plant=showcase&&gardenWallet?equippedGardenPlant(showcase,gardenWallet):null;
  const paths=[
-  categoriesIn(data).length?['Practicar ENAM','Preguntas por especialidad',BookOpen,'enam',()=>configure('exam','enam:all')]:['Biblioteca','Elige un capítulo o banco',BookOpen,'enam',()=>go('library')],
-  crimedVisible?['Practicar CRIMED','Banco independiente',FileQuestion,'crimed',()=>go('crimed')]:['Solo marcar claves','Corrección inmediata',FileQuestion,'crimed',()=>configure('exam')],
-  ['Repaso rápido','Corrección al terminar',Timer,'rapid',()=>configure('rapid')],
-  ['Duelos con amigos','Elige cómo competir',Swords,'duel',()=>go('duels')],
+  ['book','Biblioteca','Elige un capítulo',()=>go('library')],
+  ['file','Solo claves','Práctica directa',()=>configure('exam')],
+  ['timer','Repaso rápido','Claves al terminar',()=>configure('rapid')],
+  ['steth','Pase de visita','Caso clínico',()=>go('ward-round')],
+  ['redo','Revancha','Refuerza un concepto',onRevenge],
  ];
- const challengePaths=[
-  ['Pase de visita','Un caso en 3 a 5 decisiones',Stethoscope,'enam',()=>go('ward-round')],
-  ['Revancha clínica','Otro caso, el mismo concepto',ScanSearch,'review',onRevenge],
-  ...(categoriesIn(data).length?[['Simulacro ENAM','Preguntas nuevas de varias especialidades',ClipboardList,'rapid',onSimulation]]:[]),
- ];
- return <div className="pm-home-simple pm-study-home">
-  <header className="pm-desk-heading">
-   <div><p className="pm-desk-kicker"><Activity size={15} aria-hidden="true"/> ESTUDIO CLÍNICO</p><h1>Tu espacio de estudio</h1></div>
-   <p>Practica, revisa tus errores y comprueba lo que aprendiste.</p>
+ return <div className="pm-glass-home pm-home-simple pm-study-home">
+  <header className="pm-glass-heading">
+   <p>{today}</p>
+   <h1><span className="pm-sr-only">Tu espacio de estudio</span>Hoy toca<br/><em>{topic}</em></h1>
   </header>
-  <div className="pm-desk-workspace">
-   <section className="pm-desk-session" aria-labelledby="desk-session-title">
-    <div className="pm-desk-session-copy">
-     <p className="pm-desk-kicker">TU PRÓXIMA SESIÓN</p>
-     <h2 id="desk-session-title">{session?'Retoma donde quedaste':recommendation.title}</h2>
-     <p>{session?(remaining===1?'Te queda 1 pregunta en esta sesión.':`Te quedan ${remaining} preguntas en esta sesión.`):recommendation.detail}</p>
-     <div className="pm-desk-session-actions">
-      <button className="primary pm-desk-start" type="button" onClick={()=>session?resume():onRecommend()}><Play size={17} aria-hidden="true"/>{session?'Continuar sesión':recommendation.action}</button>
-      {!session&&recommendation.kind!=='fresh'&&<button className="pm-desk-choice" type="button" onClick={()=>configure()}>Elegir otra práctica</button>}
-     </div>
+  <div className="pm-glass-home-grid">
+   <section className="pm-glass-card pm-glass-next" aria-labelledby="pm-next-title">
+    <ProgressRing value={Math.min(pending,20)} max={20} label={session?remaining:pending}/>
+    <div className="pm-glass-next-copy">
+     <p className="pm-glass-eyebrow">{session?'SESIÓN PAUSADA':'SESIÓN DE HOY'}</p>
+     <h2 id="pm-next-title">{session?'Retoma donde quedaste':recommendation?.detail||'Continúa con el tema recomendado'}</h2>
+     <p>{session?`${remaining} ${remaining===1?'pregunta pendiente':'preguntas pendientes'}`:`${due||0} repasos · ${errorCount||0} errores por revisar`}</p>
+     <button type="button" className="pm-glass-primary" onClick={()=>session?resume():onRecommend()}><Play size={17} aria-hidden="true"/><span className="pm-glass-action-label" data-visible={session?'Continuar':'Empezar'}>{session?'Continuar sesión':'Empezar'}</span></button>
     </div>
-    <DeskSignal/>
    </section>
-   <div className="pm-desk-rail">
-    <section className="pm-desk-metric" aria-labelledby="desk-review-title">
-     <div className="pm-desk-icon" data-tone="review"><RotateCcw size={19} aria-hidden="true"/></div>
-     <div><h2 id="desk-review-title">Banco de errores</h2><p>{due?`${due} ${due===1?'repaso programado':'repasos programados'} para hoy`:'Revisa tus desaciertos guardados'}</p></div>
-     <button type="button" className="pm-desk-link" onClick={()=>go('errors')}>{errorCount>0?`Revisar errores (${errorCount})`:'Abrir banco de errores'}</button>
-    </section>
-    <section className="pm-desk-metric" aria-labelledby="desk-progress-title">
-     <div className="pm-desk-icon" data-tone="enam"><ChartNoAxesCombined size={19} aria-hidden="true"/></div>
-     <div><h2 id="desk-progress-title">Tu progreso</h2><p><b>{explored}</b> de {total} preguntas exploradas</p></div>
-     <button type="button" className="pm-desk-link" onClick={()=>go('stats')}>Ver mi progreso</button>
-    </section>
-   </div>
+   <section className="pm-glass-card pm-glass-streak" aria-label="Racha de estudio">
+    <span className="pm-glass-icon pm-tone-coral"><Activity size={19} aria-hidden="true"/></span>
+    <p className="pm-glass-eyebrow">RACHA</p>
+    <strong>{metrics?.streak||0}<small> días</small></strong>
+   </section>
+   <section className="pm-glass-card pm-glass-errors">
+    <span className="pm-glass-icon"><RotateCcw size={19} aria-hidden="true"/></span>
+    <strong>{errorCount||0}</strong><span>errores por resolver</span>
+    <button type="button" className="pm-glass-text-link" onClick={()=>go('errors')}>Abrir banco de errores<span className="pm-sr-only"> Revisar errores</span></button>
+   </section>
+   <section className="pm-glass-card pm-glass-challenge">
+    <span className="pm-glass-icon"><Swords size={19} aria-hidden="true"/></span>
+    <strong>{duelInvites.length?`${duelInvites.length} ${duelInvites.length===1?'reto pendiente':'retos pendientes'}`:'Duelos con amigos'}</strong>
+    <span>{duelInvites.length?'Tienes una invitación por revisar':'Reta a un amigo o revisa tus partidas'}</span>
+    <button type="button" className="pm-glass-text-link" onClick={()=>go('duels')}>Ver duelos</button>
+   </section>
+   <button type="button" className="pm-glass-garden" onClick={()=>go('stats')} aria-label="Abrir jardín del progreso">
+    {showcase&&gardenWallet?<><GardenBackdrop scene={gardenWallet.scene||'clasico'}/><span className="pm-glass-garden-drop" aria-hidden="true">●</span><span className="pm-glass-garden-plant"><GardenPlant id={plant} stage={showcase.stage} animate={false}/></span><span className="pm-glass-garden-title">Jardín · {plots.length} {plots.length===1?'parcela':'parcelas'}</span></>:<><span className="pm-glass-garden-title">Jardín del progreso</span><span className="pm-glass-garden-empty">Tus plantas aparecerán aquí al añadir un libro.</span></>}
+   </button>
   </div>
-  <section className="pm-desk-practice" aria-labelledby="study-paths">
-   <h2 id="study-paths">Practicar</h2>
-   <PracticePaths paths={paths}/>
-  </section>
-  <section className="pm-desk-practice" aria-labelledby="study-challenges">
-   <h2 id="study-challenges">Pon a prueba lo aprendido</h2>
-   <PracticePaths paths={challengePaths} challenge/>
+  <section className="pm-glass-practice pm-desk-challenge-paths" aria-labelledby="pm-practice-title">
+   <h2 id="pm-practice-title">Practicar</h2>
+   <div>{paths.map(([icon,title,detail,open])=><button type="button" className="pm-glass-practice-link" key={title} onClick={open}>
+    <span className="pm-glass-icon">{icon==='book'?<BookOpen size={20}/>:icon==='file'?<FileQuestion size={20}/>:icon==='timer'?<Timer size={20}/>:icon==='steth'?<Stethoscope size={20}/>:<ScanSearch size={20}/>}</span><strong className="pm-glass-practice-title" data-visible={title==='Solo claves'?'Solo claves':title}>{title==='Solo claves'?'Solo marcar claves':title}{title==='Revancha'&&<span className="pm-sr-only"> clínica</span>}</strong><small>{detail}</small>
+   </button>)}</div>
+   <p className="pm-glass-home-progress"><ChartNoAxesCombined size={15} aria-hidden="true"/>{explored} de {total} preguntas exploradas</p>
+   {crimedVisible&&<button type="button" className="pm-glass-crimed" onClick={()=>go('crimed')}>Banco CRIMED <FileQuestion size={17} aria-hidden="true"/></button>}
+   {categoriesIn(data).length>0&&<button type="button" className="pm-glass-simulation" onClick={onSimulation}>Simulacro ENAM</button>}
   </section>
  </div>;
 }
 
-function PracticePaths({paths,challenge=false}){
- return <div className={'pm-desk-paths'+(challenge?' pm-desk-challenge-paths':'')}>{paths.map(([title,detail,Icon,tone,open])=><button key={title} type="button" onClick={open}>
-  <span className="pm-desk-icon" data-tone={tone}><Icon size={21} aria-hidden="true"/></span><span><strong>{title}</strong><small>{detail}</small></span>
- </button>)}</div>;
-}
-
-function DeskSignal(){
- return <svg className="pm-desk-signal" width="390" height="260" viewBox="0 0 390 260" fill="none" aria-hidden="true">
-  <g stroke="#9ED9FB" opacity=".22"><circle cx="270" cy="132" r="107"/><circle cx="270" cy="132" r="81"/><circle cx="270" cy="132" r="55"/><path d="M270 17v230M155 132h230M189 51l162 162M351 51 189 213"/></g>
-  <path d="M14 132h130l16-15 17 31 18-20h28l21-40 21 87 22-70 15 27h81" stroke="#C1F6C6" strokeWidth="2.5" strokeLinejoin="round"/>
-  <g fill="#C1F6C6"><circle cx="244" cy="88" r="4"/><circle cx="265" cy="175" r="3.5"/><circle cx="302" cy="132" r="3"/></g>
- </svg>;
+function ProgressRing({value,max,label}){
+ const radius=50,circumference=2*Math.PI*radius,ratio=max?Math.min(1,value/max):0;
+ return <div className="pm-glass-ring" role="img" aria-label={`${label} ${label===1?'pregunta':'preguntas'} para hoy`}>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r={radius}/><circle className="pm-ring-value" cx="60" cy="60" r={radius} style={{strokeDasharray:circumference,strokeDashoffset:circumference*(1-ratio)}}/></svg>
+  <span><strong>{label}</strong><small>para hoy</small></span>
+ </div>;
 }

@@ -97,3 +97,24 @@ test('selected cosmetic rewards are earned, explicitly shared, and never reveal 
  assert.equal((await read()).social.rewards,undefined);
  assert.equal((await read()).achievements,null);
 });
+
+test('collectible nameplate reaches accepted friends without opening a private profile or exposing coins',async()=>{
+ const {call,db}=setup();
+ for(const id of ['ana','leo','otro'])await call(id,'/api/friends',{action:'setup',alias:id});
+ db.prepare('INSERT INTO friendships(a,b) VALUES(?,?)').run('ana','leo');
+ const get=async uid=>(await(await call(uid)).json()).friends;
+ const endpoint='/api/social-profile';
+ let r=await call('ana',endpoint,{action:'nameplate',version:null,id:'cayetano'});
+ assert.equal(r.status,200);let own=await r.json();
+ let friend=(await get('leo'))[0];
+ assert.equal(friend.nameplateBadge,'cayetano');assert.equal(friend.social,null);assert.equal(friend.progress,null);
+ assert.equal(own.showProfile,false);assert.deepEqual(await get('otro'),[]);
+ assert.equal((await call('ana',endpoint,{action:'nameplate',version:own.version,id:'unknown'})).status,400);
+ r=await call('ana',endpoint,{action:'profile',version:own.version,profile:{name:'Ana',showProfile:true}});
+ assert.equal(r.status,200);own=await r.json();
+ friend=(await get('leo'))[0];assert.equal(friend.nameplateBadge,'cayetano');assert.equal(friend.social.name,'Ana');
+ assert.doesNotMatch(JSON.stringify(friend),/price|balance|bought/);
+ r=await call('ana',endpoint,{action:'nameplate',version:own.version,id:null});
+ assert.equal(r.status,200);friend=(await get('leo'))[0];
+ assert.equal(friend.nameplateBadge,undefined);assert.equal(friend.social.name,'Ana');
+});

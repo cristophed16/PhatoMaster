@@ -7,7 +7,7 @@ import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
-import {freshState,loadDraft,loadState,saveDraft,saveState,selectProfile} from '../src/core/storage.js';
+import {freshState,loadDraft,loadState,saveDraft,saveState,selectProfile,hasPendingProgress} from '../src/core/storage.js';
 import {createLibraryLearningState,librarySessionSnapshot,recordInitialChoice} from '../src/core/libraryLearning.js';
 import {gardenWallet} from '../src/core/gardenNursery.js';
 
@@ -16,12 +16,16 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
  const file='src/App.study-close-render-test.mjs',uid='test-save-close-'+kind;
  const dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.example/#estudio'}),originals=new Map();
  const set=(k,value)=>{originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value,writable:true,configurable:true});};
- let root;
+ let root,releaseProgress;
+ const progressGate=new Promise(resolve=>{releaseProgress=resolve;});
+ let holdProgress=false;
  try{
   await build({entryPoints:['src/App.jsx'],outfile:file,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
   const {default:App}=await import('../'+file);
   for(const [k,v] of Object.entries({window:dom.window,document:dom.window.document,navigator:dom.window.navigator,localStorage:dom.window.localStorage,IS_REACT_ACT_ENVIRONMENT:true}))set(k,v);
   window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
+  window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  window.HTMLDialogElement.prototype.close=function(){this.open=false;};
   const base=JSON.parse(readFileSync('public/pilot.json','utf8')).slice(0,switchPlot?11:garden?12:5);
   const questions=base.map((q,i)=>({...q,id:'close-q'+i,images:[],...(garden?{book:'ENAM 2025',chapter:'2',chapterTitle:'Segunda parcela'}:{})}));
   const firstQuestion=switchPlot?{...questions[0],id:'first-plot',chapter:'1',chapterTitle:'Primera parcela'}:null;
@@ -41,6 +45,7 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
   set('fetch',async(path,opt)=>{
    if(path==='/api/enam-manifest')return new Response(null,{status:404});
    if(path==='/api/sync-progress'){
+    if(holdProgress)await progressGate;
     if(opt?.method==='POST'){const {questions,...progress}=JSON.parse(opt.body).data;backend={...backend,...progress};}
     return Response.json({version:1,data:{...backend,questions:[]}});
    }
@@ -67,12 +72,12 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
    assert.ok(document.querySelector('.pg-detail .pg-plot-drop[aria-expanded=true]'));
    assert.equal(document.querySelector('.pg-need-reasons').hidden,false);
    assert.doesNotMatch(document.querySelector('.pg-detail').textContent,/La alerta se actualiza/);
-   const book=()=>document.querySelector('[aria-label="Estudiar 5 preguntas del ENAM en Segunda parcela"]');
-   assert.equal(book().textContent.trim(),'5');
+   const book=()=>document.querySelector('[aria-label="Estudiar 2 preguntas del ENAM en Segunda parcela"]');
+   assert.equal(book().textContent.trim(),'2');
    await act(async()=>book().click());
    assert.match(dialog().textContent,/Iniciar otro refuerzo cierra la sesión pausada/);
    assert.match(dialog().querySelector('.pm-garden-switch-resume').textContent,/Retomar sesión pausadaPrimera parcela/);
-   assert.match(dialog().querySelector('.pm-garden-switch-start').textContent,/Iniciar refuerzo \(5\)Segunda parcela/);
+   assert.match(dialog().querySelector('.pm-garden-switch-start').textContent,/Iniciar refuerzo \(2\)Segunda parcela/);
    await act(async()=>byLabel(dialog(),/^Cancelar$/).click());
    assert.equal(dialog(),null);
    assert.equal((await loadState()).settings.libraryStudySession.id,'close-fixture');
@@ -89,21 +94,37 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
    await until(()=>window.location.hash==='#estudio'&&card());
    const stored=await loadState();
    assert.notEqual(stored.settings.libraryStudySession.id,'close-fixture');
-   assert.equal(stored.settings.libraryStudySession.session.queue.length,5);
+   assert.equal(stored.settings.libraryStudySession.session.queue.length,2);
    const queue=stored.settings.libraryStudySession.session.queue;
    assert.deepEqual(queue.slice(0,2).toSorted(),['close-q10','close-q9']);
-   assert.deepEqual(queue.slice(2),['close-q0','close-q1','close-q2']);
    assert.equal(stored.attempts.length,prior.length);
    await until(()=>backend?.settings?.libraryStudySession?.id===stored.settings.libraryStudySession.id);
    return;
   }
   assert.equal(byLabel(card(),/^Guardar y cerrar$/i),undefined);
   const option=()=>card().querySelectorAll('button.option')[questions[session.index].answer];
+  if(garden){
+   const latest=await loadState();
+   await saveState({...latest,settings:{...latest.settings,fixtureParallelSave:true}});
+  }
+  if(!garden)holdProgress=true;
   await act(async()=>option().click());
   await until(()=>document.body.textContent.includes('¿Qué tan seguro estabas'));
   assert.equal(byLabel(card(),/^Guardar y cerrar$/i),undefined);
   if(!garden){
    await act(async()=>byLabel(document,/Pausar sesión/).click());
+   const warning=()=>document.querySelector('dialog.pm-sync-exit[open]');
+   await until(warning);
+   assert.equal(window.location.hash,'#estudio');
+   assert.equal(await hasPendingProgress(),true);
+   assert.match(warning().textContent,/Sincronización pendiente/);
+   assert.equal(document.activeElement.textContent,'Esperar');
+   await act(async()=>byLabel(warning(),/^Esperar$/).click());
+   await until(()=>warning()?.textContent.includes('Esperando confirmación'));
+   assert.equal(window.location.hash,'#estudio');
+   await act(async()=>{holdProgress=false;releaseProgress();});
+   await until(()=>warning()?.textContent.includes('Progreso sincronizado'));
+   await act(async()=>byLabel(warning(),/^Salir$/).click());
    await until(()=>window.location.hash!=='#estudio');
    const saved=await loadState();
    assert.equal(saved.attempts.length,1);
@@ -118,6 +139,7 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
   assert.ok(document.querySelector('[aria-label="3 de 3 estrellas"]'));
   const saved=await loadState();
   assert.equal(saved.attempts.length,10);
+  assert.equal(saved.settings.fixtureParallelSave,true);
   assert.equal(saved.attempts.filter(a=>a.gardenReinforcement).length,5);
   assert.equal(gardenWallet(saved).balance-startBalance,8);
   assert.match(document.body.textContent,/5 monedas ganadas/);
@@ -135,6 +157,7 @@ for(const kind of ['study','garden','switch'])test(kind==='switch'?'El Jardín d
   assert.ok(round.queue.every(id=>questions.slice(5).some(q=>q.id===id)));
   await until(()=>backend?.settings?.libraryStudySession?.id===next.settings.libraryStudySession.id);
  }finally{
+  releaseProgress();
   if(root)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50));root.unmount();});
   for(const [key,descriptor] of originals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
   dom.window.close();await unlink(file).catch(()=>{});

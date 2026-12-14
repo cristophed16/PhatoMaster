@@ -34,3 +34,9 @@ test('Pase de visita is discoverable and respects internal back navigation',()=>
  assert.equal(page.prevPage,'home');
  assert.equal(routeFor('#pase-de-visita',{pathomaster:page}).page,'ward-round');
 });
+
+test('Simulacro ENAM opens a dedicated route for starting and reviewing history',()=>{
+ const page=nextRoute(routeFor('',null),'simulation-hub');
+ assert.equal(page.prevPage,'home');
+ assert.equal(routeFor('#simulacros-enam',{pathomaster:page}).page,'simulation-hub');
+});

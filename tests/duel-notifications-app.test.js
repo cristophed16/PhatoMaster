@@ -85,6 +85,8 @@ test('global solo and group invitations let players pause and resume the same st
  } finally {
   Date.now=nativeClock;
   if(root)await act(async()=>root.unmount());
+  // Let already-started startup sync promises settle before restoring jsdom globals.
+  await act(async()=>await new Promise(resolve=>setTimeout(resolve,0)));
   for(const [k,d] of originals)if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];
   dom.window.close();await unlink(file).catch(()=>{});
  }

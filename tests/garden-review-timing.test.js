@@ -12,7 +12,7 @@ const hit=(questionId,offset,level='verySure')=>({id:'hit-'+questionId,questionI
 test('a confident success cannot fill a Garden round before the longer of FSRS or the minimum spacing',()=>{
  const data={questions:['fresh','protected-by-fsrs','protected-after-recovery','forgot-again','eligible','uncertain'].map(q),attempts:[
   ...['protected-by-fsrs','forgot-again','eligible','uncertain'].map(id=>miss(id,-8*day)),
-  hit('protected-by-fsrs',-2*day),hit('forgot-again',-2*day),miss('forgot-again',-1000),hit('eligible',-2*day),
+  hit('protected-by-fsrs',-2*day),hit('forgot-again',-2*day),{...miss('forgot-again',-1000),id:'new-miss-forgot-again'},hit('eligible',-2*day),
   hit('uncertain',-10000,'hesitant'),
   {...miss('protected-after-recovery',-10000),reevaluationResult:'recovered',reevaluatedAt:at(-5000),reevaluationConfidence:'verySure'},
  ],cards:{'protected-by-fsrs':{dueAt:at(3*day)},'protected-after-recovery':{dueAt:at(-2000)},eligible:{dueAt:at(-1000)}}};
@@ -22,10 +22,10 @@ test('a confident success cannot fill a Garden round before the longer of FSRS o
  assert.equal(protection.get('protected-after-recovery'),now+day-5000);
  const queue=gardenEnamQueue(gardenEnamReviews(data,[plot],{now}).get(plot.key),{random:()=>.9});
  assert.equal(queue[0],'fresh');
- assert.deepEqual(new Set(queue),new Set(['fresh','forgot-again','eligible','uncertain']));
+ assert.deepEqual(new Set(queue),new Set(['fresh','forgot-again']));
  assert.deepEqual(data,before,'selection must not change history or FSRS');
  const tomorrow=gardenEnamQueue(gardenEnamReviews(data,[plot],{now:now+day}).get(plot.key),{random:()=>.9});
- assert.ok(tomorrow.includes('protected-after-recovery'));
+ assert.ok(!tomorrow.includes('protected-after-recovery'),'a recovered item is no longer a pending error in this garden round');
  assert.ok(!tomorrow.includes('protected-by-fsrs'));
 });
 

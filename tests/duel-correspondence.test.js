@@ -39,8 +39,10 @@ test('Amigos invites use different personal clocks, shared questions and a priva
  assert.equal((await api('a',zero,{...config,friend:'c'})).status,409);
  assert.equal((await api('a',zero,{...config,duration:540})).status,400);
  assert.equal((await api('a',zero,{...config,mode:'boss'})).status,400);
- const {id,state,timing}=await create();
- assert.equal(state,'pending');
+ let hosting=await create();
+ const {id,state,timing}=hosting;
+ assert.equal(state,'playing');
+ assert.equal(hosting.starts,zero);assert.equal(hosting.ends,zero+10*minute);assert.ok(hosting.question);
  assert.equal(timing,'correspondence');
  assert.equal((await api('c',zero,null,'?id='+id)).status,404);
  assert.equal((await api('a',zero,{...config})).status,409);
@@ -49,21 +51,14 @@ test('Amigos invites use different personal clocks, shared questions and a priva
  assert.equal(received.timing,'correspondence');
  assert.equal(received.role,'guest');
  assert.equal(received.state,'pending');
- assert.equal((await act('a',zero,id,'accept',optIn)).status,403);
+ assert.equal((await act('a',zero,id,'accept',optIn)).status,409);
  assert.equal((await act('b',zero,id,'start')).status,409);
  assert.equal((await act('b',zero,id,'accept')).status,409);
- const accepted=await (await act('b',3*minute,id,'accept',optIn)).json();
- assert.equal(accepted.state,'ready');
- assert.equal(accepted.starts,null);assert.equal(accepted.ends,null);
- assert.equal(accepted.deadline,deadline);
- assert.equal(accepted.question,undefined);
- hidden(accepted);
- assert.equal((await act('a',3*minute,id,'answer',{token:0,choice:0})).status,409);
+ const invitation=await view('b',3*minute,id);
+ assert.equal(invitation.state,'pending');assert.equal(invitation.deadline,deadline);
+ assert.equal(invitation.startOnAccept,true);assert.equal(invitation.question,undefined);hidden(invitation);
+ assert.equal((await act('a',3*minute,id,'start')).status,409);
  const hostAt=5*minute,guestAt=30*minute;
- const p1=await Promise.all([act('a',hostAt,id,'start'),act('a',hostAt,id,'start')]);
- assert.deepEqual(p1.map(x=>x.status).sort(),[200,409]);
- let hosting=await p1.find(x=>x.status===200).json();
- assert.equal(hosting.ends-hosting.starts,10*minute);
  const questionsSeen=[hosting.question];
  hidden(hosting);
  for(let i=0;i<4;i++){
@@ -78,14 +73,14 @@ test('Amigos invites use different personal clocks, shared questions and a priva
   if(i<2)questionsSeen.push(hosting.question);
  }
  assert.equal(hosting.self.points,350);
- assert.equal((await act('a',hostAt+10*minute,id,'answer',{token:4,choice:key(id,4)})).status,409);
+ assert.equal((await act('a',zero+10*minute,id,'answer',{token:4,choice:key(id,4)})).status,409);
  const hWaiting=await view('a',guestAt,id);
  assert.equal(hWaiting.state,'waiting');
  hidden(hWaiting);
- const guestReady=await view('b',guestAt,id);
- assert.equal(guestReady.state,'ready');
- hidden(guestReady);
- let guest=await (await act('b',guestAt,id,'start')).json();
+ assert.equal((await view('b',guestAt,id)).state,'pending');
+ const accepted=await Promise.all([act('b',guestAt,id,'accept',optIn),act('b',guestAt,id,'accept',optIn)]);
+ assert.deepEqual(accepted.map(x=>x.status).sort(),[200,409]);
+ let guest=await accepted.find(x=>x.status===200).json();
  assert.equal(guest.starts,guestAt);assert.equal(guest.ends,guestAt+10*minute);
  assert.notEqual(guest.starts,hosting.starts);
  for(let i=0;i<3;i++){
@@ -107,42 +102,72 @@ test('Amigos invites use different personal clocks, shared questions and a priva
  assert.equal(redo.timing,'correspondence');assert.equal(redo.duration,600);
 });
 
-test('no victory without two real turns; the shared deadline never shortens a started turn',async()=>{
- const {create,view,act,key}=setup();
+test('accepting concurrently with the sender’s answer preserves the same deck and both actions',async()=>{
+ const {create,act,view,key,row}=setup();
+ const {id,question}=await create();
+ const before=JSON.parse(row(id).round).entries;
+ const [answer,accept]=await Promise.all([
+  act('a',zero+minute,id,'answer',{token:0,choice:key(id,0)}),
+  act('b',zero+minute,id,'accept',optIn),
+ ]);
+ assert.equal(answer.status,200);assert.equal(accept.status,200);
+ assert.deepEqual((await accept.json()).question,question);
+ assert.equal((await view('a',zero+minute,id)).self.correct,1);
+ assert.deepEqual(JSON.parse(row(id).round).entries,before);
+});
+
+test('the guest can start in the last millisecond and receives ten full minutes',async()=>{
+ const {api,create,view,act,key}=setup();
  const {id}=await create();
- await act('b',zero,id,'accept',optIn);
- await act('a',zero+minute,id,'start');
  await act('a',zero+minute,id,'answer',{token:0,choice:key(id,0)});
- assert.equal((await view('b',deadline-10*minute,id)).canStart,true);
- const tooLate=await view('b',deadline-10*minute+1,id);
- assert.equal(tooLate.state,'ready');assert.equal(tooLate.canStart,false);
- assert.equal((await act('b',deadline-10*minute+1,id,'start')).status,409);
- const expired=await view('a',deadline,id);
- assert.equal(expired.state,'expired');hidden(expired);
- const next=await create(deadline+1);
- await act('b',deadline+1,next.id,'accept',optIn);
- await act('a',deadline+2,next.id,'start');
- const at=next.deadline-10*minute;
- await act('a',deadline+2,next.id,'answer',{token:0,choice:key(next.id,0)});
- const lastAllowed=await (await act('b',at,next.id,'start')).json();
- assert.equal(lastAllowed.starts,at);assert.equal(lastAllowed.ends,next.deadline);
- assert.equal((await act('b',next.deadline-1,next.id,'answer',{token:0,choice:key(next.id,0)})).status,200);
- assert.equal((await act('b',next.deadline,next.id,'answer',{token:1,choice:key(next.id,1)})).status,409);
- assert.equal((await view('a',next.deadline,next.id)).result,'tie');
+ const at=deadline-1;
+ const invited=await view('b',at,id);
+ assert.equal(invited.state,'pending');assert.equal(invited.startOnAccept,true);hidden(invited);
+ const turn=await (await act('b',at,id,'accept',optIn)).json();
+ assert.equal(turn.state,'playing');assert.equal(turn.starts,at);assert.equal(turn.ends,at+10*minute);
+ assert.equal((await view('b',deadline,id)).state,'playing');hidden(await view('a',deadline,id));
+ assert.equal((await (await api('b',deadline,null,'?scope=active')).json()).duels[0].state,'playing');
+ assert.deepEqual((await (await api('b',deadline,null,'?scope=invites')).json()).duels,[]);
+ assert.equal((await act('b',turn.ends-1,id,'answer',{token:0,choice:key(id,0)})).status,200);
+ assert.equal((await act('b',turn.ends,id,'answer',{token:1,choice:key(id,1)})).status,409);
+ assert.equal((await view('a',turn.ends,id)).result,'tie');
+});
+
+test('unaccepted invitations expire at 48 hours; old invitations retain their original workflow',async()=>{
+ const {create,view,act,key,row,db}=setup();
+ const {id}=await create();
+ await act('a',zero+minute,id,'answer',{token:0,choice:key(id,0)});
+ assert.equal((await act('b',deadline,id,'accept',optIn)).status,409);
+ assert.equal((await view('a',deadline,id)).state,'expired');hidden(await view('a',deadline,id));
+ const legacy=await create(deadline+1);
+ const deck=JSON.parse(row(legacy.id).round);delete deck.postalAutoStart;delete deck.hostTurnStart;
+ db.prepare('UPDATE duels SET round=? WHERE id=?').run(JSON.stringify(deck),legacy.id);
+ assert.equal((await view('a',deadline+1,legacy.id)).state,'pending');
+ const accepted=await (await act('b',deadline+1,legacy.id,'accept',optIn)).json();
+ assert.equal(accepted.state,'ready');assert.equal(accepted.question,undefined);
+ assert.equal((await act('a',deadline+2,legacy.id,'start')).status,200);
+ assert.equal((await act('b',legacy.deadline-10*minute+1,legacy.id,'start')).status,409);
+});
+
+test('an empty sender turn does not leave a stale notification or prevent sending a fresh challenge',async()=>{
+ const {api,create,view}=setup();
+ const {id}=await create();
+ const {duels}=await (await api('b',zero+10*minute,null,'?scope=invites')).json();
+ assert.equal(duels.length,0);
+ assert.equal((await view('b',zero+10*minute,id)).state,'expired');
+ assert.notEqual((await create(zero+10*minute+1)).id,id);
 });
 
 test('third mistake ends only the personal turn and results require both players; abandoned zero-answer turn gives no win',async()=>{
  const {create,view,act,key}=setup();
  const {id}=await create();
- await act('b',zero,id,'accept',optIn);
- await act('a',zero,id,'start');
  for(let i=0;i<3;i++)assert.equal((await act('a',zero+i,id,'answer',{token:i,choice:(key(id,i)+1)%4})).status,200);
  const waiting=await view('a',zero+3,id);assert.equal(waiting.state,'waiting');
  const {recovery,...privateState}=waiting;hidden(privateState);
  assert.ok(recovery.every(q=>q.options.length===4&&!q.canRetry&&!q.summary));
  assert.equal((await act('a',zero+3,id,'recover',{token:0,choice:key(id,0)})).status,409);
  assert.equal((await act('a',zero+3,id,'answer',{token:3,choice:key(id,3)})).status,409);
- const guest=await (await act('b',zero+minute,id,'start')).json();
+ const guest=await (await act('b',zero+minute,id,'accept',optIn)).json();
  assert.equal(guest.state,'playing');hidden(guest);
  const empty=await view('a',zero+11*minute,id);assert.equal(empty.state,'expired');hidden(empty);
  const retry=await create(zero+11*minute+1);
@@ -153,8 +178,6 @@ test('correspondence does not change the live-duel Fischer achievement',async()=
  const {create,view,act,key,row}=setup();
  const {id}=await create();
  await act('b',zero,id,'accept',optIn);
- await act('a',zero,id,'start');
- await act('b',zero,id,'start');
  await act('b',zero,id,'answer',{token:0,choice:key(id,0)});
  for(let i=0;i<16;i++)await act('a',zero+i,id,'answer',{token:i,choice:key(id,i)});
  const done=await view('a',zero+10*minute,id);
@@ -200,32 +223,23 @@ test('players can submit, accept, start, leave, and compare through Amigos',asyn
   await render('a');
   await click('Retar a duelo');
   await renderAct(async()=>el.querySelector('input[name=duel-timing][value=correspondence]').click());
-  assert.match(el.textContent,/48 horas para terminar/);
-  await click('Enviar reto');
+  assert.match(el.textContent,/48 horas para iniciar/);
+  await click('Enviar y empezar');
   assert.ok(challengeId);
   assert.match(el.textContent,/Duelo por correspondencia con Ben/);
   assert.doesNotMatch(el.textContent,/Empezar mi turno/);
-  viewer='b';inviteForGuest=await inviteNotifications();
+  const q0=el.querySelector('.duel-case-text').textContent;
+  await renderAct(async()=>el.querySelectorAll('.duel-answer')[key(challengeId,0)].click());
+  now=zero+20*minute;viewer='b';inviteForGuest=await inviteNotifications();
   await render('b');
   assert.match(el.textContent,/Ana te retó a un duelo por correspondencia/);
   await click('Ver reto');
-  await click('Aceptar reto');
-  assert.match(el.textContent,/Tu rival tiene su propio reloj/);
-  assert.equal(el.querySelector('.duel-question'),null);
-  await click('Empezar mi turno');
+  await click('Aceptar y empezar');
   assert.match(el.querySelector('[aria-label="Marcador de tu turno"]').textContent,/Marcador oculto/);
   assert.equal(el.querySelector('[data-side=rival] .duel-station-score'),null);
-  const q0=el.querySelector('.duel-case-text').textContent;
-  await renderAct(async()=>el.querySelectorAll('.duel-answer')[key(challengeId,0)].click());
-  now=zero+10*minute;await refresh();
-  assert.match(el.textContent,/Tu turno terminó/);
-  assert.doesNotMatch(el.textContent,/Comparar respuestas|Marcador final/);
-  viewer='a';now=zero+20*minute;
-  await render('a-return',challengeId);
-  await click('Duelos');
-  await click('Empezar mi turno');
   assert.equal(el.querySelector('.duel-case-text').textContent,q0);
   await renderAct(async()=>el.querySelectorAll('.duel-answer')[key(challengeId,0)].click());
+  assert.doesNotMatch(el.textContent,/Comparar respuestas|Marcador final/);
   now=zero+30*minute;await refresh();
   assert.match(el.querySelector('[aria-label="Marcador final"]').textContent,/Empate/);
   assert.match(el.textContent,/Comparar respuestas/);

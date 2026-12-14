@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {unlink} from 'node:fs/promises';
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {JSDOM} from 'jsdom';
+import {build} from 'esbuild';
+import {gardenWallet} from '../src/core/gardenNursery.js';
+
+test('la vitrina del perfil reutiliza especies y fases, incluye terrenos sin sembrar y permite abrir la parcela',async()=>{
+ const outfile='src/components/profile-garden.render-test.mjs';
+ let root,dom;
+ try{
+  await build({entryPoints:['src/components/ProfileGarden.jsx'],outfile,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+  const {default:ProfileGarden}=await import('../'+outfile);
+  dom=new JSDOM('<div id="root"></div>',{url:'https://pathomaster.test'});
+  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const rows=Array.from({length:33},(_,i)=>({key:'enam::fixture::'+i,title:'Capítulo '+i,bank:'enam',stage:i<14?3:0,covered:i<14?10:0,total:20}));
+  const outside={key:'crimed-fixture',title:'No mezclar CRIMED',bank:'crimed',stage:4,covered:20,total:20};
+  const wallet=gardenWallet({questions:[],attempts:[],settings:{}});
+  wallet.owned.add('sunflower');
+  wallet.ledger.potted[rows[0].key]={id:'sunflower',at:1};
+  const opened=[],rootEl=document.querySelector('#root');root=createRoot(rootEl);
+  const render=rows=>root.render(React.createElement(ProfileGarden,{rows,wallet,profileKey:'fixture-user',onOpen:key=>opened.push(key)}));
+  const list=()=>[...rootEl.querySelectorAll('.pm-vitrine-specimen')];
+  const button=label=>[...rootEl.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===label||b.textContent===label);
+  await act(async()=>render([...rows,outside]));
+  assert.equal(list().length,25);
+  assert.match(rootEl.textContent,/33 especialidades/);
+  assert.equal(new Set(list().map(p=>p.style.left+','+p.style.top)).size,25);
+  assert.ok(rootEl.querySelector('.pm-vitrine.pm-profile-card'));
+  assert.equal(list()[0].querySelector('.pg-plant').dataset.species,'sunflower');
+  assert.equal(list()[0].querySelector('.pg-plant').dataset.stage,'3');
+  assert.equal(list()[0].querySelector('.pg-plant').getAttribute('viewBox'),'12 0 108 86');
+  assert.equal(list()[0].querySelector('.pg-plant').hasAttribute('data-wind'),false);
+  await act(async()=>list()[0].click());
+  assert.match(rootEl.textContent,/Girasol · Con capullos/);
+  await act(async()=>button('Abrir Jardín').click());
+  assert.deepEqual(opened,[rows[0].key]);
+  await act(async()=>list()[15].click());
+  assert.match(rootEl.textContent,/Sin sembrar/);
+  assert.equal(list()[15].querySelector('.pg-plant'),null);
+  await act(async()=>button('Ver parcela siguiente').click());
+  assert.equal(list().length,8);
+  assert.match(list()[0].getAttribute('aria-label'),/Capítulo 25: Sin sembrar/);
+  assert.match(list()[7].getAttribute('aria-label'),/Capítulo 32: Sin sembrar/);
+  assert.equal(button('Ver parcela siguiente').disabled,true);
+  await act(async()=>button('3 × 3').click());
+  assert.equal(list().length,9);
+  assert.equal(button('3 × 3').getAttribute('aria-pressed'),'true');
+  assert.match(list()[0].getAttribute('aria-label'),/Capítulo 0/);
+  assert.equal(localStorage.getItem('pm-garden-vitrine-size:fixture-user'),'3');
+  await act(async()=>button('6 × 6').click());
+  assert.equal(list().length,33);
+  assert.ok(rootEl.querySelector('.pm-vitrine-diorama[data-grid="6"][data-breeze]'));
+  assert.equal(button('Ver parcela siguiente'),undefined);
+  await act(async()=>render([]));
+  assert.equal(list().length,0);
+  assert.match(rootEl.textContent,/cuando esté disponible el banco ENAM/);
+ }finally{
+  if(root)await act(async()=>root.unmount());
+  dom?.window.close();
+  delete globalThis.window;delete globalThis.document;delete globalThis.localStorage;delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  await unlink(outfile).catch(()=>{});
+ }
+});

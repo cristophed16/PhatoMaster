@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ATELIER_RULESETS,atelierPhase,atelierProgress,atelierQueue,editAtelier,mergeAtelier,recordAtelierCompletions,sealAtelierCompletions,normalizeAtelier} from '../src/core/atelier.js';
+import {atelierProgress,atelierQueue,editAtelier,mergeAtelier,recordAtelierCompletions,sealAtelierCompletions,normalizeAtelier} from '../src/core/atelier.js';
 import {readFileSync} from 'node:fs';
 import {finishRapid,newRapidSession,pickRapid} from '../src/core/rapid.js';
 import {schedule} from '../src/core/scheduler.js';
 import {ATELIER_SCULPTURES,FREE_SCULPTURES} from '../src/core/atelierCatalog.js';
 import {accountTimeZone,mergeReviewZone,setAccountTimeZone,withInferredZone} from '../src/core/accountTime.js';
+import {addAtelierPracticeMiss} from '../src/core/atelierPracticeMisses.js';
+import {atelierPractice} from '../src/core/atelierSources.js';
+import {duelMistakes} from '../src/core/duelMistakes.js';
 import {getErrorBank} from '../src/core/errorBank.js';
 import {mergeStates} from '../src/core/sync.js';
 import {gardenWallet} from '../src/core/gardenNursery.js';
@@ -41,37 +44,114 @@ test('usuario sin errores registrados: evaluada sin errores, no se declara obra 
  assert.equal(s.finalUnlocked,false);assert.equal(s.evaluated,2);assert.equal(s.firstAttemptErrorRate,0);
 });
 
-test('un único error pendiente: fase I, 0 %, acción Desbastar',()=>{
+test('un acierto con dudas abre un refuerzo del Atelier, sin convertirse en error real ni alterar FSRS',()=>{
+ const first=hit('dudosa',1,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(1)});
+ const data=state([q('dudosa')],[first]);
+ const s=derm(data);
+ assert.deepEqual([s.E,s.S,s.P,s.phase,s.firstAttemptErrorRate],[1,0,1,1,0]);
+ assert.deepEqual(s.reinforcementIds,['atelier-test-dudosa']);
+ assert.equal(getErrorBank(data,{now:at(400)}).records.length,0,'no aparece en el banco de errores');
+ assert.equal(data.attempts[0].correct,true);
+ assert.equal(data.attempts[0].rating,3);
+});
+
+test('el refuerzo queda pendiente mientras persista la duda y se completa con un acierto seguro posterior',()=>{
+ const uncertain=hit('dudosa',1,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(1)});
+ const repeatedDoubt=hit('dudosa',4,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(4)});
+ let s=derm(state([q('dudosa')],[uncertain,repeatedDoubt]));
+ assert.deepEqual([s.E,s.S,s.P],[1,0,1]);
+ const resolved=hit('dudosa',8,{retrospectiveConfidence:'sure',retrospectiveConfidenceAt:at(8)});
+ s=derm(state([q('dudosa')],[uncertain,repeatedDoubt,resolved]));
+ assert.deepEqual([s.E,s.S,s.P,s.phase,s.finalUnlocked],[1,1,0,null,false]);
+ assert.equal(s.completedAt,null);
+ assert.deepEqual(s.reinforcementIds,[]);
+});
+
+test('una duda posterior reabre el refuerzo de un error ya superado sin duplicar el concepto ni crear un error',()=>{
+ const attempts=[...cycle('a',0),hit('a',30,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(30)})];
+ const data=state([q('a')],attempts),s=derm(data);
+ assert.deepEqual([s.E,s.S,s.P],[1,0,1]);
+ assert.equal(getErrorBank(data,{now:at(400)}).records[0].dueDay,null,'el ciclo real del banco sigue completado');
+ assert.deepEqual(atelierQueue(getErrorBank(data,{now:at(400)}),'dermatologia',{reinforcementIds:s.reinforcementIds}),['atelier-test-a']);
+});
+
+test('guardar la confianza no sella una obra sin aciertos espaciados de errores',()=>{
+ const q1=q('dudosa');
+ const uncertain=hit('dudosa',1,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(1)});
+ const before=state([q1],[uncertain]);
+ const resolved=hit('dudosa',8,{retrospectiveConfidence:'sure',retrospectiveConfidenceAt:at(8)});
+ const next={...before,attempts:[...before.attempts,resolved]};
+ const saved=sealAtelierCompletions(before,next);
+ assert.equal(saved.settings.atelier?.completed?.dermatologia,undefined);
+ assert.equal(getErrorBank(saved,{now:at(400)}).records.length,0);
+ assert.deepEqual([derm(saved).E,derm(saved).S,derm(saved).P],[1,1,0]);
+});
+
+test('un único error pendiente: fase I, sin etapas de repaso superadas',()=>{
  const s=derm(state([q('a')],[miss('a',0)]));
  assert.deepEqual([s.E,s.S,s.P,s.phase,s.percent,s.status,s.action],[1,0,1,1,0,'pendientes','Desbastar']);
 });
 
-test('umbrales exactos con aritmética entera y 99,9 % sin finalización',()=>{
- const r=ATELIER_RULESETS[0];
- assert.equal(atelierPhase(0,4,r),1);
- assert.equal(atelierPhase(1,4,r),2);
- assert.equal(atelierPhase(2,4,r),3);
- assert.equal(atelierPhase(8,9,r),3);   // 88,9 %
- assert.equal(atelierPhase(9,10,r),4);  // 90 %
- assert.equal(atelierPhase(999,1000,r),4);
- assert.equal(atelierPhase(1000,1000,r),5);
- assert.equal(atelierPhase(0,0,r),null);
-});
-
-test('evolución entre fases y finalización exclusivamente con cero pendientes',()=>{
+test('completar ciclos individuales no sustituye el hito espaciado de los demás errores',()=>{
  const qs=[q('a'),q('b'),q('c'),q('d')];
  const base=[miss('a',0),miss('b',0),miss('c',0),miss('d',0)];
  const phaseWith=n=>derm(state(qs,[...base,...['a','b','c','d'].slice(0,n).flatMap(id=>cure(id,0))]));
- assert.deepEqual([0,1,2,3].map(n=>phaseWith(n).phase),[1,2,3,3]);
+ assert.deepEqual([0,1,2,3].map(n=>phaseWith(n).phase),[1,1,1,1]);
  const done=phaseWith(4);
  assert.equal(done.phase,5);assert.equal(done.finalUnlocked,true);assert.equal(done.conservation,'impecable');
  assert.equal(done.completedAt,Date.parse(at(25)));assert.equal(done.action,'Contemplar');
  assert.equal(done.percent,100);assert.equal(done.restorations,0);
 });
 
-test('acierto el mismo día o adelantado no supera el error (D1, D2, D8)',()=>{
- const s=derm(state([q('a')],[miss('a',0),hit('a',0),hit('a',0),hit('a',1),hit('a',2)]));
- assert.equal(s.S,0);assert.equal(s.P,1);assert.equal(s.phase,1);
+test('el tallado refleja los aciertos válidos sin declarar superado el ciclo ni sumar los adelantados repetidos',()=>{
+ const s=derm(state([q('a')],[miss('a',0),hit('a',0,{at:new Date(Date.parse(at(0))+1000).toISOString()}),hit('a',0,{at:new Date(Date.parse(at(0))+2000).toISOString()}),hit('a',1),hit('a',2)]));
+ assert.equal(s.S,0);assert.equal(s.P,1);assert.equal(s.phase,2);
+ assert.equal(s.spacedPassed,1);
+});
+
+test('tres errores corregidos salen de la cola de hoy pero el tallado espera el acierto espaciado',()=>{
+ const ids=['r1','r2','r3'],questions=ids.map(id=>q(id)),misses=ids.map(id=>miss(id,0));
+ const original=state(questions,misses);
+ const viewAt=(attempts,day)=>atelierProgress(state(questions,attempts),{now:new Date(Date.parse(at(day))+3000)});
+ const show=view=>view.specialties.find(s=>s.id==='dermatologia');
+ const before=viewAt(original.attempts,0);
+ assert.equal(show(before).phase,1);
+ assert.equal(atelierQueue(before.bank,'dermatologia').length,3);
+ const corrected=[...misses,...ids.map(id=>hit(id,0,{at:new Date(Date.parse(at(0))+2000).toISOString()}))];
+ const after=viewAt(corrected,0),a=show(after);
+ assert.deepEqual([a.available,a.phase,a.spacedPassed,a.S,a.P],[0,1,0,0,3]);
+ assert.equal(a.nextReviewDay,'2026-01-06');
+ assert.deepEqual(atelierQueue(after.bank,'dermatologia'),[]);
+ const nextDay=viewAt(corrected,1);
+ assert.equal(atelierQueue(nextDay.bank,'dermatologia').length,3);
+ const review=viewAt([...corrected,...ids.map(id=>hit(id,1))],1),b=show(review);
+ assert.deepEqual([b.available,b.phase,b.spacedPassed,b.finalUnlocked],[0,2,1,false]);
+ assert.deepEqual(atelierQueue(review.bank,'dermatologia'),[]);
+ assert.equal(b.nextReviewDay,'2026-01-09');
+ const refined=show(viewAt([...corrected,...ids.flatMap(id=>[hit(id,1),hit(id,4),hit(id,11)])],11));
+ assert.deepEqual([refined.phase,refined.available,refined.finalUnlocked],[4,0,false]);
+ const done=show(viewAt([...corrected,...ids.flatMap(id=>cure(id,0))],25));
+ assert.deepEqual([done.phase,done.S,done.available,done.finalUnlocked],[5,3,0,true]);
+});
+
+test('Psiquiatría: tres primeros repasos que ya vencieron avanzan solo una fase por ronda, hasta V',()=>{
+ const ids=['p1','p2','p3'],questions=ids.map(id=>q(id,'Psiquiatría'));
+ const answers=ids.map(id=>miss(id,0));
+ const steps=[1,4,11,25];
+ const now=d=>new Date(Date.parse(at(d))+3000);
+ const show=day=>atelierProgress(state(questions,answers),{now:now(day)});
+ const get=view=>view.specialties.find(s=>s.id==='psiquiatria');
+ assert.equal(get(show(0)).phase,1);
+ for(const [index,day] of steps.entries()){
+  const before=show(day);
+  assert.equal(get(before).phase,index+1);
+  assert.equal(atelierQueue(before.bank,'psiquiatria').length,3);
+  answers.push(...ids.map(id=>hit(id,day)));
+  const after=show(day),spec=get(after);
+  assert.deepEqual([spec.phase,spec.available,spec.spacedPassed,spec.finalUnlocked],[index+2,0,index+1,index===3]);
+  assert.deepEqual(atelierQueue(after.bank,'psiquiatria'),[]);
+  if(index<3)assert.equal(spec.nextReviewDay,at(steps[index+1]).slice(0,10));
+ }
 });
 
 test('respuesta escrita parcial no cuenta como acierto limpio (D3)',()=>{
@@ -98,11 +178,11 @@ test('histéresis del ejemplo del documento: 100 superados y nuevos errores',()=
  const done=ids.slice(0,100).flatMap(id=>cycle(id,0));
  const errors=n=>ids.slice(100,100+n).map(id=>miss(id,50));
  let s=derm(state(qs,[...done,...errors(1)]));
- assert.equal(s.conservation,'impecable');assert.equal(s.percent,99);assert.equal(s.action,'Revisar errores');
+ assert.equal(s.conservation,'impecable');assert.equal(s.percent,99);assert.equal(s.action,'Reforzar conocimientos');
  s=derm(state(qs,[...done,...errors(10)]));
  assert.equal(s.conservation,'impecable');assert.equal(s.phase,5);
  s=derm(state(qs,[...done,...errors(12)]));
- assert.equal(s.conservation,'limpieza');assert.equal(s.action,'Limpiar');assert.equal(s.phase,5);
+ assert.equal(s.conservation,'limpieza');assert.equal(s.action,'Reforzar conocimientos');assert.equal(s.phase,5);
  // Recupera ≥ 95 % (107/112): sigue en mantenimiento.
  const cured=n=>ids.slice(100,100+n).flatMap(id=>cure(id,50));
  s=derm(state(qs,[...done,...errors(12),...cured(7)]));
@@ -118,7 +198,7 @@ test('mantenimiento exactamente al 90 % y restauración avanzada por debajo del 
  const ids=['r0','r1','r2','r3','r4'],qs=ids.map(id=>q(id));
  const base=[...cycle('r0',0),...cycle('r1',0),miss('r2',60),miss('r3',60),miss('r4',60)];
  s=derm(state(qs,base));
- assert.equal(s.conservation,'restauracion');assert.equal(s.action,'Restaurar');assert.equal(s.phase,5);
+ assert.equal(s.conservation,'restauracion');assert.equal(s.action,'Reforzar conocimientos');assert.equal(s.phase,5);
  s=derm(state(qs,[...base,...cure('r2',60)]));
  assert.equal(s.percent,60);assert.equal(s.conservation,'limpieza');
  s=derm(state(qs,[...base,...cure('r2',60),...cure('r3',60),...cure('r4',60)]));
@@ -156,10 +236,11 @@ test('una obra terminada nunca vuelve a fases anteriores ni genera otra escultur
  assert.equal(p.specialties.filter(x=>x.id==='dermatologia').length,1);
 });
 
-test('preguntas sin especialidad no cuentan; cada especialidad tiene un único espacio (D4)',()=>{
+test('errores sin especialidad se incluyen una vez en Otros temas',()=>{
  const p=atelierProgress(state([q('x','Capítulo sin especialidad'),q('y','Cardiología')],[miss('x',0),miss('y',0)]),{now:at(5)});
- assert.equal(p.specialties.reduce((n,s)=>n+s.E,0),1);
+ assert.equal(p.specialties.reduce((n,s)=>n+s.E,0),2);
  assert.equal(p.specialties.find(s=>s.id==='cardiologia').E,1);
+ assert.equal(p.specialties.find(s=>s.id==='otros-temas').E,1);
 });
 
 test('tasa de error en primeros intentos es distinta del porcentaje de superados',()=>{
@@ -417,4 +498,89 @@ test('un cambio de catálogo no retira una obra comprada ni devuelve el oro',()=
  const w=gardenWallet(data);
  assert.ok(w.atelierOwned.has('sculpture:pensador-rodin'));
  assert.equal(w.balance,200-160);
+});
+
+test('Psiquiatría: una sola respuesta jamás produce Fase IV, aunque se sincronice su confianza varias veces',()=>{
+ const qs=[q('ps-1','Psiquiatría')],now=at(45);
+ const spec=attempts=>atelierProgress(state(qs,attempts),{now}).specialties.find(s=>s.id==='psiquiatria');
+ const first=hit('ps-1',1,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(1)});
+ let s=spec([first]);
+ assert.deepEqual([s.phase,s.evaluated,s.answerCount],[1,1,1]);
+ const same={...first,retrospectiveConfidence:'sure',retrospectiveConfidenceAt:at(2)};
+ for(const attempts of [[first,same],[same,first]]){
+  s=spec(attempts);
+  assert.deepEqual([s.phase,s.evaluated,s.answerCount,s.finalUnlocked],[null,1,1,false]);
+ }
+ s=spec([miss('ps-1',0)]);
+ assert.deepEqual([s.phase,s.evaluated,s.answerCount,s.spacedPassed],[1,1,1,0]);
+});
+
+test('Psiquiatría: un repaso real no se confunde con editar la confianza de una respuesta más antigua',()=>{
+ const qs=[q('ps-2','Psiquiatría')];
+ const older=hit('ps-2',0,{retrospectiveConfidence:'sure',retrospectiveConfidenceAt:at(2)});
+ const newer=hit('ps-2',1,{retrospectiveConfidence:'hesitant',retrospectiveConfidenceAt:at(1)});
+ const spec=atelierProgress(state(qs,[older,newer]),{now:at(3)}).specialties.find(x=>x.id==='psiquiatria');
+ assert.deepEqual([spec.phase,spec.P,spec.evaluated,spec.answerCount],[1,1,1,2]);
+});
+
+test('ni esperar ni responder otras preguntas asciende la fase; un nuevo fallo programa otra comprobación',()=>{
+ const qs=[q('a'),q('b')];
+ const initial=[miss('a',0),hit('b',1),hit('b',4),hit('b',11)];
+ assert.equal(derm(state(qs,initial),at(100)).phase,1);
+ const after=[...initial,hit('a',1),hit('a',4),miss('a',11)];
+ const s=derm(state(qs,after),at(11));
+ assert.equal(s.phase,1);
+ assert.equal(s.spacedPassed,0);
+ const sameDay=[...after,hit('a',11,{at:new Date(Date.parse(at(11))+1000).toISOString()})];
+ assert.equal(derm(state(qs,sameDay),at(11.1)).nextReviewDay,'2026-01-17');
+});
+
+test('Taller reúne Duelo, Jardín, estudio y Taller sin insertar intentos ni tarjetas de la partida',()=>{
+ const questions=[q('c','Cirugía General'),q('normal','Ciencias Básicas'),q('taller','Cirugía General')];
+ const external={questionId:'externa',prompt:'Caso externo',options:['A','B'],answer:0,selected:1,specialty:'Epidemiología'};
+ const rows=duelMistakes({state:'finished',id:'duel-1',bank:'enam',starts:Date.parse(at(1)),review:[external,{...external,questionId:'atelier-test-c'}]},'me');
+ const attempts=[{...miss('c',0),gardenGrowth:true},miss('normal',0),miss('taller',0)];
+ const data=state(questions,attempts,{duelMistakes:rows});
+ const result=atelierProgress(data,{now:at(5)});
+ assert.equal(result.bank.records.length,4);
+ assert.deepEqual(result.bank.records.filter(r=>r.misses===2).map(r=>r.id),['atelier-test-c']);
+ assert.deepEqual(atelierQueue(result.bank,'salud-publica'),['externa']);
+ assert.deepEqual(atelierQueue(result.bank,'cirugia'),['atelier-test-c','atelier-test-taller']);
+ assert.deepEqual([data.questions.length,data.attempts.length,Object.keys(data.cards).length],[3,3,0]);
+ const reviewed=state(questions,[...attempts,{...hit('a',2),questionId:'externa'}],{duelMistakes:rows});
+ assert.equal(atelierProgress(reviewed,{now:at(2)}).specialties.find(s=>s.id==='salud-publica').phase,2);
+});
+
+test('práctica anticipada alterna nuevas con falladas y nunca toma aciertos previos como nuevas',()=>{
+ const qs=['fresh','seen','old','partial','rapid'].map(id=>({...q(id),options:['A','B'],answer:0}));
+ const data={...state(qs,[hit('seen',0),miss('old',0),hit('partial',0,{written:'partial'})]),
+  rapidRuns:[{answers:[{questionId:'atelier-test-rapid'}]}]};
+ const progress=atelierProgress(data,{now:at(2)});
+ assert.deepEqual(atelierPractice(data,progress.bank,'dermatologia',5),['atelier-test-fresh','atelier-test-old']);
+ assert.deepEqual(atelierPractice(data,progress.bank,'cardiologia',5),[]);
+});
+
+test('fallar en práctica guarda un refuerzo privado sin mover escultura, fecha original ni FSRS',async()=>{
+ const qs=[q('proved'),q('practice')];
+ const data=state(qs,[miss('proved',0),hit('proved',1),hit('proved',4),hit('proved',11)]);
+ const date=Date.parse(at(12)),before=derm(data,at(12));
+ const saved=addAtelierPracticeMiss(data,qs[1].id,date);
+ assert.equal(saved.attempts,data.attempts);
+ assert.equal(saved.cards,data.cards);
+ assert.equal(addAtelierPracticeMiss(saved,qs[1].id,date),saved);
+ const skill=derm(saved,at(12));
+ assert.equal(skill.phase,before.phase);
+ assert.equal(skill.spacedPassed,before.spacedPassed);
+ assert.equal(skill.conservation,before.conservation);
+ assert.equal(skill.P,before.P+1);
+ const review=atelierProgress(saved,{now:at(13)});
+ assert.deepEqual(atelierQueue(review.bank,'dermatologia'),[qs[1].id]);
+ const later=addAtelierPracticeMiss(data,qs[0].id,date+1000);
+ const synced=await mergeStates(later,saved);
+ assert.deepEqual(synced.settings.atelierPracticeMisses,{[qs[1].id]:date,[qs[0].id]:date+1000});
+ const repeated=atelierProgress(synced,{now:at(13)});
+ const row=repeated.bank.records.find(r=>r.id===qs[0].id);
+ assert.equal(row.streak,3);
+ assert.equal(row.dueDay,'2026-01-30');
+ assert.equal(repeated.specialties.find(s=>s.id==='dermatologia').phase,4);
 });

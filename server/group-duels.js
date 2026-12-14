@@ -1,8 +1,9 @@
+import {duelNovelty,noveltyFilter,noFreshDuel,noDuelHistory} from './duel-novelty.js';
 import {completedOnly,decodeHistoryCursor,groupListQuery,groupTerminal,projectHistory} from './duel-history.js';
 import {advanceGardenStreak,gardenDuelReward,gardenGoldVersion,gardenRewardPageSize,gardenRewardReceipt,hasGardenStreakRewards} from './garden-reward-rules.js';
 import {duelCatalog,questionIndices,questions} from './duel-bank.js';
-import {loadDuelLibrary} from './duel-library.js';
-import {progressiveEntries,recordDuelExposure,duelHistoryDays,duelHistoryLimit} from './duel-difficulty.js';
+import {duelReviewNotes,loadDuelLibrary} from './duel-library.js';
+import {progressiveEntries} from './duel-difficulty.js';
 
 const lobbyTime=60*60*1000, countdown=5000, history=7*86400000;
 const maxPlayers=8, minPlayers=3;
@@ -62,8 +63,8 @@ function details(row,uid,now,lookup){
   const questionAt=({id,opts},index)=>{
    const q=lookup(id);
    if(!q)throw Error('No hay pregunta.');
-   return {index,...(q.id?{questionId:q.id}:{}),prompt:q.prompt,options:opts.map(o=>q.options[o]),answer:opts.indexOf(q.answer),explanation:q.explanation,
-    source:q.source||null,examReference:q.examReference||null,...(q.examUrl?{examUrl:q.examUrl}:{})};
+   return {index,...(q.id?{questionId:q.id}:{}),...(q.specialty?{specialty:q.specialty}:{}),prompt:q.prompt,options:opts.map(o=>q.options[o]),answer:opts.indexOf(q.answer),explanation:q.explanation,
+    source:q.source||null,optionNotes:duelReviewNotes(q,opts),examReference:q.examReference||null,...(q.examUrl?{examUrl:q.examUrl}:{})};
   };
   out.review=row.deck.slice(0,used).map((item,index)=>({...questionAt(item,index),picks:players.map(p=>p.answers[index]??null)}));
   const placement=out.ranking.find(p=>p.uid===uid);
@@ -157,6 +158,16 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{loadLibrary=loadDue
   return id=>lib.byId.get(id);
  }
  const detail=async(row,now)=>details(row,uid,now,state(row,now)==='playing'||state(row,now)==='finished'?await lookupFor(row):null);
+ async function freshDeck(ids,bank,library,topic,duration,lives,now,current){
+  const lookup=i=>library?library.byId.get(i):questions[i];
+  const pool=library?library.idsFor(topic):questionIndices(topic);
+  const filter=await duelNovelty(env,ids,now,loadLibrary,bank,library);
+  if(current&&noveltyFilter(current.map(q=>q.id),lookup,filter).length===current.length)return current;
+  const eligible=noveltyFilter(shuffled(pool),lookup,filter);
+  if(eligible.length<lives)return null;
+  return progressiveEntries(eligible,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),shuffle:shuffled})
+   .map(({i,level})=>({id:i,level,opts:shuffled(lookup(i).options.map((_,idx)=>idx)),topicId:topic}));
+ }
  const unavailable=()=>fail('El banco de la sala no está disponible por ahora.',503);
  if(req.method==='GET'){
   const id=url.searchParams.get('id'),now=clock();
@@ -193,22 +204,10 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{loadLibrary=loadDue
   if(bank==='enam')try{library=await loadLibrary(env,bank);}catch{return unavailable();}
   const topicName=(library?.topics||duelCatalog).find(t=>t.id===topic&&t.count>=3);
   if(!topicName)return fail('Elige un tema disponible para la sala.');
-  const lookup=i=>library?library.byId.get(i):questions[i];
-  const pool=library?library.idsFor(topic):questionIndices(topic);
   const now=clock();
-  const {results:prior}=await sql(`SELECT starts,players,deck FROM group_duels
-   WHERE created>=? AND starts<=? AND cancelled=0 AND bank=? AND EXISTS(
-    SELECT 1 FROM json_each(group_duels.players) p WHERE json_extract(p.value,'$.uid') IN (${inList})
-    AND json_extract(p.value,'$.status')='ready' AND json_array_length(p.value,'$.answers')>0
-   ) ORDER BY created DESC,id DESC LIMIT ?`,now-duelHistoryDays*86400000,now,bank,...ids,duelHistoryLimit).all();
-  const recent=new Map();
-  for(const row of prior)try{
-   const players=JSON.parse(row.players),entries=JSON.parse(row.deck);
-   const seen=Math.max(0,...players.filter(p=>p.status==='ready'&&ids.includes(p.uid)).map(p=>p.answers.length));
-   for(const entry of entries.slice(0,seen))recordDuelExposure(recent,entry.id,row.starts);
-  }catch{/* Ignore unreadable history; keep the currently selected bank available. */}
-  const deck=progressiveEntries(pool,lookup,{limit:Math.min(40,Math.max(9,Math.ceil(duration/15))),recent,shuffle:shuffled})
-   .map(({i,level})=>({id:i,level,opts:shuffled(lookup(i).options.map((_,idx)=>idx))}));
+  let deck;
+  try{deck=await freshDeck(ids,bank,library,topic,duration,lives,now);}catch{return fail(noDuelHistory,503);}
+  if(!deck)return fail(noFreshDuel,409);
   const id=crypto.randomUUID();
   const players=ids.map(id=>({uid:id,alias:names.get(id),status:id===uid?'ready':'invited',answers:[],correct:0,errors:0,gardenGold:{v:gardenGoldVersion,streak:0,bonus:0}}));
   const checks=friends.map(()=>'(a=? AND b=?)').join(' OR ');
@@ -229,7 +228,7 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{loadLibrary=loadDue
   const now=clock(),phase=state(row,now),host=row.host===uid;
   let {starts,ends,cancelled}=row;
   let readyCheck='';
-  let readyArgs=[],answerLookup;
+  let readyArgs=[],answerLookup,refreshDeck=false;
   if(['accept','decline'].includes(b.action)){
    if(host)return fail('Solo los invitados pueden responder al reto.',403);
    if(phase!=='lobby')return fail('La sala ya no admite cambios.',409);
@@ -245,6 +244,15 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{loadLibrary=loadDue
     if(selected.length<minPlayers-1)return fail('Necesitas que al menos 2 amigos estén listos.',409);
     readyCheck=' AND (SELECT count(*) FROM friendships WHERE '+selected.map(()=>'(a=? AND b=?)').join(' OR ')+')=?';
     readyArgs=[...selected.flatMap(p=>[uid,p.uid].sort()),selected.length];
+    const topic=row.deck[0]?.topicId;
+    if(topic){
+     try{
+      const library=row.bank==='enam'?await loadLibrary(env,'enam'):null;
+      const next=await freshDeck([uid,...selected.map(p=>p.uid)],row.bank,library,topic,row.duration,row.lives,now,row.deck);
+      if(!next)return fail(noFreshDuel,409);
+      refreshDeck=row.deck!==next;row.deck=next;
+     }catch{return fail(noDuelHistory,503);}
+    }
     starts=now+countdown;ends=starts+row.duration*1000;
    }
   }else if(b.action==='answer'){
@@ -262,8 +270,8 @@ export async function groupDuelRequest(req,env,uid,fixedNow,{loadLibrary=loadDue
    if(hasGardenStreakRewards(me.gardenGold?.v))Object.assign(me.gardenGold,advanceGardenStreak(me.gardenGold.streak,me.gardenGold.bonus,right));
   }else return fail('Acción no disponible.');
   const memberCheck=friendship.length?' AND EXISTS(SELECT 1 FROM friendships WHERE a=? AND b=?)':'';
-  const statement='UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?,version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck;
-  const values=[JSON.stringify(row.players),starts,ends,cancelled,row.id,row.version,...friendship,...readyArgs];
+  const statement='UPDATE group_duels SET players=?,starts=?,ends=?,cancelled=?'+(refreshDeck?',deck=?':'')+',version=version+1 WHERE id=? AND version=?'+memberCheck+readyCheck;
+  const values=[JSON.stringify(row.players),starts,ends,cancelled,...(refreshDeck?[JSON.stringify(row.deck)]:[]),row.id,row.version,...friendship,...readyArgs];
   if(answerLookup){
    const answered=parse(await sql(statement+' RETURNING *',...values).first());
    if(!answered)continue;

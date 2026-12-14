@@ -35,7 +35,9 @@ test('complete server ENAM converges across every chapter after a mobile interru
  const {env,ciphertext}=await prepare(rows);
  const official=parseQuestionRows(rows,{},8000);
  const initial={...freshState(official),enamBankRevision:45,enamPracticeRevision:1};
- const question=official.find(q=>q.chapter==='2')||official[0];
+ const corrected=practice.find(q=>q.provenance?.examDate==='2025-12-07'&&q.provenance?.examNumber===111);
+ const question={...corrected,chapter:'23',chapterTitle:'Neurología'};
+ initial.questions.push(question);
  const attempt={id:'sample',questionId:question.id,at:'2026-12-01T15:31:00Z',rating:3,correct:true,confidence:80,
   retrospectiveConfidence:'sure',retrospectiveConfidenceAt:'2026-12-01T15:32:00Z',gardenGrowth:true};
  const card={lastReviewAt:attempt.at,reps:1,lapses:0};
@@ -62,8 +64,8 @@ test('complete server ENAM converges across every chapter after a mobile interru
  const pc=makeDevice('Chrome Desktop',initial);
  const mobile=makeDevice('Chrome Android',initial,true);
  await pc.refresh();
- assert.equal(unansweredQuestions(pc.load(),'ENAM 2025::5').length,327);
- assert.equal(unansweredQuestions(pc.load(),'ENAM 2025::16').length,145);
+ assert.equal(unansweredQuestions(pc.load(),'ENAM 2025::5').length,341);
+ assert.equal(unansweredQuestions(pc.load(),'ENAM 2025::16').length,159);
  await assert.rejects(()=>mobile.refresh({onStatus:s=>mobile.statuses.push(s)}),/interruption/);
  assert.equal(mobile.statuses.at(-1).state,'error');
  assert.equal(unansweredQuestions(mobile.load(),'ENAM 2025::5').length,210);
@@ -71,6 +73,11 @@ test('complete server ENAM converges across every chapter after a mobile interru
  mobile.setSafe();
  await mobile.refresh({force:true,onStatus:s=>mobile.statuses.push(s)});
  assert.equal(mobile.statuses.at(-1),null);
+ for(const device of [pc,mobile]){
+  const matches=device.load().questions.filter(q=>q.id===question.id);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].chapter,'25');
+ }
  // Apply normal account snapshots without altering the card or attempt IDs.
  await pc.save(await mergeStates(pc.load(),account));
  await mobile.save(await mergeStates(mobile.load(),account));
@@ -113,10 +120,10 @@ test('Library ENAM categories and every Garden plot use the same currently study
  }));
  const rows=parseQuestionRows([...main,...practice],{},8000);
  const basics=rows.filter(q=>q.chapter==='16');
- assert.equal(basics.length,145);
+ assert.equal(basics.length,159);
  assert.equal(basics.filter(q=>q.provenance.category==='med').length,140);
- // v245 prefers provenance over chapter and surfaces only five of these 145 in the index.
- assert.equal(basics.filter(q=>(q.provenance.category||'bas')==='bas').length,5);
+ // v245 prefers provenance over chapter and surfaces only nineteen of these 159 in the index.
+ assert.equal(basics.filter(q=>(q.provenance.category||'bas')==='bas').length,19);
  const data={...freshState([...rows,basics[0],{...basics[0],id:'invalid-no-key',answer:-1}]),
   attempts:[{id:'attempt',questionId:basics[0].id,correct:true,at:'2026-12-01T00:00:00.000Z'}],
   rapidRuns:[{id:'run',at:'2026-12-01T00:10:00.000Z',answers:[{questionId:basics[1].id,correct:false}]}],
@@ -135,8 +142,8 @@ test('Library ENAM categories and every Garden plot use the same currently study
   assert.deepEqual(fresh.map(q=>q.id).sort(),plots.flatMap(p=>reviews.get(p.key).fresh.map(q=>q.id)).sort(),category);
   assert.equal(answeredQuestions(data,category).length,plots.reduce((n,p)=>n+p.covered,0),category);
  }
- assert.equal(categoriesIn({questions}).find(c=>c.key==='enam:bas').count,145);
- assert.equal(unansweredQuestions(data,'enam:bas').length,142);
+ assert.equal(categoriesIn({questions}).find(c=>c.key==='enam:bas').count,159);
+ assert.equal(unansweredQuestions(data,'enam:bas').length,156);
  assert.deepEqual(data,original);
 });
 

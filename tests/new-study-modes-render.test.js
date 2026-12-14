@@ -83,9 +83,18 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   assert.ok(named(dialog(),/^Comenzar revancha$/).disabled);
   await click(named(dialog(),/^Cerrar$/));
   await click(named(home(),/^Simulacro ENAM/));
+  assert.equal(dom.window.location.hash,'#simulacros-enam');
+  for(let i=0;i<60&&!named(document,/^Iniciar simulacro nuevo/);i++)await act(async()=>new Promise(r=>setTimeout(r,10)));
+  assert.ok(named(document,/^Iniciar simulacro nuevo/));
+  assert.ok(named(document,/^Revisar historial/));
+  await click(named(document,/^Revisar historial/));
+  assert.match(document.querySelector('.pm-simulation-history').textContent,/Historial de simulacros/);
+  assert.match(document.querySelector('.pm-simulation-history').textContent,/Cuando completes un simulacro/);
+  await click(named(document,/^Iniciar simulacro nuevo/));
   assert.match(dialog().textContent,/4 de 4 preguntas nuevas disponibles/);
   await click(named(dialog(),/^Comenzar simulacro$/));
   assert.equal(dom.window.location.hash,'#estudio');
+  assert.equal(document.querySelector('.app')?.getAttribute('data-pm-simulation-session'),'true');
   const stems=new Set();
   for(let i=0;i<4;i++){
    const study=document.querySelector('.rapid-study');

@@ -25,6 +25,11 @@ test('a miss or new round resets the bonus and the same question cannot claim it
  assert.equal(gardenWallet(combined).balance,7);
  assert.equal(gardenWallet(await mergeStates(right,left)).balance,7);
 });
+test('Atelier recovery of a previously missed question awards exactly one coin',()=>{
+ const attempts=[{id:'first',questionId:'a',at:new Date(now).toISOString(),correct:false},{id:'recovered',questionId:'a',at:new Date(now+1000).toISOString(),correct:true,reevaluationResult:'recovered'}];
+ assert.deepEqual(errorReviewRewardEntries(attempts).map(r=>r.coins),[1]);
+ assert.equal(gardenWallet(state(attempts)).balance,1);
+});
 test('deleting study material retains already earned coins, including a whole-round bonus',()=>{
  const a=[attempt(1,'a',true),attempt(2,'b',true),attempt(3,'c',true)];
  const original=state(a);

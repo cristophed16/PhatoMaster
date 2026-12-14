@@ -176,12 +176,12 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
     </button>
     <button className="shelf-icon shelf-pencil" type="button" aria-label={'Editar datos del capítulo: '+g.title} title="Editar datos del capítulo" onClick={e=>edit(g,e.currentTarget)}><Pencil size={15} aria-hidden="true"/></button>
    </CoverProgress>
-   <div className="shelf-volume-bottom"><span>{quantity(g.questions.length,'pregunta','preguntas')}</span><button type="button" className="shelf-study" aria-label={(progress.complete?'Repetir ':'Estudiar ')+g.title} onClick={()=>progress.complete?configure(g.key,mode,true):configure(g.key,mode)}>{progress.complete?'Repetir':'Estudiar'}</button></div>
+   <div className="shelf-volume-bottom"><span className="shelf-progress-ring" style={{'--shelf-progress':progress.pct+'%'}} aria-label={progress.pct+'% respondido'}><b>{progress.pct}</b></span><span>{quantity(g.questions.length,'pregunta','preguntas')}</span><button type="button" className="shelf-study" aria-label={enam?'Estudiar '+g.title:(progress.complete?'Repetir ':progress.done?'Seguir ':'Empezar ')+g.title} onClick={()=>progress.complete?configure(g.key,mode,true):configure(g.key,mode)}>{progress.complete?'Repetir':progress.done?'Seguir':'Empezar'}</button></div>
   </article>;
  }
  return <div className="shelf-library" data-shelf-theme={themeLabel?theme:undefined} data-shelf-layout={layout} data-shelf-type={themeLabel?type:undefined}>
   <header className="shelf-heading">
-   <h1>Biblioteca</h1>
+   <div><h1>Biblioteca</h1><p className="shelf-heading-count">{available.length.toLocaleString('es-PE')} preguntas disponibles</p></div>
    <div className="shelf-header-actions">
     {share&&<button type="button" className="shelf-icon" aria-label="Compartir biblioteca" title="Compartir biblioteca" onClick={share}><Share2 size={18} aria-hidden="true"/></button>}
     {bookNames.length>0&&<button type="button" className="shelf-icon" aria-label="Organizar biblioteca" title="Organizar biblioteca" onClick={openOrganizer}><ArrowDownUp size={18} aria-hidden="true"/></button>}
@@ -189,6 +189,7 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
     {themeLabel&&<LibraryEditionSettings key={theme} layout={layout} type={type} saving={appearanceSaving} onSave={saveAppearance}/>}
    </div>
   </header>
+  <div className="shelf-top-search"><Search size={18} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar en la biblioteca" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" className="shelf-icon" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={()=>{setSearch('');searchInput.current?.focus();}}><X size={17} aria-hidden="true"/></button>}</div>
 
   {enamDownload?.state==='loading'&&<p className="small muted" role="status">{enamDownload.kind==='practice'?'Descargando práctica ENAM':'Descargando ENAM'}{enamDownload.percent==null?'…':` · ${enamDownload.percent} %`}</p>}
   {enamDownload?.state==='error'&&<p className="small" role="status">El ENAM todavía no está completo en este dispositivo. <button type="button" className="text-button" onClick={retryEnam}>Reintentar</button></p>}
@@ -227,9 +228,7 @@ export default function Library({data,fullData=data,configure,go,commit,commitAp
    <summary><Search size={18} aria-hidden="true"/>Buscar preguntas</summary>
    {indexOpen&&<section className="shelf-index-body" aria-label="Índice de preguntas">
    <div className="shelf-section-title"><span role="status">{quantity(qs.length,'coincidencia','coincidencias')}</span></div>
-   <div className="shelf-filters"><div className="shelf-search"><Search size={19} aria-hidden="true"/><input ref={searchInput} type="search" aria-label="Buscar pregunta o concepto" placeholder="Buscar pregunta, tema o concepto…" value={search} onChange={e=>setSearch(e.target.value)}/>
-    {search&&<button type="button" className="shelf-icon" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={()=>{setSearch('');searchInput.current?.focus();}}><X size={17} aria-hidden="true"/></button>}</div>
-    <select aria-label="Filtrar categoría o capítulo" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toda la biblioteca</option>
+   <div className="shelf-filters"><select aria-label="Filtrar categoría o capítulo" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Toda la biblioteca</option>
      {enamGroups.length>0&&<optgroup label="Categorías ENAM"><option value="enam:all">Todo ENAM</option>{categories.map(c=><option key={c.key} value={c.key}>{c.title}</option>)}</optgroup>}
      {allGroups.length>0&&<optgroup label="Capítulos y especialidades">{allGroups.map(g=><option key={g.key} value={g.key}>{isEnam(g.questions[0])?g.title:g.chapter+'. '+g.title}</option>)}</optgroup>}
     </select></div>
