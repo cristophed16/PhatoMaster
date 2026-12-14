@@ -415,10 +415,10 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
     </dl>
    </section>
    <div className="pm-profile-glass-lower">
-    <section className="pm-profile-week" aria-labelledby="pm-profile-week-title">
+    <section className={week.some(day=>day.count>0)?"pm-profile-week":"pm-profile-week is-empty"} aria-labelledby="pm-profile-week-title">
      <h2 id="pm-profile-week-title">Últimos 7 días</h2>
      <div className="pm-profile-week-bars">{week.map(day=><div key={day.date.toISOString()} aria-label={`${day.count} ${day.count===1?'respuesta':'respuestas'} el ${day.date.toLocaleDateString('es-PE')}`} title={`${day.count} ${day.count===1?'respuesta':'respuestas'}`}><span><i style={{height:`${Math.max(4,day.count/weekMax*100)}%`}}/></span><small>{day.label}</small></div>)}</div>
-    </section>
+    {!week.some(day=>day.count>0)&&<p className="pm-profile-week-empty">Sin respuestas esta semana.</p>}</section>
     <nav className="pm-profile-glass-links" aria-label="Accesos de perfil">
      {[[Settings,'Ajustes y respaldo','settings'],[Cloud,'Sincronización','settings'],[Users,'Amigos','friends'],[Flag,'Marcadas','marked']].map(([Icon,label,destination])=><button type="button" key={label} onClick={()=>navigate(destination)}><span><Icon size={18} aria-hidden="true"/>{label}</span><ChevronRight size={16} aria-hidden="true"/></button>)}
     </nav>

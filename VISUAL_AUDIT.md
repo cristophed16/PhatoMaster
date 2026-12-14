@@ -334,3 +334,10 @@ Base del cliente `1de1f56`. La rama de comparación de GitHub reproduce el clien
 - Zoom nativo de Chromium al 200 % con 720 px de ancho útil y movimiento reducido. Se comprobaron ambos temas, incluido el paso a Estudio y a una partida. Sin desbordamiento horizontal en las vistas muestreadas.
 - Contraste medido sobre los colores calculados del texto y el fondo de la pregunta de estudio, 16,24 a 1 en claro y 13,58 a 1 en oscuro. Se revisaron Patio zen a 390 px y Crepúsculo a 1440 px en Jardín y Estudio. Se abrió Amigos sin contactos.
 - Datos ficticios, casos de demostración y servicios simulados en local. El aviso de ENAM incompleto corresponde a esta configuración. Sin prueba con cuentas reales, red multijugador, dispositivos físicos, Safari o Firefox. La medición de cajas no certifica todos los contenidos posibles, los estados de red ni el cumplimiento integral de accesibilidad.
+
+## 2026-12-14 · Auditoría v299 (Duelos, Perfil, Simulacros)
+- Hallado: marco verde alrededor de `main` tras navegar (foco programático) → corregido.
+- Hallado: «Últimos 7 días» sin datos mostraba siete cápsulas grises llenas → corregido con línea base y texto vacío.
+- Hallado: en sesión rápida móvil «Pausar y salir» y el reloj quedaban bajo los botones flotantes → corregido.
+- Hallado: casillas planas en Privacidad, chips antiguos en Editar perfil, filtros planos en Tienda y Logros, cajas blancas en Amigos/Duelos → llevados al vidrio.
+- No verificado: duelos y amigos con datos reales (el entorno de prueba no tiene servidor; se ven estados de error/carga), historial de simulacros con partidas, rendimiento del desenfoque en teléfonos reales y lector de pantalla.

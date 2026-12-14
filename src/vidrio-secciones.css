@@ -1,0 +1,180 @@
+/* Vidrio · Duelos, Perfil y Simulacros. Solo presentación. */
+/* Foco programático del contenido principal: sin marco (el foco por teclado sigue visible en los controles). */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main:focus,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main:focus-visible{outline:0!important;box-shadow:none!important}
+
+/* ---------- Primitivas compartidas ---------- */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.duel-panel,.pm-profile-card,.pm-profile-ledger,.pm-profile-week,.pm-showcase,.pm-simulation-action,.pm-simulation-history){
+ background:var(--pm-glass);border:1px solid var(--pm-edge);border-radius:1.5rem;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1.4rem 3rem -1.6rem var(--pm-shadow);
+ -webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)
+}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.duel-panel,.pm-profile-card)::before{display:none}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.duel-panel) h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-section-head h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-rewards h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-nameplate-shop h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase-head h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-vitrine-head h2{font:600 1.3rem/1.2 var(--pm-glass-serif);letter-spacing:-.02em;color:var(--pm-ink)}
+/* Botones: pastilla primaria, pastilla de vidrio y texto */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-connect .primary,.pm-profile-primary,.duel-panel button.primary,.pm-simulation-new){--b:var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-connect .primary,.pm-profile-primary,.duel-panel button.primary){
+ min-height:46px;padding:.7rem 1.4rem;border:0;border-radius:999px;background:linear-gradient(180deg,var(--pm-teal-bright),var(--pm-teal));
+ color:light-dark(#fff,#062420);font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 .7rem 1.4rem -.8rem var(--pm-teal);transition:transform .2s var(--pm-ease),filter .2s}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-connect .primary,.pm-profile-primary,.duel-panel button.primary):not(:disabled):hover{filter:brightness(1.07);transform:translateY(-1px)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-connect .primary,.pm-profile-primary,.duel-panel button.primary):disabled{background:var(--pm-well);color:var(--pm-muted);box-shadow:none;opacity:1;cursor:not-allowed}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.duel-panel button:not(.primary):not(.duel-card-icon),.fc-own-footer button,.pm-profile-danger,.pm-showcase-all,.pm-award-preview-trigger,.pm-fischer-preview-trigger,.rapid-clue-toggle,.pm-vitrine-head .pm-profile-inline-action,.pm-showcase-actions .pm-profile-inline-action,.pm-profile-ledger-heading .pm-profile-inline-action){
+ min-height:40px;padding:.5rem 1rem;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);color:var(--pm-teal);
+ font-weight:650;font-size:.9rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 .5rem 1rem -.8rem var(--pm-shadow);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;cursor:pointer}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-danger{color:light-dark(#a03521,#ffa88f)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .notice,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-status{border:1px solid var(--pm-edge);border-radius:1rem;background:var(--pm-glass);color:var(--pm-secondary);padding:.75rem 1rem;font-size:.9rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.pm-profile-card) input:not([type=checkbox]):not([type=radio]),.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.pm-profile-card) textarea,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile :is(input[type=search],input[type=text]){
+ min-height:44px;border:1px solid var(--pm-rule);border-radius:.9rem;background:light-dark(rgba(255,255,255,.72),rgba(8,17,15,.45));color:var(--pm-ink);padding:.6rem .85rem;box-shadow:inset 0 1px 2px var(--pm-well)}
+
+/* ---------- Amigos y Duelos ---------- */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .friends-hub{display:grid;gap:1.1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .friends-views{margin-inline:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 .9rem 2rem -1.2rem var(--pm-shadow)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .friends-views button{min-height:42px;padding-inline:1.1rem;font-weight:650}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-empty{border:1px dashed var(--pm-rule);border-radius:1.2rem;background:var(--pm-well);color:var(--pm-secondary)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-kicker{color:var(--pm-teal);letter-spacing:.12em;font-size:.7rem;font-weight:700}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-friend-progress dl,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-friend-progress{gap:.5rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-friend-progress dl>div{background:var(--pm-well);border-radius:.9rem;padding:.6rem .75rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-friend-progress dd{font:600 1.4rem/1.1 var(--pm-glass-serif);color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-own-footer{border-top:1px solid var(--pm-rule);padding-top:.8rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-icon,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .fc-connect-icon{border:1px solid var(--pm-edge);border-radius:50%;background:var(--pm-glass);color:var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-experience{display:grid;gap:1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-duel-glass-hero{border-radius:1.75rem;min-height:8.5rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1.6rem 3rem -1.6rem rgba(6,40,35,.65)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-duel-glass-hero .duel-lobby-invite{font:600 clamp(1.5rem,3vw,2.2rem)/1.1 var(--pm-glass-serif);letter-spacing:-.03em}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:stretch}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel{padding:1.35rem 1.4rem;display:flex;flex-direction:column;gap:.55rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel h2{display:flex;align-items:center;gap:.6rem;margin:0 0 .25rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-card-icon{display:inline-grid;place-items:center;inline-size:2.3rem;block-size:2.3rem;border-radius:.8rem;background:light-dark(rgba(15,90,85,.1),rgba(114,210,198,.14));color:var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel h3{font:650 .78rem/1 var(--pm-glass-sans);text-transform:uppercase;letter-spacing:.12em;color:var(--pm-muted);margin:.8rem 0 .2rem;padding-top:.85rem;border-top:1px solid var(--pm-rule)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel p{color:var(--pm-secondary);margin:0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel button{align-self:flex-start;margin-top:auto}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .duel-panel p>button{margin:.4rem 0 0}
+
+/* ---------- Perfil ---------- */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile{display:grid;gap:1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-hero{border-radius:1.75rem;overflow:hidden;padding:0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-ledger{padding:1.2rem 1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-ledger-heading{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-ledger-heading h2{font:600 1.3rem/1.2 var(--pm-glass-serif);margin:0;color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics>div{background:var(--pm-well);border:1px solid var(--pm-rule);border-radius:1.1rem;padding:.85rem 1rem;display:flex;flex-direction:column-reverse;gap:.2rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics dd{margin:0;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1;color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics dt{color:var(--pm-secondary)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-glass-lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:stretch}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week{padding:1.2rem 1.3rem;display:flex;flex-direction:column}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week h2{margin:0 0 .9rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars{height:auto;flex:1;min-height:8.5rem;position:relative;gap:.55rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars>div>span{height:7rem;background:none;border-radius:.6rem;position:relative;overflow:visible;
+ background-image:linear-gradient(var(--pm-rule),var(--pm-rule));background-size:100% 1px;background-position:bottom;background-repeat:no-repeat}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars i{border-radius:.6rem .6rem .3rem .3rem;min-height:6px;background:linear-gradient(180deg,var(--pm-teal-bright),var(--pm-teal));box-shadow:0 .4rem .9rem -.4rem var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars small{font-weight:650;font-size:.75rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-empty{margin:.4rem 0 0;color:var(--pm-muted);font-size:.85rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week.is-empty .pm-profile-week-bars i{background:var(--pm-rule);box-shadow:none;min-height:4px;max-height:4px}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links{display:grid;gap:0;padding:.4rem;border:1px solid var(--pm-edge);border-radius:1.5rem;background:var(--pm-glass);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1.4rem 3rem -1.6rem var(--pm-shadow);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);align-content:start}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*{display:flex!important;align-items:center;justify-content:flex-start;gap:.75rem;min-height:3.25rem;padding:.55rem .85rem!important;border:0!important;border-radius:1.05rem!important;background:transparent!important;box-shadow:none!important;color:var(--pm-ink)!important;font-weight:600;text-align:left;width:100%}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*+*{border-top:1px solid var(--pm-rule)!important;border-radius:0!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*:hover{background:var(--pm-well)!important}
+
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*>svg:last-child{margin-left:auto;color:var(--pm-muted)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>* span{flex:1}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase{padding:1.2rem 1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase-head h2,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-vitrine-head h2{margin:0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-showcase-empty,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-vitrine-empty{color:var(--pm-muted);margin:.7rem 0 0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-vitrine{padding:1.2rem 1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-vitrine-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+/* Privacidad: interruptores */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy{padding:1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice{display:flex;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--pm-rule);cursor:pointer}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice:last-of-type{border-bottom:0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice strong{color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice small{color:var(--pm-secondary)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice .pm-profile-checkmark{margin-left:auto;inline-size:3rem;block-size:1.75rem;border:0;border-radius:999px;background:light-dark(rgba(20,50,44,.16),rgba(255,255,255,.16));position:relative;transition:background .25s var(--pm-ease);color:transparent}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice .pm-profile-checkmark svg{display:none}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice .pm-profile-checkmark::after{content:"";position:absolute;inset-block:.2rem;inset-inline-start:.2rem;inline-size:1.35rem;border-radius:50%;background:#fff;box-shadow:0 .2rem .5rem rgba(0,0,0,.25);transition:transform .25s var(--pm-ease)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice input:checked+.pm-profile-checkmark{background:var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-privacy-choice input:checked+.pm-profile-checkmark::after{transform:translateX(1.25rem)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-sharing-status{color:var(--pm-secondary);font-size:.85rem;margin-top:.6rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-save{display:flex;justify-content:flex-end;align-items:center;gap:1rem;padding:0;background:none;border:0;box-shadow:none}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-session{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-session h2{margin:0}
+/* Editar perfil: selectores en pastilla */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-picker{border:0;padding:0;margin:0 0 1.1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-picker legend{font-weight:650;color:var(--pm-ink);margin-bottom:.5rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-options{display:flex;flex-wrap:wrap;gap:.45rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-option-tile{min-height:42px;padding:.4rem .85rem .4rem .45rem;border:1px solid var(--pm-rule)!important;border-radius:999px!important;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05))!important;color:var(--pm-ink)!important;box-shadow:none!important;gap:.45rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-option input:checked+.pm-profile-option-tile{background:var(--pm-teal)!important;border-color:transparent!important;color:light-dark(#fff,#062420)!important;box-shadow:0 .6rem 1.2rem -.8rem var(--pm-teal)!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-option-mark{display:none!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-options-cover .pm-profile-option-tile img,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-options-cover .pm-profile-option-tile>span:first-child{border-radius:999px}
+/* Tienda */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-shop-filters{display:flex;flex-wrap:wrap;gap:.3rem;padding:.3rem;width:max-content;max-width:100%;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-well)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-shop-filters button{min-height:38px;padding:.35rem .95rem;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--pm-secondary)!important;font-weight:650;box-shadow:none!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-shop-filters button:is([aria-pressed=true],.active,[aria-selected=true]){background:var(--pm-teal)!important;color:light-dark(#fff,#062420)!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-grid{gap:.8rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-card{border:1px solid var(--pm-edge)!important;border-left-width:1px!important;border-radius:1.3rem!important;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 .9rem 2rem -1.4rem var(--pm-shadow)!important;padding:1rem!important;display:flex;flex-direction:column;gap:.35rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-card h3{font:600 1.05rem/1.25 var(--pm-glass-serif);color:var(--pm-ink);margin:.4rem 0 0}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-kind{border-radius:999px;background:var(--pm-well);padding:.2rem .6rem;color:var(--pm-secondary);font-size:.75rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-earned-by{background:var(--pm-well);border-radius:.9rem;padding:.6rem .7rem;border:0!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-actions{margin-top:auto;padding-top:.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-nameplate-shop button{border-radius:999px!important;border:1px solid light-dark(rgba(190,140,40,.35),rgba(240,200,110,.3))!important;background:light-dark(rgba(255,236,190,.6),rgba(120,90,30,.25))!important;color:light-dark(#7a5410,#f3d48c)!important;font-weight:700;min-height:36px;padding:.3rem .8rem!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-nameplate-shop :is(li,div:has(>.pm-nameplate)){border-radius:1rem}
+
+/* ---------- Simulacros ---------- */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-hub{display:grid;gap:1.1rem;max-width:58rem;margin-inline:auto}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-heading{display:flex;align-items:center;gap:.8rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-mark{display:inline-grid;place-items:center;inline-size:3rem;block-size:3rem;border-radius:1rem;background:var(--pm-glass);border:1px solid var(--pm-edge);color:var(--pm-teal);box-shadow:0 .8rem 1.6rem -1rem var(--pm-shadow)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-actions{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:.8rem;min-height:13rem;padding:1.4rem;text-align:left;color:var(--pm-ink);cursor:pointer;transition:transform .25s var(--pm-ease),box-shadow .25s}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action:hover{transform:translateY(-2px)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action strong{font:600 clamp(1.3rem,2.4vw,1.7rem)/1.15 var(--pm-glass-serif);letter-spacing:-.02em;display:block}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action small{color:inherit;opacity:.82;font-size:.92rem;display:block;margin-top:.25rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action-icon{position:absolute;top:1.2rem;left:1.2rem;display:inline-grid;place-items:center;inline-size:3rem;block-size:3rem;border-radius:1rem;background:var(--pm-well);color:var(--pm-teal)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action>svg:last-child{position:absolute;top:1.4rem;right:1.4rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-new{background:radial-gradient(ellipse 120% 90% at 100% 0%,rgba(240,154,126,.5),transparent 60%),linear-gradient(150deg,#145f58,#0b3a35)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-new .pm-simulation-action-icon{background:rgba(255,255,255,.14);color:#fff}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-new small{color:#dcefe9}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-count{position:absolute;top:1.3rem;right:1.3rem;min-width:2rem;height:2rem;display:inline-grid;place-items:center;border-radius:999px;background:var(--pm-teal);color:light-dark(#fff,#062420);font-weight:700;font-size:.9rem;padding:0 .5rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-history{padding:1rem 1.2rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-runs{display:grid;gap:.5rem}
+@media(max-width:640px){
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-actions{grid-template-columns:1fr}
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-simulation-action{min-height:9.5rem}
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-glass-lower{grid-template-columns:1fr}
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics>div{padding:.7rem .7rem}
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile .pm-profile-hero-metrics dd{font-size:1.5rem}
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-reward-shop-filters{border-radius:1.2rem}
+}
+/* Sesión rápida / simulacro: barra propia bajo las herramientas flotantes */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game])[data-pm-page=study] .rapid-study{padding-top:4.2rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .rapid-top{gap:.6rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .rapid-top>button.plain{min-height:40px;padding:.45rem 1rem;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);color:var(--pm-ink);font-weight:650;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .rapid-clock{border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (prefers-reduced-transparency:reduce){
+ .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.fc-panel,.duel-panel,.pm-profile-card,.pm-profile-ledger,.pm-profile-week,.pm-showcase,.pm-simulation-action,nav.pm-profile-glass-links){background:var(--pm-glass-dense);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.pm-simulation-action,.pm-profile-privacy-choice .pm-profile-checkmark,.pm-profile-privacy-choice .pm-profile-checkmark::after){transition:none}}
+/* Ajustes tras revisión */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-ledger{display:block}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*>span{display:flex;align-items:center;gap:.75rem;text-align:left;flex:1}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*>span svg{color:var(--pm-teal);flex:none}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars{min-height:6.5rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-week-bars>div>span{height:5.5rem}
+/* Logros */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-achievements{padding:1.3rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-achievement-summary{background:var(--pm-well);border:1px solid var(--pm-rule);border-radius:1.1rem;padding:.9rem 1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-achievement-summary strong{font:600 1.6rem/1.1 var(--pm-glass-serif);color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs{display:flex;gap:.3rem;padding:.3rem;width:max-content;max-width:100%;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-well)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs>*{min-height:40px;padding:.35rem 1rem;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--pm-secondary)!important;box-shadow:none!important;font-weight:650;display:inline-flex;align-items:center;gap:.45rem;flex:none!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs>:is([aria-pressed=true],[aria-selected=true],.active,.is-active){background:var(--pm-teal)!important;color:light-dark(#fff,#062420)!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs small{border-radius:999px;padding:.05rem .5rem;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.25));color:inherit}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field{border-radius:999px!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field input{border-radius:999px!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-empty{border:1px dashed var(--pm-rule);border-radius:1.2rem;background:var(--pm-well);padding:1.1rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-empty .text-button{min-height:40px;padding:.5rem 1rem;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);color:var(--pm-teal);font-weight:650}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>button{flex-direction:row!important;justify-content:space-between!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) nav.pm-profile-glass-links>*>span{margin-right:auto!important;justify-content:flex-start!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-glass-lower{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field{display:flex;align-items:center;gap:.4rem;border:1px solid var(--pm-rule);background:light-dark(rgba(255,255,255,.72),rgba(8,17,15,.45));padding-inline:.85rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field input{border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0!important;flex:1}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-search-field:focus-within{outline:2px solid var(--pm-teal);outline-offset:2px}

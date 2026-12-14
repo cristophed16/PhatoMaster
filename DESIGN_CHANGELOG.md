@@ -481,3 +481,14 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - El Jardín reserva una zona para las plantas. Los contadores se distinguen en escenas claras. Se conserva el arte del Taller.
 - Amigos y Duelos agrupan sus pestañas. Durante la partida y al terminar, el marcador y la pregunta disponen de más espacio. El resultado conserva texto y marcador. Las acciones de revisión del simulacro se agrupan junto al motivo del error.
 - Perfil, Tienda y Ajustes ajustan controles y etiquetas al espacio disponible. Las instrucciones de instalación se despliegan a petición.
+
+## 2026-12-14 · Vidrio en Duelos, Perfil y Simulacros (rama claude/vidrio-duelos-perfil, sobre design/vidrio-v299)
+- Nueva capa `src/vidrio-secciones.css` (importada tras `interface.css`); solo presentación.
+- Global: el contenido principal ya no muestra un marco verde al recibir el foco programático al navegar; el foco por teclado de los controles se mantiene.
+- Amigos y Duelos: paneles de vidrio, iconos en mosaico, botones en pastilla, avisos de vidrio, «Últimos duelos» como sección con separador.
+- Perfil: métricas en tres mosaicos, accesos (Ajustes, Sincronización, Amigos, Marcadas) como lista de vidrio alineada, gráfico semanal sin cápsulas grises vacías y con estado «Sin respuestas esta semana.» (único cambio de JSX, en `MyProfile.jsx`).
+- Privacidad: casillas convertidas en interruptores; «Guardar cambios» en pastilla con estado desactivado legible.
+- Editar perfil, Tienda y Logros: selectores y filtros en pastillas segmentadas, tarjetas de recompensa de vidrio, precios de insignias en pastilla dorada, buscador de logros con un solo borde.
+- Simulacro ENAM: acciones como mosaicos grandes (iniciar en verde profundo, historial en vidrio con contador).
+- Sesión rápida/simulacro: la barra «Pausar y salir» y el reloj bajan bajo las herramientas flotantes (antes se superponían en móvil) y pasan a pastillas de vidrio.
+- Comprobado: 390, 768 y 1440 px; claro y oscuro; sin desbordes horizontales; `npm run build` correcto; pruebas iguales a la v299 (26 fallos previos por archivos privados de ENAM/servidor; `duel-notifications-app` es intermitente bajo presión de memoria y pasa aislada).
