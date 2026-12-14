@@ -202,3 +202,11 @@
 /* Los botones del Atelier no heredan el fondo de los botones generales de la app. */
 .at :is(.at-tool-btn,.at-tool-dir,.at-ficha-image,.at-niche,.at-close,.at-pop button){background:none!important}
 .at .at-pop button:is(:hover,:focus-visible){background:var(--at-soft)!important}
+
+/* Órbita limitada del visor ampliado de Mi museo: el lienzo ocupa exactamente la caja de la imagen. */
+.at-orbit-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none}
+.at-orbit.is-ready .at-orbit-canvas{opacity:1}
+.at-orbit.is-ready img{visibility:hidden}
+.at-orbit.is-ready{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.at-orbit.is-ready:active{cursor:grabbing}
+.at-orbit:focus-visible{outline:2px solid #f2eee7;outline-offset:3px}

@@ -90,6 +90,13 @@ test('Atelier: taller, ficha con sesión dirigida, museo y compra en la tienda c
   await act(async()=>button('Mi museo').click());
   assert.equal(document.querySelectorAll('.at-grid-museo .at-niche').length,3);assert.match(body(),/Terminada en Dermatología/);
  assert.doesNotMatch(body(),/El conocimiento no se encuentra terminado|Intuición|Claridad|Integración/,'sin lema ni alegorías');
+  // Visor ampliado del museo: sin WebGL (jsdom) la obra queda estática, de frente y sin controles visibles.
+  await act(async()=>button('Ampliar Gato egipcio').click());
+  const stage=document.querySelector('.at-zoom-stage');
+  assert.match(stage.querySelector('img').getAttribute('src'),/\/gato-egipcio\/retrato\.webp$/);
+  assert.ok(!stage.classList.contains('is-ready'),'sin escena 3D no se activa la órbita');
+  assert.equal(stage.querySelectorAll('button').length,0,'la órbita no añade botones');
+  await act(async()=>[...document.querySelectorAll('.at-close')].at(-1).click());
   // Tienda: comprar descuenta del saldo compartido y no toca el progreso.
   await act(async()=>button('Tienda').click());
   const before=gardenWallet(data).balance;

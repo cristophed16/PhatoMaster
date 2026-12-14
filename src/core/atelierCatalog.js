@@ -108,3 +108,8 @@ export function atelierReceiptPrices(kind,id){
 /** Imagen ampliada de la fase actual (las fases I–IV tienen su versión grande; la V usa el detalle). */
 export const atelierZoomImage=(id,phase)=>phase>=5?'/atelier/'+id+'/detalle.webp':'/atelier/'+id+'/fase'+(phase||1)+'-grande.webp';
 export const atelierImage=(id,phase)=>'/atelier/'+id+'/'+(phase==='detalle'||phase==='retrato'?phase:'fase'+phase)+'.webp';
+// Obras con escena 3D horneada para la órbita del visor ampliado de Mi museo
+// (public/atelier/<id>/orbita.glb + orbita.json). Las demás se muestran como imagen estática.
+export const ATELIER_ORBIT=new Set(['atenea','atenea-varvakeion','cabeza-cicladica','cratera','david','epicuro','gato-egipcio','hercules','laocoonte','marco-aurelio','sejmet','socrates','venus-de-milo']);
+export const atelierOrbitModel=id=>ATELIER_ORBIT.has(id)?'/atelier/'+id+'/orbita.glb':null;
+export const ATELIER_ORBIT_LUT='/atelier/orbita-agx.png';

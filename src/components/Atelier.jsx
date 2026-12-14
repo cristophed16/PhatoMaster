@@ -3,7 +3,8 @@ import {ArrowDown,ArrowDownWideNarrow,ArrowUp,Check,Eye,FlaskConical,Lamp,ListFi
 import {atelierProgress} from '../core/atelier.js';
 import {errorReviewDayLabel} from '../core/errorBank.js';
 import {editAtelier,recordAtelierCompletions} from '../core/atelierLedger.js';
-import {ATELIER_COLLECTIONS,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,atelierZoomImage,sculptureById} from '../core/atelierCatalog.js';
+import {ATELIER_COLLECTIONS,ATELIER_ORBIT_LUT,ATELIER_SCENES,ATELIER_SCULPTURES,atelierImage,atelierOrbitModel,atelierZoomImage,sculptureById} from '../core/atelierCatalog.js';
+import {dragOrbit} from '../core/atelierOrbitMath.js';
 import Study from './Study.jsx';
 import {atelierPractice,atelierSources} from '../core/atelierSources.js';
 import {GoldCoin} from './GoldCoin.jsx';
@@ -123,15 +124,69 @@ function Dialog({label,onClose,children,className=''}){
  </div>;
 }
 
-function Zoom({id,phase=5,conservation,onClose}){
+// Encuadres de 2:3 recortados a 4:5 al exportar las imágenes (mismo recorte que build_assets.py).
+const orbitCrop=cam=>cam.asp>1.25?{fullW:800,fullH:800*cam.asp,x:0,y:(800*cam.asp-1000)*0.6,w:800,h:1000}:null;
+const ORBIT_KEY_STEP=2;
+
+// Visor con órbita limitada: la imagen se ve mientras carga la escena 3D y, si no hay WebGL2
+// o falla la carga, la obra queda estática. El ángulo se conserva al soltar y al cambiar
+// de encuadre; al cerrar el visor se descarta, así que siempre vuelve a abrir de frente.
+function OrbitStage({id,frame,src,alt,className}){
+ const model=atelierOrbitModel(id),canvas=useRef(null),orbit=useRef(null),angle=useRef([0,0]),drag=useRef(null);
+ const [meta,setMeta]=useState(null),[ready,setReady]=useState(false);
+ useEffect(()=>{
+  if(!model)return;
+  let alive=true,ro=null;
+  (async()=>{
+   try{
+    const [mod,info]=await Promise.all([import('./atelierOrbit.js'),fetch(model.replace(/\.glb$/,'.json')).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})]);
+    const cam=info.cameras[frame]||info.cameras.detalle;
+    const o=await mod.createOrbit(canvas.current,{model,lut:ATELIER_ORBIT_LUT,camera:cam,crop:orbitCrop(cam)});
+    if(!alive){o.dispose();return;}
+    orbit.current=o;setMeta(info);o.setAngle(...angle.current);o.renderNow();
+    ro=new ResizeObserver(()=>o.resize());ro.observe(canvas.current);
+    requestAnimationFrame(()=>alive&&setReady(true));
+   }catch{/* sin WebGL2 o sin escena: la obra queda estática */}
+  })();
+  return()=>{alive=false;ro?.disconnect();orbit.current?.dispose();orbit.current=null;};
+ },[model]);
+ useEffect(()=>{
+  const o=orbit.current,cam=meta&&(meta.cameras[frame]||meta.cameras.detalle);
+  if(o&&cam){o.setCamera(cam,orbitCrop(cam));o.setAngle(...angle.current);}
+ },[frame,meta]);
+ const move=(dx,dy,width)=>{if(!orbit.current)return;angle.current=orbit.current.setAngle(...dragOrbit(angle.current,dx,dy,width));};
+ const down=e=>{
+  if(!ready||drag.current||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag.current={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);
+ };
+ const over=e=>{
+  const d=drag.current;if(!d||d.id!==e.pointerId)return;
+  e.preventDefault();move(e.clientX-d.x,e.clientY-d.y,e.currentTarget.clientWidth);d.x=e.clientX;d.y=e.clientY;
+ };
+ const up=e=>{if(drag.current?.id===e.pointerId)drag.current=null;};
+ const key=e=>{
+  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||!orbit.current)return;
+  e.preventDefault();const w=e.currentTarget.clientWidth,px=ORBIT_KEY_STEP*w*0.35/10;move(k[0]*px,k[1]*px,w);
+ };
+ const live=model&&ready;
+ return <div className={className+(live?' at-orbit is-ready':'')} onPointerDown={live?down:undefined} onPointerMove={live?over:undefined} onPointerUp={live?up:undefined} onPointerCancel={live?up:undefined} onLostPointerCapture={live?up:undefined}
+  tabIndex={live?0:undefined} onKeyDown={live?key:undefined} aria-label={live?alt+'. Arrastra o usa las flechas para verla desde otro ángulo.':undefined} role={live?'img':undefined}>
+  <img src={src} alt={live?'':alt} aria-hidden={live||undefined} decoding="async"/>
+  {model&&<canvas ref={canvas} className="at-orbit-canvas" aria-hidden="true"/>}
+ </div>;
+}
+
+function Zoom({id,phase=5,conservation,orbit=false,onClose}){
  const s=sculptureById.get(id),final=phase>=5,leg=s.legend;
  const [frame,setFrame]=useState(final&&s.retrato?'retrato':'detalle');
  const src=final?atelierImage(id,frame):atelierZoomImage(id,phase);
  const dust=conservation&&conservation!=='impecable'?' at-dust at-dust-'+conservation:'';
+ const alt=s.name+', '+(PHASES[phase]||'');
  return <Dialog label={'Ampliar '+s.name} onClose={onClose} className="at-zoom">
   <div className="at-zoom-body">
    <div className="at-zoom-art">
-    <div className={'at-zoom-stage'+dust}><img src={src} alt={s.name+', '+(PHASES[phase]||'')} decoding="async"/></div>
+    {orbit&&final&&!dust?<OrbitStage id={id} frame={frame} src={src} alt={alt} className="at-zoom-stage"/>
+     :<div className={'at-zoom-stage'+dust}><img src={src} alt={alt} decoding="async"/></div>}
     {final&&s.retrato&&<div className="at-seg" role="group" aria-label="Encuadre">
      <button type="button" aria-pressed={frame==='retrato'} onClick={()=>setFrame('retrato')}>Retrato</button>
      <button type="button" aria-pressed={frame==='detalle'} onClick={()=>setFrame('detalle')}>Obra completa</button>
@@ -353,7 +408,7 @@ export default function Atelier({data,wallet,commit,onStudy,onPracticeMiss,notif
   </header>
   <div id="at-panel" role="tabpanel" aria-labelledby={'at-tab-'+view}>
    {view==='taller'&&<Taller progress={progress} reveal={reveal} onOpen={setOpen}/>}
-   {view==='museo'&&<Museo progress={progress} owned={owned} scene={progress.scene} onScene={id=>edit({kind:'scene',id})} onZoom={id=>setZoom({id})} busy={busy}/>}
+   {view==='museo'&&<Museo progress={progress} owned={owned} scene={progress.scene} onScene={id=>edit({kind:'scene',id})} onZoom={id=>setZoom({id,orbit:true})} busy={busy}/>}
    {view==='tienda'&&<Tienda owned={owned} balance={wallet.balance} onBuy={(item,id)=>edit({kind:'buy',item,id})} busy={busy}/>}
   </div>
   {spec&&<Ficha spec={spec} owned={owned} busy={busy} onClose={()=>setOpen(null)} onStudy={onStudy} onEdit={edit} onPractice={startPractice} onZoom={setZoom}/>}
