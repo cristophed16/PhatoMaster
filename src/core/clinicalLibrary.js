@@ -4,8 +4,8 @@ export const CLINICAL_BOOK_DEFAULTS={author:'',publisher:'',year:'',title:''};
 export const CLINICAL_SECTIONS=[
  ['presentation','Presentaci�n del paciente'],['affiliation','Filiaci�n'],['chiefComplaint','Motivo de consulta'],['timeline','Cronolog�a de la enfermedad'],['history','Antecedentes y anamnesis'],['exam','Examen f�sico'],['labs','Laboratorio'],['imaging','Im�genes y estudios'],['questions','Preguntas originales'],['differential','Diagn�sticos diferenciales'],['diagnosis','Diagn�stico definitivo'],['treatment','Tratamiento'],['evolution','Evoluci�n'],['discussion','Discusi�n cl�nica'],['references','Referencias bibliogr�ficas']
 ];
-const labels=new Map(CLINICAL_SECTIONS.flatMap(([key,label])=>[[label.toLocaleLowerCase('es'),key],[key.toLocaleLowerCase('es'),key]]));
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const labels=new Map(CLINICAL_SECTIONS.flatMap(([key,label])=>[[normalize(label),key],[normalize(key),key]]));
 const id=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 function parseHeadings(text){
