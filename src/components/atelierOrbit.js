@@ -50,7 +50,8 @@ export async function createOrbit(canvas,{model,lut,camera:startCam,crop:startCr
   camera.updateProjectionMatrix();}
  function draw(){raf=0;const th=Math.hypot(ax,ay);dir.copy(d0);
   if(th>1e-6){k.copy(zp).multiplyScalar(ax).addScaledVector(rt,ay).normalize();q.setFromAxisAngle(k,th*Math.PI/180);dir.applyQuaternion(q);}
-  camera.position.copy(target).addScaledVector(dir,cam.dist);camera.lookAt(target);renderer.render(scene,camera);}
+  // Si en el límite la obra tocara el borde, la cámara se aleja un poco y de forma continua (orbitZoom en el borde).
+  camera.position.copy(target).addScaledVector(dir,cam.dist*(1+((cam.orbitZoom||1)-1)*Math.min(1,th/ORBIT_MAX_DEG)));camera.lookAt(target);renderer.render(scene,camera);}
  const request=()=>{if(!raf)raf=requestAnimationFrame(draw);};
  size();draw();
  return {
