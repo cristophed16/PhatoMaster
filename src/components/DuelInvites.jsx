@@ -1,3 +1,4 @@
+import './duel-invites.css';
 import React,{useEffect,useState} from 'react';
 import {Trophy,X} from 'lucide-react';
 

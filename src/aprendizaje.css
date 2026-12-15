@@ -81,3 +81,10 @@
  padding:.5rem 1rem;border-radius:999px;border:1px solid var(--pm-edge,rgba(20,33,31,.14));background:var(--pm-glass,rgba(255,255,255,.6));color:var(--pm-ink);font:inherit;font-weight:650;cursor:pointer}
 .error-bank .page-heading .eb-revenge-detail{grid-column:2;font-weight:450;font-size:.82rem;color:var(--pm-secondary)}
 .pm-b-glass .pm-glass-practice h2 .pm-practice-toggle{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pm-secondary);box-shadow:none}
+
+/* Carga diferida de Perfil y Duelos/Amigos. */
+.pm-lazy-loading{margin:2rem auto;max-width:40rem;color:var(--pm-secondary);text-align:center}
+
+/* Carga diferida de Duelos: duel-faceoff.css ahora llega después de ui-system.css.
+   Se fija el titular del lobby como estaba antes de la carga diferida. */
+.pm-redesign .duel-experience .duel-lobby-hero.duel-entrance h2{font-size:clamp(2.1rem,5vw,3.75rem);margin:0 0 .3rem}

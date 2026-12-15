@@ -3,7 +3,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,ChartNoAxesCombined,Copy,Link2,LockKeyhole,RefreshCw,Search,Swords,Target,Trophy,UserPlus,Users,X} from 'lucide-react';
 import ProfileShowcase,{showcaseMedals} from './ProfileShowcase.jsx';
 import AchievementIcon,{hasAchievementArt} from './AchievementIcon.jsx';
-import {ProfileBadge} from './MyProfile.jsx';
+import {ProfileBadge} from './ProfileBadge.jsx';
 import {RewardTitle,RewardMilestone} from './ProfileRewards.jsx';
 import './friends-community.css';
 

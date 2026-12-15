@@ -5,7 +5,7 @@ import {useDuelHistory} from './useDuelHistory.js';
 import {DuelCoinReward} from './GoldCoin.jsx';
 import DuelRewardDialog from './DuelRewardDialog.jsx';
 import {privateProfile} from '../../server/social-profile-shape.js';
-import {ProfileBadge} from './MyProfile.jsx';
+import {ProfileBadge} from './ProfileBadge.jsx';
 import DuelStreakFlame from './DuelStreakFlame.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
 import React,{useDeferredValue,useEffect,useRef,useState} from 'react';
