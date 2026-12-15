@@ -24,7 +24,10 @@
 .pg:not([data-scene=clasico]) .pg-landscape{z-index:1;opacity:1}
 .pg:not([data-scene=clasico]) .pg-landscape>svg{display:none}
 .pg:not([data-scene=clasico]) .pg-heading,.pg:not([data-scene=clasico]) .pg-audio{z-index:3}
-.pg:not([data-scene=clasico]) .pg-audio{background:color-mix(in srgb,var(--sc-deep) 72%,transparent);box-shadow:inset 0 0 0 1px #fff4da26}
+/* Contraste según el cielo de la escena, sin un rectángulo sobre el dibujo. */
+.pg:is([data-scene=zen],[data-scene=claustro],[data-scene=invernadero],[data-scene=pradera]){
+ --pg-basket:#593505;--pg-note:#732e20;--pg-volume:#003e55;--pg-balance:#1a3028;--pg-halo:#fff9e9;
+}
 
 /* Qué estudiar hoy */
 .pg:not([data-scene=clasico]) .pg-today button{border-color:var(--sc-line);background:var(--sc-paper);box-shadow:inset 3px 0 0 var(--sc-accent)}

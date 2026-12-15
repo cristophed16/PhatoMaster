@@ -112,8 +112,10 @@ function Review({data,run,runs,back,start,retry,reviewWeakest,onSaveExit,onError
       {brief&&<span className="rapid-correct-reason">{brief}</span>}
      </summary>
      {expanded&&<div className="rapid-answer-detail">
+      <div className="rapid-review-tools">
       {q&&<StudySignals question={q} flags={data.settings?.studyFlags} onChange={onStudyFlag} showSources/>}
       {!a.correct&&<ErrorReasonPicker attempt={roundAttempts.get(a.questionId)} onChange={onErrorReason}/>}
+      </div>
       {!showsOptions&&!preview&&<><p><strong>Tu respuesta:</strong> {letter(a.selected)}. {a.selectedText}</p><p><strong>Clave del banco:</strong> {letter(a.key)}. {a.keyText}</p></>}
       {history&&<p className="small muted">{`${history[0]} de ${history[1]} ${history[1]===1?'intento previo fue correcto':'intentos previos fueron correctos'} en esta pregunta.`}</p>}
       {q&&<QuestionTabs question={q} context="rapid-review" flags={data.settings?.studyFlags} onStudyFlag={onStudyFlag} surface={false}><ClinicalMedia figure={clinicalMedia(q,'after',history?.[1]||0)} phase="after"/>{currentOptions&&<CaseReasoning question={q} answerKey={key} notes={notes} selected={a.selected}/>}<QuestionComment question={q} compact/>

@@ -10,7 +10,7 @@
  background:var(--pm-glass);color:var(--pm-ink);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
  box-shadow:inset 0 1px 0 var(--pm-edge),0 8px 18px -14px var(--pm-shadow);transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease
 }
-.pm-b-glass .pm-error-reason button:hover:not(:disabled){background:color-mix(in srgb,var(--pm-teal) 9%,var(--pm-glass));border-color:color-mix(in srgb,var(--pm-teal) 40%,var(--pm-edge));transform:translateY(-1px)}
+.pm-b-glass .pm-error-reason button:hover:not(:disabled){background:color-mix(in srgb,var(--pm-teal) 9%,var(--pm-paper));border-color:color-mix(in srgb,var(--pm-teal) 40%,var(--pm-edge));transform:translateY(-1px)}
 .pm-b-glass .pm-error-reason button[aria-pressed=true]{background:linear-gradient(145deg,color-mix(in srgb,var(--pm-teal) 19%,var(--pm-paper)),color-mix(in srgb,var(--pm-teal) 9%,var(--pm-paper)));color:var(--pm-ink);border-color:color-mix(in srgb,var(--pm-teal) 62%,var(--pm-edge));box-shadow:inset 0 1px 0 var(--pm-edge),0 8px 18px -13px var(--pm-shadow)}
 .pm-b-glass .pm-error-reason button:focus-visible{outline:2px solid var(--pm-teal);outline-offset:3px}
 @media(prefers-reduced-transparency:reduce){.pm-b-glass .pm-error-reason button{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--pm-bg)}.pm-b-glass .pm-error-reason button[aria-pressed=true]{background:color-mix(in srgb,var(--pm-teal) 18%,var(--pm-bg))}}

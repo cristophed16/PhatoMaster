@@ -1,0 +1,308 @@
+/* El panel difumina el fondo una vez. Los controles refractan ese mismo
+   color con luz en el canto y un reflejo interior, sin filtros por cada libro. */
+.pm-b-glass {
+  --vc-edge: light-dark(rgb(255 255 255 / .86),rgb(207 250 242 / .28));
+  --vc-shine: light-dark(rgb(255 255 255 / .92),rgb(219 255 250 / .18));
+  --vc-shadow: light-dark(rgb(24 75 69 / .17),rgb(0 9 10 / .45));
+  --vc-base: light-dark(rgb(241 251 248 / .53),rgb(21 50 49 / .63));
+  --vc-panel: light-dark(rgb(248 252 248 / .48),rgb(17 41 40 / .68));
+  --vc-ink: light-dark(#123f3b,#e1fff8);
+  --vc-rim: inset 0 1px 0 var(--vc-shine), inset 0 -1px 1px rgb(17 68 69 / .13);
+  --vc-lift: var(--vc-rim), 0 3px 7px -3px var(--vc-shadow), 0 9px 19px -11px var(--vc-shadow);
+  --vc-light: linear-gradient(155deg,light-dark(rgb(255 255 255 / .61),rgb(221 255 253 / .13)),transparent 54%,rgb(86 180 166 / .10));
+  --vc-wash: radial-gradient(ellipse at 4% 0%,rgb(92 198 183 / .19),transparent 63%),
+             radial-gradient(ellipse at 96% 100%,rgb(234 167 110 / .13),transparent 55%);
+  --vc-blur: blur(17px) saturate(1.38);
+  --vc-on: linear-gradient(155deg,rgb(255 255 255 / .16),transparent 55%),light-dark(#0a5854,#98e3d6);
+  --vc-on-ink: light-dark(white,#102e29);
+}
+
+@supports not (color:light-dark(black,white)){
+  .app.pm-b-glass{
+    --vc-edge:var(--pm-edge);--vc-shine:rgb(255 255 255 / .32);--vc-shadow:rgb(0 24 24 / .18);
+    --vc-base:var(--pm-glass-dense);--vc-panel:var(--pm-glass-dense);--vc-ink:var(--pm-ink);
+    --vc-light:linear-gradient(145deg,rgb(255 255 255 / .14),transparent);
+    --vc-on:rgb(10 88 84);--vc-on-ink:white;
+  }
+}
+
+/* Solo las superficies de navegación y elección. No cambia preguntas, marcas,
+   arte de las portadas, iconos sueltos, ni controles de combate. */
+.app.pm-b-glass:not([data-pm-page=atelier]) :is(
+  .friends-hub .friends-views,.duels-grid .duel-lobby-card,.pm-group-lobby .pg-panel,
+  .friends-hub .fc-panel,.pm-profile .pm-vitrine,.pm-profile .pm-vitrine-format,
+  .pm-profile .pm-profile-glass-links,.shelf-library .shelf-section,
+  .pg[data-scene] .pg-detail,.pg[data-scene] .pg-field,.pg .pg-shop-tabs,
+  .shelf-library .shelf-enam,.shelf-library .shelf-index,.shelf-library .shelf-top-search
+) {
+  background: var(--vc-wash),var(--vc-panel);
+  border: 1px solid var(--vc-edge);
+  box-shadow: var(--vc-rim),0 12px 32px -15px var(--vc-shadow);
+  -webkit-backdrop-filter: var(--vc-blur);
+  backdrop-filter: var(--vc-blur);
+}
+.app.pm-b-glass:not([data-pm-page=atelier]) :is(
+  .friends-hub .friends-views button,.duel-lobby-card button,.duel-form select,
+  .duel-form .duel-mode-options label,.pm-group-lobby button,.pm-group-lobby select,
+  .fc-hero>button,.fc-card-actions button,.fc-own-footer button,.fc-dialog-actions>button.primary,.fc-connect button,
+  .pm-profile .pm-profile-inline-action,.pm-profile .pm-profile-glass-links button,.pm-profile .pm-profile-identity-actions button,
+  .pm-profile .pm-vitrine-format button,.pm-profile .pm-vitrine-pages button,
+  .pm-profile .pm-profile-award-tabs button,.pm-profile .pm-profile-achievement-pages button,
+  .pm-profile .pm-reward-shop-filters button,.pm-profile .pm-award-preview-trigger,
+  .pm-profile .pm-profile-primary,.pm-profile .pm-showcase-all,
+  .pg .pg-plant-current,.pg .pg-study-choices button,.pg .pg-plant-options button,
+  .pg .pg-filter button,.pg .pg-shop-tabs button,.pg .pg-nursery-actions button,
+  .pg .pg-rapid-history button,.pg .pg-preview-back,.pg .pg-preview-buy,.pg .pg-scenes-primary,
+  .shelf-library .shelf-customize button,.shelf-library .shelf-tags button,.shelf-library .shelf-study,
+  .shelf-library .shelf-enam-actions button,.shelf-library .shelf-modal-actions button:where(:not(.shelf-delete-confirm))
+) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: max(44px,2.75rem);
+  padding: .52rem .85rem;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+  border-radius: 1.5rem;
+  border: 1px solid var(--vc-edge);
+  background: var(--vc-light),var(--vc-base);
+  color: var(--vc-ink);
+  box-shadow: var(--vc-lift);
+  text-decoration: none;
+  transition: box-shadow 130ms ease-out,border-color 130ms ease-out;
+}
+.app.pm-b-glass:not([data-pm-page=atelier]) :is(
+  .friends-views,.pm-vitrine-format,.pm-profile-award-tabs,.pm-reward-shop-filters,
+  .pg .pg-filter,.pg .pg-shop-tabs,.shelf-library .shelf-tags
+) button:is([aria-pressed=true],[aria-selected=true]),
+.app.pm-b-glass:not([data-pm-page=atelier]) :is(
+  .duel-lobby-card,.pm-group-lobby,.fc-connect,.fc-dialog-actions,.shelf-modal-actions,.shelf-enam-actions
+) button.primary,
+.app.pm-b-glass:not([data-pm-page=atelier]) :is(
+  .pg .pg-preview-buy,.pg .pg-scenes-primary,.pm-profile button.pm-profile-primary
+) {
+  background: var(--vc-on);
+  border-color: var(--vc-edge);
+  color: var(--vc-on-ink);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .32),0 4px 12px -5px var(--vc-shadow);
+}
+.app.pm-b-glass :is(.shelf-tags,.pm-profile-award-tabs) button:is([aria-pressed=true],[aria-selected=true]) small{color:inherit}
+.app.pm-b-glass :is(.pm-vitrine-caption,.pm-profile-glass-links,.pg-filter,.pg-study-choices,.shelf-tags,.duel-lobby-card,.friends-views,.pm-group-lobby,.shelf-volume-bottom) button:enabled:is(:hover,:focus-visible){
+  border-color: light-dark(#37796e,#a4e1d7);
+  box-shadow: var(--vc-rim),0 4px 14px -4px var(--vc-shadow);
+}
+.app.pm-b-glass :is(.pm-vitrine-caption,.pm-profile-glass-links,.pg-filter,.pg-study-choices,.shelf-tags,.duel-lobby-card,.friends-views,.pm-group-lobby,.shelf-volume-bottom) button:enabled:active{
+  box-shadow: inset 0 2px 7px var(--vc-shadow);
+}
+.app.pm-b-glass :is(.pm-vitrine-caption,.pm-profile-glass-links,.pg-filter,.pg-study-choices,.shelf-tags,.duel-lobby-card,.friends-views,.pm-group-lobby,.shelf-volume-bottom) button:disabled{
+  cursor:default;opacity:.62;box-shadow:var(--vc-rim);
+}
+.app.pm-b-glass :is(.pm-profile,.pg,.friends-hub,.shelf-library) :is(button:not(.pm-vitrine-specimen),select):focus-visible {
+  outline: 2px solid light-dark(#065953,#abfae9);outline-offset: 3px;
+}
+
+.app.pm-b-glass .pm-profile nav.pm-profile-glass-links{gap:.5rem;padding:.75rem}
+.app.pm-b-glass .pm-profile nav.pm-profile-glass-links>button{border-radius:1rem;min-height:3rem;text-align:start}
+.app.pm-b-glass .pm-profile .pm-profile-award-tabs button{padding-inline:.32rem}
+.app.pm-b-glass .pm-duel-glass-hero button.pm-duel-hero-action{
+  background:var(--vc-light),var(--pm-coral);border:1px solid var(--vc-edge);
+  box-shadow:var(--vc-lift);min-height:44px;
+}
+/* Los tres selectores conservan su anchura al cambiar de página o de tamaño. */
+.app.pm-b-glass .pm-profile .pm-vitrine{padding:clamp(.8rem,3vw,1.3rem)}
+.app.pm-b-glass .pm-profile .pm-vitrine-caption {gap:.75rem;justify-content:center}
+.app.pm-b-glass .pm-profile .pm-vitrine-caption p {margin-inline-end:auto}
+.app.pm-b-glass .pm-profile .pm-vitrine-format {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,14rem);
+  padding:.22rem;gap:.22rem;box-sizing:border-box;
+}
+.app.pm-b-glass .pm-profile .pm-vitrine .pm-vitrine-format button {padding:.3rem .12rem;font-variant-numeric:tabular-nums}
+.app.pm-b-glass .pm-profile .pm-vitrine .pm-vitrine-pages button {
+  display:grid;place-items:center;inline-size:max(44px,2.75rem);padding:0;border-radius:50%;
+}
+.app.pm-b-glass .pm-vitrine .pm-vitrine-pages span {min-width:4.5ch;text-align:center}
+@media(max-width:540px){
+  .app.pm-b-glass .pm-profile .pm-vitrine-caption p{width:100%;text-align:center}
+  .app.pm-b-glass .pm-profile .pm-vitrine-format{width:100%}
+  .app.pm-b-glass .pm-profile .pm-vitrine-pages{gap:.8rem}
+}
+
+/* La lista de partidas y las etiquetas de radio necesitan sitio para una segunda línea. */
+.app.pm-b-glass .friends-hub nav.friends-views {padding:.35rem;border-radius:1.75rem;box-sizing:border-box}
+.app.pm-b-glass .friends-hub nav.friends-views button {padding:.55rem .25rem;justify-content:center;align-items:center;gap:.35rem}
+.app.pm-b-glass .duels-grid .duel-lobby-card {min-width:0;padding:clamp(.85rem,3vw,1.4rem)}
+.app.pm-b-glass .duel-lobby-card .duel-mode-picker .duel-mode-options label,
+.app.pm-b-glass .duel-lobby-card .duel-list li button,
+.app.pm-b-glass .pm-group-lobby .pg-list li button {
+  text-align:start;border-radius:1rem;padding:.75rem;min-width:0;
+}
+.app.pm-b-glass .duel-lobby-card .duel-mode-options label small {color:inherit;line-height:1.3}
+.app.pm-b-glass .duel-lobby-card .duel-mode-options label:has(:checked) {
+  border-color:light-dark(#28736b,#98e3d6);
+  background:var(--vc-light), light-dark(rgb(168 228 214 / .55),rgb(33 94 85 / .65));
+}
+.app.pm-b-glass .duel-mode-options label input {accent-color:light-dark(#0c5c53,#99e1d2)}
+.app.pm-b-glass .duel-lobby-card .duel-form select {width:100%;padding-inline-end:1.6rem;border-radius:.9rem}
+@media(max-width:600px){
+  .app.pm-b-glass .friends-hub nav.friends-views button {flex-direction:column;border-radius:1.1rem;font-size:.88rem}
+}
+
+/* Parcelas. El SVG escala dentro de su propia fila, nunca aporta un mínimo
+   intrínseco a la fila del rótulo. El suelo temático conserva su coordenada. */
+.app.pm-b-glass .pg .pg-bed ul {grid-template-columns:repeat(auto-fill,minmax(min(100%,8.25rem),1fr));gap:.72rem}
+.app.pm-b-glass .pg[data-scene] .pg-bed button.pg-plot {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--pg-art-height) auto auto;
+  align-content:start;align-items:start;gap:.28rem;
+  padding:var(--pg-plot-top) .58rem .8rem;
+  border:1px solid var(--vc-edge);
+  background-color:color-mix(in srgb,var(--sc-card,var(--pg-card)) 48%,transparent);
+  box-shadow:var(--vc-lift);
+}
+.app.pm-b-glass .pg[data-scene=clasico] .pg-bed button.pg-plot {background-image:var(--vc-light);border-radius:1.15rem}
+.app.pm-b-glass .pg[data-scene] .pg-bed button.pg-plot:is(:hover,:focus-visible,[aria-pressed=true]){
+  border-color:var(--pg-focus);box-shadow:var(--vc-lift),inset 0 0 0 1px var(--pg-focus);
+}
+.app.pm-b-glass .pg .pg-plot .pg-vignette {
+  display:block;position:relative;grid-row:1;width:100%;height:100%;min-height:0;
+}
+.app.pm-b-glass .pg .pg-plot .pg-vignette>.pg-plant {
+  position:absolute;inset:0;margin:auto;width:100%;max-width:100%;height:100%;max-height:100%;
+}
+.app.pm-b-glass .pg .pg-plot>strong {grid-row:2;margin:0;text-wrap:balance;line-height:1.24}
+.app.pm-b-glass .pg .pg-plot>.pg-state {grid-row:3;margin:0}
+.app.pm-b-glass .pg .pg-plot>:is(strong,.pg-state) {
+  display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+.app.pm-b-glass .pg :is(.pg-filter,.pg-study-choices){gap:.45rem}
+.app.pm-b-glass .pg .pg-detail .pg-study-choices button {min-inline-size:4rem;padding:.45rem .65rem}
+.app.pm-b-glass .pg .pg-detail .pg-plant-current {border-radius:1.05rem;min-height:4rem;padding:.34rem .7rem}
+.app.pm-b-glass .pg .pg-plant-options button {
+  grid-template:minmax(0,4.35rem) auto/minmax(0,1fr);padding:.58rem .32rem;
+  gap:.4rem;align-content:start;border-radius:1rem;
+}
+.app.pm-b-glass .pg .pg-plant-options button[aria-selected=true] {
+  border-color:var(--pg-focus);box-shadow:var(--vc-lift),inset 0 0 0 1px var(--pg-focus);
+}
+.app.pm-b-glass .pg .pg-plant-options .pg-plant-option-art {
+  display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:end center;width:100%;height:100%;min-height:0;
+}
+.app.pm-b-glass .pg .pg-nursery-dialog .pg-nursery li{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:6.5rem auto 1fr;gap:.4rem;
+  background:var(--vc-light),var(--vc-base);border-color:var(--vc-edge);box-shadow:var(--vc-lift);
+}
+.app.pm-b-glass .pg .pg-nursery-dialog .pg-nursery li>strong{overflow-wrap:anywhere}
+.app.pm-b-glass .pg .pg-nursery .pg-nursery-art {
+  grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;min-height:0;height:100%;
+  padding:0;background:transparent;border:0;box-shadow:none;-webkit-tap-highlight-color:transparent;
+}
+.app.pm-b-glass .pg :is(.pg-plant-option-art,.pg-nursery-art)>.pg-plant {height:100%;max-height:100%;max-width:100%}
+.app.pm-b-glass .pg .pg-nursery-dialog .pg-nursery li .pg-nursery-actions>button{min-height:44px;padding:.36rem .54rem}
+.app.pm-b-glass .pg .pg-shop-tabs::before{content:none}
+.app.pm-b-glass .pg .pg-shop-tabs{gap:.25rem}
+.app.pm-b-glass .pg .pg-nursery-dialog .pg-shop-tabs button{padding-inline:.35rem}
+
+.app.pm-b-glass .shelf-library .shelf-section {border-radius:1.35rem;padding:clamp(.6rem,2vw,1.1rem)}
+.app.pm-b-glass .shelf-library .shelf-volume-top .shelf-preview-trigger {
+  color:white;background:linear-gradient(135deg,rgb(255 255 255 / .12),transparent),rgb(3 21 34 / .42);
+  border:1px solid rgb(255 255 255 / .25);box-shadow:inset 0 1px rgb(255 255 255 / .18);
+  border-radius:.8rem;max-width:calc(100% - 3.35rem);padding:.2rem;justify-content:center;
+}
+.app.pm-b-glass .shelf-library .shelf-enam-actions button {font-size:.92rem;text-align:center}
+.app.pm-b-glass .shelf-library .shelf-volume-top .shelf-preview-trigger span{font-variant-numeric:tabular-nums}
+.app.pm-b-glass .shelf-library .shelf-volume-top .shelf-preview-trigger:focus-visible {outline-color:white;outline-offset:-3px}
+/* El ancho mínimo admite el avance y el lápiz. La altura la marca el título
+   completo, incluida la edición, incluso en las portadas personalizadas. */
+.app.pm-b-glass .shelf-library:not(.shelf-reward-preview) .shelf-enam {
+  border-radius:1.3rem;padding:clamp(.72rem,2.5vw,1.2rem);gap:clamp(.65rem,2vw,1.1rem);
+}
+.app.pm-b-glass .shelf-library[data-shelf-layout=shelf] .shelf-volumes {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,9.25rem),1fr));
+  gap:clamp(.65rem,2vw,1rem);background:transparent;border:none;box-shadow:none;padding:0;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.app.pm-b-glass .shelf-library[data-shelf-layout] .shelf-volumes .shelf-volume {
+  box-sizing:border-box;min-width:0;border-radius:1.12rem;padding:.5rem;
+  background:var(--vc-light),var(--vc-base);border:1px solid var(--vc-edge);box-shadow:var(--vc-lift);
+}
+.app.pm-b-glass .shelf-library .shelf-volumes .shelf-volume-top{
+  flex:1 0 auto;grid-template-columns:minmax(0,1fr);align-items:stretch;
+}
+.app.pm-b-glass .shelf-library .shelf-volume-top button.shelf-cover {
+  grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;
+  align-content:center;justify-content:stretch;justify-items:center;align-self:stretch;
+  height:auto;max-height:none;min-height:10rem;padding:.85rem .58rem 3.35rem;
+  text-align:center;white-space:normal;
+}
+.app.pm-b-glass .shelf-library .shelf-cover :is(.shelf-cover-title,.shelf-cover-edition) {
+  display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  line-height:1.24;white-space:normal;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;
+}
+.app.pm-b-glass .shelf-library[data-shelf-layout=shelf] .shelf-volume-bottom {
+  display:grid;grid-template-columns:2.1rem minmax(0,1fr);gap:.4rem;
+  margin:.54rem 0 0;padding:0;overflow-wrap:anywhere;
+}
+.app.pm-b-glass .shelf-library .shelf-volume-bottom button.shelf-study {
+  width:100%;grid-column:1/-1;justify-content:center;text-align:center;padding-inline:.3rem;
+}
+@media(max-width:480px){
+  .app.pm-b-glass .shelf-library[data-shelf-layout=catalog] .shelf-volume{grid-template-columns:minmax(0,1fr)}
+  .app.pm-b-glass .shelf-library[data-shelf-layout=catalog] .shelf-volume-bottom{flex-direction:row}
+}
+@media(max-width:380px){
+  .app.pm-b-glass .shelf-library .shelf-enam {grid-template-columns:minmax(0,1fr)}
+  .app.pm-b-glass .shelf-library .shelf-enam :is(.shelf-enam-progress,.shelf-crimed-cover){width:min(8rem,100%);justify-self:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .app.pm-b-glass :is(.friends-hub,.pm-profile,.pg,.shelf-library) :is(button,select,.duel-mode-options label){transition:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .app.pm-b-glass {--vc-panel:light-dark(#f6f8f6,#152c2a);--vc-base:var(--vc-panel);--vc-blur:none;--vc-wash:linear-gradient(transparent,transparent)}
+  .app.pm-b-glass .pg[data-scene] .pg-bed button.pg-plot{background-color:var(--sc-card,var(--pg-card))}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .app.pm-b-glass {--vc-panel:light-dark(#f6f8f6,#152c2a);--vc-base:var(--vc-panel)}
+  .app.pm-b-glass .pg[data-scene] .pg-bed button.pg-plot{background-color:var(--sc-card,var(--pg-card))}
+}
+@media(forced-colors:active){
+  .app.pm-b-glass :is(.friends-hub,.pm-vitrine,.pg,.shelf-library) button:is([aria-selected=true],[aria-pressed=true]):not(.pm-vitrine-specimen){
+    outline:2px solid Highlight;outline-offset:-3px;
+  }
+}
+
+/* Tratamiento común para acciones de contenido en el resto de vistas Glass.
+   Conserva superficies transparentes de iconos y el color de acciones principales. */
+.app.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main button:not(:disabled):not(.primary):not(.plain):not(.text-button):not(.pm-glass-primary):not(.pm-duel-hero-action):not(.pm-scratch-toggle):not(.pm-vitrine-specimen):not(.pg-nursery-art):not(.shelf-cover):not(.pg-audio-music):not(.pg-audio-sound):not(.pg-nursery-open):not(.pg-sort-toggle):not(.pg-plot-drop):not(.pg-thirst-button):not(.pm-profile-pin):not(.pm-fischer-preview-close):not(.pm-cover-motion-toggle):not(.fc-icon){
+ border-color:var(--vc-edge);
+ background-image:var(--vc-light);
+ background-color:var(--vc-base);
+ color:var(--vc-ink);
+ box-shadow:var(--vc-lift);
+ -webkit-backdrop-filter:blur(12px) saturate(1.25);
+ backdrop-filter:blur(12px) saturate(1.25);
+}
+.app.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main button:not(:disabled):not(.primary):not(.plain):not(.text-button):not(.pm-scratch-toggle):not(.pm-vitrine-specimen):not(.pg-nursery-art):not(.shelf-cover):not(.pg-audio-music):not(.pg-audio-sound):not(.pg-nursery-open):not(.pg-sort-toggle):not(.pg-plot-drop):not(.pg-thirst-button):not(.pm-profile-pin):not(.fc-icon):hover{
+ border-color:light-dark(#37796e,#a4e1d7);
+ box-shadow:var(--vc-rim),0 5px 16px -6px var(--vc-shadow);
+}
+.app.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main :is(.study .option:not(.correct):not(.wrong):not(.picked),.duel-game .duel-answer:not(.duel-answer-discarded):not(.duel-answer-picked)){
+ background:var(--vc-light),light-dark(rgba(249,252,255,.88),rgba(19,45,49,.9));
+ border:1px solid var(--vc-edge);color:var(--vc-ink);
+ box-shadow:inset 0 1px 0 var(--vc-shine),0 6px 16px -12px var(--vc-shadow);
+ -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+}
+.app.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) main :is(.study .option:not(.correct):not(.wrong):not(.picked),.duel-game .duel-answer:not(.duel-answer-discarded):not(.duel-answer-picked)):is(:hover,:focus-visible):not(:disabled){border-color:var(--pm-teal);}
+@media(prefers-reduced-transparency:reduce){.app.pm-b-glass main button:not(.primary):not(.plain):not(.text-button):not(.pm-scratch-toggle):not(.pm-vitrine-specimen):not(.pg-nursery-art):not(.shelf-cover){-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(forced-colors:active){.app.pm-b-glass main button:not(.plain):not(.text-button){-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}}
+
+/* The generic Glass button treatment comes later than the home dashboard
+   styles. Keep the selected specialty metric visibly coral above that layer. */
+.app.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-home-specialty-chart .pm-home-chart-filters button[aria-pressed=true]{
+  border-color:color-mix(in srgb,var(--pm-coral) 82%,var(--pm-ink))!important;
+  background-image:linear-gradient(145deg,color-mix(in srgb,var(--pm-coral) 92%,white),var(--pm-coral))!important;
+  background-color:var(--pm-coral)!important;
+  color:#14211F!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 5px 12px -8px color-mix(in srgb,var(--pm-coral) 68%,var(--pm-shadow))!important;
+  font-weight:750;
+}

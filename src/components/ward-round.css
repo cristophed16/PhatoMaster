@@ -35,3 +35,51 @@
 .pm-ward footer{color:var(--ward-muted);font-size:.875rem}
 .pm-ward .pm-ward-note{background:#e8f6ee;border-radius:.65rem;padding:.55rem .65rem}
 .pm-ward .pm-ward-note strong{color:#185436}
+
+/* Mantiene el texto de las alternativas dentro de su tarjeta, incluso al
+   estrechar el panel o reservar sitio para la acción de tachar. */
+.pm-ward .pm-ward-choice{
+ box-sizing:border-box;width:100%;min-width:0;display:grid;
+ grid-template-columns:1rem auto minmax(0,1fr);align-items:start;
+ justify-content:stretch;gap:.65rem;
+}
+.pm-ward .pm-ward-choice input{grid-column:1;grid-row:1;min-width:1rem;max-width:1rem;}
+.pm-ward .pm-ward-choice .pm-ward-letter{grid-column:2;grid-row:1;min-width:1ch;}
+.pm-ward .pm-ward-choice .pm-scratch-text{
+ grid-column:3;grid-row:1;display:block;width:100%;min-width:0;max-width:100%;
+ white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.42;
+}
+.pm-ward .pm-choice-row{width:100%;min-width:0;max-width:100%;}
+@media(max-width:380px){
+ .pm-ward .pm-ward-choice{grid-template-columns:1rem auto minmax(0,1fr);gap:.45rem;padding-inline:.55rem;padding-inline-end:2.9rem;}
+}
+
+/* Vidrio de lectura: superficie clara y densa para conservar contraste sobre
+   fondos equipados, con un reflejo y foco propios de la interfaz. */
+.pm-b-glass .pm-ward .pm-ward-choice{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid var(--pm-edge,rgba(255,255,255,.84));
+ border-radius:1rem;
+ background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(229,244,239,.56));
+ color:var(--pm-ink,#14211f);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(16,74,67,.08),0 .55rem 1.25rem -.95rem rgba(14,55,51,.42);
+ -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
+}
+.pm-b-glass .pm-ward .pm-ward-choice.is-selected{
+ border-color:var(--ward-accent);background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(210,240,230,.72));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--ward-accent),0 .55rem 1.25rem -.95rem rgba(14,55,51,.42);
+}
+:root[data-pm-theme=dark] .pm-b-glass .pm-ward .pm-ward-choice{
+ background:linear-gradient(145deg,rgba(25,53,51,.94),rgba(19,42,42,.88));color:#edfff9;
+ border-color:rgba(219,255,249,.28);box-shadow:inset 0 1px rgba(255,255,255,.16),0 .55rem 1.25rem -.95rem rgba(0,0,0,.8);
+}
+:root[data-pm-theme=dark] .pm-b-glass .pm-ward .pm-ward-choice.is-selected{
+ background:linear-gradient(145deg,rgba(35,78,70,.96),rgba(26,61,57,.92));border-color:#9cdece;
+}
+.pm-b-glass .pm-ward .pm-ward-choice .pm-ward-letter{color:var(--pm-teal,#0f5a55);font-weight:750}
+:root[data-pm-theme=dark] .pm-b-glass .pm-ward .pm-ward-choice .pm-ward-letter{color:#a8eadb}
+.pm-b-glass .pm-ward .pm-ward-choice input{appearance:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;background:rgba(255,255,255,.55);}
+.pm-b-glass .pm-ward .pm-ward-choice input:checked{background:var(--ward-accent);border-color:var(--ward-accent)}
+.pm-b-glass .pm-ward .pm-ward-choice input:checked::after{content:"";width:.42rem;height:.42rem;border-radius:50%;background:#fff}
+@media(prefers-reduced-transparency:reduce){.pm-b-glass .pm-ward .pm-ward-choice,:root[data-pm-theme=dark] .pm-b-glass .pm-ward .pm-ward-choice{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--pm-glass-dense,#eef5f2)}}
+@media(forced-colors:active){.pm-b-glass .pm-ward .pm-ward-choice{background:Canvas;color:CanvasText;border:1px solid CanvasText;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}}

@@ -33,11 +33,12 @@ function KeyAssessment({question,assessment,gradedKey,displayOrder}){
   <small>{gradedKey===assessment.supported?'Se califica con la alternativa respaldada. La clave impresa queda como referencia.':studyAnswer(question)!==question.answer?'Este intento se guardó con la clave impresa. Desde ahora se califica con la alternativa respaldada.':'El puntaje conserva la clave original del ENAM.'}</small>
  </aside>;
 }
-export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question),displayOrder=null}){
+export default function OptionFeedback({question,notes,selected,isEnam,gradedKey=studyAnswer(question),displayOrder=null,prioritizeSelectedAndKey=false}){
  const titleId=useId();
  if(!isEnam&&!notes.some(Boolean))return null;
  const corrected=isEnam&&usesEnamCommentKey(question),key=corrected?studyAnswer(question):gradedKey;
  const order=Array.isArray(displayOrder)&&displayOrder.length===question.options.length?displayOrder:question.options.map((_,i)=>i);
+ const explanationOrder=prioritizeSelectedAndKey&&Number.isInteger(selected)?[selected,...(selected===key?[]:[key]),...order.filter(i=>i!==selected&&i!==key)]:order;
  const evidence=question.provenance?.optionEvidence,assessment=isEnam&&!corrected?keyAssessmentFor(question):null;
  const crimed=isCrimed(question);
  const sources=Array.isArray(question.provenance?.optionSources)?question.provenance.optionSources.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
@@ -45,11 +46,12 @@ export default function OptionFeedback({question,notes,selected,isEnam,gradedKey
   <h2 id={titleId} className="pm-sr-only">Alternativa por alternativa</h2>
   {assessment&&<KeyAssessment question={question} assessment={assessment} gradedKey={gradedKey} displayOrder={order}/>}
   <ol className="option-feedback-list">
-   {order.map((i,displayIndex)=>{
+   {explanationOrder.map(i=>{
+    const displayIndex=order.indexOf(i);
     const option=question.options[i],keyed=i===key,chosen=i===selected,showKeyLabel=keyed&&(!isEnam||corrected||gradedKey!==question.answer||assessment),reason=cleanCommentKeyNote(notes[i],question), context=!reason&&clinicalContext(option);
     const optionCitations=question.provenance?.optionCitations?.[i];
     const citations=Array.isArray(optionCitations)?optionCitations.map(s=>checkedSource(s,crimed)).filter(Boolean):[];
-    return <li className={keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'} key={i}>
+    return <li className={`${keyed?'answer-note keyed':chosen?'answer-note missed':'answer-note'}${prioritizeSelectedAndKey&&keyed?' answer-note-priority-key':''}`} key={i}>
      <div className="answer-note-title"><span className="answer-letter">{String.fromCharCode(65+displayIndex)}</span><strong>{option}</strong>{chosen&&<span className="pm-sr-only">Tu elección</span>}</div>
      {showKeyLabel&&<div className="answer-note-labels"><span className="badge green"><Check size={13} aria-hidden="true"/> {corrected?'Respuesta revisada':isEnam?(gradedKey===question.answer?'Clave ENAM':'Respuesta respaldada'):'Clave del banco'}</span></div>}
      {reason?<><p>{reason}</p>

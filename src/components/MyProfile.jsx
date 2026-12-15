@@ -391,7 +391,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      <div className="pm-profile-identity">
       <ProfileBadge value={saved}/>
       <h1 id="pm-profile-title"><ProfileName name={saved.name.trim()||'Mi perfil'} badge={value?.nameplateBadge}/></h1>
-      <span className="pm-profile-streak-pill"><Flame size={14} aria-hidden="true"/>{format.format(numeric(metrics.streak))} días de racha</span>
+      <span className="pm-profile-streak-pill"><Flame size={14} aria-hidden="true"/>{format.format(numeric(metrics.streak))} {numeric(metrics.streak)===1?'día':'días'} de racha</span>
       <RewardTitle value={saved}/>
       {saved.focus?.trim()&&<p className="pm-profile-focus">{saved.focus.trim()}</p>}
       {saved.bio?.trim()&&<p className="pm-profile-bio">{saved.bio.trim()}</p>}
@@ -417,7 +417,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
    <div className="pm-profile-glass-lower">
     <section className={week.some(day=>day.count>0)?"pm-profile-week":"pm-profile-week is-empty"} aria-labelledby="pm-profile-week-title">
      <h2 id="pm-profile-week-title">Últimos 7 días</h2>
-     <div className="pm-profile-week-bars">{week.map(day=><div key={day.date.toISOString()} aria-label={`${day.count} ${day.count===1?'respuesta':'respuestas'} el ${day.date.toLocaleDateString('es-PE')}`} title={`${day.count} ${day.count===1?'respuesta':'respuestas'}`}><span><i style={{height:`${Math.max(4,day.count/weekMax*100)}%`}}/></span><small>{day.label}</small></div>)}</div>
+     <div className="pm-profile-week-bars">{week.map(day=><div key={day.date.toISOString()} data-empty={day.count===0||undefined} aria-label={`${day.count} ${day.count===1?'respuesta':'respuestas'} el ${day.date.toLocaleDateString('es-PE')}`} title={`${day.count} ${day.count===1?'respuesta':'respuestas'}`}><span><i style={{height:`${day.count/weekMax*100}%`}}/></span><small>{day.label}</small></div>)}</div>
     {!week.some(day=>day.count>0)&&<p className="pm-profile-week-empty">Sin respuestas esta semana.</p>}</section>
     <nav className="pm-profile-glass-links" aria-label="Accesos de perfil">
      {[[Settings,'Ajustes y respaldo','settings'],[Cloud,'Sincronización','settings'],[Users,'Amigos','friends'],[Flag,'Marcadas','marked']].map(([Icon,label,destination])=><button type="button" key={label} onClick={()=>navigate(destination)}><span><Icon size={18} aria-hidden="true"/>{label}</span><ChevronRight size={16} aria-hidden="true"/></button>)}

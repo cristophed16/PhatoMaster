@@ -484,12 +484,64 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Sesión rápida/simulacro: la barra «Pausar y salir» y el reloj bajan bajo las herramientas flotantes (antes se superponían en móvil) y pasan a pastillas de vidrio.
 - Comprobado: 390, 768 y 1440 px; claro y oscuro; sin desbordes horizontales; `npm run build` correcto; pruebas iguales a la v299 (26 fallos previos por archivos privados de ENAM/servidor; `duel-notifications-app` es intermitente bajo presión de memoria y pasa aislada).
 
-## 2026-12-15 · Órbita 3D limitada en el visor ampliado de Mi museo (rama claude/atelier-orbita, sobre sites-v324)
-- Solo el visor ampliado que se abre desde Mi museo. El taller, la ficha y la tienda no cambian.
-- La escultura abre de frente con su imagen original. Al arrastrar con el dedo o el ratón (o con las flechas del teclado), la cámara gira alrededor de la escena 3D de la obra: hasta 10° en total respecto a la vista frontal, también en diagonal; sin giro de 360°, sin rotación automática y sin volteo.
-- El arrastre es incremental y se limita en círculo: llega al borde sin saltos y responde al primer píxel de vuelta. Al soltar se conserva el ángulo (también al cambiar entre «Retrato» y «Obra completa»); al cerrar y reabrir vuelve de frente.
-- Escena horneada en Blender con el mismo encuadre, luces, escenario y transformación de color que las imágenes publicadas; brillo especular del mármol en tiempo real. Si en el límite la obra tocaría un borde, la cámara se aleja de forma continua (máx. 5 %, solo el retrato del gato).
-- Sin botones visibles. Cursor de agarre en escritorio; `touch-action: pinch-zoom` en el visor.
-- three.js (0.187.0) y cada escena (≈2–3,5 MB) se descargan solo al abrir el visor; quedan fuera de la caché inicial. Se dibuja solo al mover o redimensionar.
-- Sin WebGL2 o si falla la carga, la obra queda como imagen estática. Las obras sin escena (El pensador, Medusa) quedan estáticas.
-- Herramientas reproducibles en `tools/atelier/orbita/`.
+## Fuentes del rediseño de vidrio
+
+- Corregidos los nombres de Source Sans 3 Variable y Source Serif 4 Variable para usar las fuentes incluidas.
+
+## Alternativas del duelo en móvil
+
+- Se reserva espacio para tachar la alternativa y se elimina el fondo del icono, conservando su área táctil.
+
+## 14 de diciembre de 2026 · Revisión de interfaz sobre v325
+
+- El Vivero, la música y el sonido se integran en la escena sin placa. Se redistribuyeron el encabezado, las parcelas y los filtros. El selector de plantas abre como diálogo y devuelve el foco al botón que lo abrió.
+- Se estabilizaron las cinco posiciones del dock, la navegación por teclado, los pies de los libros y la etiqueta del banco. Se recuperó la salida visible de Estudio y se aclaró el límite de 50 preguntas.
+- Se aislaron los estilos de la sala de Duelos de los de juego y reintento, incluido el ajuste previo para tachar. Se reorganizaron las acciones de simulacros, sus resultados, el perfil y los selectores del Atelier.
+- El anillo de sesión pausada usa la cola de esa sesión. El gráfico semanal respeta los días sin respuestas. Ambos cambios se limitan a la representación de datos existentes.
+- La revisión de los 42 hallazgos, sus evidencias y las comprobaciones pendientes figura al final de VISUAL_AUDIT.md. No hay cambios en bancos, claves, reglas académicas o competitivas, persistencia, sincronización, economía, dependencias ni recursos gráficos.
+
+| Comprobación local | v325 | Rama de revisión |
+| --- | --- | --- |
+| npm test | 407 de 407 | 412 de 412, incluidas cinco pruebas nuevas |
+| npm run build | Correcto, 5,42 s | Correcto, 5,59 s |
+| CSS principal comprimido con gzip | 94,44 kB | 96,78 kB |
+| JavaScript principal comprimido con gzip | 364,23 kB | 364,86 kB |
+| Caché sin conexión | 86 archivos | 86 archivos |
+
+Los tiempos corresponden a ejecuciones individuales. Se mantiene el aviso previo de Vite sobre paquetes de más de 500 kB. Queda pendiente la verificación visual en navegador. Rama local sin despliegue.
+
+## 14 de diciembre de 2026 · Vidrio y jardín sobre v326
+
+- Separé ilustración, especialidad y fase en las parcelas y reservé espacio para la planta en el selector y el Vivero. Las escenas conservan sus motivos y su línea de suelo.
+- En el jardín del perfil, tocar una planta muestra solo la especialidad encima de ella. Otro toque, Escape o tocar el terreno despeja la selección. El contador queda estable. La especie y la fase siguen disponibles para lectores de pantalla.
+- Biblioteca ajusta la altura de las portadas al contenido y reserva un área para el avance y el lápiz. Los títulos aceptan varias líneas. Eliminé la tinta oscura forzada en los botones de estudio.
+- Unifiqué el relieve, los contornos, el foco y los estados de los controles en Biblioteca, Jardín, Vivero, Perfil, Amigos y los menús de Duelos. Los paneles concentran el desenfoque. Las plantas y los iconos de sonido y tienda quedan sin placa.
+- Sin cambios en datos, catálogo, ilustraciones, reglas de juego o estudio. Trabajo local pendiente de validación visual.
+
+## 14 de diciembre de 2026 · Ajuste de alternativas en Pase de visita
+
+- Fijé la cuadrícula de cada alternativa para reservar columnas al selector, la letra y el texto, y para mantener el ancho del texto flexible en pantallas estrechas.
+- El análisis de alternativas, navegación y comportamiento clínico permanecen sin cambios.
+
+## 14 de diciembre de 2026 · Inicio con simulacro y resultados por especialidad
+
+- Añadí al Inicio una tarjeta principal de entrada a Simulacro ENAM y un gráfico Glass global por especialidad, con porcentaje y cantidad de preguntas.
+- El gráfico usa el primer intento fechado de cada pregunta clasificada y omite la repetición anticipada del Atelier. Los cálculos se memorizan hasta que cambian preguntas o intentos.
+- Extendí el tratamiento Glass común a los controles de contenido y a las alternativas sin respuesta, conservando los colores de estados correctos e incorrectos y las acciones iconográficas transparentes.
+## 14 de diciembre de 2026 · Análisis del Inicio
+
+- El gráfico global permite ordenar las especialidades por respuestas, fallos iniciales, precisión inicial y fallos con alta confianza. Cada valor conserva visible su muestra.
+- El espacio amplio de la tarjeta de racha ahora muestra actividad real por día durante los últimos siete días, usando la zona horaria de la cuenta. La tarjeta se compone en dos columnas y se adapta a móvil.
+- Las barras semanales incluyen cantidades y nombres de día; son datos de actividad, no un indicador decorativo.
+
+## 14 de diciembre de 2026 · Repaso rápido de asociaciones
+
+- «Repaso rápido» en Inicio ahora abre una herramienta de tablas de palabras clave y asociaciones, con filtro por capítulo, respuestas ocultables y orden barajado. En el modo de recuerdo se revela cada respuesta y el usuario se autoevalúa con Dudé, Seguro o Muy seguro; no se calcula si acertó ni se modifica el historial, FSRS o las recompensas.
+- El contenido se limita al índice editorial actual de objetivos presentes en al menos tres exámenes oficiales ENAM. Si existe una discrepancia revisada, se muestran por separado la clave del banco, la respuesta adjudicada y las fuentes. Las tarjetas sin cita clínica vinculada se identifican como basadas en la clave del banco.
+- El ejemplo de dos dosis de hierro no se incorporó: carece de unidades, edad, indicación y fuente suficiente para validar la asociación. No se hicieron cambios al banco ni a las claves.
+
+## 2026-12-15 · Órbita 3D limitada en el visor ampliado de Mi museo (integrada sobre v334)
+- La órbita se añade solo al visor ampliado desde Mi museo. Conservé el encuadre con límite de ancho del selector de obras que ya tenía v334; el taller, las fichas, la tienda y el diseño del museo siguen con la versión publicada.
+- La obra abre de frente con la imagen original; el arrastre táctil, de ratón y las flechas del teclado giran la escena hasta 10° en total. El ángulo se conserva al soltar y cambiar encuadre, y se reinicia al cerrar y volver a abrir.
+- Las escenas y la tabla de color se cargan al abrir el visor, excluidas de la caché inicial. Sin WebGL2, fallo de carga o falta de modelo, se conserva la imagen estática.
+- Recursos y herramientas proceden de `claude/atelier-orbita` (36aa5b4). La lista contiene 13 esculturas con modelos de órbita. No se cambiaron datos, catálogo de ventas, monedas, jardín, biblioteca, FSRS ni duelos.

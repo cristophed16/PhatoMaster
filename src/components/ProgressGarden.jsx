@@ -55,28 +55,43 @@ function EarnGoal({species,wallet}){
  </small>;
 }
 function PlantPicker({row,wallet,onChange}){
- const [open,setOpen]=useState(false),wrap=useRef(null);
- const selected=wallet.owned.has(wallet.ledger.potted[row.key]?.id)?wallet.ledger.potted[row.key].id:null;
- const currentId=selected||equippedGardenPlant(row,wallet),current=GARDEN_SPECIES.find(s=>s.id===currentId);
+ const [open,setOpen]=useState(false),dialog=useRef(null),trigger=useRef(null);
+ const currentId=equippedGardenPlant(row,wallet),current=GARDEN_SPECIES.find(s=>s.id===currentId);
  const plantStage=Math.max(0,row.stage);
  useEffect(()=>{
   if(!open)return;
-  const outside=e=>{if(!wrap.current?.contains(e.target))setOpen(false);};
-  const key=e=>{if(e.key==='Escape')setOpen(false);};
-  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);
-  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};
+  const el=dialog.current;
+  if(!el.open)el.showModal();
+  el.querySelector('[aria-selected=true]')?.focus();
+  return ()=>{if(el.open)el.close();};
  },[open]);
- const choose=id=>{onChange({kind:'plant',key:row.key,id});setOpen(false);};
- return <div className="pg-plant-picker" ref={wrap}>
+ function close(){
+  dialog.current?.close();
+  setOpen(false);
+  trigger.current?.focus({preventScroll:true});
+ }
+ const choose=id=>{onChange({kind:'plant',key:row.key,id});close();};
+ function move(e){
+  const options=[...e.currentTarget.querySelectorAll('[role=option]')];
+  const i=options.indexOf(e.target);
+  if(i<0)return;
+  if(!['Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  const cols=window.getComputedStyle(e.currentTarget).gridTemplateColumns.split(' ').length;
+  const next={Home:0,End:options.length-1,ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-cols,ArrowDown:i+cols}[e.key];
+  if(next!==undefined){e.preventDefault();options[next]?.focus();}
+ }
+ return <div className="pg-plant-picker">
   <span className="pg-sr" id="pg-plant-picker-label">Planta para {row.title}</span>
-  <button type="button" className="pg-plant-current" aria-haspopup="dialog" aria-expanded={open} aria-label={'Elegir planta para '+row.title+' · '+current?.name} onClick={()=>setOpen(v=>!v)}>
+  <button type="button" ref={trigger} className="pg-plant-current" aria-haspopup="dialog" aria-expanded={open} aria-label={'Elegir planta para '+row.title+' · '+current?.name} onClick={()=>setOpen(v=>!v)}>
    <GardenPlant id={currentId} stage={plantStage} animate={false}/><span>{current?.name}</span><ChevronDown size={17} aria-hidden="true"/>
   </button>
-  {open&&<div className="pg-plant-popover" role="dialog" aria-labelledby="pg-plant-picker-label">
-   <div className="pg-plant-options" role="listbox" aria-label={'Plantas disponibles para '+row.title}>
-    {GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><button type="button" role="option" aria-selected={selected===s.id} key={s.id} onClick={()=>choose(s.id)}><span className="pg-plant-option-art"><GardenPlant id={s.id} stage={plantStage} animate={false}/></span><strong>{s.name}</strong></button>)}
+  {open&&<dialog ref={dialog} className="pg-plant-popover" aria-labelledby="pg-plant-picker-label"
+   onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
+   <header><h3>Mis plantas</h3><button type="button" aria-label="Cerrar selector de plantas" onClick={close}><X size={19} aria-hidden="true"/></button></header>
+   <div className="pg-plant-options" role="listbox" onKeyDown={move} aria-label={'Plantas disponibles para '+row.title}>
+    {GARDEN_SPECIES.filter(s=>wallet.owned.has(s.id)).map(s=><button type="button" role="option" tabIndex={currentId===s.id?0:-1} aria-selected={currentId===s.id} key={s.id} onClick={()=>choose(s.id)}><span className="pg-plant-option-art"><GardenPlant id={s.id} stage={plantStage} animate={false}/></span><strong>{s.name}</strong></button>)}
    </div>
-  </div>}
+  </dialog>}
  </div>;
 }
 const coins=n=>n.toLocaleString('es-PE');
@@ -141,7 +156,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  const [open,setOpen]=useState(false);
  const [tab,setTab]=useState('plants');
 
- const switchTab=key=>{if(key===tab)return;setTab(key);sheet.current?.scrollTo?.({top:0,behavior:'smooth'});};
+ const switchTab=key=>{if(key===tab)return;setTab(key);sheet.current?.scrollTo?.({top:0,behavior:'instant'});};
 
  const [filter,setFilter]=useState('all');
  const [previewId,setPreviewId]=useState(null);

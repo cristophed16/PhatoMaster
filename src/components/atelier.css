@@ -33,7 +33,7 @@
 .at-top{display:grid;gap:1rem}
 .at-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .at-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--at-soft);border-radius:999px;padding:4px;max-width:30rem}
-.at-tabs button{min-height:42px;white-space:nowrap;padding:0 .5rem;font-size:.92rem;border:0;border-radius:999px;background:transparent;color:var(--at-muted);font-weight:500;cursor:pointer;transition:background-color .15s,color .15s}
+.at-tabs button{min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:.3rem .25rem;font-size:.92rem;border:0;border-radius:999px;background:transparent;color:var(--at-muted);font-weight:500;cursor:pointer;transition:background-color .15s,color .15s}
 .at-tabs button[aria-selected=true]{background:var(--at-raise);color:var(--at-ink);font-weight:600;box-shadow:0 1px 2px #0000001f}
 .at-bar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;margin-bottom:clamp(1.25rem,3vw,2rem)}
 .at-bar-row .at-sub{margin:0}
@@ -115,8 +115,8 @@
 .at-actions>.at-act,.at-actions>.at-picker .at-tool-btn{width:60px;height:60px;min-height:60px;box-sizing:border-box;flex:none;display:grid;place-items:center;padding:0;border-radius:50%}
 .at-actions>.at-picker .at-tool-btn span{display:none}
 .at-picker-thumb{width:3.5rem;height:4rem;object-fit:contain;flex:none;border-radius:.35rem;background:#eee9df}
-.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem 1fr auto;align-items:center;gap:.65rem}
-.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal}
+.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem minmax(0,1fr) auto;align-items:center;gap:.65rem}
+.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal;overflow-wrap:anywhere}
 .at-primary{min-height:52px;padding:0 2rem;border:0;border-radius:999px;background:var(--at-ink);color:var(--at-bg)!important;font-weight:600;cursor:pointer}
 .at-primary:disabled,.at-buy:disabled{opacity:.5;cursor:not-allowed}
 .at-zoom{background:radial-gradient(120% 70% at 35% 30%,#3a3632 0%,#1a1816 70%);color:#f2eee7;max-width:64rem}
@@ -165,16 +165,16 @@
 @media (forced-colors:active){.at-work,.at-dialog{border:1px solid CanvasText}.at-state::before{background:CanvasText}}
 
 /* Selectores emergentes: icono + valor, flecha para invertir el orden, lámina con opciones. */
-.at-tool{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--at-line);border-radius:999px;background:var(--at-raise);color:var(--at-ink)}
-.at-picker{position:relative}
+.at-tool{display:inline-flex;min-width:0;max-width:100%;align-items:center;min-height:44px;border:1px solid var(--at-line);border-radius:999px;background:var(--at-raise);color:var(--at-ink)}
+.at-picker{position:relative;min-width:0}
 .at-tool-btn,.at-tool-dir{display:inline-flex;align-items:center;gap:.55rem;min-height:42px;border:0;background:none;cursor:pointer;color:inherit;font-size:.9rem;border-radius:999px}
-.at-tool-btn{padding:0 1rem 0 .9rem;max-width:16rem}
-.at-tool-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-tool-btn{padding:.35rem .9rem;max-width:min(16rem,100%)}
+.at-tool-btn span{white-space:normal;overflow-wrap:anywhere}
 .at-tool-btn svg,.at-tool-dir svg{flex:none;width:18px;height:18px;color:var(--at-muted)}
-.at-tool-dir{width:44px;justify-content:center}
+.at-tool-dir{flex:none;width:44px;justify-content:center}
 .at-tool-sep{width:1px;align-self:stretch;margin:.6rem 0;background:var(--at-line)}
 .at-tool-btn:hover svg,.at-tool-dir:hover svg,.at-tool-btn[aria-expanded=true] svg{color:var(--at-bronze)}
-.at-pop{position:fixed;z-index:90;left:12px;top:12px;box-sizing:border-box;width:min(20rem,calc(100vw - 24px));min-width:min(15.5rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:.5rem;border-radius:14px;
+.at-pop{position:fixed;z-index:90;left:12px;top:12px;box-sizing:border-box;width:min(20rem,calc(100vw - 24px));min-width:0;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:.5rem;border-radius:14px;
  background:var(--at-raise);color:var(--at-ink);border:1px solid var(--at-line);
  box-shadow:0 1px 0 #ffffff80 inset,0 22px 48px -12px #1e1c1947,0 4px 12px -4px #1e1c1926;
  transform-origin:var(--at-pop-origin,top left);animation:at-pop .18s cubic-bezier(.2,.7,.2,1)}
@@ -197,8 +197,8 @@
 .at-actions>.at-act,.at-actions>.at-picker .at-tool-btn{width:60px;height:60px;min-height:60px;box-sizing:border-box;flex:none;display:grid;place-items:center;padding:0;border-radius:50%}
 .at-actions>.at-picker .at-tool-btn span{display:none}
 .at-picker-thumb{width:3.5rem;height:4rem;object-fit:contain;flex:none;border-radius:.35rem;background:#eee9df}
-.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem 1fr auto;align-items:center;gap:.65rem}
-.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal}
+.at-pop [role=radio]:has(.at-picker-thumb){min-height:5.5rem;display:grid;grid-template-columns:3.5rem minmax(0,1fr) auto;align-items:center;gap:.65rem}
+.at-pop [role=radio]:has(.at-picker-thumb) span{white-space:normal;overflow-wrap:anywhere}
 /* Los botones del Atelier no heredan el fondo de los botones generales de la app. */
 .at :is(.at-tool-btn,.at-tool-dir,.at-ficha-image,.at-niche,.at-close,.at-pop button){background:none!important}
 .at .at-pop button:is(:hover,:focus-visible){background:var(--at-soft)!important}

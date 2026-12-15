@@ -321,9 +321,118 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Hallado: casillas planas en Privacidad, chips antiguos en Editar perfil, filtros planos en Tienda y Logros, cajas blancas en Amigos/Duelos → llevados al vidrio.
 - No verificado: duelos y amigos con datos reales (el entorno de prueba no tiene servidor; se ven estados de error/carga), historial de simulacros con partidas, rendimiento del desenfoque en teléfonos reales y lector de pantalla.
 
-## 2026-12-15 · Órbita del visor de Mi museo
-- Hallado: la tabla de color inicial (AgX) oscurecía el muro y el pedestal frente a las imágenes publicadas, que usan Filmic sin look → tabla regenerada por render; el fondo coincide (±1 nivel).
-- Hallado: el brillo de la piedra oscura del escenario no estaba en el horneado difuso → se hornea también el reflejo del escenario.
-- Hallado: en el retrato del gato, a 10° las orejas tocaban el borde → alejamiento continuo en el límite.
-- Diferencia aceptada: la escena 3D es algo más mate que el render original (diferencia media en la escultura ≈ 7/255); por eso el visor abre con la imagen original y la funde con la escena al primer arrastre.
-- No verificado: rendimiento y memoria en teléfonos reales (probado con Chromium y renderizado por software), lector de pantalla, gesto de pellizco junto al arrastre en un dispositivo táctil real.
+## Revisión de tipografía
+
+- Los nombres usados por las variables CSS no coincidían con los nombres registrados por las fuentes instaladas. Se corrigieron para evitar el uso de fuentes de reemplazo. No se verificó visualmente en navegador.
+
+## Alternativas del duelo en móvil
+
+- La regla general de botones daba fondo a la X y el espaciado móvil podía dejar el texto debajo. Se aisló su presentación y se reservó espacio dentro de la alternativa. Pendiente de verificación visual en navegador.
+
+## Auditoría de interfaz sobre Sites v325 · 14 de diciembre de 2026
+
+Base `1d48efa`. La rama incluye la corrección previa de Duelos `00977db`. Las observaciones proceden del código, los componentes, las hojas compiladas y la captura que documenta el solapamiento al tachar. Los riesgos de tamaño se deducen de las restricciones de diseño y de las métricas de la fuente. Queda pendiente comprobar la representación final en navegador.
+
+| N.º | Vista | Hallazgo y corrección | Evidencia |
+| --- | --- | --- | --- |
+| 01 | Jardín | El contenedor de sonido y Vivero pintaba un rectángulo sobre las escenas equipadas. Eliminé el fondo y su sombra. | CSS de escenas |
+| 02 | Jardín | La misma tinta clara se perdía sobre cielos luminosos. La cesta, la música y el volumen usan colores por escena y un contorno suave. En móvil se adaptan a la zona oscura superior. | Paleta y DOM de seis escenas |
+| 03 | Jardín | Apagar el sonido reducía la opacidad además de tachar el icono. Conservé la línea de estado y el contraste del dibujo. | CSS |
+| 04 | Jardín | Título, controles y plantas compartían coordenadas absolutas. Tienen zonas independientes y una base común para las macetas. | CSS y estructura del encabezado |
+| 05 | Parcelas | El orden y los filtros podían ocupar el mismo extremo. Reservé ancho para el orden y una fila móvil para los filtros. | CSS |
+| 06 | Parcelas | Tres columnas forzadas dejaban muy poco espacio para nombres largos. El número de columnas se adapta al ancho disponible y los nombres pueden ocupar más líneas. | CSS |
+| 07 | Planta | El selector se posicionaba por encima de su botón y podía salirse del panel. Ahora es un diálogo centrado con altura acotada y desplazamiento interno. | DOM y CSS |
+| 08 | Planta | Sin elección explícita podía faltar la indicación de planta actual. El selector marca y enfoca la especie que se está mostrando. | Prueba de selección, cancelación y foco |
+| 09 | Vivero | El saldo y el cierre competían con las pestañas. Los separé en dos filas en móvil y permití varias filas de filtros. | DOM y CSS |
+| 10 | Inicio | Al retomar, el anillo usaba el volumen de trabajo del día aunque la cifra correspondía a la sesión. El arco refleja el índice y el tamaño de esa sesión. | Prueba con una de dos preguntas |
+| 11 | Inicio | La ventana del jardín quedaba sola en media fila y el rótulo se estrechaba al 31 %. Ocupa la fila completa en móvil. El estado vacío tiene su propia distribución. | CSS |
+| 12 | Inicio | Las acciones de errores y duelos quedaban a distintas alturas y los símbolos informativos parecían botones. Alineé las acciones al pie y retiré los fondos de los símbolos. | CSS |
+| 13 | Inicio y Perfil | Racha, errores, retos y parcelas podían usar plural para un elemento. Corregí las formas visibles y accesibles. | Componentes y pruebas de singular |
+| 14 | Navegación | El ancho de la pestaña activa variaba según el texto. Hay cinco columnas iguales en el dock móvil con nombre bajo el icono activo y sin el círculo interior redundante. | DOM, CSS y métricas tipográficas |
+| 15 | Menú | Había un acceso invisible en el recorrido de Tab. Los controles auxiliares ocultos quedan fuera del recorrido y los cinco accesos tienen nombre. | DOM |
+| 16 | Menú | El teclado podía pasar a contenido detrás del panel. El menú recibe el foco, limita Tab, permite Escape y devuelve el foco. Al cruzar el punto de corte se restablece el panel. | DOM y revisión del manejador |
+| 17 | Navegación | La flecha de retorno se renderizaba oculta. Recuperé la flecha de historial donde ya existía, respetando la navegación de estudio. | CSS y prueba de navegación |
+| 18 | Biblioteca | El anillo ocupaba más que su columna y competía con el contador y el botón. El pie de cada libro tiene ancho reservado para el anillo y una fila de acción. | CSS |
+| 19 | Biblioteca | Las estanterías seguían en dos columnas en teléfonos muy estrechos. Una columna por debajo de 360 px y catálogo apilado hasta 480 px. | CSS |
+| 20 | Biblioteca | Había vidrio superpuesto entre sección y estante, además del recuadro del lápiz. Eliminé esa capa y el fondo del lápiz sin modificar las portadas. | CSS |
+| 21 | Nueva sesión | «Todas» elegía 50. Ahora indica 50 y el valor enviado permanece igual. | Selección verificada en DOM |
+| 22 | Nueva sesión | Los selectores auxiliares de modo y cantidad duplicaban los controles de teclado. Quedan ocultos y los grupos visibles conservan sus opciones. | DOM |
+| 23 | Nueva sesión | El campo nativo mostraba los nombres largos en una sola línea. Se conserva el selector del dispositivo con una etiqueta visual multilínea sincronizada. | DOM al cambiar de opción y métrica de fuente |
+| 24 | Estudio | La barra ocultaba la salida de la sesión y recortaba el título. La acción está disponible con nombre accesible y el título se centra entre columnas iguales. | DOM, CSS y pruebas de pausa |
+| 25 | Estudio | La reevaluación mostraba el avance por duplicado. Se mantiene un indicador visible y el anuncio para lectores de pantalla. | JSX |
+| 26 | Estudio | La bandera y el resaltador tenían fondos y tamaños diferentes. Se conserva el icono con zona táctil de 44 px y la marca activa se distingue por el relleno. | CSS |
+| 27 | Estudio y planta | Se intentaba mezclar un degradado con un color mediante color-mix. En el motivo de error y en el selector de plantas se utiliza una variable de color válida. | CSS |
+| 28 | Duelos | La X de tachar invadía la respuesta. Reservé 3,2 rem al extremo y mantuve el control transparente con un área de 2,75 rem por lado. | Captura del usuario y CSS |
+| 29 | Duelos | El estilo general de botones del panel afectaba a las alternativas, los comodines y el reintento. Acoté las pastillas a las acciones de la sala y mantuve la bandera y copiar sin fondo. | CSS compilado y pruebas funcionales |
+| 30 | Duelos | La invitación tenía solo el 61–67 % de su columna y el antetítulo no admitía saltos. Usa la columna completa y apila los avatares en teléfonos estrechos. | CSS |
+| 31 | Duelos y Perfil | Los alias usaban puntos suspensivos incluso en el marcador y el encabezado del perfil. Admiten varias líneas sin perder las insignias. | CSS |
+| 32 | Amigos | Duelos grupales ocupaba una fila aparte y cambiaba la simetría de las vistas. Las tres pestañas tienen el mismo ancho. La navegación se sigue ocultando al jugar. | CSS y estructura de la sala |
+| 33 | Perfil | Los días con cero respuestas recibían una barra verde mínima si había actividad otro día. Se dibujan barras únicamente en días con actividad. | Prueba de semana vacía y semana mixta |
+| 34 | Perfil | Las cifras y sus descripciones tenían órdenes de flexión contradictorios. Alineé los tres bloques y reduje el relleno en móvil. | CSS |
+| 35 | Logros y Tienda | Pestañas, nombres y cantidades competían por ancho. Se distribuyen en dos columnas en móvil y el contador mantiene contraste en la opción activa. | CSS |
+| 36 | Simulacros | Las flechas y el número de sesiones flotaban encima del contenido. Ocupan celdas propias y el historial abarca las dos columnas. | CSS y estructura del componente |
+| 37 | Simulacros | Se reservaba dos veces el espacio superior. Eliminé el segundo margen y estabilicé el ancho de las cifras del reloj. | CSS |
+| 38 | Resultados | Bandera, copiar y motivo del error ocupaban filas independientes con márgenes grandes. Comparten espacio cuando caben y se separan cuando hace falta. | JSX y CSS |
+| 39 | Atelier | La lámina de selección podía ser mayor que el área visual al ampliar. Se descuentan 12 px de margen por lado, también al cambiar el tamaño. | Prueba con visualViewport simulado |
+| 40 | Atelier | Filtros y pestañas usaban textos de una línea o elipsis. Admiten saltos de línea, con espacio reservado para la flecha de orden. | CSS |
+| 41 | Contraste | Había texto claro sobre coral y sobre el verde claro de la selección nocturna en Amigos. Ajusté las tintas por superficie. | Cálculo sobre colores declarados |
+| 42 | Ajustes | Campos y acciones largas podían imponer su ancho mínimo al panel. Los controles respetan el ancho del contenedor y los botones admiten varias líneas. | DOM y CSS |
+
+### Alcance de las comprobaciones
+
+- Registré el DOM antes y después de Inicio, configuración de sesión, Estudio, Ajustes, menú, selector de plantas y Vivero en un entorno con datos sintéticos. Las pruebas adicionales comprobaron el valor 50, el cambio del nombre de banco, los cinco accesos y el cierre del menú con Escape. El DOM no mide la disposición de píxeles.
+- Con Source Sans 3, «Biblioteca» a 12,48 px y peso 700 mide aproximadamente 55,75 px de avance sin ajuste entre pares. «ENAM y otros libros · práctica intercalada» a 16 px y peso 500 mide unos 277 px. Esto justifica el rótulo adaptable del selector.
+- En colores planos declarados, el contraste del texto de la selección de Amigos sobre el verde nocturno pasa de 1,79 a 9,17. En el extremo claro del degradado coral pasa de 2,63 a 7,28. Son cálculos sobre pares de colores. Los fondos compuestos requieren medición en el navegador.
+- La vista previa de Sites agotó el tiempo de espera en el puerto 4173. El navegador del entorno tampoco pudo iniciar su sesión. No se obtuvieron capturas nuevas. Queda por comprobar la geometría real a 320, 390, 768 y 1440 px, zoom al 200 %, ambos temas, movimiento y transparencia reducidos, gestos físicos, foco y contraste sobre las escenas. No se probó con una cuenta real ni se modificó producción.
+
+## 14 de diciembre de 2026 · Vidrio y encuadre sobre v326
+
+Base local `0b430daf`. La rama `fix/vidrio-y-plantas-v326` incluye tres casos de regresión en `tests/interface-audit.test.js`.
+
+### Inspección de controles
+
+Conté los elementos `button` que coincidieron con los selectores compartidos de vidrio en muestras DOM de React con datos de prueba. Se excluyeron los diálogos y desplegables cerrados. La navegación de Amigos y Duelos se cuenta una vez, al igual que los filtros comunes del Vivero. La muestra incluye varias instancias del mismo componente, por ejemplo las acciones de compra. El recuento mide cobertura de selectores, no acredita por sí solo la apariencia final.
+
+| Vista | Botones en la muestra | Deshabilitados |
+| --- | ---: | ---: |
+| Amigos | 8 | 1 |
+| Duelos y navegación compartida | 11 | 0 |
+| Duelos grupales | 1 | 1 |
+| Biblioteca | 3 | 0 |
+| Perfil con jardín y paginación | 15 | 1 |
+| Selección de planta, Vivero y desbloqueos | 36 | 18 |
+| **Total** | **74** | **21** |
+
+### Comprobaciones y límites
+
+- Probé la estructura independiente de dibujo, título y fase en los seis fondos. Comprobé la etiqueta de especialidad del perfil, sus coordenadas y el cierre por teclado, toque repetido y toque en el terreno. «Abrir Jardín» sigue recibiendo la parcela elegida.
+- Verifiqué que el título largo se conserva completo en el DOM de la portada básica y las tres ediciones, incluidas estantería y catálogo para las ediciones. La cuadrícula separa el título del avance y el lápiz.
+- Con Source Sans 3 a 14 px y peso 650, «grupales» mide aproximadamente 53,1 px y «6 × 6» unos 27,4 px sin ajuste entre pares. El contraste calculado para el selector activo es 8,28 a 1 en claro (5,51 a 1 en el extremo con reflejo) y 9,89 a 1 en oscuro. Los cálculos usan colores declarados, sin muestreo de pantallas.
+- Las 415 pruebas pasaron frente a 412 de la base. Hay cinco mensajes de JSDOM por attachEvent/detachEvent iguales a los anteriores. Compilación de producción correcta, con 86 archivos de caché y el aviso previo de tamaño de JavaScript. El CSS principal comprimido pasó de 96,78 a 100,00 kB.
+- El navegador gestionado no pudo arrancar. Falta comprobar en móvil y escritorio el resultado óptico, los límites reales del texto y la posición tras un toque, en claro y oscuro, con zoom y con movimiento reducido. No hay capturas nuevas ni publicación.
+
+## 14 de diciembre de 2026 · Pase de visita
+
+La captura del usuario muestra que el texto de una alternativa se comprimió en una columna estrecha, mientras el selector quedó centrado. En `ward-round.css` asigné columnas explícitas para el selector, la letra y el texto y limité el contenedor al ancho de su tarjeta. Las pruebas de Pase de visita y su acceso desde Inicio pasaron (3/3). La compilación pasó. La sesión de navegador del entorno no arrancó, así que queda pendiente comprobar el arreglo y recorrer visualmente las demás vistas en dispositivos reales.
+
+## 14 de diciembre de 2026 · Inicio, simulacro y vidrio general
+
+- El Inicio ahora presenta una acción principal para Simulacro ENAM junto al resumen global de precisión por especialidad. Cada fila muestra el porcentaje y la cantidad de preguntas del primer intento. La etiqueta aclara el criterio de cálculo.
+- La vista móvil apila el botón y el gráfico. El gráfico pasa a una columna estrecha para evitar recortes en etiquetas. Los estilos de las opciones conservan sus clases de acierto y error.
+- Añadí una capa Glass común a los botones de contenido y a las alternativas activas, manteniendo transparentes los controles de icono y excluyendo Atelier y Hemostasia.
+- La prueba de Inicio verifica la llamada de navegación, el cálculo de primer intento por fecha, una repetición anticipada y preguntas sin clasificación. El build general completa sin errores.
+- El navegador del entorno continúa sin arrancar. No se verificó visualmente el recorrido completo por Inicio, Biblioteca, Estudio, Jardín, Atelier, Amigos, Duelos, Perfil, Tienda, Ajustes ni el diseño a 320, 390, 768 y 1440 px.
+## 14 de diciembre de 2026 · Filtros de rendimiento en Inicio
+
+- Comprobación automatizada de la vista de Inicio: controles de cuatro métricas, orden descendente por fallos y errores con alta confianza, orden ascendente por precisión, y conteos semanales delimitados por la zona de cuenta.
+- Las pruebas específicas de interfaz pasan (10/10). La inspección visual con navegador no se completó en este pase; los cortes por viewport y la apariencia final en modo nocturno quedan pendientes de confirmación en navegador.
+
+## 14 de diciembre de 2026 · Repaso rápido de asociaciones
+
+La nueva vista ofrece una tabla de asociaciones con respuestas ocultables y barajado, seguida de recuperación por palabra clave y autoevaluación retrospectiva de confianza. No registra acierto/error ni toca FSRS o el banco de errores. El contenido está limitado a cuatro objetivos del índice editorial existente, con recurrencia cotejada en PDFs oficiales del ENAM. Las discrepancias revisadas se exponen junto con su fuente; el resto identifica si no cuenta con cita clínica vinculada. No se verificó en navegador en este pase.
+
+## 2026-12-15 · Integración de la órbita en Mi museo sobre v334
+- Conservé el ajuste de `max-width` del selector de esculturas ya incluido en v334 al integrar la órbita sobre el visor ampliado.
+- Se mantiene la imagen original hasta el primer movimiento para evitar un salto de encuadre. El control admite ratón, táctil y teclado; el gesto tiene límite angular y no rota automáticamente.
+- La prueba de render confirma que, si WebGL no está disponible en el entorno, el visor sigue mostrando la imagen estática sin controles añadidos.
+- La verificación en dispositivos reales y escritorio se registrará tras probar la publicación. La órbita no se añade a las obras que no tienen escena 3D.

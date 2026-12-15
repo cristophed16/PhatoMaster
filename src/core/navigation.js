@@ -1,6 +1,6 @@
 // One History API entry per PathoMaster view. Internal IDs stay out of URLs.
 export const hashes=Object.freeze({
- home:'',library:'#biblioteca','my-library':'#mi-biblioteca',crimed:'#crimed','crimed-errors':'#errores-crimed',games:'#videojuegos','hemostasis-game':'#videojuego-hemostasia',
+ home:'',library:'#biblioteca','my-library':'#mi-biblioteca',crimed:'#crimed','crimed-errors':'#errores-crimed',games:'#videojuegos','hemostasis-game':'#videojuego-hemostasia','quick-review':'#repaso-de-claves',
  import:'#importar',stats:'#progreso',atelier:'#atelier','simulation-hub':'#simulacros-enam','rapid-results':'#repaso-rapido','rapid-complete':'#repaso-guardado',errors:'#errores',marked:'#marcadas',
  friends:'#amigos',duels:'#duelos',evidence:'#metodo',settings:'#ajustes',sharing:'#compartir-biblioteca',profile:'#mi-perfil','profile-shop':'#tienda','profile-edit':'#editar-perfil','profile-privacy':'#privacidad','profile-awards':'#logros',study:'#estudio','study-complete':'#practica-completada','ward-round':'#pase-de-visita',
 });

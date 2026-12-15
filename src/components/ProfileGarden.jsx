@@ -80,6 +80,7 @@ export default function ProfileGarden({rows,wallet,onOpen,profileKey='local'}){
   return ()=>observer.disconnect();
  },[seen,size,page,visible.length]);
  const chosen=visible.find(({row})=>row.key===selection);
+ const anchor=chosen&&point(chosen.position);
  const id=useId();
  function move(step){setIndex(page+step);setSelection(null);}
  return <section className="pm-profile-card pm-vitrine" aria-labelledby={id}>
@@ -87,15 +88,20 @@ export default function ProfileGarden({rows,wallet,onOpen,profileKey='local'}){
    <h2 id={id}><Flower2 size={20} aria-hidden="true"/> Jardín ENAM</h2>
    <button type="button" className="pm-profile-inline-action" onClick={()=>onOpen(chosen?.row.key)}>Abrir Jardín</button>
   </header>
-  {visible.length>0?<><div className="pm-vitrine-diorama" ref={scene} key={size+':'+page} data-grid={size} data-breeze={seen||undefined}>
+  {visible.length>0?<><div className="pm-vitrine-diorama" ref={scene} key={size+':'+page} data-grid={size} data-breeze={seen||undefined}
+    onKeyDown={event=>{if(event.key==='Escape')setSelection(null);}}
+    onClick={event=>{if(event.target===event.currentTarget)setSelection(null);}}>
    <Ground grid={grid}/>
    {visible.map(({row,plant,position},i)=><button type="button" key={row.key} className="pm-vitrine-specimen" data-unplanted={!plant||undefined} data-animated={Boolean(plant)&&i%3===0||undefined} style={{...point(position),'--plot-delay':(i%5)*85+'ms'}} aria-pressed={selection===row.key} aria-label={row.title+': '+(plant?(names.get(plant)||'Planta')+', '+gardenStageLabel(row.stage,plant):'Sin sembrar')} onClick={()=>setSelection(current=>current===row.key?null:row.key)}>
     <span className="pm-vitrine-contact" aria-hidden="true"/>
     {plant?<GardenPlant id={plant} stage={row.stage} grounded animate={false}/>:<span className="pm-vitrine-seedbed" aria-hidden="true"/>}
    </button>)}
+   {chosen&&<span aria-hidden="true" className="pm-vitrine-specialty" data-unplanted={!chosen.plant||undefined}
+    style={{'--anchor-x':anchor.left,'--anchor-y':anchor.top}}>{chosen.row.title}</span>}
   </div>
   <div className="pm-vitrine-caption">
-   <p aria-live="polite">{chosen?<><strong>{chosen.row.title}</strong><span>{chosen.plant?names.get(chosen.plant)+' · '+gardenStageLabel(chosen.row.stage,chosen.plant):'Sin sembrar'}</span></>:<strong>{ordered.length} {ordered.length===1?'especialidad':'especialidades'}</strong>}</p>
+   <p><strong>{ordered.length} {ordered.length===1?'especialidad':'especialidades'}</strong></p>
+   <span className="pm-sr-only" role="status">{chosen&&(chosen.plant?names.get(chosen.plant)+' · '+gardenStageLabel(chosen.row.stage,chosen.plant):'Sin sembrar')}</span>
    <div className="pm-vitrine-format" role="group" aria-label="Tamaño del tablero">
     {GRID_SIZES.map(n=><button key={n} type="button" aria-pressed={size===n} onClick={()=>chooseSize(n)}>{n} × {n}</button>)}
    </div>

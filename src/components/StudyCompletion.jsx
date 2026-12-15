@@ -1,11 +1,11 @@
 import React from 'react';
-import {BookOpen,Check,ClipboardList} from 'lucide-react';
+import {BookOpen,Check,ClipboardList,RotateCcw} from 'lucide-react';
 import SessionGardenRewards from './SessionGardenRewards.jsx';
 import StudyStars from './StudyStars.jsx';
 import GardenBackdrop from './GardenBackdrop.jsx';
 import './rapid-completion.css';
 
-export default function StudyCompletion({report,libraryLearning,scene,onAccept,onContinue,continueTopic,onGarden}){
+export default function StudyCompletion({report,libraryLearning,errorReview,onRepeatErrors,scene,onAccept,onContinue,continueTopic,onGarden}){
  return <section className={scene?'panel rapid-done has-scene':'panel rapid-done'} aria-labelledby="study-done-title">
   {scene&&<div className="rapid-done-scene"><GardenBackdrop scene={scene}/></div>}
   {report?.stars!=null?<StudyStars stars={report.stars} coins={report.starCoins} total={report.starTotal}/>:<div className="rapid-done-seal"><Check size={26} aria-hidden="true"/></div>}
@@ -17,6 +17,19 @@ export default function StudyCompletion({report,libraryLearning,scene,onAccept,o
     <div><strong>Errores pendientes</strong><span>{libraryLearning.pending}</span></div>
     <div><strong>Errores con alta confianza</strong><span>{libraryLearning.errorsWithHighConfidence}</span></div>
     <div className="library-learning-summary-confidence"><strong>Confianza inicial</strong><span>Dudé {libraryLearning.initialConfidence.hesitant} · Seguro {libraryLearning.initialConfidence.sure} · Muy seguro {libraryLearning.initialConfidence.verySure}</span></div>
+   </section>}
+   {errorReview&&<section className="error-review-summary" aria-label="Resultados del banco de errores">
+    <h2>Banco de errores</h2>
+    <dl>
+     <div><dt>Aciertos</dt><dd>{errorReview.correct}</dd></div>
+     <div><dt>Errores</dt><dd>{errorReview.wrong}</dd></div>
+     <div><dt>Errores de alta confianza</dt><dd>{errorReview.highConfidenceErrors}</dd></div>
+     {errorReview.repeatResults&&<>
+      <div><dt>Recuperados al repetir</dt><dd>{errorReview.repeatResults.recovered}/{errorReview.repeatResults.total}</dd></div>
+      <div><dt>Pendientes</dt><dd>{errorReview.repeatResults.pending}</dd></div>
+     </>}
+    </dl>
+    {errorReview.wrongIds?.length>0&&!errorReview.repeatResults&&<button type="button" className="error-review-repeat" onClick={onRepeatErrors}><RotateCcw size={17} aria-hidden="true"/>Repetir errores</button>}
    </section>}
    <SessionGardenRewards report={report} onGarden={onGarden}/>
   </>}

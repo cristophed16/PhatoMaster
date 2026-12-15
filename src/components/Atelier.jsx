@@ -50,7 +50,9 @@ function Picker({icon:Icon,label,summary,groups,align='start',bare}){
    if(!el||!btn.current)return;
    const vv=window.visualViewport,pad=12,viewportLeft=vv?.offsetLeft||0,viewportTop=vv?.offsetTop||0,viewportWidth=vv?.width||window.innerWidth,viewportHeight=vv?.height||window.innerHeight;
    const trigger=btn.current.getBoundingClientRect();
-   el.style.left='0px';el.style.top='0px';el.style.maxHeight=Math.max(120,viewportHeight-pad*2)+'px';
+   el.style.left='0px';el.style.top='0px';
+   el.style.maxWidth=Math.max(0,viewportWidth-pad*2)+'px';
+   el.style.maxHeight=Math.max(0,viewportHeight-pad*2)+'px';
    const rect=el.getBoundingClientRect(),menu={width:el.offsetWidth||rect.width,height:el.offsetHeight||rect.height},minLeft=viewportLeft+pad,maxLeft=viewportLeft+viewportWidth-pad-menu.width;
    const wantedLeft=align==='end'?trigger.right-menu.width:trigger.left;
    const left=Math.max(minLeft,Math.min(wantedLeft,maxLeft));
