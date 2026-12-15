@@ -320,3 +320,8 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Hallado: en sesión rápida móvil «Pausar y salir» y el reloj quedaban bajo los botones flotantes → corregido.
 - Hallado: casillas planas en Privacidad, chips antiguos en Editar perfil, filtros planos en Tienda y Logros, cajas blancas en Amigos/Duelos → llevados al vidrio.
 - No verificado: duelos y amigos con datos reales (el entorno de prueba no tiene servidor; se ven estados de error/carga), historial de simulacros con partidas, rendimiento del desenfoque en teléfonos reales y lector de pantalla.
+
+## 2026-12-15 · Auditoría integral (rama claude/auditoria-integral, sobre sites-v324)
+- Informe completo: `docs/auditoria/AUDITORIA.md` (24 hallazgos, evaluación por módulo, propuestas pedagógicas y de rendimiento).
+- Hallado y corregido: alternativas del Pase de visita una letra por línea; jardín de Inicio siempre vacío; barra flotante tapando la alternativa marcada al fallar; rótulo de reevaluación duplicado; Amigos «Cargando…» sin fin; contrastes bajos (cabecera de Amigos, Jardín móvil claro, botones coral, antetítulos, avatar del duelo en nocturno); dock antiguo en el Atelier; pestañas de Mi biblioteca de 15 px; «Pendientes» de Logros fuera de pantalla; «1 días».
+- No verificado: duelos, amigos, simulacro, CRIMED y sincronización con servidor real; lector de pantalla y teléfono físico.

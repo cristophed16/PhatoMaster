@@ -483,3 +483,8 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Simulacro ENAM: acciones como mosaicos grandes (iniciar en verde profundo, historial en vidrio con contador).
 - Sesión rápida/simulacro: la barra «Pausar y salir» y el reloj bajan bajo las herramientas flotantes (antes se superponían en móvil) y pasan a pastillas de vidrio.
 - Comprobado: 390, 768 y 1440 px; claro y oscuro; sin desbordes horizontales; `npm run build` correcto; pruebas iguales a la v299 (26 fallos previos por archivos privados de ENAM/servidor; `duel-notifications-app` es intermitente bajo presión de memoria y pasa aislada).
+
+## 2026-12-15 · Auditoría integral, correcciones de presentación (rama claude/auditoria-integral)
+- Nueva capa `src/auditoria.css`, importada al final; cada bloque está comentado y se puede revertir por separado.
+- Pase de visita legible en móvil y escritorio; jardín visible en Inicio (gota solo si hay riego pendiente); `scroll-padding` para la barra y el dock flotantes; Atelier con el mismo dock de vidrio; selector de vidrio en Mi biblioteca; pestañas de Logros adaptables; contraste corregido en Amigos, Jardín, botones coral, antetítulos y avatar del duelo.
+- Comprobado: 390, 768 y 1440 px; claro y nocturno; 407/407 pruebas; build correcto.
