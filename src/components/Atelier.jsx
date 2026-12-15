@@ -171,8 +171,8 @@ function OrbitStage({id,frame,src,alt,className}){
  };
  const live=model&&ready;
  return <div className={className+(live?' at-orbit is-ready':'')+(live&&moved?' is-moved':'')} onPointerDown={live?down:undefined} onPointerMove={live?over:undefined} onPointerUp={live?up:undefined} onPointerCancel={live?up:undefined} onLostPointerCapture={live?up:undefined}
-  tabIndex={live?0:undefined} onKeyDown={live?key:undefined} aria-label={live?alt+'. Arrastra o usa las flechas para verla desde otro ángulo.':undefined} role={live?'img':undefined}>
-  <img src={src} alt={live?'':alt} aria-hidden={live||undefined} decoding="async"/>
+  tabIndex={live?0:undefined} onKeyDown={live?key:undefined} onDragStart={live?e=>e.preventDefault():undefined} aria-label={live?alt+'. Arrastra o usa las flechas para verla desde otro ángulo.':undefined} role={live?'img':undefined}>
+  <img src={src} alt={live?'':alt} aria-hidden={live||undefined} decoding="async" draggable={live?false:undefined}/>
   {model&&<canvas ref={canvas} className="at-orbit-canvas" aria-hidden="true"/>}
  </div>;
 }

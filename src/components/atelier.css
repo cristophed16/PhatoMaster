@@ -206,7 +206,7 @@
 /* Órbita limitada del visor ampliado de Mi museo: el lienzo ocupa exactamente la caja de la imagen. */
 .at-orbit-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* La imagen original queda encima hasta el primer arrastre y se funde con la escena 3D, que muestra la misma vista. */
-.at-orbit img{position:relative;z-index:1;transition:opacity .18s ease-out}
+.at-orbit img{position:relative;z-index:1;transition:opacity .18s ease-out;-webkit-user-drag:none}
 .at-orbit.is-moved img{opacity:0}
 @media (prefers-reduced-motion:reduce){.at-orbit img{transition:none}}
 .at-orbit.is-ready{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
