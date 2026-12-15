@@ -23,6 +23,17 @@ test('las tarjetas vencidas de FSRS entran primero en su capítulo',()=>{
  assert.equal(groups.find(g=>g.id==='Robbins::1').items[0].id,'a1');
 });
 
+test('la categoría de la última respuesta vencida usa su fecha, no el orden del array',()=>{
+ const attempts=[
+  {id:'newer',questionId:'a1',correct:false,at:'2026-03-04T10:00:00Z'},
+  {id:'older',questionId:'a1',correct:true,at:'2026-03-01T10:00:00Z'},
+  {id:'b1',questionId:'b1',correct:true,at:'2026-03-01T10:00:00Z'},
+ ];
+ const cards={a1:{dueAt:'2026-03-02T00:00:00Z'}};
+ const groups=interleavedGroups({questions,attempts,cards},{now:new Date('2026-03-05T00:00:00Z'),random:seq()});
+ assert.equal(groups.find(group=>group.id==='Robbins::1').items[0].id,'a1');
+});
+
 test('con un solo capítulo empezado no hay sesión intercalada',()=>{
  const attempts=[{id:'x1',questionId:'a1',correct:true,at:'2026-03-01T10:00:00Z'}];
  assert.deepEqual(buildInterleavedQueue({questions,attempts,cards:{}},{random:seq()}),[]);

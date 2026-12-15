@@ -555,3 +555,10 @@ Los tiempos corresponden a ejecuciones individuales. Se mantiene el aviso previo
 - «Lo que creías saber» en Errores → Hoy; mapa de calibración plegable en Mi progreso; sesión intercalada en Inicio → Otras formas de estudiar; diferenciales antes de las opciones en el Pase de visita; menú «Errores» con Revancha clínica; marcadas dentro de Mi biblioteca; carga diferida de Perfil y Amigos/Duelos.
 - Estilos nuevos en `src/aprendizaje.css`, importado al final.
 - Comprobado: 390 y 1440 px, claro y nocturno; 418/418 pruebas; build correcto; Perfil y Duelos idénticos píxel a píxel tras la carga diferida.
+
+## 2026-12-15 · Revisión académica de la auditoría sobre v335
+- Se conserva la prioridad de errores seguros en las colas pendientes, sin adelantar repasos que FSRS aún no da por vencidos. La reevaluación de Mi biblioteca ahora prioriza también el formato histórico numérico (≥80 %) cuando no hay confianza retrospectiva categórica.
+- La interpretación de calibración mantiene 80 % («Muy seguro»), 70 % («Dudé») y tres respuestas por nivel. Solo muestra porcentajes desde tres respuestas y reserva «Confianza ajustada» hasta tener tres observaciones en los tres niveles. Se aclara que son señales orientativas, no diagnósticos.
+- La sesión intercalada identifica el último intento por fecha, aunque los intentos lleguen desordenados tras la sincronización. Mantiene el orden de prioridad dentro del capítulo y no incluye CRIMED.
+- El caso de avisos de duelo se actualizó para iniciar «Solo marcar claves» desde «Otras formas de estudiar», que es el flujo vigente; ya no intenta abrir un diálogo desde la pantalla independiente de Repaso rápido.
+- Comprobación local: `npm ci`, 436/436 pruebas y build de producción correcto. No se modificaron el programador FSRS, las calificaciones registradas, la sincronización de intentos ni la economía.

@@ -33,3 +33,16 @@ test('detecta sobreconfianza por especialidad y no cuenta intentos sin seguridad
 test('sin respuestas con seguridad no hay filas',()=>{
  assert.deepEqual(calibrationMap({questions:[],attempts:[]}).rows,[]);
 });
+
+test('no declara calibración ajustada hasta reunir tres respuestas en cada nivel',()=>{
+ const questions=Array.from({length:9},(_,i)=>q('p'+i,'Pediatría'));
+ const attempts=[
+  ...[0,1,2].map(i=>a('v'+i,'p'+i,true,{retrospectiveConfidence:'verySure'})),
+  ...[3,4,5].map(i=>a('h'+i,'p'+i,false,{retrospectiveConfidence:'hesitant'})),
+ ];
+ const partial=calibrationMap({questions,attempts});
+ assert.equal(partial.rows[0].verdict,'few','dos niveles con tres respuestas no bastan para declarar calibración ajustada');
+ attempts.push(...[6,7,8].map(i=>a('s'+i,'p'+i,true,{retrospectiveConfidence:'sure'})));
+ const complete=calibrationMap({questions,attempts});
+ assert.equal(complete.rows[0].verdict,'calibrated');
+});

@@ -446,3 +446,9 @@ La nueva vista ofrece una tabla de asociaciones con respuestas ocultables y bara
 - Hallado: con la carga diferida, `duel-faceoff.css` pasaba a ganar sobre `ui-system.css` y el titular del lobby de duelos crecía 5 px → fijado en `aprendizaje.css`.
 - Hallado: el texto del interruptor «Otras formas de estudiar» heredaba el tamaño del h2 → reducido.
 - No verificado: calibración y sesión intercalada con bancos reales grandes; duelos con servidor real.
+
+## 2026-12-15 · Revisión previa a v336
+- La calibración no muestra porcentajes ni «Confianza ajustada» antes de reunir tres respuestas en cada nivel; los indicadores se explican como señales orientativas.
+- Las pruebas verifican prioridad del último error de alta confianza, compatibilidad con confianza numérica heredada, orden cronológico del intento más reciente y alternancia de la sesión.
+- Comprobado localmente: 436/436 pruebas y compilación de producción correcta.
+- El navegador interactivo no está disponible en este entorno; los recorridos reales en móvil/escritorio y claro/nocturno, incluidas las nuevas pantallas, siguen pendientes de verificación visual.

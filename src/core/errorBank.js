@@ -31,8 +31,11 @@ const rank = (a,b) => b.misses-a.misses || b.lastMissAt-a.lastMissAt || a.id.loc
 const firstConfident = (a,b) => Number(b.confidentMiss)-Number(a.confidentMiss);
 const dueOrder = (a,b) => firstConfident(a,b) || Number(b.misses>1)-Number(a.misses>1) || a.dueDay.localeCompare(b.dueDay) || rank(a,b);
 // Same signal as the Garden: a retrospective "verySure", else a declared probability of at least 80 %.
-export const isConfidentMiss = a => a?.retrospectiveConfidence ? a.retrospectiveConfidence === 'verySure'
- : Number.isFinite(a?.confidence) && a.confidence >= 80;
+export const isConfidentMiss = a => {
+ const level=a?.retrospectiveConfidence;
+ if(['hesitant','sure','verySure'].includes(level))return level==='verySure';
+ return Number.isFinite(a?.confidence)&&a.confidence>=80;
+};
 
 // observe(row, {before, attempt, timestamp}) runs after each attempt changes a row, in history order.
 // before: null for a new row, otherwise whether the row had completed its cycle. Read-only.

@@ -17,11 +17,11 @@ const empty=()=>Object.fromEntries(CONFIDENCE_LEVELS.map(([id])=>[id,{n:0,correc
 const rate=c=>c.n?c.correct/c.n:null;
 
 function verdict(levels){
- const total=Object.values(levels).reduce((s,c)=>s+c.n,0);
  const sure=levels.verySure,unsure=levels.hesitant;
  if(sure.n>=CALIBRATION_MIN&&rate(sure)<.8)return 'over';
  if(unsure.n>=CALIBRATION_MIN&&rate(unsure)>=.7)return 'under';
- return total>=CALIBRATION_MIN*2?'calibrated':'few';
+ // Do not call confidence calibrated until every reported level has the minimum sample.
+ return CONFIDENCE_LEVELS.every(([id])=>levels[id].n>=CALIBRATION_MIN)?'calibrated':'few';
 }
 
 export function calibrationMap(data){

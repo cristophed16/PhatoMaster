@@ -1,15 +1,15 @@
 import React from 'react';
 import {Gauge} from 'lucide-react';
-import {CONFIDENCE_LEVELS,calibrationMap} from '../core/calibration.js';
+import {CALIBRATION_MIN,CONFIDENCE_LEVELS,calibrationMap} from '../core/calibration.js';
 
 const VERDICT={over:'Más seguro que certero',under:'Sabes más de lo que crees',calibrated:'Confianza ajustada',few:'Pocas respuestas'};
-const pct=c=>c.n?Math.round(100*c.correct/c.n):null;
+const pct=c=>c.n>=CALIBRATION_MIN?Math.round(100*c.correct/c.n):null;
 
 export default function CalibrationMap({data,embedded=false}){
  const map=calibrationMap(data);
  return <section className={(embedded?'':'panel ')+'pm-calibration'+(embedded?' is-embedded':'')} aria-labelledby="pm-calibration-title">
   <h2 id="pm-calibration-title" className={embedded?'pm-sr-only':undefined}><Gauge size={20} aria-hidden="true"/>Mapa de calibración</h2>
-  <p className="small muted">Cuánto aciertas según la seguridad que marcaste después de responder. Lo ideal: «Muy seguro» acierta casi siempre y «Dudé», con menos frecuencia.</p>
+  <p className="small muted">Cuánto aciertas según la seguridad que marcaste después de responder. Los porcentajes y señales requieren al menos {CALIBRATION_MIN} respuestas por nivel; son orientativos, no diagnósticos.</p>
   {map.total===0?<p className="pm-calibration-empty">Marca tu seguridad al responder en la Biblioteca y aquí verás si tu confianza coincide con tus aciertos.</p>:<>
    <div className="pm-cal-overall" role="list" aria-label="Acierto según tu seguridad, en todas las especialidades">
     {CONFIDENCE_LEVELS.map(([id,label])=>{const c=map.overall[id],p=pct(c);return <div role="listitem" key={id} className={'pm-cal-level is-'+id}>

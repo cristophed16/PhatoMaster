@@ -1,5 +1,13 @@
 export const LIBRARY_LEARNING_VERSION=1;
 
+function highConfidence(initial={}){
+ const retrospective=initial.retrospectiveConfidence;
+ if(['hesitant','sure','verySure'].includes(retrospective))return retrospective==='verySure';
+ const level=initial.confidence;
+ if(['hesitant','sure','verySure'].includes(level))return level==='verySure';
+ return Number.isFinite(level)&&level>=80;
+}
+
 export const isLibraryLearningSession=session=>Boolean(
  (session?.fromLibrary===true||session?.gardenStudy===true)&&session.learning?.version===LIBRARY_LEARNING_VERSION&&session.mode!=='rapid'&&!session.duel&&
  !session.gardenWater&&!session.markedReview&&
@@ -67,7 +75,7 @@ export function beginLibraryReevaluation(state,questions,initialOrders){
  const orders={...state.orders};
  for(const id of state.errors){const question=byId.get(id);if(question&&!orders[id])orders[id]=optionOrderForReevaluation(question,state.sessionId,state.initial[id]?.answerKey??question.answer,initialOrders?.[id]);}
  // Errors made while very sure go first: they are misconceptions, not gaps. Stable otherwise.
- const sure=id=>Number(state.initial[id]?.confidence==='verySure');
+ const sure=id=>highConfidence(state.initial[id]);
  const errors=[...state.errors].sort((a,b)=>sure(b)-sure(a));
  return {...state,errors,phase:errors.length?'reevaluation':'complete',reevaluationIndex:0,orders,revealed:{}};
 }
@@ -89,7 +97,7 @@ export function libraryLearningSummary(state,originalQuestionIds){
  const recovered=initialErrors.filter(id=>state.reevaluation?.[id]?.correct).length;
  const initialConfidence={hesitant:0,sure:0,verySure:0};
  for(const id of ids){const level=state.initial[id].confidence;if(level)initialConfidence[level]++;}
- const errorsWithHighConfidence=initialErrors.filter(id=>state.initial[id]?.confidence==='verySure').length;
+ const errorsWithHighConfidence=initialErrors.filter(id=>highConfidence(state.initial[id])).length;
  return {initialCorrect,initialCount:ids.length,initialAccuracy:ids.length?Math.round(initialCorrect/ids.length*100):0,
   recovered,errorCount:initialErrors.length,pending:initialErrors.length-recovered,initialConfidence,errorsWithHighConfidence,
   reevalConfidence:Object.fromEntries(['hesitant','sure','verySure'].map(level=>[level,initialErrors.filter(id=>state.reevaluation[id]?.confidence===level).length]))};

@@ -15,7 +15,11 @@ export function interleavedGroups(data,{now=new Date(),random=Math.random}={}){
  const seen=answeredQuestionIds(data),nowMs=+new Date(now);
  const pool=studyableQuestions(data.questions||[]).filter(q=>!isCrimed(q));
  const started=new Set(pool.filter(q=>seen.has(q.id)).map(chapterKey));
- const last=new Map((data.attempts||[]).map(a=>[a.questionId,a]));
+ const last=new Map();
+ for(const attempt of data.attempts||[]){
+  const at=Date.parse(attempt?.at),previous=last.get(attempt?.questionId);
+  if(Number.isFinite(at)&&(!previous||at>=previous.at))last.set(attempt.questionId,{at,attempt});
+ }
  const groups=new Map(),used=new Set();
  for(const confusion of recurringConfusions({...data,questions:pool}))if(confusion.missCount>=2&&confusion.queue.length){
   groups.set('confusion:'+confusion.id,{id:'confusion:'+confusion.id,label:confusion.label,kind:'confusion',items:confusion.queue.map(id=>({id,rank:0}))});
@@ -26,7 +30,7 @@ export function interleavedGroups(data,{now=new Date(),random=Math.random}={}){
   if(!started.has(key)||used.has(q.id))continue;
   const card=data.cards?.[q.id],due=card&&Date.parse(card.dueAt)<=nowMs;
   // Due and last missed, then due, then never seen. Answered cards not yet due stay with FSRS.
-  const rank=due?(last.get(q.id)?.correct===false?0:1):seen.has(q.id)?null:2;
+  const rank=due?(last.get(q.id)?.attempt.correct===false?0:1):seen.has(q.id)?null:2;
   if(rank===null)continue;
   const group=groups.get(key)||{id:key,label:q.chapterTitle||'Capítulo '+q.chapter,kind:'chapter',items:[]};
   group.items.push({id:q.id,rank});groups.set(key,group);

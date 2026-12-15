@@ -54,11 +54,13 @@ test('global solo and group invitations let players pause and resume the same st
   const popup=()=>document.querySelector('.duel-invite-popup');
   Date.now=()=>time;
   const home=document.querySelector('.pm-study-home');
-  await click(button(home,/^Repaso rápido/));
-  await click(button(document.querySelector('[role=dialog]'),/^Comenzar/));
-  await click(document.querySelector('.rapid-option'));
-  const stem=document.querySelector('.rapid-study .case').textContent;
-  assert.match(document.querySelector('.rapid-study').textContent,/1 de 4 marcadas/);
+  await click(button(home,/^Otras formas de estudiar/));
+  await click(button(home,/^Solo marcar claves/));
+  await click(button(document.querySelector('[role=dialog]'),/^Comenzar sesión$/));
+  const study=document.querySelector('.study');
+  assert.ok(study,'the selected study mode opens a question session');
+  const stem=study.querySelector('.case').textContent;
+  assert.match(study.textContent,/Solo marcar claves · 1 de 4/);
   groups=[group,{...group,id:'not-me',role:'host'}];
   await refresh();
   assert.match(popup().textContent,/Lucía.*duelo grupal/);
@@ -70,9 +72,8 @@ test('global solo and group invitations let players pause and resume the same st
   assert.deepEqual(requested,[{action:'accept',id}]);
   time+=36000;
   await click(button(document,/^Retomar estudio$/));
-  assert.equal(document.querySelector('.rapid-study .case').textContent,stem);
-  assert.equal(document.querySelector('[role=timer]').textContent,'00:00');
-  assert.match(document.querySelector('.rapid-study').textContent,/1 de 4 marcadas/);
+  assert.equal(document.querySelector('.study .case').textContent,stem);
+  assert.match(document.querySelector('.study').textContent,/Solo marcar claves · 1 de 4/);
   solos=[solo];
   await refresh();
   assert.match(popup().textContent,/Álex/);
@@ -80,7 +81,7 @@ test('global solo and group invitations let players pause and resume the same st
   assert.match(document.body.textContent,/Aceptar y empezar/);
   assert.equal(popup(),null);
   await click(button(document,/^Retomar estudio$/));
-  assert.equal(document.querySelector('.rapid-study .case').textContent,stem);
+  assert.equal(document.querySelector('.study .case').textContent,stem);
   assert.equal(requested.length,1);
  } finally {
   Date.now=nativeClock;

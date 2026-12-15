@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {errorBankQueue,getErrorBank,isConfidentMiss} from '../src/core/errorBank.js';
-import {beginLibraryReevaluation,recordInitialChoice,recordRetrospectiveConfidence,createLibraryLearningState} from '../src/core/libraryLearning.js';
+import {beginLibraryReevaluation,libraryLearningSummary,recordInitialChoice,recordRetrospectiveConfidence,createLibraryLearningState} from '../src/core/libraryLearning.js';
 
 const q=id=>({id,chapterTitle:'Pediatría',prompt:'Pregunta '+id,options:['a','b','c'],answer:0});
 const at=day=>day+'T14:00:00Z';
@@ -11,6 +11,7 @@ const bank=(attempts,now='2026-03-02')=>getErrorBank({questions:['a','b','c','d'
 test('un error se considera de alta seguridad con «muy seguro» o ≥80 % declarado',()=>{
  assert.equal(isConfidentMiss({retrospectiveConfidence:'verySure'}),true);
  assert.equal(isConfidentMiss({retrospectiveConfidence:'sure',confidence:95}),false);
+ assert.equal(isConfidentMiss({retrospectiveConfidence:'unknown',confidence:95}),true,'a missing/invalid categorical valuation falls back to the stored probability');
  assert.equal(isConfidentMiss({confidence:80}),true);
  assert.equal(isConfidentMiss({confidence:79}),false);
  assert.equal(isConfidentMiss({}),false);
@@ -44,4 +45,15 @@ test('la reevaluación de la sesión empieza por los errores marcados como «muy
  const r=beginLibraryReevaluation(s,['a','b','c'].map(q));
  assert.deepEqual(r.errors,['c','a','b']);
  assert.equal(r.phase,'reevaluation');
+});
+
+test('la seguridad numérica histórica ≥80 % también prioriza la reevaluación y el resumen',()=>{
+ let s=createLibraryLearningState('legacy');
+ for(const id of ['a','b','c','d'])s=recordInitialChoice(s,id,'t'+id,1,false,0);
+ s={...s,initial:{...s.initial,b:{...s.initial.b,confidence:85},c:{...s.initial.c,confidence:'verySure'},d:{...s.initial.d,confidence:'sure'}}};
+ const r=beginLibraryReevaluation(s,['a','b','c','d'].map(q));
+ assert.deepEqual(r.errors,['b','c','a','d']);
+ assert.equal(libraryLearningSummary(r,['a','b','c','d']).errorsWithHighConfidence,2);
+ const invalid={...s,initial:{...s.initial,a:{...s.initial.a,confidence:90,retrospectiveConfidence:'unknown'}}};
+ assert.equal(libraryLearningSummary(invalid,['a','b','c','d']).errorsWithHighConfidence,3);
 });
