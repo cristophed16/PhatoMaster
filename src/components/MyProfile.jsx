@@ -391,7 +391,7 @@ export default function MyProfile({screen='overview',navigate=()=>{},value,onSav
      <div className="pm-profile-identity">
       <ProfileBadge value={saved}/>
       <h1 id="pm-profile-title"><ProfileName name={saved.name.trim()||'Mi perfil'} badge={value?.nameplateBadge}/></h1>
-      <span className="pm-profile-streak-pill"><Flame size={14} aria-hidden="true"/>{format.format(numeric(metrics.streak))} días de racha</span>
+      <span className="pm-profile-streak-pill"><Flame size={14} aria-hidden="true"/>{format.format(numeric(metrics.streak))} {numeric(metrics.streak)===1?'día':'días'} de racha</span>
       <RewardTitle value={saved}/>
       {saved.focus?.trim()&&<p className="pm-profile-focus">{saved.focus.trim()}</p>}
       {saved.bio?.trim()&&<p className="pm-profile-bio">{saved.bio.trim()}</p>}

@@ -48,3 +48,15 @@ html:has(.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-ga
 /* Duelos en nocturno: iniciales blancas sobre el turquesa claro del avatar (1,8:1). El color va en una variable para que la paleta nocturna automática no lo vuelva a aclarar. */
 :root[data-pm-theme=dark] .pm-b-glass .pm-duel-glass-avatars>.pm-profile-avatar{--aud-on-teal:#08221f;color:var(--aud-on-teal)}
 @media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass .pm-duel-glass-avatars>.pm-profile-avatar{--aud-on-teal:#08221f;color:var(--aud-on-teal)}}
+
+/* Mi biblioteca: las secciones usaban pestañas subrayadas antiguas, con zonas táctiles de 15 px en móvil. Pasan al selector de vidrio del resto de la app (≥44 px). */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-sections{display:inline-flex;gap:.25rem;max-width:100%;padding:.3rem;margin-bottom:1rem;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 var(--pm-edge),0 12px 26px -20px var(--pm-shadow)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;min-width:2.75rem;margin:0;padding:0 .95rem;border:0;border-radius:999px;color:var(--pm-secondary);font-size:.84rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section:hover{color:var(--pm-ink);background:var(--pm-well)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#1c7a72,#0e514c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+:root[data-pm-theme=dark] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);--aud-on-teal:#08221f;color:var(--aud-on-teal)}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);--aud-on-teal:#08221f;color:var(--aud-on-teal)}}
+@media(max-width:720px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section:not([aria-selected=true]){padding:0}}
+
+/* Logros: en 390 px la pestaña «Pendientes 115» salía del selector y de la pantalla (las pestañas no podían encogerse). */
+@media(max-width:560px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs{width:100%}.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs>*{flex:1 1 0!important;min-width:0;justify-content:center;padding-inline:.55rem;white-space:nowrap}}
