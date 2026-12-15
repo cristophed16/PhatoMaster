@@ -54,7 +54,9 @@ test('a marked lucky answer stays correct and remains available from the sidebar
   await click(document.querySelectorAll('.study .option')[q.answer]);
   await until(()=>backend.attempts.length===1&&!!document.querySelector('.study .option.correct'));
   assert.equal(backend.attempts[0].correct,true);
-  await click(document.querySelector('#pm-primary-nav [aria-label="Preguntas marcadas"]'));
+  // Marked questions are reviewed from Mi biblioteca → Marcadas.
+  await click(document.querySelector('#pm-primary-nav [aria-label="Mi biblioteca"]'));
+  await click(button('Repasar las marcadas (1)'));
   assert.equal(window.location.hash,'#marcadas');
   assert.match(document.querySelector('.pm-marked-list').textContent,/Ya la acertaste/);
   await click(button('Repasar esta pregunta'));

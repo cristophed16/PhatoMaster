@@ -1,13 +1,13 @@
 import DuelMistakeBank from './DuelMistakeBank.jsx';
 import React,{useState} from 'react';
-import {CalendarDays,Check,History,RotateCcw,Target,TriangleAlert} from 'lucide-react';
+import {CalendarDays,Check,History,RotateCcw,ScanSearch,Target,TriangleAlert} from 'lucide-react';
 import {ERROR_REVIEW_GAPS,errorReviewDayLabel} from '../core/errorBank.js';
 import {ERROR_REASONS,reasonLabel} from '../core/errorReasons.js';
 import './error-bank.css';
 
 const tabs=[['pending','Hoy'],['all','Historial'],['confusions','Confusiones']];
 
-export default function ErrorBank({bank,limit,start,resume,title='Mi banco de errores',tab='pending',onTab,confusions=[],onConfusion,resumeConfusion,duelMistakes,onDuelReview}) {
+export default function ErrorBank({bank,limit,start,resume,onRevenge,title='Mi banco de errores',tab='pending',onTab,confusions=[],onConfusion,resumeConfusion,duelMistakes,onDuelReview}) {
  const [reason,setReason]=useState(null);
  const [frequentOnly,setFrequentOnly]=useState(false);
  const [shown,setShown]=useState(10);
@@ -20,6 +20,7 @@ export default function ErrorBank({bank,limit,start,resume,title='Mi banco de er
  const startOne=id=>start({kind:'all',questionId:id});
  return <div className="error-bank">
   <div className="page-heading"><span className="eyebrow">PRÁCTICA PERSONAL</span><h1>{title}</h1>
+   {onRevenge&&<button type="button" className="eb-revenge" onClick={onRevenge}><ScanSearch size={17} aria-hidden="true"/>Revancha clínica<span className="eb-revenge-detail">Casos nuevos de lo que fallaste</span></button>}
   </div>
   {resume&&<section className="panel" aria-label="Repaso pausado"><button type="button" className="primary" onClick={resume}>Continuar el repaso pausado</button></section>}
   {resumeConfusion&&<section className="panel" aria-label="Reto pausado"><button type="button" className="primary" onClick={resumeConfusion}>Continuar reto</button></section>}

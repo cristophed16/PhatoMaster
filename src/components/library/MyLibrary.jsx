@@ -26,11 +26,12 @@ function Filters({items,byId,value,onChange}){
   </div>}
  </div>;
 }
-function Marks({markItems,byId,filters,onOpen}){
+function Marks({markItems,byId,filters,onOpen,onReviewMarked}){
  const [limit,setLimit]=useState(30);
  const filtered=useMemo(()=>filterLibrary(markItems,byId,filters),[markItems,byId,filters]);
  const list={items:filtered.slice(0,limit),cursor:filtered.length>limit?'local':null,more:()=>setLimit(n=>n+30)};
- return <PagedQuestions byId={byId} onOpen={onOpen} list={list} empty={markItems.length?'Ninguna marcada coincide con los filtros.':'Marca preguntas con la banderita de repaso.'}/>;
+ return <>{onReviewMarked&&markItems.length>0&&<button type="button" className="pm-lib-review-marked" onClick={onReviewMarked}>Repasar las marcadas ({markItems.length})</button>}
+  <PagedQuestions byId={byId} onOpen={onOpen} list={list} empty={markItems.length?'Ninguna marcada coincide con los filtros.':'Marca preguntas con la banderita de repaso.'}/></>;
 }
 const sharedQuestionId=/^(?:enam-[a-f0-9]{32}|crimed-2026-(?:mi|pe|ci|go|pb|tr)-[0-9]{2})$/u;
 function Notes(props){
@@ -104,7 +105,7 @@ const BASE_SECTIONS=[
  {id:'notes',label:'Anotaciones',Icon:NotebookPen,Component:Notes},
  {id:'collections',label:'Colecciones',Icon:FolderOpen,Component:Collections},
 ];
-export default function MyLibrary({data,onPractice,notify,onStudyFlag}){
+export default function MyLibrary({data,onPractice,notify,onStudyFlag,onReviewMarked}){
  const marked=useMemo(()=>markedQuestions(data),[data.questions,data.settings?.studyFlags,data.settings?.studyFlagSnapshots]);
  const byId=useMemo(()=>new Map([...marked,...data.questions].map(q=>[q.id,q])),[data.questions,marked]);
  const markItems=useMemo(()=>[...marked].reverse().map(q=>({qid:q.id,created:data.settings.studyFlags[q.id].at})),[marked,data.settings?.studyFlags]);
@@ -121,6 +122,6 @@ export default function MyLibrary({data,onPractice,notify,onStudyFlag}){
    {sections.map(s=><button key={s.id} type="button" role="tab" aria-selected={s.id===current.id} aria-label={s.label} title={s.label} className="pm-lib-section" onClick={()=>setSection(s.id)}><s.Icon size={15} aria-hidden="true"/><span>{s.label}</span></button>)}
   </div>
   <Filters items={everyQuestion} byId={byId} value={filters} onChange={setFilters}/>
-  <div className="pm-lib-body"><current.Component key={current.id} byId={byId} filters={filters} onOpen={setSheet} notify={notify} markItems={markItems}/></div>
+  <div className="pm-lib-body"><current.Component key={current.id} byId={byId} filters={filters} onOpen={setSheet} notify={notify} markItems={markItems} onReviewMarked={onReviewMarked}/></div>
  </section>;
 }

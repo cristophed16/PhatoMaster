@@ -65,3 +65,19 @@
 .pm-ward .pm-ward-ddx-review h3{margin:0 0 .4rem;font-size:1rem}
 .pm-ward .pm-ward-ddx-review ol{margin:0 0 .5rem;padding-inline-start:1.3rem}
 .pm-ward .pm-ward-ddx-review p{margin:0}
+
+/* Inicio: una acción recomendada arriba y el resto bajo «Otras formas de estudiar». */
+.pm-glass-practice h2 .pm-practice-toggle{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin:-.6rem -.5rem;padding:.4rem .5rem;
+ border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;border-radius:.6rem}
+.pm-glass-practice h2 .pm-practice-toggle svg{transition:transform .2s ease}
+.pm-glass-practice h2 .pm-practice-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.pm-glass-practice>div[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.pm-glass-practice h2 .pm-practice-toggle svg{transition:none}}
+/* Mi biblioteca: repasar las preguntas marcadas desde su propia pestaña. */
+.pm-library .pm-lib-review-marked{display:inline-flex;align-items:center;min-height:2.75rem;margin:0 0 .75rem;padding:.5rem 1rem;border-radius:999px;
+ border:1px solid var(--pm-edge,rgba(20,33,31,.14));background:var(--pm-glass,rgba(255,255,255,.6));color:var(--pm-ink);font:inherit;font-weight:650;cursor:pointer}
+/* Errores: la Revancha clínica vive junto al banco. */
+.error-bank .page-heading .eb-revenge{display:inline-grid;grid-template-columns:auto 1fr;justify-items:start;text-align:start;align-items:center;column-gap:.5rem;margin-top:.6rem;min-height:2.75rem;
+ padding:.5rem 1rem;border-radius:999px;border:1px solid var(--pm-edge,rgba(20,33,31,.14));background:var(--pm-glass,rgba(255,255,255,.6));color:var(--pm-ink);font:inherit;font-weight:650;cursor:pointer}
+.error-bank .page-heading .eb-revenge-detail{grid-column:2;font-weight:450;font-size:.82rem;color:var(--pm-secondary)}
+.pm-b-glass .pm-glass-practice h2 .pm-practice-toggle{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pm-secondary);box-shadow:none}
