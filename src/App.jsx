@@ -214,7 +214,7 @@ export default function App(){const[data,setData]=useState(null),[route,setRoute
  // even if an old draft lacks the Library flag or arrives through history.
  const libraryStudy=page==='study'&&usesStudyScene(session);
  const sceneStudy=libraryStudy;
- const gardenWalletVisible=sceneStudy||page==='stats'||page==='atelier'||page==='profile'||page==='profile-shop'||Boolean(data?.settings?.nameplates?.equipped?.id);
+ const gardenWalletVisible=sceneStudy||page==='home'||page==='stats'||page==='atelier'||page==='profile'||page==='profile-shop'||Boolean(data?.settings?.nameplates?.equipped?.id);
  const nurseryWallet=useMemo(()=>gardenWalletVisible&&data?gardenWallet(data):null,[gardenWalletVisible,data]);
  const studyScene=sceneStudy?nurseryWallet?.scene:null;
  const sceneAttemptIds=sceneStudy?[...(session.completedAttemptIds||[]),session.attemptId].join('|'):'';

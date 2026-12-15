@@ -94,7 +94,8 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
    if(request===currentRequest.current)setOpening(null);
   }
  }
- useEffect(()=>{refresh().then(s=>name(s.me?.alias||ownProfile?.name?.slice(0,40)||'')).catch(()=>say('No se pudieron cargar tus amigos. Puedes reintentar.'));},[]);
+ const [loadFailed,setLoadFailed]=useState(false);
+ useEffect(()=>{refresh().then(s=>{setLoadFailed(false);name(s.me?.alias||ownProfile?.name?.slice(0,40)||'');}).catch(()=>{setLoadFailed(true);say('No se pudieron cargar tus amigos. Puedes reintentar.');});},[]);
  async function run(body,message){lock(true);say('');try{await api(body);await refresh();say(message);return true;}catch(e){say(e.message);return false;}finally{lock(false);}}
  async function copy(){try{await navigator.clipboard.writeText(state.me.invite);say('Código copiado.');}catch{document.getElementById('fc-invite')?.select();say('Código seleccionado. Puedes copiarlo.');}}
  const retry=()=>refresh().then(()=>say('Vista actualizada.')).catch(e=>say(e.message));
@@ -108,7 +109,7 @@ export default function Friends({data,challenge,openProfile,ownProfile,ownAchiev
      <div className="fc-card-identity"><ProfileBadge value={f.social||{name:f.alias}}/><div><h3><ProfileName name={friendName(f)} badge={f.nameplateBadge}/></h3>{f.social?.focus?<p>{f.social.focus}</p>:null}</div></div>
      <Progress value={f.progress}/>
      <div className="fc-card-actions"><button type="button" onClick={()=>viewFriend(f.uid)} disabled={opening===f.uid} aria-busy={opening===f.uid||undefined} aria-label={'Ver perfil de '+friendName(f)}><span>{opening===f.uid?'Abriendo…':'Ver perfil'}</span><ArrowUpRight size={15} aria-hidden="true"/></button><button type="button" className="fc-duel-action" aria-label={'Retar a duelo a '+friendName(f)} onClick={()=>challenge(f.uid)}><Swords size={16} aria-hidden="true"/><span>Retar a duelo</span></button></div>
-    </li>)}</ul>:<div className="fc-empty"><Users size={27} strokeWidth={1.6} aria-hidden="true"/><strong>{state?'Tu círculo empieza con un amigo':'Cargando tu círculo de estudio'}</strong><p>{state?'Genera un código o pega el que recibiste.':'En cuanto se conecte la app verás tus amigos aquí.'}</p></div>}
+    </li>)}</ul>:<div className="fc-empty"><Users size={27} strokeWidth={1.6} aria-hidden="true"/><strong>{state?'Tu círculo empieza con un amigo':loadFailed?'No se pudo cargar tu círculo':'Cargando tu círculo de estudio'}</strong><p>{state?'Genera un código o pega el que recibiste.':loadFailed?'Revisa tu conexión e inténtalo otra vez.':'En cuanto se conecte la app verás tus amigos aquí.'}</p>{!state&&loadFailed&&<button type="button" className="fc-retry" onClick={()=>refresh().then(()=>{setLoadFailed(false);say('');}).catch(()=>say('Sigue sin conexión. Inténtalo más tarde.'))}>Reintentar</button>}</div>}
     {connected.length>0&&!shown.length&&<p className="fc-empty">No hay amigos que coincidan con esa búsqueda.</p>}
    </section>
   </div>

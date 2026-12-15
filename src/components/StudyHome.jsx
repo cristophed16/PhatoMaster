@@ -1,5 +1,5 @@
 import React from 'react';
-import {Activity,BookOpen,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Swords,Timer,Stethoscope,ScanSearch} from 'lucide-react';
+import {Activity,BookOpen,Droplet,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Swords,Timer,Stethoscope,ScanSearch} from 'lucide-react';
 import {categoriesIn} from '../core/enam.js';
 import GardenPlant from './GardenPlant.jsx';
 import GardenBackdrop from './GardenBackdrop.jsx';
@@ -56,7 +56,7 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
     <button type="button" className="pm-glass-text-link" onClick={()=>go('duels')}>Ver duelos</button>
    </section>
    <button type="button" className="pm-glass-garden" onClick={()=>go('stats')} aria-label="Abrir jardín del progreso">
-    {showcase&&gardenWallet?<><GardenBackdrop scene={gardenWallet.scene||'clasico'}/><span className="pm-glass-garden-drop" aria-hidden="true">●</span><span className="pm-glass-garden-plant"><GardenPlant id={plant} stage={showcase.stage} animate={false}/></span><span className="pm-glass-garden-title">Jardín · {plots.length} {plots.length===1?'parcela':'parcelas'}</span></>:<><span className="pm-glass-garden-title">Jardín del progreso</span><span className="pm-glass-garden-empty">Tus plantas aparecerán aquí al añadir un libro.</span></>}
+    {showcase&&gardenWallet?<><GardenBackdrop scene={gardenWallet.scene||'clasico'}/>{plots.some(row=>row.wilted)&&<span className="pm-glass-garden-drop" title="Hay plantas que piden riego"><Droplet size={16} fill="currentColor" aria-hidden="true"/><span className="pm-sr-only">Hay plantas que piden riego</span></span>}<span className="pm-glass-garden-plant"><GardenPlant id={plant} stage={showcase.stage} animate={false}/></span><span className="pm-glass-garden-title">Jardín · {plots.length} {plots.length===1?'parcela':'parcelas'}</span></>:<><span className="pm-glass-garden-title">Jardín del progreso</span><span className="pm-glass-garden-empty">Tus plantas aparecerán aquí al añadir un libro.</span></>}
    </button>
   </div>
   <section className="pm-glass-practice pm-desk-challenge-paths" aria-labelledby="pm-practice-title">
