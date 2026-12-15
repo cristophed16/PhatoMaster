@@ -37,7 +37,7 @@ export default function ErrorBank({bank,limit,start,resume,title='Mi banco de er
    {tab==='pending'?<>
     {bank.confident?.length>0&&<section className="panel eb-believed" aria-labelledby="eb-believed">
      <div><h2 id="eb-believed"><TriangleAlert size={19} aria-hidden="true"/>Lo que creías saber</h2>
-      <p>{bank.confident.length===1?'Una pregunta que fallaste estando muy seguro.':bank.confident.length+' preguntas que fallaste estando muy seguro.'} Revisarlas primero corrige ideas equivocadas antes de que se asienten.</p></div>
+      <p>{bank.confident.length===1?'Una pregunta que fallaste con mucha seguridad.':bank.confident.length+' preguntas que fallaste con mucha seguridad.'} Revisarlas primero corrige ideas equivocadas antes de que se asienten.</p></div>
      <button className="primary" type="button" onClick={()=>start({kind:'confident'})}>Revisar primero ({Math.min(limit,bank.confident.length)})</button>
     </section>}
     <div className="eb-rounds">

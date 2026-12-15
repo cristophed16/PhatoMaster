@@ -1,6 +1,6 @@
 import {GARDEN_ENAM_LONG_ROUND,gardenEnamRoundInfo} from '../core/gardenEnamReview.js';
 import React,{useEffect,useId,useRef,useState} from 'react';
-import {ArrowDown,ArrowUp,BarChart3,BookOpen,Check,ChevronDown,Droplet,Filter,Flower2,Leaf,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
+import {ArrowDown,ArrowUp,BarChart3,Gauge,BookOpen,Check,ChevronDown,Droplet,Filter,Flower2,Leaf,Sprout,ShoppingBasket,History,Music,Paintbrush,Volume2,X} from 'lucide-react';
 import {gardenStageLabel,sortGardenMaturity} from '../core/progressGarden.js';
 import './progress-garden.css';
 import './garden-scenes.css';
@@ -242,7 +242,7 @@ function Nursery({wallet,onGardenAction,preview:scenePreview}){
  </>;
 }
 
-export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,onStudyNeeds=()=>{},children,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
+export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,onStudyNeeds=()=>{},children,calibration,selected,onSelect,wallet,onGardenAction:saveGardenAction}){
  const [audio,setAudio]=useState(gardenAudioPrefs);
  useEffect(()=>onGardenAudioChange(setAudio),[]);
  useEffect(()=>{startGardenSound(wallet.scene);return stopGardenSound;},[]);
@@ -343,6 +343,7 @@ export default function ProgressGarden({rows,reviews,onLibrary,onRapidHistory,on
    <p className="pg-coins-note">Las monedas de un duelo se suman cuando la partida termina y al menos dos personas responden.</p>
   </details>
   </>:<div className="pg-empty"><Leaf size={24} aria-hidden="true"/><h2>Todavía no hay parcelas</h2><p>Añade un banco a tu biblioteca para sembrar la primera.</p><button type="button" className="primary" onClick={onLibrary}><BookOpen size={17} aria-hidden="true"/> Abrir biblioteca</button></div>}
+  {calibration&&<details className="pg-analytics pg-calibration"><summary><Gauge size={18} aria-hidden="true"/> Calibración de tu confianza <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{calibration}</details>}
   <details className="pg-analytics"><summary><BarChart3 size={18} aria-hidden="true"/> Ver estadísticas e historial <ChevronDown className="pg-disclosure-icon" size={16} aria-hidden="true"/></summary>{onRapidHistory&&<div className="pg-rapid-history"><button type="button" onClick={onRapidHistory}><History size={16} aria-hidden="true"/> Historial de repasos rápidos</button></div>}{children}</details>
  </div>;
 }
