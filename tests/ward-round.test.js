@@ -40,6 +40,10 @@ test('solo ward round progressively reveals five decisions, seals the answers, t
   await act(async()=>el.querySelector('[aria-label="Empezar caso: Respiración profunda"]').click());
   assert.match(el.textContent,/Decisión 1 de 5/);
   assert.match(document.activeElement.textContent,/Ingreso/);
+  // Differential diagnoses come first; the options stay hidden until they are written or skipped.
+  assert.equal(el.querySelectorAll('input[type=radio]').length,0);
+  assert.equal(el.querySelector('.pm-ward-differentials button[type=submit]').disabled,true);
+  await act(async()=>el.querySelector('.pm-ward-skip').click());
   assert.equal(el.querySelector('button[type=submit]').disabled,true);
   assert.equal(el.querySelector('.pm-ward-source'),null);
   assert.equal(el.querySelectorAll('.pm-scratch-toggle').length,4);
@@ -74,6 +78,49 @@ test('solo ward round progressively reveals five decisions, seals the answers, t
   assert.equal(el.querySelector('.pm-ward-review'),null);
   await act(async()=>el.querySelector('.pm-ward-secondary').click());
   assert.equal(el.querySelectorAll('.pm-ward-grid article').length,wardCases.length);
+ }finally{
+  await act(async()=>root.unmount());
+  Object.assign(globalThis,prev);dom.window.close();await unlink(file);
+ }
+});
+
+test('ward round asks for two or three differentials before the options and shows them in the review, without saving them',async()=>{
+ const file='src/components/ward-round-ddx-test.mjs';
+ await build({entryPoints:['src/components/WardRound.jsx'],outfile:file,bundle:true,format:'esm',packages:'external',loader:{'.css':'empty'},logLevel:'silent'});
+ const {default:WardRound}=await import('../'+file);
+ const dom=new JSDOM('<div id="app"></div>',{url:'https://example.org',pretendToBeVisual:true});
+ const prev={window:globalThis.window,document:globalThis.document,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+ const el=document.querySelector('#app'),root=createRoot(el);
+ // react-dom was first loaded in this process before any window existed, so synthetic text
+ // input is not detected here; call the input's own change handler with its new value.
+ const type=async(input,value)=>act(async()=>{
+  input.value=value;
+  const props=input[Object.keys(input).find(key=>key.startsWith('__reactProps$'))];
+  props.onChange({target:input,currentTarget:input});
+ });
+ try{
+  await act(async()=>root.render(React.createElement(WardRound,{})));
+  await act(async()=>el.querySelector('[aria-label="Empezar caso: Respiración profunda"]').click());
+  const inputs=el.querySelectorAll('.pm-ward-differentials input');
+  assert.equal(inputs.length,3);
+  const show=el.querySelector('.pm-ward-differentials button[type=submit]');
+  await type(inputs[0],'Cetoacidosis diabética');
+  assert.equal(show.disabled,true,'one differential is not enough');
+  await type(inputs[1],'Estado hiperosmolar');
+  assert.equal(show.disabled,false);
+  await act(async()=>show.click());
+  assert.equal(el.querySelectorAll('input[type=radio]').length,4);
+  assert.match(el.querySelector('.pm-ward-your-ddx').textContent,/Cetoacidosis diabética · Estado hiperosmolar/);
+  for(let i=0;i<5;i++){
+   await act(async()=>el.querySelector('input[type=radio]').click());
+   await act(async()=>el.querySelector('form button[type=submit]').click());
+  }
+  const review=el.querySelector('.pm-ward-ddx-review');
+  assert.equal(review.querySelectorAll('li').length,2);
+  assert.match(review.textContent,/El cuadro se explicaba por:/);
+  await act(async()=>el.querySelector('.pm-ward-review .pm-ward-btn').click());
+  assert.equal([...el.querySelectorAll('.pm-ward-differentials input')].every(input=>input.value===''),true,'restarting clears them');
  }finally{
   await act(async()=>root.unmount());
   Object.assign(globalThis,prev);dom.window.close();await unlink(file);

@@ -48,3 +48,20 @@
 }
 .pm-calibration.is-embedded{padding:0 0 1rem}
 .pm-calibration.is-embedded>p:first-of-type{margin-top:0}
+
+/* Pase de visita: diagnósticos diferenciales antes de las opciones. */
+.pm-ward .pm-ward-differentials legend{display:flex;align-items:center;gap:.45rem}
+.pm-ward .pm-ward-differentials .pm-ward-hint{margin:-.35rem 0 .35rem;color:var(--pm-secondary,#4b5d59);font-size:.92rem}
+.pm-ward .pm-ward-differentials fieldset{gap:.5rem}
+.pm-ward .pm-ward-differentials label{margin:0;padding:0;min-height:0;display:grid;grid-template-columns:1.4rem minmax(0,1fr);align-items:center;gap:.5rem}
+.pm-ward .pm-ward-differentials label>span{font-variant-numeric:tabular-nums;color:var(--pm-secondary,#4b5d59);text-align:end}
+.pm-ward .pm-ward-differentials input[type=text]{width:100%;min-width:0;min-height:2.75rem;padding:.55rem .8rem;border-radius:.7rem;
+ border:1px solid var(--ward-line,rgba(20,33,31,.18));background:var(--pm-surface,#fff);color:inherit;font:inherit}
+.pm-ward .pm-ward-differentials input[type=text]:focus-visible{outline:2px solid var(--pm-teal,#0F5A55);outline-offset:1px}
+.pm-ward .pm-ward-differential-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.pm-ward .pm-ward-skip{border:0;background:none;padding:.5rem .25rem;min-height:2.75rem;color:var(--pm-secondary,#4b5d59);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pm-ward .pm-ward-your-ddx{margin:0 0 1rem;padding:.6rem .8rem;border-radius:.7rem;background:var(--pm-well,rgba(20,33,31,.05));font-size:.93rem}
+.pm-ward .pm-ward-ddx-review{margin:.25rem 0 1rem;padding:.8rem 1rem;border-radius:.8rem;background:var(--pm-well,rgba(20,33,31,.05))}
+.pm-ward .pm-ward-ddx-review h3{margin:0 0 .4rem;font-size:1rem}
+.pm-ward .pm-ward-ddx-review ol{margin:0 0 .5rem;padding-inline-start:1.3rem}
+.pm-ward .pm-ward-ddx-review p{margin:0}

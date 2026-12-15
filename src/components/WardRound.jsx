@@ -2,7 +2,7 @@ import {sessionGardenRewards} from '../core/sessionGardenRewards.js';
 import SessionGardenRewards from './SessionGardenRewards.jsx';
 import ChoiceScratch,{useChoiceScratch} from './ChoiceScratch.jsx';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,CheckCircle2,ClipboardList,Stethoscope} from 'lucide-react';
+import {ArrowLeft,CheckCircle2,ClipboardList,ListOrdered,Stethoscope} from 'lucide-react';
 import {wardCases} from '../core/ward-cases.js';
 import './ward-round.css';
 
@@ -12,6 +12,9 @@ export default function WardRound({onExit,data,onGarden}){
  const [caseId,setCaseId]=useState(null);
  const [answers,setAnswers]=useState([]);
  const [picked,setPicked]=useState(null);
+ // Differential diagnoses written before the first options: component state only, never saved.
+ const [differentials,setDifferentials]=useState(['','','']);
+ const [differentialsDone,setDifferentialsDone]=useState(false);
  const heading=useRef(null);
  const ward=wardCases.find(c=>c.id===caseId);
  const index=answers.length;
@@ -21,7 +24,10 @@ export default function WardRound({onExit,data,onGarden}){
  const [runId,newRun]=useState(0);
  const scratch=useChoiceScratch(runId+':'+caseId+':'+index);
  useEffect(()=>{heading.current?.focus();},[caseId,index]);
- const reset=(id=null)=>{newRun(n=>n+1);setCaseId(id);setAnswers([]);setPicked(null);};
+ const reset=(id=null)=>{newRun(n=>n+1);setCaseId(id);setAnswers([]);setPicked(null);setDifferentials(['','','']);setDifferentialsDone(false);};
+ const written=differentials.map(d=>d.trim()).filter(Boolean);
+ const askDifferentials=Boolean(step&&index===0&&!differentialsDone);
+ const diagnosis=ward&&/diagn|cuadro/i.test(ward.steps[0].prompt)?ward.steps[0].options[ward.steps[0].answer].label:null;
  const submit=(evt)=>{
   evt.preventDefault();
   if(!step||picked===null||scratch.isCrossed(picked))return;
@@ -49,6 +55,20 @@ export default function WardRound({onExit,data,onGarden}){
    <h2 ref={heading} tabIndex={-1}>{ward.title}: {step.stage}</h2>
    {index>0&&<details className="pm-ward-chart" key={'chart-'+index}><summary>Ver evolución anterior</summary><ol>{ward.steps.slice(0,index).map(s=><li key={s.stage}><strong>{s.stage}:</strong> {s.context}</li>)}</ol></details>}
    <p>{step.context}</p>
+   {askDifferentials?<form className="pm-ward-differentials" onSubmit={e=>{e.preventDefault();if(written.length>=2)setDifferentialsDone(true);}}>
+    <fieldset>
+     <legend><ListOrdered size={18} aria-hidden="true"/> Antes de ver las opciones, ¿qué diagnósticos consideras?</legend>
+     <p className="pm-ward-hint">Escribe dos o tres, del más probable al menos probable.</p>
+     {differentials.map((value,i)=><label key={i}><span>{i+1}.</span><input type="text" value={value} maxLength={120} autoComplete="off"
+      placeholder={i<2?'Diagnóstico '+(i+1):'Opcional'} aria-label={'Diagnóstico diferencial '+(i+1)+(i<2?'':' (opcional)')}
+      onChange={e=>setDifferentials(list=>list.map((d,j)=>j===i?e.target.value:d))}/></label>)}
+    </fieldset>
+    <div className="pm-ward-differential-actions">
+     <button className="pm-ward-btn" type="submit" disabled={written.length<2}>Ver opciones</button>
+     <button className="pm-ward-skip" type="button" onClick={()=>setDifferentialsDone(true)}>Ver opciones sin escribir</button>
+    </div>
+   </form>:<>
+   {written.length>0&&index===0&&<p className="pm-ward-your-ddx"><strong>Tus diferenciales:</strong> {written.join(' · ')}</p>}
    <form onSubmit={submit}>
     <fieldset>
      <legend>{step.prompt}</legend>
@@ -60,13 +80,18 @@ export default function WardRound({onExit,data,onGarden}){
      })}
     </fieldset>
     <button className="pm-ward-btn" type="submit" disabled={picked===null}>{index+1===ward.steps.length?'Terminar y revisar':'Registrar y continuar'}</button>
-   </form>
+   </form></>}
   </article>}
   {done&&<div className="pm-ward-review">
    <article className="pm-ward-card">
     <p className="pm-ward-tag"><CheckCircle2 aria-hidden="true" size={17}/> Caso completado</p>
     <h2 ref={heading} tabIndex={-1}>Resultado: {score} de {ward.steps.length} aciertos</h2>
     <p>Revisa qué dato cambió cada decisión y por qué no encajan las demás alternativas.</p>
+    {written.length>0&&<div className="pm-ward-ddx-review">
+     <h3>Tus diagnósticos diferenciales</h3>
+     <ol>{written.map((d,i)=><li key={i}>{d}</li>)}</ol>
+     {diagnosis&&<p>El cuadro se explicaba por: <strong>{diagnosis}</strong>. ¿Estaba en tu lista? Si no, piensa qué dato te habría llevado a considerarlo.</p>}
+    </div>}
     <button type="button" className="pm-ward-btn" onClick={()=>reset(ward.id)}>Repetir caso</button>
    </article>
    {garden&&<><p className="small muted">Este caso no suma monedas ni cambia tus plantas.</p><SessionGardenRewards report={garden} onGarden={onGarden} practiceOnly/></>}
