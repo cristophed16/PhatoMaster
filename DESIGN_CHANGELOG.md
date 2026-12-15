@@ -488,3 +488,8 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Nueva capa `src/auditoria.css`, importada al final; cada bloque está comentado y se puede revertir por separado.
 - Pase de visita legible en móvil y escritorio; jardín visible en Inicio (gota solo si hay riego pendiente); `scroll-padding` para la barra y el dock flotantes; Atelier con el mismo dock de vidrio; selector de vidrio en Mi biblioteca; pestañas de Logros adaptables; contraste corregido en Amigos, Jardín, botones coral, antetítulos y avatar del duelo.
 - Comprobado: 390, 768 y 1440 px; claro y nocturno; 407/407 pruebas; build correcto.
+
+## 2026-12-15 · Propuestas de la auditoría (rama claude/auditoria-integral)
+- «Lo que creías saber» en Errores → Hoy; mapa de calibración plegable en Mi progreso; sesión intercalada en Inicio → Otras formas de estudiar; diferenciales antes de las opciones en el Pase de visita; menú «Errores» con Revancha clínica; marcadas dentro de Mi biblioteca; carga diferida de Perfil y Amigos/Duelos.
+- Estilos nuevos en `src/aprendizaje.css`, importado al final.
+- Comprobado: 390 y 1440 px, claro y nocturno; 418/418 pruebas; build correcto; Perfil y Duelos idénticos píxel a píxel tras la carga diferida.

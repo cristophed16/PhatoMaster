@@ -112,7 +112,9 @@ Botones probados uno a uno: 106. Ninguno lanzó errores. Los que no cambian nada
   - la racha en días es una métrica de presencia, no de aprendizaje.
 - **Propuesta:** mostrar junto a la racha «conceptos recuperados esta semana», es decir, errores que pasaron a superados.
 
-## 6. Funcionalidades propuestas (para aprobar antes de implementar)
+## 6. Funcionalidades propuestas
+
+Aprobadas por el usuario el 2026-12-15 («sube los 6»): mapa de calibración, «Lo que creías saber», sesión intercalada, diferencial antes de alternativas, simplificación y carga diferida. Ver la sección 10. «Fragilidad» y «Hemostasia conectada» siguen pendientes.
 
 | Propuesta | Utilidad pedagógica | Viabilidad y coste | Valor diferencial |
 |---|---|---|---|
@@ -158,3 +160,20 @@ Botones probados uno a uno: 106. Ninguno lanzó errores. Los que no cambian nada
 - Auditoría 3: ventana del jardín en tableta y escritorio, y este informe.
 
 En todas las tandas pasan las 407 pruebas y el build de producción funciona. No se cambian datos, FSRS, sincronización, reglas de duelo ni economía.
+
+## 10. Propuestas implementadas (2026-12-15)
+
+Cada propuesta es un commit independiente en `claude/auditoria-integral`, así que se puede revertir por separado.
+
+| # | Commit | Qué hace | Probado en la app | Solo código o sin verificar |
+|---|---|---|---|---|
+| 1 | `0c6ea37` | «Lo que creías saber»: los errores cometidos con mucha seguridad (`verySure`, o confianza ≥ 80 si no hay valoración retrospectiva) van primero en el banco de errores y en la reevaluación de Mi biblioteca. Nuevo panel en Errores → Hoy con «Revisar primero». | Sí: datos sintéticos `aud-seed-*`, 5 errores seguros en primera fila; 390 y 1440 px. | Orden de cola: lo valida EDITH. FSRS no cambia. |
+| 2 | `06f4332` | Mapa de calibración en Mi progreso: por especialidad (o capítulo), acierto real según la seguridad declarada, con veredicto «Más seguro que certero», «Sabes más de lo que crees», «Confianza ajustada» o «Pocas respuestas» (mínimo 3 por nivel). | Sí: 390 y 1440 px, claro y nocturno, sin desbordes. | Umbrales (80 % y 70 %) a confirmar por EDITH. |
+| 3 | `42c84a8` | Sesión intercalada: alterna capítulos ya empezados (primero vencidas falladas, luego vencidas, luego nuevas) y pares de confusión repetidos. Requiere al menos dos grupos. Excluye CRIMED. | Sí: la sesión alternó capítulos 4/3/4/3. | Es un modo de estudio nuevo: lo valida EDITH. No modifica FSRS: las respuestas se registran igual que en cualquier sesión. |
+| 4 | `4dc1d09` | Pase de visita: antes de ver las opciones se escriben 2 o 3 diagnósticos diferenciales; se pueden saltar. En la revisión se comparan con el diagnóstico. No se guardan. | Sí: 390 claro y 1440 nocturno; botón desactivado hasta 2 diferenciales. | — |
+| 5 | `23387f0` | Simplificación: el menú dice «Errores» y desde ahí se abre la Revancha clínica; «Preguntas marcadas» sale del menú y se abre desde Mi biblioteca («Repasar las marcadas»); Inicio muestra la acción recomendada y el resto bajo «Otras formas de estudiar». | Sí: Inicio, Errores y Mi biblioteca. | — |
+| 6 | `e59d772` | Carga diferida de Perfil y de Amigos/Duelos. JS inicial de 363 a 337 KB gzip; CSS inicial de 96 a 80 KB gzip. | Sí: comparación píxel a píxel antes/después de Perfil, Tienda, Editar perfil, Privacidad, Logros, Amigos, Duelos y Duelos grupales (390 y 1440, claro y oscuro): idénticas salvo arte animado de la Tienda. | La consolidación de capas CSS queda pendiente. |
+
+Pruebas: 418/418 y build correcto tras la propuesta 6. Pruebas modificadas por cambios de comportamiento aprobados: `ward-round` (ahora salta los diferenciales), `new-study-modes-render`, `study-modes-render`, `study-flags-render` y `crimed-render` (Revancha y marcadas cambian de lugar en la navegación).
+
+Sin verificar: servidor real, sincronización entre dispositivos, teléfono físico y lector de pantalla.
