@@ -1,0 +1,13 @@
+/* Propuestas de aprendizaje de la auditoría (2026-12-15). Solo presentación. */
+
+/* «Lo que creías saber»: errores cometidos con mucha seguridad. */
+.error-bank .eb-believed{display:flex;align-items:center;justify-content:space-between;gap:1rem 1.5rem;flex-wrap:wrap;
+ border-inline-start:3px solid var(--pm-coral,#E0684B)}
+.error-bank .eb-believed>div{flex:1 1 22rem;min-width:0}
+.error-bank .eb-believed h2{display:flex;align-items:center;gap:.5rem;margin:0 0 .35rem}
+.error-bank .eb-believed h2 svg{color:var(--pm-coral,#E0684B)}
+.error-bank .eb-believed p{margin:0;color:var(--pm-secondary)}
+.error-bank .eb-believed>.primary{flex:none}
+.error-bank .badge.eb-sure{--aud-sure:#8f3a24;color:var(--aud-sure);background:rgba(224,104,75,.14)}
+:root[data-pm-theme=dark] .error-bank .badge.eb-sure{--aud-sure:#f3b3a2;background:rgba(224,104,75,.2)}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .error-bank .badge.eb-sure{--aud-sure:#f3b3a2;background:rgba(224,104,75,.2)}}

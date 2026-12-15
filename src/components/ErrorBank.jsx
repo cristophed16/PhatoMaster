@@ -1,6 +1,6 @@
 import DuelMistakeBank from './DuelMistakeBank.jsx';
 import React,{useState} from 'react';
-import {CalendarDays,Check,History,RotateCcw,Target} from 'lucide-react';
+import {CalendarDays,Check,History,RotateCcw,Target,TriangleAlert} from 'lucide-react';
 import {ERROR_REVIEW_GAPS,errorReviewDayLabel} from '../core/errorBank.js';
 import {ERROR_REASONS,reasonLabel} from '../core/errorReasons.js';
 import './error-bank.css';
@@ -35,6 +35,11 @@ export default function ErrorBank({bank,limit,start,resume,title='Mi banco de er
     </li>)}</ul>:<p>No hay confusiones recurrentes detectadas.</p>}
    </section>:bank.records.length===0?<section className="panel eb-empty"><RotateCcw aria-hidden="true" size={23}/><h2>No hay desaciertos guardados</h2></section>:<>
    {tab==='pending'?<>
+    {bank.confident?.length>0&&<section className="panel eb-believed" aria-labelledby="eb-believed">
+     <div><h2 id="eb-believed"><TriangleAlert size={19} aria-hidden="true"/>Lo que creías saber</h2>
+      <p>{bank.confident.length===1?'Una pregunta que fallaste estando muy seguro.':bank.confident.length+' preguntas que fallaste estando muy seguro.'} Revisarlas primero corrige ideas equivocadas antes de que se asienten.</p></div>
+     <button className="primary" type="button" onClick={()=>start({kind:'confident'})}>Revisar primero ({Math.min(limit,bank.confident.length)})</button>
+    </section>}
     <div className="eb-rounds">
      <section className="panel" aria-labelledby="eb-immediate"><h2 id="eb-immediate"><RotateCcw size={19} aria-hidden="true"/>Corrige los errores de hoy</h2>
       <strong className="eb-count">{bank.todayErrors.length}</strong><p>Vuelve a intentar las preguntas que fallaste hoy. Acertarlas ahora no reemplaza el repaso de otro día.</p>
@@ -70,5 +75,5 @@ function ErrorRow({record:r,currentDay,startOne,activeReason}) {
   <span className="eb-case">{r.question.prompt}</span>
   <span className="small muted">{r.misses} {r.misses===1?'desacierto':'desaciertos'} · {r.streak}/{ERROR_REVIEW_GAPS.length} repasos espaciados acertados</span></div>
   <div className="eb-row-actions"><span className={'badge'+(!r.dueDay?' green':r.dueDay<=currentDay?' amber':'')}>{state}</span>
-   {startOne&&(activeReason||r.lastReason)&&<span className="badge">{reasonLabel(activeReason||r.lastReason)}</span>}{startOne&&<button type="button" onClick={()=>startOne(r.id)}>Volver a intentar</button>}</div></li>;
+   {r.confidentMiss&&<span className="badge eb-sure">Muy seguro</span>}{startOne&&(activeReason||r.lastReason)&&<span className="badge">{reasonLabel(activeReason||r.lastReason)}</span>}{startOne&&<button type="button" onClick={()=>startOne(r.id)}>Volver a intentar</button>}</div></li>;
 }

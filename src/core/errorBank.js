@@ -27,7 +27,12 @@ export function errorReviewDayLabel(day, opts = {day:'numeric',month:'short'}) {
 
 const cleanCorrect = a => a.correct === true && !missed(a) && a.written !== 'partial';
 const rank = (a,b) => b.misses-a.misses || b.lastMissAt-a.lastMissAt || a.id.localeCompare(b.id);
-const dueOrder = (a,b) => Number(b.misses>1)-Number(a.misses>1) || a.dueDay.localeCompare(b.dueDay) || rank(a,b);
+// A miss the student was very sure about is a misconception, not a gap: review it first.
+const firstConfident = (a,b) => Number(b.confidentMiss)-Number(a.confidentMiss);
+const dueOrder = (a,b) => firstConfident(a,b) || Number(b.misses>1)-Number(a.misses>1) || a.dueDay.localeCompare(b.dueDay) || rank(a,b);
+// Same signal as the Garden: a retrospective "verySure", else a declared probability of at least 80 %.
+export const isConfidentMiss = a => a?.retrospectiveConfidence ? a.retrospectiveConfidence === 'verySure'
+ : Number.isFinite(a?.confidence) && a.confidence >= 80;
 
 // observe(row, {before, attempt, timestamp}) runs after each attempt changes a row, in history order.
 // before: null for a new row, otherwise whether the row had completed its cycle. Read-only.
@@ -57,6 +62,7 @@ export function getErrorBank(data, {now = new Date(), timeZone, observe} = {}) {
    if(reason)reasonCounts[reason]=(reasonCounts[reason]||0)+1;
    row = {...row,id:a.questionId,question:questions.get(a.questionId), misses:(row?.misses || 0)+1,
     lastMissDay:day,lastMissAt:timestamp,lastMissId:a.id,lastReason:reason,reasonCounts,todayRetried:false,
+    confidentMiss:isConfidentMiss(a),
     streak:0,dueDay:plusDays(day, ERROR_REVIEW_GAPS[0])};
    entries.set(a.questionId,row);
    observe?.(row,{before,attempt:a,timestamp});
@@ -72,11 +78,13 @@ export function getErrorBank(data, {now = new Date(), timeZone, observe} = {}) {
  const records = [...entries.values()].sort(rank);
  return {
   today,
-  todayErrors:records.filter(r => r.lastMissDay === today && !r.todayRetried),
+  todayErrors:records.filter(r => r.lastMissDay === today && !r.todayRetried).sort((a,b) => firstConfident(a,b) || rank(a,b)),
   todayCorrected:records.filter(r => r.lastMissDay === today && r.todayRetried),
   due:records.filter(r => r.dueDay && r.dueDay <= today).sort(dueOrder),
   scheduled:records.filter(r => r.dueDay && r.dueDay > today).sort((a,b) => a.dueDay.localeCompare(b.dueDay) || rank(a,b)),
   frequent:records.filter(r => r.misses > 1),
+  // Pending misconceptions: due or missed today, last missed while very sure.
+  confident:records.filter(r => r.confidentMiss && r.dueDay && (r.dueDay <= today || (r.lastMissDay === today && !r.todayRetried))).sort(firstConfident),
   records,
  };
 }
@@ -85,6 +93,7 @@ export function errorBankQueue(bank, {kind = 'due', questionId = null, limit = 1
  const pool = kind === 'today' ? bank.todayErrors
   : kind === 'due' ? bank.due
   : kind === 'frequent' ? bank.frequent
+  : kind === 'confident' ? bank.confident || []
   : kind === 'all' ? bank.records
   : [];
  return pool.filter(r => questionId === null || r.id === questionId).slice(0,Math.max(0,limit)).map(r => r.id);
