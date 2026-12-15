@@ -60,3 +60,5 @@ html:has(.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-ga
 
 /* Logros: en 390 px la pestaña «Pendientes 115» salía del selector y de la pantalla (las pestañas no podían encogerse). */
 @media(max-width:560px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs{width:100%}.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs>*{flex:1 1 0!important;min-width:0;justify-content:center;padding-inline:.55rem;white-space:nowrap}}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-heading .pg-stats{color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-heading .pg-stats small{color:var(--pm-secondary)}
