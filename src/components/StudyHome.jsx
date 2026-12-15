@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {Activity,BookOpen,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Swords,Timer,Stethoscope,ScanSearch,ClipboardList,ArrowRight} from 'lucide-react';
+import {Activity,BookOpen,ChevronDown,ChartNoAxesCombined,FileQuestion,Play,RotateCcw,Shuffle,Swords,Timer,Stethoscope,ScanSearch,ClipboardList,ArrowRight} from 'lucide-react';
 import {categoriesIn} from '../core/enam.js';
 import {SPECIALTY_TRACKS,specialtyOfQuestion} from '../core/specialtyMastery.js';
 import {accountTimeZone} from '../core/accountTime.js';
@@ -32,7 +32,8 @@ function buildWeekActivity(data,now=Date.now()){
  return {days,activeDays:days.filter(item=>item.count>0).length,total:days.reduce((sum,item)=>sum+item.count,0)};
 }
 
-export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelInvites=[],crimedVisible,due,errorCount,session,resume,go,configure,recommendation,onRecommend,onRevenge,onSimulation}){
+export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelInvites=[],crimedVisible,due,errorCount,session,resume,go,configure,recommendation,onRecommend,onSimulation,onInterleaved}){
+ const [morePaths,setMorePaths]=useState(false);
  const total=data.questions.length;
  const explored=new Set(data.attempts.map(a=>a.questionId)).size;
  const remaining=session?Math.max(0,session.queue.length-session.index):0;
@@ -78,7 +79,7 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
   ['file','Solo claves','Práctica directa',()=>configure('exam')],
   ['timer','Repaso rápido','Claves frecuentes',()=>go('quick-review')],
   ['steth','Pase de visita','Caso clínico',()=>go('ward-round')],
-  ['redo','Revancha','Refuerza un concepto',onRevenge],
+  ...(onInterleaved?[['mix','Intercalada','Mezcla capítulos',onInterleaved]]:[]),
  ];
  return <div className="pm-glass-home pm-home-simple pm-study-home">
   <header className="pm-glass-heading">
@@ -137,9 +138,9 @@ export default function StudyHome({data,metrics,gardenRows=[],gardenWallet,duelI
    </section>
   </section>
   <section className="pm-glass-practice pm-desk-challenge-paths" aria-labelledby="pm-practice-title">
-   <h2 id="pm-practice-title">Practicar</h2>
-   <div>{paths.map(([icon,title,detail,open])=><button type="button" className="pm-glass-practice-link" key={title} onClick={open}>
-    <span className="pm-glass-icon">{icon==='book'?<BookOpen size={20}/>:icon==='file'?<FileQuestion size={20}/>:icon==='timer'?<Timer size={20}/>:icon==='steth'?<Stethoscope size={20}/>:<ScanSearch size={20}/>}</span><strong className="pm-glass-practice-title" data-visible={title==='Solo claves'?'Solo claves':title}>{title==='Solo claves'?'Solo marcar claves':title}{title==='Revancha'&&<span className="pm-sr-only"> clínica</span>}</strong><small>{detail}</small>
+   <h2 id="pm-practice-title"><button type="button" className="pm-practice-toggle" aria-expanded={morePaths} aria-controls="pm-practice-paths" onClick={()=>setMorePaths(v=>!v)}>Otras formas de estudiar<ChevronDown size={16} aria-hidden="true"/></button></h2>
+   <div id="pm-practice-paths" hidden={!morePaths}>{paths.map(([icon,title,detail,open])=><button type="button" className="pm-glass-practice-link" key={title} onClick={open}>
+    <span className="pm-glass-icon">{icon==='book'?<BookOpen size={20}/>:icon==='file'?<FileQuestion size={20}/>:icon==='timer'?<Timer size={20}/>:icon==='steth'?<Stethoscope size={20}/>:icon==='mix'?<Shuffle size={20}/>:<ScanSearch size={20}/>}</span><strong className="pm-glass-practice-title" data-visible={title==='Solo claves'?'Solo claves':title}>{title==='Solo claves'?'Solo marcar claves':title}</strong><small>{detail}</small>
    </button>)}</div>
    <p className="pm-glass-home-progress"><ChartNoAxesCombined size={15} aria-hidden="true"/>{explored} de {total} preguntas exploradas</p>
    {crimedVisible&&<button type="button" className="pm-glass-crimed" onClick={()=>go('crimed')}>Banco CRIMED <FileQuestion size={17} aria-hidden="true"/></button>}

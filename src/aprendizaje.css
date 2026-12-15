@@ -1,0 +1,90 @@
+/* Propuestas de aprendizaje de la auditoría (2026-12-15). Solo presentación. */
+
+/* «Lo que creías saber»: errores cometidos con mucha seguridad. */
+.error-bank .eb-believed{display:flex;align-items:center;justify-content:space-between;gap:1rem 1.5rem;flex-wrap:wrap;
+ border-inline-start:3px solid var(--pm-coral,#E0684B)}
+.error-bank .eb-believed>div{flex:1 1 22rem;min-width:0}
+.error-bank .eb-believed h2{display:flex;align-items:center;gap:.5rem;margin:0 0 .35rem}
+.error-bank .eb-believed h2 svg{color:var(--pm-coral,#E0684B)}
+.error-bank .eb-believed p{margin:0;color:var(--pm-secondary)}
+.error-bank .eb-believed>.primary{flex:none}
+.error-bank .badge.eb-sure{--aud-sure:#8f3a24;color:var(--aud-sure);background:rgba(224,104,75,.14)}
+:root[data-pm-theme=dark] .error-bank .badge.eb-sure{--aud-sure:#f3b3a2;background:rgba(224,104,75,.2)}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .error-bank .badge.eb-sure{--aud-sure:#f3b3a2;background:rgba(224,104,75,.2)}}
+
+/* Mapa de calibración (Mi progreso). */
+.pm-calibration h2{display:flex;align-items:center;gap:.5rem}
+.pm-calibration .pm-calibration-empty{margin:.5rem 0 0;color:var(--pm-secondary)}
+.pm-cal-overall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0 1.25rem}
+.pm-cal-level{display:grid;gap:.1rem;padding:.75rem .9rem;border-radius:14px;background:var(--pm-well,rgba(20,33,31,.05))}
+.pm-cal-level span{font-size:.82rem;color:var(--pm-secondary)}
+.pm-cal-level strong{font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.pm-cal-level small{color:var(--pm-muted,var(--pm-secondary));font-size:.78rem}
+.pm-cal-rows{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.pm-cal-row{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr);gap:.4rem 1.25rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--pm-edge,rgba(20,33,31,.1))}
+.pm-cal-name{display:grid;gap:.15rem;min-width:0}
+.pm-cal-verdict{font-size:.8rem;color:var(--pm-secondary)}
+.pm-cal-row.is-over .pm-cal-verdict{--aud-over:#9a3d26;color:var(--aud-over);font-weight:600}
+.pm-cal-row.is-under .pm-cal-verdict{--aud-under:#0d5a53;color:var(--aud-under);font-weight:600}
+:root[data-pm-theme=dark] .pm-cal-row.is-over .pm-cal-verdict{--aud-over:#f3b3a2}
+:root[data-pm-theme=dark] .pm-cal-row.is-under .pm-cal-verdict{--aud-under:#8fd8cd}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-cal-row.is-over .pm-cal-verdict{--aud-over:#f3b3a2}
+ :root[data-pm-theme=system] .pm-cal-row.is-under .pm-cal-verdict{--aud-under:#8fd8cd}}
+.pm-cal-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.pm-cal-bar{display:grid;grid-template-columns:1fr auto;gap:.25rem .5rem;align-items:center;min-width:0}
+.pm-cal-bar-label{font-size:.75rem;color:var(--pm-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-cal-bar-value{font-size:.82rem;font-variant-numeric:tabular-nums;text-align:end}
+.pm-cal-bar-value small{color:var(--pm-secondary)}
+.pm-cal-track{grid-column:1/-1;height:6px;border-radius:99px;background:var(--pm-well,rgba(20,33,31,.08));overflow:hidden}
+.pm-cal-track i{display:block;height:100%;border-radius:inherit;background:var(--pm-teal,#0F5A55)}
+.pm-cal-bar.is-hesitant .pm-cal-track i{opacity:.45}
+.pm-cal-bar.is-sure .pm-cal-track i{opacity:.7}
+@media(max-width:640px){
+ .pm-cal-row{grid-template-columns:minmax(0,1fr)}
+ .pm-cal-level{padding:.6rem .65rem}
+ .pm-cal-level strong{font-size:1.2rem}
+ .pm-cal-level small{font-size:.72rem}
+ .pm-cal-bars{gap:.5rem}
+}
+.pm-calibration.is-embedded{padding:0 0 1rem}
+.pm-calibration.is-embedded>p:first-of-type{margin-top:0}
+
+/* Pase de visita: diagnósticos diferenciales antes de las opciones. */
+.pm-ward .pm-ward-differentials legend{display:flex;align-items:center;gap:.45rem}
+.pm-ward .pm-ward-differentials .pm-ward-hint{margin:-.35rem 0 .35rem;color:var(--pm-secondary,#4b5d59);font-size:.92rem}
+.pm-ward .pm-ward-differentials fieldset{gap:.5rem}
+.pm-ward .pm-ward-differentials label{margin:0;padding:0;min-height:0;display:grid;grid-template-columns:1.4rem minmax(0,1fr);align-items:center;gap:.5rem}
+.pm-ward .pm-ward-differentials label>span{font-variant-numeric:tabular-nums;color:var(--pm-secondary,#4b5d59);text-align:end}
+.pm-ward .pm-ward-differentials input[type=text]{width:100%;min-width:0;min-height:2.75rem;padding:.55rem .8rem;border-radius:.7rem;
+ border:1px solid var(--ward-line,rgba(20,33,31,.18));background:var(--pm-surface,#fff);color:inherit;font:inherit}
+.pm-ward .pm-ward-differentials input[type=text]:focus-visible{outline:2px solid var(--pm-teal,#0F5A55);outline-offset:1px}
+.pm-ward .pm-ward-differential-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.pm-ward .pm-ward-skip{border:0;background:none;padding:.5rem .25rem;min-height:2.75rem;color:var(--pm-secondary,#4b5d59);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pm-ward .pm-ward-your-ddx{margin:0 0 1rem;padding:.6rem .8rem;border-radius:.7rem;background:var(--pm-well,rgba(20,33,31,.05));font-size:.93rem}
+.pm-ward .pm-ward-ddx-review{margin:.25rem 0 1rem;padding:.8rem 1rem;border-radius:.8rem;background:var(--pm-well,rgba(20,33,31,.05))}
+.pm-ward .pm-ward-ddx-review h3{margin:0 0 .4rem;font-size:1rem}
+.pm-ward .pm-ward-ddx-review ol{margin:0 0 .5rem;padding-inline-start:1.3rem}
+.pm-ward .pm-ward-ddx-review p{margin:0}
+
+/* Inicio: una acción recomendada arriba y el resto bajo «Otras formas de estudiar». */
+.pm-glass-practice h2 .pm-practice-toggle{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin:-.6rem -.5rem;padding:.4rem .5rem;
+ border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;border-radius:.6rem}
+.pm-glass-practice h2 .pm-practice-toggle svg{transition:transform .2s ease}
+.pm-glass-practice h2 .pm-practice-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.pm-glass-practice>div[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.pm-glass-practice h2 .pm-practice-toggle svg{transition:none}}
+/* Mi biblioteca: repasar las preguntas marcadas desde su propia pestaña. */
+.pm-library .pm-lib-review-marked{display:inline-flex;align-items:center;min-height:2.75rem;margin:0 0 .75rem;padding:.5rem 1rem;border-radius:999px;
+ border:1px solid var(--pm-edge,rgba(20,33,31,.14));background:var(--pm-glass,rgba(255,255,255,.6));color:var(--pm-ink);font:inherit;font-weight:650;cursor:pointer}
+/* Errores: la Revancha clínica vive junto al banco. */
+.error-bank .page-heading .eb-revenge{display:inline-grid;grid-template-columns:auto 1fr;justify-items:start;text-align:start;align-items:center;column-gap:.5rem;margin-top:.6rem;min-height:2.75rem;
+ padding:.5rem 1rem;border-radius:999px;border:1px solid var(--pm-edge,rgba(20,33,31,.14));background:var(--pm-glass,rgba(255,255,255,.6));color:var(--pm-ink);font:inherit;font-weight:650;cursor:pointer}
+.error-bank .page-heading .eb-revenge-detail{grid-column:2;font-weight:450;font-size:.82rem;color:var(--pm-secondary)}
+.pm-b-glass .pm-glass-practice h2 .pm-practice-toggle{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pm-secondary);box-shadow:none}
+
+/* Carga diferida de Perfil y Duelos/Amigos. */
+.pm-lazy-loading{margin:2rem auto;max-width:40rem;color:var(--pm-secondary);text-align:center}
+
+/* Carga diferida de Duelos: duel-faceoff.css ahora llega después de ui-system.css.
+   Se fija el titular del lobby como estaba antes de la carga diferida. */
+.pm-redesign .duel-experience .duel-lobby-hero.duel-entrance h2{font-size:clamp(2.1rem,5vw,3.75rem);margin:0 0 .3rem}

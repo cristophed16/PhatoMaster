@@ -1,0 +1,64 @@
+/* Correcciones de la auditoría integral (presentación y accesibilidad). Cada bloque es independiente y reversible. */
+
+/* La barra superior y el dock flotantes no deben tapar lo que la app desplaza a la vista (p. ej. la alternativa marcada al fallar). */
+html:has(.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game])){scroll-padding-top:5.5rem;scroll-padding-bottom:6.5rem}
+
+/* El acceso «Más» del dock móvil solo existe para teclado y lectores: si recibe el foco, debe verse. */
+.pm-b-glass nav.pm-mobile-tabs>button.pm-sr-only:focus-visible{position:static!important;width:auto!important;height:auto!important;min-height:3.05rem;padding:0 .9rem!important;margin:0!important;overflow:visible!important;clip:auto!important;font-size:.85rem}
+
+/* En la reevaluación, la píldora superior ya dice «Reevaluación de errores · n/N»: el aviso queda solo para lectores de pantalla. */
+.pm-b-glass:not([data-pm-page=atelier]) .study .library-reeval-progress{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Inicio · ventana del jardín: en móvil ocupa toda la fila (sin hueco vacío al lado) y su rótulo se lee sobre cualquier escena del vivero. */
+@media(max-width:720px){.pm-b-glass .pm-glass-garden{grid-column:1/-1}}
+.pm-b-glass .pm-glass-garden .pm-glass-garden-title{top:auto;bottom:.8rem;left:.85rem;max-width:calc(100% - 1.7rem);z-index:1;padding:.32rem .7rem;border-radius:999px;background:rgba(8,39,31,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:none;line-height:1.25}
+.pm-b-glass .pm-glass-garden .pm-glass-garden-plant{inset:4% 4% 15% 34%}
+
+/* Atelier: conserva su identidad visual, pero la navegación de la app es la misma que en el resto (dock de vidrio con iconos; la etiqueta solo en la pestaña activa). */
+.pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs{--dock-edge:rgba(255,255,255,.72);position:fixed;z-index:45;left:50%;right:auto;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 1.25rem);min-height:3.9rem;display:flex;align-items:center;gap:.18rem;padding:.36rem;border-radius:999px;border:1px solid var(--dock-edge);background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(244,241,234,.4));-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);box-shadow:inset 0 1px 0 var(--dock-edge),0 18px 38px -16px rgba(30,28,25,.35)}
+.pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button{display:inline-flex;flex:none;flex-direction:row;align-items:center;justify-content:center;gap:.5rem;min-width:3.15rem;min-height:3.05rem;padding:0 .75rem;border:0;border-radius:999px;background:transparent;color:#4b4a45;font-size:0;font-weight:650;line-height:1.1;white-space:nowrap;box-shadow:none}
+.pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button[aria-current=page]{padding-inline:1rem;background:linear-gradient(180deg,#1c7a72,#0e514c);color:#fff;font-size:.85rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 9px 18px -12px rgba(30,28,25,.4)}
+.pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button .pm-tab-icon{display:grid;place-items:center;flex:none}
+:root[data-pm-theme=dark] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs{--dock-edge:rgba(255,255,255,.14);background:linear-gradient(145deg,rgba(40,38,35,.72),rgba(24,23,21,.55))}
+:root[data-pm-theme=dark] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button{color:#d8d3c8}
+:root[data-pm-theme=dark] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button[aria-current=page]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);color:#08221f}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs{--dock-edge:rgba(255,255,255,.14);background:linear-gradient(145deg,rgba(40,38,35,.72),rgba(24,23,21,.55))}:root[data-pm-theme=system] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button{color:#d8d3c8}:root[data-pm-theme=system] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs button[aria-current=page]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);color:#08221f}}
+@media(prefers-reduced-transparency:reduce){.pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs{background:#f4f1ea;-webkit-backdrop-filter:none;backdrop-filter:none}:root[data-pm-theme=dark] .pm-b-glass[data-pm-page=atelier] nav.pm-mobile-tabs{background:#1f1d1b}}
+
+/* Amigos: el título y el antetítulo de la cabecera azul heredaban la tinta oscura del vidrio (contraste ≈1,2:1). */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .friends-hub>.fc-hero h1{color:#f6faff}
+.pm-b-glass:not([data-pm-page=atelier]) .friends-hub>.fc-hero .fc-kicker{color:#b9e3da}
+
+/* Jardín · cabecera en móvil: la franja oscura de la versión anterior quedó bajo el título en tinta del vidrio (contraste 1,7:1). En vidrio no hace falta. */
+@media(max-width:900px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-hero::before{background:none}}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-hero{color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-stats span{background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-stats svg,.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-audio>button.pg-nursery-open>svg{color:#a87512}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-nursery-open>span{color:var(--pm-ink)}
+:root[data-pm-theme=dark] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg :is(.pg-stats svg,.pg-audio>button.pg-nursery-open>svg){color:#f2d27a}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg :is(.pg-stats svg,.pg-audio>button.pg-nursery-open>svg){color:#f2d27a}}
+
+/* Botón principal coral: texto blanco 3,2:1. Se usa la misma tinta oscura que ya lleva el botón principal de Inicio (≈5:1). */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.primary,.pm-desk-start,.pm-profile-primary){color:#14211F}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) :is(.primary,.pm-desk-start,.pm-profile-primary) svg{color:currentColor}
+
+/* Antetítulos genéricos (.eyebrow) a 12 px: #738975 da 3,6:1 sobre vidrio claro. Se usa el gris secundario del sistema. */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .eyebrow{color:var(--pm-secondary)}
+
+/* Duelos en nocturno: iniciales blancas sobre el turquesa claro del avatar (1,8:1). El color va en una variable para que la paleta nocturna automática no lo vuelva a aclarar. */
+:root[data-pm-theme=dark] .pm-b-glass .pm-duel-glass-avatars>.pm-profile-avatar{--aud-on-teal:#08221f;color:var(--aud-on-teal)}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass .pm-duel-glass-avatars>.pm-profile-avatar{--aud-on-teal:#08221f;color:var(--aud-on-teal)}}
+
+/* Mi biblioteca: las secciones usaban pestañas subrayadas antiguas, con zonas táctiles de 15 px en móvil. Pasan al selector de vidrio del resto de la app (≥44 px). */
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-sections{display:inline-flex;gap:.25rem;max-width:100%;padding:.3rem;margin-bottom:1rem;border:1px solid var(--pm-edge);border-radius:999px;background:var(--pm-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 var(--pm-edge),0 12px 26px -20px var(--pm-shadow)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;min-width:2.75rem;margin:0;padding:0 .95rem;border:0;border-radius:999px;color:var(--pm-secondary);font-size:.84rem}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section:hover{color:var(--pm-ink);background:var(--pm-well)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#1c7a72,#0e514c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+:root[data-pm-theme=dark] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);--aud-on-teal:#08221f;color:var(--aud-on-teal)}
+@media(prefers-color-scheme:dark){:root[data-pm-theme=system] .pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section[aria-selected=true]{background:linear-gradient(180deg,#77d7cb,#4bb2a5);--aud-on-teal:#08221f;color:var(--aud-on-teal)}}
+@media(max-width:720px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-lib-section:not([aria-selected=true]){padding:0}}
+
+/* Logros: en 390 px la pestaña «Pendientes 115» salía del selector y de la pantalla (las pestañas no podían encogerse). */
+@media(max-width:560px){.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs{width:100%}.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pm-profile-award-tabs>*{flex:1 1 0!important;min-width:0;justify-content:center;padding-inline:.55rem;white-space:nowrap}}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-heading .pg-stats{color:var(--pm-ink)}
+.pm-b-glass:not([data-pm-page=atelier]):not([data-pm-page=hemostasis-game]) .pg .pg-heading .pg-stats small{color:var(--pm-secondary)}

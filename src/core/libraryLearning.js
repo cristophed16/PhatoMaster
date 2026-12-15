@@ -66,7 +66,10 @@ export function beginLibraryReevaluation(state,questions,initialOrders){
  const byId=new Map(questions.map(question=>[question.id,question]));
  const orders={...state.orders};
  for(const id of state.errors){const question=byId.get(id);if(question&&!orders[id])orders[id]=optionOrderForReevaluation(question,state.sessionId,state.initial[id]?.answerKey??question.answer,initialOrders?.[id]);}
- return {...state,phase:state.errors.length?'reevaluation':'complete',reevaluationIndex:0,orders,revealed:{}};
+ // Errors made while very sure go first: they are misconceptions, not gaps. Stable otherwise.
+ const sure=id=>Number(state.initial[id]?.confidence==='verySure');
+ const errors=[...state.errors].sort((a,b)=>sure(b)-sure(a));
+ return {...state,errors,phase:errors.length?'reevaluation':'complete',reevaluationIndex:0,orders,revealed:{}};
 }
 
 export function recordReevaluationChoice(state,questionId,selectedIndex,correct){

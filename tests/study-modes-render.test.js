@@ -86,8 +86,8 @@ test('Inicio launches a different clinical case and a no-hints ENAM simulation, 
   await click(btn('.pg-rapid-history button','Historial de repasos rápidos'));
   assert.equal(dom.window.location.hash,'#repaso-rapido');
   assert.equal($('#pm-primary-nav [aria-current="page"]').getAttribute('aria-label'),'Mi progreso');
-  await click(btn('.pm-mobile-tabs button','Inicio'));
-  await click(btn('.pm-desk-challenge-paths button','Revancha clínica'));
+  await click(btn('.pm-nav-group button','Errores'));
+  await click(btn('.error-bank button','Revancha clínica'));
   assert.match($('[role="dialog"]').textContent,/Hay 1 caso nuevo/);
   await click(btn('[role="dialog"] button','Comenzar revancha'));
   assert.match($('.study').textContent,/Caso alternativo/);

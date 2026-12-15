@@ -86,7 +86,7 @@ test('Owner opens dedicated CRIMED and studies a specialty without mixing ENAM',
   await click([...document.querySelectorAll('main button')].find(b=>b.textContent.includes('Errores de CRIMED')));
   assert.equal(document.querySelector('main h1').textContent,'Errores de CRIMED');
   assert.match(document.querySelector('main').textContent,/Repasar errores de hoy \(1\)/);
-  await click([...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Mi banco de errores')));
+  await click([...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Errores')));
   assert.match(document.querySelector('main').textContent,/No hay desaciertos guardados/);
  }finally{
   if(root)await act(async()=>await new Promise(r=>setTimeout(r,80)));

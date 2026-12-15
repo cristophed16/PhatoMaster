@@ -436,3 +436,13 @@ La nueva vista ofrece una tabla de asociaciones con respuestas ocultables y bara
 - Se mantiene la imagen original hasta el primer movimiento para evitar un salto de encuadre. El control admite ratón, táctil y teclado; el gesto tiene límite angular y no rota automáticamente.
 - La prueba de render confirma que, si WebGL no está disponible en el entorno, el visor sigue mostrando la imagen estática sin controles añadidos.
 - La verificación en dispositivos reales y escritorio se registrará tras probar la publicación. La órbita no se añade a las obras que no tienen escena 3D.
+
+## 2026-12-15 · Auditoría integral (rama claude/auditoria-integral, sobre sites-v324)
+- Informe completo: `docs/auditoria/AUDITORIA.md` (24 hallazgos, evaluación por módulo, propuestas pedagógicas y de rendimiento).
+- Hallado y corregido: alternativas del Pase de visita una letra por línea; jardín de Inicio siempre vacío; barra flotante tapando la alternativa marcada al fallar; rótulo de reevaluación duplicado; Amigos «Cargando…» sin fin; contrastes bajos (cabecera de Amigos, Jardín móvil claro, botones coral, antetítulos, avatar del duelo en nocturno); dock antiguo en el Atelier; pestañas de Mi biblioteca de 15 px; «Pendientes» de Logros fuera de pantalla; «1 días».
+- No verificado: duelos, amigos, simulacro, CRIMED y sincronización con servidor real; lector de pantalla y teléfono físico.
+
+## 2026-12-15 · Propuestas de la auditoría
+- Hallado: con la carga diferida, `duel-faceoff.css` pasaba a ganar sobre `ui-system.css` y el titular del lobby de duelos crecía 5 px → fijado en `aprendizaje.css`.
+- Hallado: el texto del interruptor «Otras formas de estudiar» heredaba el tamaño del h2 → reducido.
+- No verificado: calibración y sesión intercalada con bancos reales grandes; duelos con servidor real.

@@ -78,10 +78,13 @@ test('home launches standalone Pase de visita, gives a safe transfer empty state
   assert.equal(dom.window.location.hash,'#pase-de-visita');
   assert.ok(named(document,/^Empezar caso:/));
   await click(named(document,/Volver al inicio/));
-  await click(named(home(),/^Revancha clínica/));
+  // Revancha clínica now lives in the unified «Errores» space.
+  await click(named(document.querySelector('#pm-primary-nav'),/^Errores$/));
+  await click(named(document,/^Revancha clínica/));
   assert.match(dialog().textContent,/no hay casos nuevos vinculados/);
   assert.ok(named(dialog(),/^Comenzar revancha$/).disabled);
   await click(named(dialog(),/^Cerrar$/));
+  await click(named(document.querySelector('#pm-primary-nav'),/^Mi espacio$/));
   await click(named(home(),/^Simulacro ENAM/));
   assert.equal(dom.window.location.hash,'#simulacros-enam');
   for(let i=0;i<60&&!named(document,/^Iniciar simulacro nuevo/);i++)await act(async()=>new Promise(r=>setTimeout(r,10)));
