@@ -483,3 +483,13 @@ El icono de la esquina de la barra ahora la oculta por completo, sin un estado i
 - Simulacro ENAM: acciones como mosaicos grandes (iniciar en verde profundo, historial en vidrio con contador).
 - Sesión rápida/simulacro: la barra «Pausar y salir» y el reloj bajan bajo las herramientas flotantes (antes se superponían en móvil) y pasan a pastillas de vidrio.
 - Comprobado: 390, 768 y 1440 px; claro y oscuro; sin desbordes horizontales; `npm run build` correcto; pruebas iguales a la v299 (26 fallos previos por archivos privados de ENAM/servidor; `duel-notifications-app` es intermitente bajo presión de memoria y pasa aislada).
+
+## 2026-12-15 · Órbita 3D limitada en el visor ampliado de Mi museo (rama claude/atelier-orbita, sobre sites-v324)
+- Solo el visor ampliado que se abre desde Mi museo. El taller, la ficha y la tienda no cambian.
+- La escultura abre de frente con su imagen original. Al arrastrar con el dedo o el ratón (o con las flechas del teclado), la cámara gira alrededor de la escena 3D de la obra: hasta 10° en total respecto a la vista frontal, también en diagonal; sin giro de 360°, sin rotación automática y sin volteo.
+- El arrastre es incremental y se limita en círculo: llega al borde sin saltos y responde al primer píxel de vuelta. Al soltar se conserva el ángulo (también al cambiar entre «Retrato» y «Obra completa»); al cerrar y reabrir vuelve de frente.
+- Escena horneada en Blender con el mismo encuadre, luces, escenario y transformación de color que las imágenes publicadas; brillo especular del mármol en tiempo real. Si en el límite la obra tocaría un borde, la cámara se aleja de forma continua (máx. 5 %, solo el retrato del gato).
+- Sin botones visibles. Cursor de agarre en escritorio; `touch-action: pinch-zoom` en el visor.
+- three.js (0.187.0) y cada escena (≈2–3,5 MB) se descargan solo al abrir el visor; quedan fuera de la caché inicial. Se dibuja solo al mover o redimensionar.
+- Sin WebGL2 o si falla la carga, la obra queda como imagen estática. Las obras sin escena (El pensador, Medusa) quedan estáticas.
+- Herramientas reproducibles en `tools/atelier/orbita/`.

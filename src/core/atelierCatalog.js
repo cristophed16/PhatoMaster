@@ -112,4 +112,4 @@ export const atelierImage=(id,phase)=>'/atelier/'+id+'/'+(phase==='detalle'||pha
 // (public/atelier/<id>/orbita.glb + orbita.json). Las demás se muestran como imagen estática.
 export const ATELIER_ORBIT=new Set(['atenea','atenea-varvakeion','cabeza-cicladica','cratera','david','epicuro','gato-egipcio','hercules','laocoonte','marco-aurelio','sejmet','socrates','venus-de-milo']);
 export const atelierOrbitModel=id=>ATELIER_ORBIT.has(id)?'/atelier/'+id+'/orbita.glb':null;
-export const ATELIER_ORBIT_LUT='/atelier/orbita-agx.png';
+export const ATELIER_ORBIT_LUT='/atelier/orbita-lut.png';

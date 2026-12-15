@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#222;display:flex;gap:8px}canvas,img{width:480px;height:600px;display:block}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/examples/jsm/":"./node_modules/three/examples/jsm/"}}</script>
+<img id=ref src="out/david-ref.webp"><canvas id=c></canvas>
+<script type=module>
+import {createOrbit} from './visor-core.js';
+const q=new URLSearchParams(location.search),id=q.get('id')||'david',fr=q.get('f')||'detalle';
+const meta=await (await fetch('out/'+id+'.json')).json();
+document.getElementById('ref').src=q.get('ref')||('out/'+id+'-ref.webp');
+const cam=meta.cameras[fr],crop=cam.asp>1.25?{fullW:800,fullH:800*cam.asp,x:0,y:(800*cam.asp-1000)*0.6,w:800,h:1000}:null;
+const o=await createOrbit(document.getElementById('c'),{model:'out/'+id+(q.get('m')||'')+'.glb',lut:'out/orbita-lut.png',camera:cam,crop});
+if(q.get('dbg'))o.debug(1);o.setAngle(+(q.get('ax')||0),+(q.get('ay')||0));o.renderNow();window.o=o;window.cam=cam;window.crop=crop;window.ready=true;
+</script>

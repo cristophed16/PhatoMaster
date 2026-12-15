@@ -27,7 +27,7 @@ void main(){vec3 n=normalize(vNor),v=normalize(cameraPosition-vPos);if(dot(n,v)<
  for(int i=0;i<2;i++){vec3 d=uLPos[i]-vPos;float r2=dot(d,d),dist=sqrt(r2);vec3 l=d/dist;float cl=max(dot(-l,uLNor[i]),0.0);
   vec3 E=uLRad[i]*uLSize[i]*uLSize[i]*cl/r2;float rad=uLSize[i]*0.564/(2.0*dist);float w=i==0?vVis.x:vVis.y;
   spec+=w*E*(lobe(n,v,l,0.0729,0.028,rad)+0.12*lobe(n,v,l,0.0625,0.04,rad));}
- spec*=2.2;vec3 rad=vRad+spec;
+ spec*=5.0;vec3 rad=vRad+spec;
  vec3 u=clamp((log2(max(rad,vec3(1e-7)))-(${EV0.toFixed(1)}))/${(EV1-EV0).toFixed(1)},0.0,1.0);
  vec3 c=texture(uLut,(u*${(N-1).toFixed(1)}+0.5)/${N.toFixed(1)}).rgb;gl_FragColor=vec4(c,1.0);}`;
 export async function createOrbit(canvas,{model,lut,camera:startCam,crop:startCrop}){

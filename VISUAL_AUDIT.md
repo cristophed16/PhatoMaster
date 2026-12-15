@@ -320,3 +320,10 @@ Revisión con el arnés `tools/atelier/preview` (datos sintéticos `atelier-demo
 - Hallado: en sesión rápida móvil «Pausar y salir» y el reloj quedaban bajo los botones flotantes → corregido.
 - Hallado: casillas planas en Privacidad, chips antiguos en Editar perfil, filtros planos en Tienda y Logros, cajas blancas en Amigos/Duelos → llevados al vidrio.
 - No verificado: duelos y amigos con datos reales (el entorno de prueba no tiene servidor; se ven estados de error/carga), historial de simulacros con partidas, rendimiento del desenfoque en teléfonos reales y lector de pantalla.
+
+## 2026-12-15 · Órbita del visor de Mi museo
+- Hallado: la tabla de color inicial (AgX) oscurecía el muro y el pedestal frente a las imágenes publicadas, que usan Filmic sin look → tabla regenerada por render; el fondo coincide (±1 nivel).
+- Hallado: el brillo de la piedra oscura del escenario no estaba en el horneado difuso → se hornea también el reflejo del escenario.
+- Hallado: en el retrato del gato, a 10° las orejas tocaban el borde → alejamiento continuo en el límite.
+- Diferencia aceptada: la escena 3D es algo más mate que el render original (diferencia media en la escultura ≈ 7/255); por eso el visor abre con la imagen original y la funde con la escena al primer arrastre.
+- No verificado: rendimiento y memoria en teléfonos reales (probado con Chromium y renderizado por software), lector de pantalla, gesto de pellizco junto al arrastre en un dispositivo táctil real.

@@ -133,7 +133,7 @@ const ORBIT_KEY_STEP=2;
 // de encuadre; al cerrar el visor se descarta, así que siempre vuelve a abrir de frente.
 function OrbitStage({id,frame,src,alt,className}){
  const model=atelierOrbitModel(id),canvas=useRef(null),orbit=useRef(null),angle=useRef([0,0]),drag=useRef(null);
- const [meta,setMeta]=useState(null),[ready,setReady]=useState(false);
+ const [meta,setMeta]=useState(null),[ready,setReady]=useState(false),[moved,setMoved]=useState(false);
  useEffect(()=>{
   if(!model)return;
   let alive=true,ro=null;
@@ -154,7 +154,8 @@ function OrbitStage({id,frame,src,alt,className}){
   const o=orbit.current,cam=meta&&(meta.cameras[frame]||meta.cameras.detalle);
   if(o&&cam){o.setCamera(cam,orbitCrop(cam));o.setAngle(...angle.current);}
  },[frame,meta]);
- const move=(dx,dy,width)=>{if(!orbit.current)return;angle.current=orbit.current.setAngle(...dragOrbit(angle.current,dx,dy,width));};
+ // Abre con la imagen original; la escena 3D toma su lugar al primer movimiento (misma vista, sin salto).
+ const move=(dx,dy,width)=>{if(!orbit.current)return;angle.current=orbit.current.setAngle(...dragOrbit(angle.current,dx,dy,width));setMoved(true);};
  const down=e=>{
   if(!ready||drag.current||(e.pointerType==='mouse'&&e.button!==0))return;
   drag.current={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);
@@ -169,7 +170,7 @@ function OrbitStage({id,frame,src,alt,className}){
   e.preventDefault();const w=e.currentTarget.clientWidth,px=ORBIT_KEY_STEP*w*0.35/10;move(k[0]*px,k[1]*px,w);
  };
  const live=model&&ready;
- return <div className={className+(live?' at-orbit is-ready':'')} onPointerDown={live?down:undefined} onPointerMove={live?over:undefined} onPointerUp={live?up:undefined} onPointerCancel={live?up:undefined} onLostPointerCapture={live?up:undefined}
+ return <div className={className+(live?' at-orbit is-ready':'')+(live&&moved?' is-moved':'')} onPointerDown={live?down:undefined} onPointerMove={live?over:undefined} onPointerUp={live?up:undefined} onPointerCancel={live?up:undefined} onLostPointerCapture={live?up:undefined}
   tabIndex={live?0:undefined} onKeyDown={live?key:undefined} aria-label={live?alt+'. Arrastra o usa las flechas para verla desde otro ángulo.':undefined} role={live?'img':undefined}>
   <img src={src} alt={live?'':alt} aria-hidden={live||undefined} decoding="async"/>
   {model&&<canvas ref={canvas} className="at-orbit-canvas" aria-hidden="true"/>}
